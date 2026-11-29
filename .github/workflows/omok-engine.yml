@@ -31,6 +31,8 @@ jobs:
           echo "RAPFI_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           cp ../omok/engine-src/config.toml Networks/omok-config.toml
           cp ../omok/engine-src/wasm_preloads.txt Networks/wasm_preloads.txt
+          # emscripten 최신 버전에서 빠진 include 보완
+          sed -i '1i #include <vector>' Rapfi/search/searchoutput.h
 
       - uses: mymindstorm/setup-emsdk@v14
         with:
@@ -38,13 +40,13 @@ jobs:
 
       - name: Build (SIMD)
         run: |
-          emcmake cmake -S rapfi-src/Rapfi -B build-simd -DCMAKE_BUILD_TYPE=Release \
+          emcmake cmake -S rapfi-src/Rapfi -B build-simd -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-include vector -include string -include algorithm -include cstdint" \
             -DNO_COMMAND_MODULES=ON -DNO_MULTI_THREADING=ON -DUSE_WASM_SIMD=ON
           cmake --build build-simd -j4
 
       - name: Build (no SIMD, for old phones)
         run: |
-          emcmake cmake -S rapfi-src/Rapfi -B build-plain -DCMAKE_BUILD_TYPE=Release \
+          emcmake cmake -S rapfi-src/Rapfi -B build-plain -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-include vector -include string -include algorithm -include cstdint" \
             -DNO_COMMAND_MODULES=ON -DNO_MULTI_THREADING=ON -DUSE_WASM_SIMD=OFF
           cmake --build build-plain -j4
 
