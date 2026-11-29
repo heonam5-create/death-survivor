@@ -92,6 +92,7 @@ input[type=text]{width:100%;min-height:48px;border-radius:12px;border:1px solid 
 .controls .btn{padding:8px 4px;font-size:15px}
 .controls.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .controls.c5 .btn{padding:8px 2px;font-size:14px;white-space:nowrap}
+.controls .btn.off{opacity:.4}
 .side{display:grid;gap:10px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
 .lnq{margin:0 0 10px;font-weight:700;font-size:17px;line-height:1.5;word-break:keep-all}
@@ -142,7 +143,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div class="boardpic"><canvas id="heroCv"></canvas></div>
       <h1>바둑 한판</h1>
       <p>한국기원 바둑규칙 그대로 · 9급부터 9단까지 · 🧠 KataGo 신경망</p>
-      <p style="font-size:12px;opacity:.6">버전 2.6 (AI 급수별 실력 개선)</p>
+      <p style="font-size:12px;opacity:.6">버전 2.7 (계가 요청 규칙)</p>
       <div class="menu">
         <button class="btn big hidden" id="resume"><span class="dot dot1"></span><span><b>두던 대국 이어 두기</b><small>저장된 AI 대국으로 돌아가요</small></span></button>
         <button class="btn big pri" id="mAI"><span class="dot dot1"></span><span><b>AI와 대국</b><small style="color:#3b2a12">난이도 9급 ~ 9단 · 19 / 13 / 9줄 · 접바둑</small></span></button>
@@ -1472,7 +1473,7 @@ function renderGame() {
   if (G.phase === 'play') {
     html = '<button class="btn" id="bPass">넘기기</button>' +
       (G.mode === 'ai' ? '<button class="btn" id="bUndo">무르기</button><button class="btn" id="bEst">형세판단</button>' : '<button class="btn" id="bEmote">인사</button><button class="btn" id="bEst">형세판단</button>') +
-      '<button class="btn" id="bScore">계가</button><button class="btn" id="bResign">기권</button>';
+      '<button class="btn' + (G.moves.length < scoreMin() ? ' off' : '') + '" id="bScore">계가</button><button class="btn" id="bResign">기권</button>';
   } else if (G.phase === 'score') {
     html = '<button class="btn" id="bResume">이어 두기</button><button class="btn pri" id="bCount" style="grid-column:span 3">' + (G.mode === 'online' ? (G.accept[net.myColor] ? '상대 확인 기다리는 중' : '계가 확인') : '계가하기') + '</button>';
   } else {
@@ -1506,15 +1507,7 @@ function renderGame() {
     renderGame();
     });
   });
-  on('#bScore', function () {
-    if (!isMyTurn()) { toast('내 차례에 계가할 수 있어요.'); return; }
-    ask('지금 계가할까요? 죽은 돌을 정리하고 흑집·백집에 사석과 덤(백 ' + G.komi + '집)을 더해 비교해요. 계가 화면에서 [이어 두기]로 돌아올 수 있어요.', function () {
-      if (!isMyTurn()) return;
-      G.estimate = null; enterScoring();
-      if (G.mode === 'ai') saveAI();
-      if (G.mode === 'online') pushOnline();
-    });
-  });
+  on('#bScore', requestScore);
   on('#bEmote', emoteSheet);
   on('#bResume', function () { G.phase = 'play'; G.passes = 0; G.dead = {}; if (G.mode === 'online') pushOnline(); renderGame(); maybeAI(); });
   on('#bCount', function () {
@@ -1530,9 +1523,9 @@ function renderGame() {
   else R.classList.add('hidden');
   $('#emoteBox').classList.toggle('hidden', G.mode !== 'online');
 }
-function ask(msg, yes) {
+function ask(msg, yes, no) {
   sheet('<h2>확인</h2><p class="lead" style="font-size:17px;color:var(--ink)">' + esc(msg) + '</p><div class="row"><button class="btn ghost" id="askNo">아니요</button><button class="btn pri" id="askYes">네</button></div>', function () {
-    $('#askNo').onclick = closeSheet; $('#askYes').onclick = function () { closeSheet(); yes(); };
+    $('#askNo').onclick = function () { closeSheet(); if (no) no(); }; $('#askYes').onclick = function () { closeSheet(); yes(); };
   });
 }
 function makeSGF() {
@@ -1651,6 +1644,8 @@ function onNetEvent(ev) {
     net.room.setState(st); closeSheet(); toast(st.guestName + ' 님이 들어왔어요. 대국 시작!');
   }
   if (ev.t === 'chat') bubble(String(ev.txt).slice(0, 30));
+  if (ev.t === 'scorereq') onScoreRequest(ev);
+  if (ev.t === 'scoreans' && net.scoreAsk) { net.scoreAsk = 0; toast(ev.ok ? '상대가 계가를 수락했어요.' : '상대가 계가를 거절했어요. 대국을 이어 가요.'); }
   if (ev.t === 'rematch' && net.room && net.room.state) {
     if (net.host) { var s2 = JSON.parse(JSON.stringify(net.room.state)); s2.hostColor = 3 - s2.hostColor; s2.moves = []; s2.phase = 'play'; s2.dead = []; s2.accept = {}; s2.result = null; net.greeted = 0; net.room.setState(s2); toast('새 대국! 흑백을 바꿔 둡니다.'); }
   }
@@ -1660,6 +1655,74 @@ setInterval(function () {
   var off = net.room.lastSeen && Date.now() - net.room.lastSeen > 30000;
   var e = $('#netState'); if (e) e.textContent = off ? '상대 연결이 잠시 끊겼어요' : '';
 }, 5000);
+/* ---------- 계가 요청 ----------
+   실제 바둑처럼 대국이 거의 끝났을 때만 계가한다.
+   - 초반(scoreMin 수 전)에는 버튼이 잠긴다.
+   - AI 대국: AI가 판을 보고 아직 경계가 덜 정해졌으면 거절한다.
+   - 온라인 대국: 상대가 수락해야 계가한다. */
+function scoreMin() { return { 19: 150, 13: 80, 9: 40 }[G.n] || Math.round(G.n * G.n * .42); }
+// 계가해도 되는 판인지: own은 점별 흑 소유 확률(-1~1, 플레이아웃 형세판단)
+// - 살았는지 죽었는지 불확실한 돌 = 싸움이 남음
+// - 죽은 돌을 뺀 빈 곳 덩어리가 흑백 산 돌에 모두 닿아 있고 2칸 이상이면 = 경계가 안 닫힘 (공배 한 칸은 괜찮음)
+function scoreReady(b, own, n) {
+  var open = 0, fight = 0, x, y, q, k, alive = new Int8Array(b.S), seen = new Uint8Array(b.S);
+  for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+    q = b.pt(x, y); var c = b.c[q], v = own[q];
+    if (c === 1 || c === 2) { if (Math.abs(v) < .5) fight++; else alive[q] = (v > 0) === (c === 1) ? 1 : 0; }
+  }
+  for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+    q = b.pt(x, y); if (seen[q] || alive[q]) continue;
+    var stack = [q], empties = 0, border = 0; seen[q] = 1;
+    while (stack.length) {
+      var p = stack.pop(); if (b.c[p] === 0) empties++;
+      for (k = 0; k < 4; k++) {
+        var r = p + b.dirs[k], cc = b.c[r];
+        if (cc === 1 || cc === 2) { if (alive[r]) border |= cc; else if (!seen[r]) { seen[r] = 1; stack.push(r); } }
+        else if (cc === 0 && !seen[r]) { seen[r] = 1; stack.push(r); }
+      }
+    }
+    if (border === 3 && empties > 1) open += empties;
+  }
+  return { open: open, fight: fight };
+}
+function requestScore() {
+  if (G.phase !== 'play') return;
+  var min = scoreMin();
+  if (G.moves.length < min) { toast(min + '수 이후에 계가할 수 있어요. (지금 ' + G.moves.length + '수)'); return; }
+  if (!isMyTurn()) { toast('내 차례에 계가를 요청할 수 있어요.'); return; }
+  if (G.mode === 'online') {
+    if (!net.started || !net.room) return;
+    if (net.scoreAsk && Date.now() - net.scoreAsk < 20000) { toast('상대의 대답을 기다리는 중이에요.'); return; }
+    ask('상대에게 계가를 요청할까요? 상대가 수락하면 계가 화면으로 넘어가요.', function () {
+      net.scoreAsk = Date.now(); net.room.send({ t: 'scorereq', id: net.id, col: net.myColor });
+      toast('계가를 요청했어요. 상대의 대답을 기다려요.');
+    });
+    return;
+  }
+  ask('AI에게 계가를 요청할까요? 대국이 거의 끝났으면 AI가 수락해요.', function () {
+    if (G.phase !== 'play' || !isMyTurn()) return;
+    status('AI가 계가할 수 있는지 판을 보는 중…');
+    ai('estimate', { n: G.n, setup: G.setup, moves: G.moves, toPlay: G.toPlay, komi: G.komi }).then(function (r) {
+      if (G.phase !== 'play') return;
+      var j = scoreReady(G.b, r.own, G.n), open = j.open, fight = j.fight;
+      var limit = Math.max(2, Math.round(G.n * .25));
+      if (open + fight > limit) {
+        bubble(fight > open ? '아직 싸움이 끝나지 않은 돌이 있어요. 조금 더 두어요.' : '아직 경계가 덜 정해진 곳이 있어요. 조금 더 두어요.');
+        renderGame(); return;
+      }
+      bubble('좋아요, 계가해요.');
+      G.estimate = null; enterScoring(); saveAI();
+    });
+  });
+}
+function onScoreRequest(ev) {
+  if (!G || G.mode !== 'online' || G.phase !== 'play' || !net.started || ev.col === net.myColor || !net.myColor) return;
+  ask('상대가 계가를 요청했어요. 수락할까요? (거절하면 대국을 이어 가요)', function () {
+    if (G.phase !== 'play') return;
+    net.room.send({ t: 'scoreans', id: net.id, ok: 1 });
+    G.estimate = null; enterScoring(); pushOnline();
+  }, function () { net.room.send({ t: 'scoreans', id: net.id, ok: 0 }); });
+}
 function pushOnline() {
   var r = net.room; if (!r || !r.state) return;
   var st = JSON.parse(JSON.stringify(r.state));
