@@ -374,9 +374,9 @@ renderVol();
 /* ---------- 난이도 12단계 (모두 Rapfi, 일부러 하는 실수 없음) ----------
  * str: Rapfi 실력(0~100, 낮을수록 좋은 후보 수 중에서 덜 정확하게 고름), depth: 최대 수읽기 깊이, ms: 생각 시간 */
 var LV = [
-  { g: '초보', n: 1, str: 0, depth: 3, ms: 200, alt: .45, margin: 250, d: '오목을 처음 배우는 분께. 수읽기가 얕아요.' },
-  { g: '초보', n: 2, str: 8, depth: 4, ms: 250, alt: .30, margin: 180, d: '기본 공격과 수비를 할 줄 알아요.' },
-  { g: '초보', n: 3, str: 16, depth: 5, ms: 300, alt: .15, margin: 120, d: '3과 4를 잘 막아요.' },
+  { g: '초보', n: 1, str: 0, depth: 2, ms: 120, nb: 8, alt: .85, margin: 2500, miss3: .30, d: '오목을 처음 배우는 분께. 열린 3을 자주 놓쳐요.' },
+  { g: '초보', n: 2, str: 0, depth: 2, ms: 150, nb: 7, alt: .65, margin: 1500, miss3: .28, d: '열린 3을 가끔 놓쳐요. 4는 꼭 막아요.' },
+  { g: '초보', n: 3, str: 0, depth: 3, ms: 200, nb: 6, alt: .45, margin: 800, miss3: .14, d: '3과 4를 대부분 막아요.' },
   { g: '중수', n: 1, str: 25, depth: 6, ms: 400, d: '공격 모양을 만들 줄 아는 동네 실력.' },
   { g: '중수', n: 2, str: 38, depth: 7, ms: 500, d: '4-3 연결 공격을 노려요.' },
   { g: '중수', n: 3, str: 50, depth: 8, ms: 650, d: '빈틈이 적은 동네 고수.' },
@@ -562,28 +562,41 @@ function endGame(w, why, line) {
 }
 
 /* ---------- AI 차례 ---------- */
+// AI가 둘 수 고르기 (모든 단계 Rapfi). 반환: Promise<칸 번호>
+function nearStone(b, i) {
+  var x = i % N, y = (i / N) | 0;
+  for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var xx = x + dx, yy = y + dy; if ((dx || dy) && xx >= 0 && yy >= 0 && xx < N && yy < N && b[yy * N + xx]) return true; }
+  return false;
+}
+function aiPick(b, moves, side, L) {
+  if (!moves.length) return Promise.resolve(CENTER);
+  return engThink(moves.slice(), L.alt ? { str: L.str, depth: L.depth, ms: L.ms, nbest: L.nb } : L).then(function (p) {
+    if (!legal(b, p, side)) { var c = candidates(b, side); p = c.length ? c[0].i : -1; if (ENG.state !== 'ready' && !aiTurn.warned) { aiTurn.warned = true; toast('AI 엔진을 쓸 수 없어 간단 AI로 둬요. (최신 크롬·사파리에서 Rapfi가 동작해요)', 4200); } }
+    // 초보 단계: Rapfi 후보(2등 이하) 중에서 자주 고르기 — 판에서 떨어진 엉뚱한 자리나 지는 게 확정인 수는 제외
+    if (L.alt && ENG.pv.length > 1 && Math.random() < L.alt) {
+      var best = ENG.pv[0], alts = ENG.pv.slice(1, L.nb).filter(function (c) {
+        return c && best && (c.v >= best.v - L.margin || (best.v > 9000 && c.v > -9000)) && c.v > -9000 && legal(b, c.p, side) && nearStone(b, c.p);
+      });
+      if (alts.length) p = alts[(Math.random() * alts.length) | 0].p;
+    }
+    // 초보 단계: 상대의 열린 3을 가끔 못 보고 내 공격 모양을 이어감 (판 위의 그럴듯한 수만, 4는 항상 막음)
+    if (L.miss3 && Math.random() < L.miss3 && !Renju.winningMoves(b, 3 - side).length && threat(b, 3 - side) >= 1) {
+      var own = candidates(b, side).slice(0, 4).filter(function (c) { return c.i !== p && nearStone(b, c.i); });
+      if (own.length) p = own[(Math.random() * Math.min(2, own.length)) | 0].i;
+    }
+    // 안전장치: 이길 수가 있으면 두고, 상대 4는 반드시 막음 (어느 단계든 바보 수 없음)
+    var myWin = Renju.winningMoves(b, side).filter(function (i) { return legal(b, i, side); });
+    if (myWin.length) return myWin.indexOf(p) >= 0 ? p : myWin[0];
+    var opWin = Renju.winningMoves(b, 3 - side);
+    if (opWin.length && opWin.indexOf(p) < 0) { var bl = opWin.filter(function (i) { return legal(b, i, side); }); if (bl.length) p = bl[0]; }
+    return p;
+  });
+}
 function aiTurn() {
   if (!G || G.mode !== 'ai' || G.over || turn() === G.human) return;
   var tok = G.token, side = turn(), L = LV[G.lv], t0 = Date.now();
   G.thinking = true; renderStatus();
-  var pick;
-  if (G.moves.length === 0) pick = Promise.resolve(CENTER);
-  else pick = engThink(G.moves.slice(), L.alt ? { str: L.str, depth: L.depth, ms: L.ms, nbest: 4 } : L).then(function (p) {
-    if (!G || G.token !== tok) return -1;
-    if (!legal(G.b, p, side)) { var c = candidates(G.b, side); p = c.length ? c[0].i : -1; if (ENG.state !== 'ready' && !aiTurn.warned) { aiTurn.warned = true; toast('AI 엔진을 쓸 수 없어 간단 AI로 둬요. (최신 크롬·사파리에서 Rapfi가 동작해요)', 4200); } }
-    // 초보 단계: Rapfi가 고른 2~4등 후보 중에서 가끔 고르기 (점수 차가 작은 수만)
-    if (L.alt && ENG.pv.length > 1 && Math.random() < L.alt) {
-      var best = ENG.pv[0], alts = ENG.pv.slice(1, 4).filter(function (c) { return c && best && c.v >= best.v - L.margin && c.v > -1500 && legal(G.b, c.p, side); });
-      if (alts.length) p = alts[(Math.random() * alts.length) | 0].p;
-    }
-    // 안전장치: 이길 수가 있으면 두고, 상대 4는 반드시 막음 (어느 단계든 바보 수 없음)
-    var myWin = Renju.winningMoves(G.b, side).filter(function (i) { return legal(G.b, i, side); });
-    if (myWin.length) return myWin.indexOf(p) >= 0 ? p : myWin[0];
-    var opWin = Renju.winningMoves(G.b, 3 - side);
-    if (opWin.length && opWin.indexOf(p) < 0) { var bl = opWin.filter(function (i) { return legal(G.b, i, side); }); if (bl.length) p = bl[0]; }
-    return p;
-  });
-  pick.then(function (p) {
+  aiPick(G.b, G.moves, side, L).then(function (p) {
     if (!G || G.token !== tok) return;
     var wait = Math.max(0, 450 - (Date.now() - t0));
     setTimeout(function () {
@@ -1002,7 +1015,7 @@ if (/^[A-Z0-9]{6}$/.test(room)) {
     $('#no').onclick = closeSheet;
   });
 }
-window.__omok = { get G() { return G; }, ENG: ENG, engThink: engThink, LV: LV };
+window.__omok = { get G() { return G; }, ENG: ENG, engThink: engThink, LV: LV, aiPick: aiPick, candidates: candidates };
 })();
 </script>
 </body>
