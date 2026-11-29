@@ -44,18 +44,11 @@ jobs:
             -DNO_COMMAND_MODULES=ON -DNO_MULTI_THREADING=ON -DUSE_WASM_SIMD=ON
           cmake --build build-simd -j4
 
-      - name: Build (no SIMD, for old phones)
-        run: |
-          emcmake cmake -S rapfi-src/Rapfi -B build-plain -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-include vector -include string -include algorithm -include cstdint" \
-            -DNO_COMMAND_MODULES=ON -DNO_MULTI_THREADING=ON -DUSE_WASM_SIMD=OFF
-          cmake --build build-plain -j4
-
       - name: Copy into omok/engine
         run: |
-          ls -la build-simd build-plain
+          ls -la build-simd
           mkdir -p omok/engine
           cp build-simd/rapfi-single-simd128.js build-simd/rapfi-single-simd128.wasm omok/engine/
-          cp build-plain/rapfi-single.js build-plain/rapfi-single.wasm omok/engine/
           cp build-simd/rapfi-single-simd128.data omok/engine/rapfi.data
           cp rapfi-src/Copying.txt omok/engine/LICENSE-Rapfi-GPLv3.txt
           printf 'Rapfi (https://github.com/dhbloo/rapfi) commit %s\nGPL v3. Built by .github/workflows/omok-engine.yml with omok/engine-src settings.\n' "$RAPFI_COMMIT" > omok/engine/SOURCE.txt
