@@ -744,7 +744,7 @@ function showResult() {
     btns = '<div class="row"><button class="btn" id="rAgain">같은 단계 다시</button>' + (w === G.human && G.lv < LV.length - 1 ? '<button class="btn pri" id="rNext">다음 단계 ▶</button>' : '<button class="btn pri" id="rLv">단계 고르기</button>') + '</div>';
   } else if (G.mode === 'local') btns = '<button class="btn pri" id="rAgain" style="width:100%">다시 한 판</button>';
   else btns = '<button class="btn pri" id="rNet" style="width:100%">다시 한 판 (흑백 바꾸기)</button>';
-  sheet('<div class="result"><div class="big">' + big + '</div><p class="lead">' + esc(sub) + ' · ' + G.moves.length + '수</p></div>' + btns +
+  sheet('<div class="result"><div class="big">' + big + '</div><p class="lead">' + (sub ? esc(sub) + ' · ' : '') + G.moves.length + '수</p></div>' + btns +
     '<button class="btn ghost" id="rClose" style="width:100%;margin-top:8px">판 보기</button>', function () {
       $('#rClose').onclick = closeSheet;
       var a = $('#rAgain'); if (a) a.onclick = function () { closeSheet(); startGame({ mode: G.mode, lv: G.lv, human: G.mode === 'ai' ? G.human : 0 }); };
