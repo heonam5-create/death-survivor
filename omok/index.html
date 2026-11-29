@@ -87,6 +87,16 @@ h1{margin:6px 0 4px;font-size:34px;letter-spacing:2px;text-align:center}
 .emo{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .emo button{flex:1 1 30%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit}
 .bubble{position:absolute;left:50%;top:3%;transform:translateX(-50%);width:max-content;max-width:88%;text-align:center;line-height:1.4;font-size:14.5px;background:#fff;color:#222;border-radius:14px;padding:8px 14px;font-weight:700;box-shadow:0 4px 18px #0008;z-index:5;pointer-events:none}
+.vol{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;color:var(--mute)}
+.vol .vi{font-size:16px;width:22px;text-align:center;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.vol .vi.off{opacity:.35}
+.vol input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:18px;margin:0}
+.vol .tr{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:8px;padding:4px 7px;font-size:12px;font-family:inherit;white-space:nowrap}
+#home .vol{margin-top:12px}
+#game .vol{margin-top:8px;padding:4px 8px}
+#home{background:radial-gradient(120% 60% at 50% 0%,rgba(224,168,74,.30),rgba(224,168,74,0) 60%),radial-gradient(90% 50% at 50% 100%,rgba(120,60,20,.35),rgba(0,0,0,0) 70%),repeating-linear-gradient(0deg,rgba(255,220,170,.035) 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,rgba(255,220,170,.035) 0 1px,transparent 1px 34px),linear-gradient(180deg,#3a2614 0%,#24180e 45%,#170f09 100%);border-radius:0}
+#home h1{color:#ffe9c4;text-shadow:0 3px 18px rgba(224,168,74,.45)}
+#home .btn.big{background:rgba(38,29,22,.82);backdrop-filter:blur(2px)}
 .foot{margin-top:auto;text-align:center;color:#7d6b58;font-size:11.5px;padding-top:12px;line-height:1.5}
 .foot a{color:#9c8670}
 </style>
@@ -109,6 +119,7 @@ h1{margin:6px 0 4px;font-size:34px;letter-spacing:2px;text-align:center}
       <button class="btn" id="mSet">⚙️ 설정</button>
     </div>
   </div>
+  <div class="vol" data-vol><button class="vi" data-mute="stone" title="착수음">🔔</button><input type="range" min="0" max="100" data-v="stone" aria-label="착수음 크기"><button class="vi" data-mute="bgm" title="배경음악">🎵</button><input type="range" min="0" max="100" data-v="bgm" aria-label="배경음 크기"><button class="tr" data-track></button></div>
   <div class="foot" id="homeStat"></div>
   <div class="foot">AI 엔진: <a href="https://github.com/dhbloo/rapfi" target="_blank" rel="noopener">Rapfi</a> (GPL v3) · <a href="engine/SOURCE.txt" target="_blank">소스 정보</a></div>
 </section>
@@ -149,6 +160,7 @@ h1{margin:6px 0 4px;font-size:34px;letter-spacing:2px;text-align:center}
     <button class="btn" id="bAgain">🔄 재대국</button>
   </div>
   <div class="netinfo hidden" id="netinfo"></div>
+  <div class="vol" data-vol><button class="vi" data-mute="stone" title="착수음">🔔</button><input type="range" min="0" max="100" data-v="stone" aria-label="착수음 크기"><button class="vi" data-mute="bgm" title="배경음악">🎵</button><input type="range" min="0" max="100" data-v="bgm" aria-label="배경음 크기"><button class="tr" data-track></button></div>
 </section>
 
 </div>
@@ -280,10 +292,10 @@ function fallbackCopy(t) { var a = document.createElement('textarea'); a.value =
 /* ---------- 설정 ---------- */
 var S = {
   stoneOn: store.get('stoneOn', true), stoneVol: store.get('stoneVol', 100),
-  bgmOn: store.get('bgmOn', true), bgmVol: store.get('bgmVol', 8), track: store.get('track', Math.floor(Math.random() * 3)),
+  bgmOn: store.get('bgmOn', true), bgmVol: store.get('bgmVol2', 20), track: store.get('track', Math.floor(Math.random() * 3)),
   showForbid: store.get('showForbid', true), confirm: store.get('confirm', window.innerWidth < 600), numbers: store.get('numbers', false), chat: store.get('chat', true)
 };
-function saveS() { for (var k in S) store.set(k, S[k]); }
+function saveS() { for (var k in S) store.set(k === 'bgmVol' ? 'bgmVol2' : k, S[k]); renderVol(); }
 
 /* ---------- 이미지 ---------- */
 var IMG = {};
@@ -309,7 +321,7 @@ function audioInit() {
 }
 function applyBgm() {
   if (!snd.bgm) return;
-  snd.bgm.volume = Math.max(0, Math.min(1, S.bgmVol / 100));
+  snd.bgm.volume = Math.max(0, Math.min(1, S.bgmVol / 100 * 0.5));
   if (S.bgmOn && S.bgmVol > 0) { var p = snd.bgm.play(); if (p && p.catch) p.catch(function () { }); } else snd.bgm.pause();
 }
 function setTrack(i) { S.track = i; saveS(); if (snd.bgm) { snd.bgm.pause(); snd.bgm.src = 'assets/bgm' + (i + 1) + '.mp3'; S.bgmOn = true; applyBgm(); } }
@@ -333,12 +345,33 @@ function jingle(win) {
 }
 document.addEventListener('pointerdown', audioInit, { passive: true });
 
+/* ---------- 화면의 소리 조절 막대 (타이틀·대국 화면) ---------- */
+function renderVol() {
+  $$('[data-vol]').forEach(function (v) {
+    var st = v.querySelector('[data-v=stone]'), bg = v.querySelector('[data-v=bgm]');
+    if (document.activeElement !== st) st.value = S.stoneVol;
+    if (document.activeElement !== bg) bg.value = S.bgmVol;
+    v.querySelector('[data-mute=stone]').classList.toggle('off', !S.stoneOn || !S.stoneVol);
+    v.querySelector('[data-mute=bgm]').classList.toggle('off', !S.bgmOn || !S.bgmVol);
+    v.querySelector('[data-track]').textContent = '🎶 ' + TRACKS[S.track];
+  });
+}
+$$('[data-vol]').forEach(function (v) {
+  v.querySelector('[data-v=stone]').oninput = function () { S.stoneVol = +this.value; S.stoneOn = S.stoneVol > 0; saveS(); };
+  v.querySelector('[data-v=stone]').onchange = function () { audioInit(); playStone(); };
+  v.querySelector('[data-v=bgm]').oninput = function () { S.bgmVol = +this.value; S.bgmOn = S.bgmVol > 0; saveS(); audioInit(); applyBgm(); };
+  v.querySelector('[data-mute=stone]').onclick = function () { audioInit(); S.stoneOn = !S.stoneOn; if (S.stoneOn && !S.stoneVol) S.stoneVol = 80; saveS(); if (S.stoneOn) playStone(); };
+  v.querySelector('[data-mute=bgm]').onclick = function () { audioInit(); S.bgmOn = !S.bgmOn; if (S.bgmOn && !S.bgmVol) S.bgmVol = 20; saveS(); applyBgm(); };
+  v.querySelector('[data-track]').onclick = function () { audioInit(); setTrack((S.track + 1) % TRACKS.length); toast('배경음: ' + TRACKS[S.track], 1400); };
+});
+renderVol();
+
 /* ---------- 난이도 12단계 (모두 Rapfi, 일부러 하는 실수 없음) ----------
  * str: Rapfi 실력(0~100, 낮을수록 좋은 후보 수 중에서 덜 정확하게 고름), depth: 최대 수읽기 깊이, ms: 생각 시간 */
 var LV = [
-  { g: '초보', n: 1, str: 0, depth: 3, ms: 200, d: '오목을 처음 배우는 분께. 수읽기가 얕아요.' },
-  { g: '초보', n: 2, str: 8, depth: 4, ms: 250, d: '기본 공격과 수비를 할 줄 알아요.' },
-  { g: '초보', n: 3, str: 16, depth: 5, ms: 300, d: '3과 4를 잘 막아요.' },
+  { g: '초보', n: 1, str: 0, depth: 3, ms: 200, alt: .45, margin: 250, d: '오목을 처음 배우는 분께. 수읽기가 얕아요.' },
+  { g: '초보', n: 2, str: 8, depth: 4, ms: 250, alt: .30, margin: 180, d: '기본 공격과 수비를 할 줄 알아요.' },
+  { g: '초보', n: 3, str: 16, depth: 5, ms: 300, alt: .15, margin: 120, d: '3과 4를 잘 막아요.' },
   { g: '중수', n: 1, str: 25, depth: 6, ms: 400, d: '공격 모양을 만들 줄 아는 동네 실력.' },
   { g: '중수', n: 2, str: 38, depth: 7, ms: 500, d: '4-3 연결 공격을 노려요.' },
   { g: '중수', n: 3, str: 50, depth: 8, ms: 650, d: '빈틈이 적은 동네 고수.' },
@@ -354,7 +387,7 @@ var stats = store.get('stats', {});
 function stat(i) { return stats[i] || [0, 0]; }
 
 /* ---------- Rapfi 엔진 ---------- */
-var ENG = { w: null, state: 'idle', cb: null, started: false, waiters: [], pct: 0, timer: null };
+var ENG = { w: null, state: 'idle', cb: null, started: false, waiters: [], pct: 0, timer: null, pv: [] };
 function simdOK() {
   try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; }
 }
@@ -394,6 +427,8 @@ function engReady() {
 }
 function engOut(line) {
   line = String(line || '').trim();
+  var pv = /^MESSAGE \((\d+)\) (-?\d+) \| \S+ \| ([A-O])(\d+)/.exec(line);
+  if (pv) { ENG.pv[+pv[1] - 1] = { p: (+pv[4] - 1) * N + (pv[3].charCodeAt(0) - 65), v: +pv[2] }; return; }
   var m = /^(\d+),(\d+)$/.exec(line);
   if (m && ENG.cb) { var cb = ENG.cb; ENG.cb = null; cb(+m[2] * N + +m[1]); }
 }
@@ -413,7 +448,10 @@ function engThink(moves, cfg) {
       var cmds = ['INFO RULE 4', 'INFO THREAD_NUM 1', 'INFO STRENGTH ' + cfg.str, 'INFO TIMEOUT_TURN ' + cfg.ms,
         'INFO TIMEOUT_MATCH 100000000', 'INFO TIME_LEFT 100000000', 'INFO MAX_DEPTH ' + cfg.depth, 'INFO SHOW_DETAIL 0', 'INFO PONDERING 0'];
       if (!ENG.started) { cmds.push('START ' + N); ENG.started = true; }
-      cmds.push('BOARD ' + parts.join(' ') + (parts.length ? ' ' : '') + 'DONE');
+      var bd = parts.join(' ') + (parts.length ? ' ' : '') + 'DONE';
+      ENG.pv = [];
+      if (cfg.nbest) { cmds.push('YXBOARD ' + bd); cmds.push('YXNBEST ' + cfg.nbest); }
+      else cmds.push('BOARD ' + bd);
       var done = false;
       var to = setTimeout(function () { if (!done) { done = true; ENG.cb = null; engKill(); res(-1); } }, cfg.ms * 3 + 15000);
       ENG.cb = function (p) { if (done) return; done = true; clearTimeout(to); res(p); };
@@ -525,9 +563,14 @@ function aiTurn() {
   G.thinking = true; renderStatus();
   var pick;
   if (G.moves.length === 0) pick = Promise.resolve(CENTER);
-  else pick = engThink(G.moves.slice(), L).then(function (p) {
+  else pick = engThink(G.moves.slice(), L.alt ? { str: L.str, depth: L.depth, ms: L.ms, nbest: 4 } : L).then(function (p) {
     if (!G || G.token !== tok) return -1;
     if (!legal(G.b, p, side)) { var c = candidates(G.b, side); p = c.length ? c[0].i : -1; if (ENG.state !== 'ready' && !aiTurn.warned) { aiTurn.warned = true; toast('AI 엔진을 쓸 수 없어 간단 AI로 둬요. (최신 크롬·사파리에서 Rapfi가 동작해요)', 4200); } }
+    // 초보 단계: Rapfi가 고른 2~4등 후보 중에서 가끔 고르기 (점수 차가 작은 수만)
+    if (L.alt && ENG.pv.length > 1 && Math.random() < L.alt) {
+      var best = ENG.pv[0], alts = ENG.pv.slice(1, 4).filter(function (c) { return c && best && c.v >= best.v - L.margin && c.v > -1500 && legal(G.b, c.p, side); });
+      if (alts.length) p = alts[(Math.random() * alts.length) | 0].p;
+    }
     // 안전장치: 이길 수가 있으면 두고, 상대 4는 반드시 막음 (어느 단계든 바보 수 없음)
     var myWin = Renju.winningMoves(G.b, side).filter(function (i) { return legal(G.b, i, side); });
     if (myWin.length) return myWin.indexOf(p) >= 0 ? p : myWin[0];
@@ -824,7 +867,7 @@ function openSettings() {
     swHtml('oStone', S.stoneOn, '착수음') +
     '<div class="opt"><span>착수음 크기</span><input type="range" id="oStoneVol" min="0" max="100" value="' + S.stoneVol + '"></div>' +
     swHtml('oBgm', S.bgmOn, '배경음악') +
-    '<div class="opt"><span>배경음 크기</span><input type="range" id="oBgmVol" min="0" max="40" value="' + S.bgmVol + '"></div>' +
+    '<div class="opt"><span>배경음 크기</span><input type="range" id="oBgmVol" min="0" max="100" value="' + S.bgmVol + '"></div>' +
     '<div class="opt"><span>배경음</span><span class="seg" style="margin:0;width:62%">' + TRACKS.map(function (t, i) { return '<button data-t="' + i + '" class="' + (S.track === i ? 'sel' : '') + '" style="font-size:12px;padding:8px 2px">' + t + '</button>'; }).join('') + '</span></div>' +
     swHtml('oForbid', S.showForbid, '금수 자리 ✕ 표시') +
     swHtml('oConfirm', S.confirm, '두 번 눌러 착수 (실수 방지)') +
