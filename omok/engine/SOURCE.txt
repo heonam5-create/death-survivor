@@ -1,0 +1,2 @@
+Rapfi (https://github.com/dhbloo/rapfi) commit 1387d11
+GPL v3. Built by .github/workflows/omok-engine.yml with omok/engine-src settings.
