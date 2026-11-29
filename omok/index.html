@@ -91,6 +91,11 @@ h1{margin:6px 0 4px;font-size:34px;letter-spacing:2px;text-align:center}
 .vol .vi{font-size:16px;width:22px;text-align:center;background:none;border:0;padding:0;cursor:pointer;color:inherit}
 .vol .vi.off{opacity:.35}
 .vol input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:18px;margin:0}
+.vol{flex-wrap:wrap}
+.vol .trk{flex-basis:100%;display:flex;align-items:center;gap:5px;margin-top:4px}
+.vol .trk span{font-size:12px;white-space:nowrap}
+.vol .trk button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:8px;padding:6px 2px;font-size:12px;font-family:inherit;white-space:nowrap}
+.vol .trk button.sel{border-color:var(--acc);background:#3a2a18;color:#ffe2b0;box-shadow:0 0 0 1px var(--acc) inset}
 .vol .tr{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:8px;padding:4px 7px;font-size:12px;font-family:inherit;white-space:nowrap}
 #home .vol{margin-top:12px}
 #game .vol{margin-top:8px;padding:4px 8px}
@@ -119,7 +124,7 @@ h1{margin:6px 0 4px;font-size:34px;letter-spacing:2px;text-align:center}
       <button class="btn" id="mSet">⚙️ 설정</button>
     </div>
   </div>
-  <div class="vol" data-vol><button class="vi" data-mute="stone" title="착수음">🔔</button><input type="range" min="0" max="100" data-v="stone" aria-label="착수음 크기"><button class="vi" data-mute="bgm" title="배경음악">🎵</button><input type="range" min="0" max="100" data-v="bgm" aria-label="배경음 크기"><button class="tr" data-track></button></div>
+  <div class="vol" data-vol><button class="vi" data-mute="stone" title="착수음">🔔</button><input type="range" min="0" max="100" data-v="stone" aria-label="착수음 크기"><button class="vi" data-mute="bgm" title="배경음악">🎵</button><input type="range" min="0" max="100" data-v="bgm" aria-label="배경음 크기"><div class="trk"><span>🎶 배경음</span><button data-tk="0">고요한 기원</button><button data-tk="1">전통 선율</button><button data-tk="2">동양 정원</button></div></div>
   <div class="foot" id="homeStat"></div>
   <div class="foot">AI 엔진: <a href="https://github.com/dhbloo/rapfi" target="_blank" rel="noopener">Rapfi</a> (GPL v3) · <a href="engine/SOURCE.txt" target="_blank">소스 정보</a></div>
 </section>
@@ -160,7 +165,7 @@ h1{margin:6px 0 4px;font-size:34px;letter-spacing:2px;text-align:center}
     <button class="btn" id="bAgain">🔄 재대국</button>
   </div>
   <div class="netinfo hidden" id="netinfo"></div>
-  <div class="vol" data-vol><button class="vi" data-mute="stone" title="착수음">🔔</button><input type="range" min="0" max="100" data-v="stone" aria-label="착수음 크기"><button class="vi" data-mute="bgm" title="배경음악">🎵</button><input type="range" min="0" max="100" data-v="bgm" aria-label="배경음 크기"><button class="tr" data-track></button></div>
+  <div class="vol" data-vol><button class="vi" data-mute="stone" title="착수음">🔔</button><input type="range" min="0" max="100" data-v="stone" aria-label="착수음 크기"><button class="vi" data-mute="bgm" title="배경음악">🎵</button><input type="range" min="0" max="100" data-v="bgm" aria-label="배경음 크기"><div class="trk"><span>🎶 배경음</span><button data-tk="0">고요한 기원</button><button data-tk="1">전통 선율</button><button data-tk="2">동양 정원</button></div></div>
 </section>
 
 </div>
@@ -353,7 +358,7 @@ function renderVol() {
     if (document.activeElement !== bg) bg.value = S.bgmVol;
     v.querySelector('[data-mute=stone]').classList.toggle('off', !S.stoneOn || !S.stoneVol);
     v.querySelector('[data-mute=bgm]').classList.toggle('off', !S.bgmOn || !S.bgmVol);
-    v.querySelector('[data-track]').textContent = '🎶 ' + TRACKS[S.track];
+    v.querySelectorAll('[data-tk]').forEach(function (b) { b.classList.toggle('sel', +b.dataset.tk === S.track && S.bgmOn); });
   });
 }
 $$('[data-vol]').forEach(function (v) {
@@ -362,7 +367,7 @@ $$('[data-vol]').forEach(function (v) {
   v.querySelector('[data-v=bgm]').oninput = function () { S.bgmVol = +this.value; S.bgmOn = S.bgmVol > 0; saveS(); audioInit(); applyBgm(); };
   v.querySelector('[data-mute=stone]').onclick = function () { audioInit(); S.stoneOn = !S.stoneOn; if (S.stoneOn && !S.stoneVol) S.stoneVol = 80; saveS(); if (S.stoneOn) playStone(); };
   v.querySelector('[data-mute=bgm]').onclick = function () { audioInit(); S.bgmOn = !S.bgmOn; if (S.bgmOn && !S.bgmVol) S.bgmVol = 20; saveS(); applyBgm(); };
-  v.querySelector('[data-track]').onclick = function () { audioInit(); setTrack((S.track + 1) % TRACKS.length); toast('배경음: ' + TRACKS[S.track], 1400); };
+  v.querySelectorAll('[data-tk]').forEach(function (b) { b.onclick = function () { audioInit(); setTrack(+b.dataset.tk); if (!S.bgmVol) S.bgmVol = 20; saveS(); applyBgm(); toast('🎶 배경음: ' + TRACKS[S.track], 1400); }; });
 });
 renderVol();
 
