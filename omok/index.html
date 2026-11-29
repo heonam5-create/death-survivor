@@ -531,7 +531,7 @@ function tryPlace(i) {
   var c = turn();
   if (G.b[i]) return;
   if (G.moves.length === 0 && i !== CENTER) { toast('렌주룰: 첫 수(흑)는 정중앙(천원)에 둬요.'); G.preview = -1; draw(); return; }
-  if (c === 1) { var f = Renju.forbiddenAt(G.b, i % N, (i / N) | 0); if (f) { toast('금수예요 (' + f + '). 흑은 그 자리에 둘 수 없어요.'); if (G.mode === 'ai') talk('forbid', 1); return; } }
+  if (c === 1) { var f = Renju.forbiddenAt(G.b, i % N, (i / N) | 0); if (f) { toast('금수예요 (' + f + '). 흑은 그 자리에 둘 수 없어요.'); return; } }
   if (S.confirm && G.preview !== i) { G.preview = i; draw(); return; }
   G.preview = -1;
   if (G.mode === 'online') { netPlay(i); return; }
@@ -612,29 +612,17 @@ function threat(b, c) {
   return best >= 20000 ? 1 : 0;
 }
 var LINES = {
-  hello: { lo: ['안녕하세요! 살살 부탁드려요~ 🙏', '반가워요! 저 아직 배우는 중이에요 😊', '잘 부탁드려요! 제가 이길 수도 있어요? 🤭'],
-           mid: ['안녕하세요! 오늘은 제가 이길 것 같은데요? 😏', '반갑습니다~ 준비되셨죠? 시작해볼까요!', '안녕하세요! 각오 단단히 하세요~ 😎'],
-           hi: ['안녕하세요. 제대로 한번 둬볼까요? 😎', '반갑습니다. 쉽게 지지는 않을 거예요~', '어서 오세요! 오늘 몇 수 만에 끝날까요? 😏'] },
-  aiAttack: ['이거 막을 수 있으시겠어요? 😏', '여기 보이시죠~? 👀', '슬슬 압박 들어갑니다~', '어디 한번 막아보세요 😎'],
-  aiFour: ['앗, 4예요! 막으셔야죠~ 😆', '여기 안 막으면 끝나는데요? 😏', '설마 못 보신 건 아니죠? 👀'],
-  aiBlock: ['그 정도로는 안 되시죠~ 😏', '그 수 이미 보고 있었어요 😎', '아쉽네요~ 다른 방법 없으세요?', '어림없죠~ 🙅'],
-  userBlock: ['오, 제법인데요? 👀', '막으셨네요! 눈치 빠르신데요?', '흠… 생각보다 잘 두시네요 🤔', '쳇, 들켰네 😅'],
-  userAttack: ['어라? 위험한데요… 😳', '오~ 공격 들어오시네요?', '잠깐만요, 이거 좀 아픈데요 😅'],
-  forbid: ['흑은 거기 못 둬요~ 규칙 공부 좀 하셔야겠는데요? 😆', '금수예요~ 제가 봐드릴 수도 없어요 🤭', '거기는 반칙이에요! ✕ 표시 보이시죠? 😏'],
-  undo: ['무르기요? 이번만 봐드릴게요 😏', '또 무르시는 거예요? 🤭', '물러도 결과는 같을걸요~ 😎'],
-  hint: ['힌트 쓰시는 거예요? 🤭', '저한테 물어보시면 어떡해요~ 😆', '힌트 써도 제가 이길걸요? 😏'],
-  idle: ['생각이 길어지시네요~ 천천히 하세요 ☕', '고민되시죠? 😏', '어디 두실지 저도 궁금하네요~ 👀'],
-  mid: ['아직 괜찮으세요? 😏', '재밌어지는데요?', '이번 판은 제가 가져갈게요~ 😎'],
-  aiWin: ['그 정도뿐이신가요? 😏 한 판 더 하실래요?', '제가 이겼네요~ 다음엔 좀 더 힘내보세요 😎', '이 정도면 다음 단계는 무리겠는데요? 🤭 농담이에요!', '아쉽네요~ 복수하러 오실 거죠? 😆'],
-  aiLose: ['졌네요… 꽤 하시는데요? 👏', '으악! 다음엔 안 봐드립니다 😤', '인정! 다음 단계로 가보시죠? 😎', '제가 방심했어요… 한 판만 더요! 🙏'],
-  userResign: ['벌써 포기하시는 거예요? 🤭', '기권이요? 아쉽네요~ 한 판 더 하실래요? 😏'],
-  draw: ['비겼네요! 우리 둘 다 대단한데요? 🤝']
+  hello: ['안녕하세요! 잘 부탁드립니다 🙏', '반갑습니다. 즐거운 한 판 되세요 😊', '안녕하세요! 좋은 대국 부탁드려요 🙇'],
+  respect: ['좋은 수네요 👍', '잘 막으셨네요 👏', '수읽기가 좋으시네요!', '멋진 수입니다 👍', '날카로운 공격이네요 👏'],
+  aiWin: ['수고하셨습니다. 좋은 대국이었어요 🙇', '감사합니다. 즐거웠어요 😊'],
+  aiLose: ['축하드립니다! 정말 잘 두셨어요 👏', '제가 졌네요. 멋진 대국이었습니다 🙇'],
+  userResign: ['수고하셨습니다. 다음 판도 기대할게요 😊'],
+  draw: ['비겼네요. 좋은 대국이었습니다 🤝']
 };
 function talk(kind, prob) {
   if (!S.chat || !G || G.mode !== 'ai') return;
   if (prob != null && Math.random() > prob) return;
   var L = LINES[kind]; if (!L) return;
-  if (!Array.isArray(L)) L = G.lv < 3 ? L.lo : G.lv < 6 ? L.mid : L.hi;
   var s = L[(Math.random() * L.length) | 0];
   G.lastTalk = G.moves.length; G.lastLine = s;
   var bb = $('#bubble'); bb.textContent = '🤖 ' + s; bb.classList.remove('hidden');
@@ -642,21 +630,13 @@ function talk(kind, prob) {
 }
 function canTalk() { return G && G.moves.length - (G.lastTalk == null ? -9 : G.lastTalk) >= 4; }
 // AI가 둔 직후: before = AI가 두기 전 사람의 위협 정도
-function talkAfterAI(before) {
-  var ai = 3 - G.human, aiT = threat(G.b, ai), huT = threat(G.b, G.human);
-  if (aiT === 2) talk('aiFour', .7);
-  else if (before >= 1 && huT === 0 && canTalk()) talk('aiBlock', .55);
-  else if (aiT === 1 && canTalk()) talk('aiAttack', .45);
-  else if (canTalk() && G.moves.length > 12 && Math.random() < .08) talk('mid');
-  clearTimeout(G.idleT); var mv = G.moves.length;
-  G.idleT = setTimeout(function () { if (G && G.mode === 'ai' && !G.over && G.moves.length === mv && !G.thinking) talk('idle', .8); }, 25000);
-}
+function talkAfterAI(before) { }
 // 사람이 둔 직후: aiBefore = 사람이 두기 전 AI의 위협 정도
 function talkAfterHuman(aiBefore) {
-  clearTimeout(G.idleT);
+  // 상대가 잘 둘 때만 가끔 존중 멘트 (AI 공격을 막았거나 강한 공격 모양을 만들었을 때)
   var aiT = threat(G.b, 3 - G.human), huT = threat(G.b, G.human);
-  if (aiBefore >= 1 && aiT === 0 && canTalk()) talk('userBlock', .55);
-  else if (huT >= 1 && canTalk()) talk('userAttack', .4);
+  if (G.moves.length - (G.lastTalk == null ? -9 : G.lastTalk) < 8) return;
+  if ((aiBefore >= 1 && aiT === 0) || huT >= 1) talk('respect', .3);
 }
 function hint() {
   if (!canHumanPlay() || G.mode !== 'ai') return;
@@ -666,7 +646,7 @@ function hint() {
     if (!G || G.token !== tok) return;
     G.thinking = false;
     if (!legal(G.b, p, turn())) { var c = candidates(G.b, turn()); p = c.length ? c[0].i : -1; }
-    G.hint = p; G.hints++; renderAll(); toast('💡 파란 표시가 AI 추천 자리예요'); talk('hint', .8);
+    G.hint = p; G.hints++; renderAll(); toast('💡 파란 표시가 AI 추천 자리예요');
   });
 }
 function undo() {
@@ -678,7 +658,6 @@ function undo() {
   if (G.mode === 'ai' && G.human === 2 && G.moves.length - n < 1) n = G.moves.length - 1;
   while (n-- > 0 && G.moves.length) { var p = G.moves.pop(); G.b[p] = 0; }
   G.hint = -1; G.preview = -1; G.undos++; fmap = null; renderAll();
-  if (G.mode === 'ai') talk('undo', .8);
   if (G.mode === 'ai' && turn() !== G.human) setTimeout(aiTurn, 300);
 }
 
@@ -877,7 +856,7 @@ function openSettings() {
     swHtml('oForbid', S.showForbid, '금수 자리 ✕ 표시') +
     swHtml('oConfirm', S.confirm, '두 번 눌러 착수 (실수 방지)') +
     swHtml('oNum', S.numbers, '수순 번호 표시') +
-    swHtml('oChat', S.chat, 'AI 말 걸기 (가벼운 도발 멘트)') +
+    swHtml('oChat', S.chat, 'AI 인사·칭찬 멘트') +
     '<button class="btn pri" id="ok" style="width:100%;margin-top:12px">닫기</button>', function () {
       var tg = function (id, key, after) { $('#' + id).onclick = function () { S[key] = !S[key]; this.classList.toggle('on', S[key]); saveS(); if (after) after(); fmap = null; renderAll(); }; };
       tg('oStone', 'stoneOn'); tg('oBgm', 'bgmOn', function () { audioInit(); applyBgm(); }); tg('oForbid', 'showForbid'); tg('oConfirm', 'confirm', function () { if (G) G.preview = -1; }); tg('oNum', 'numbers'); tg('oChat', 'chat');
