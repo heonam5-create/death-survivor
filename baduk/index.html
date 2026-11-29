@@ -143,7 +143,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div class="boardpic"><canvas id="heroCv"></canvas></div>
       <h1>바둑 한판</h1>
       <p>한국기원 바둑규칙 그대로 · 9급부터 9단까지 · 🧠 KataGo 신경망</p>
-      <p style="font-size:12px;opacity:.6">버전 2.7 (계가 요청 규칙)</p>
+      <p style="font-size:12px;opacity:.6">버전 2.8 (계가 안내)</p>
       <div class="menu">
         <button class="btn big hidden" id="resume"><span class="dot dot1"></span><span><b>두던 대국 이어 두기</b><small>저장된 AI 대국으로 돌아가요</small></span></button>
         <button class="btn big pri" id="mAI"><span class="dot dot1"></span><span><b>AI와 대국</b><small style="color:#3b2a12">난이도 9급 ~ 9단 · 19 / 13 / 9줄 · 접바둑</small></span></button>
@@ -1664,15 +1664,28 @@ function scoreMin() { return { 19: 150, 13: 80, 9: 40 }[G.n] || Math.round(G.n *
 // 계가해도 되는 판인지: own은 점별 흑 소유 확률(-1~1, 플레이아웃 형세판단)
 // - 살았는지 죽었는지 불확실한 돌 = 싸움이 남음
 // - 죽은 돌을 뺀 빈 곳 덩어리가 흑백 산 돌에 모두 닿아 있고 2칸 이상이면 = 경계가 안 닫힘 (공배 한 칸은 괜찮음)
+// 점 목록을 '오른쪽 아래, 가운데' 같은 판 위치 이름으로 (중복 없이, 최대 3곳)
+function areaNames(pts) {
+  var b = G.b, n = G.n, seen = {}, out = [];
+  pts.forEach(function (p) {
+    var xy = b.xy(p), cx = xy[0] < n / 3 ? 0 : xy[0] < 2 * n / 3 ? 1 : 2, cy = xy[1] < n / 3 ? 0 : xy[1] < 2 * n / 3 ? 1 : 2;
+    var nm = [['왼쪽 위', '위쪽', '오른쪽 위'], ['왼쪽', '가운데', '오른쪽'], ['왼쪽 아래', '아래쪽', '오른쪽 아래']][cy][cx];
+    if (!seen[nm]) { seen[nm] = 1; out.push(nm); }
+  });
+  return out.slice(0, 3).join(', ') + (out.length > 3 ? ' 등' : '');
+}
 function scoreReady(b, own, n) {
-  var open = 0, fight = 0, x, y, q, k, alive = new Int8Array(b.S), seen = new Uint8Array(b.S);
+  var open = 0, fight = 0, x, y, q, k, alive = new Int8Array(b.S), seen = new Uint8Array(b.S), openAt = [], fightAt = [], heads = {};
   for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
     q = b.pt(x, y); var c = b.c[q], v = own[q];
-    if (c === 1 || c === 2) { if (Math.abs(v) < .5) fight++; else alive[q] = (v > 0) === (c === 1) ? 1 : 0; }
+    if (c === 1 || c === 2) {
+      if (Math.abs(v) < .5) { fight++; var h = b.head[q]; if (!heads[h]) { heads[h] = 1; fightAt.push(q); } }
+      else alive[q] = (v > 0) === (c === 1) ? 1 : 0;
+    }
   }
   for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
     q = b.pt(x, y); if (seen[q] || alive[q]) continue;
-    var stack = [q], empties = 0, border = 0; seen[q] = 1;
+    var stack = [q], empties = 0, border = 0, first = q; seen[q] = 1;
     while (stack.length) {
       var p = stack.pop(); if (b.c[p] === 0) empties++;
       for (k = 0; k < 4; k++) {
@@ -1681,9 +1694,9 @@ function scoreReady(b, own, n) {
         else if (cc === 0 && !seen[r]) { seen[r] = 1; stack.push(r); }
       }
     }
-    if (border === 3 && empties > 1) open += empties;
+    if (border === 3 && empties > 1) { open += empties; openAt.push(first); }
   }
-  return { open: open, fight: fight };
+  return { open: open, fight: fight, openAt: openAt, fightAt: fightAt };
 }
 function requestScore() {
   if (G.phase !== 'play') return;
@@ -1707,7 +1720,13 @@ function requestScore() {
       var j = scoreReady(G.b, r.own, G.n), open = j.open, fight = j.fight;
       var limit = Math.max(2, Math.round(G.n * .25));
       if (open + fight > limit) {
-        bubble(fight > open ? '아직 싸움이 끝나지 않은 돌이 있어요. 조금 더 두어요.' : '아직 경계가 덜 정해진 곳이 있어요. 조금 더 두어요.');
+        var why = [];
+        if (j.openAt.length) why.push('<li>경계가 아직 열린 곳 <b>' + j.openAt.length + '곳</b> (' + areaNames(j.openAt) + ')</li>');
+        if (j.fightAt.length) why.push('<li>살았는지 죽었는지 아직 정해지지 않은 돌이 있는 곳: <b>' + areaNames(j.fightAt) + '</b></li>');
+        bubble('아직 둘 곳이 남았어요. 조금 더 두어요.');
+        sheet('<h2>아직 계가할 수 없어요</h2><ul style="margin:0 0 10px;padding-left:20px;line-height:1.7">' + why.join('') + '</ul>' +
+          '<p style="color:var(--mute);margin:0 0 12px;line-height:1.6">그곳을 마저 두고 다시 계가를 눌러 보세요. 빅처럼 더 둘 곳이 없다면 <b>넘기기를 두 번</b> 하면 바로 계가할 수 있어요.</p>' +
+          '<button class="btn pri" id="cl" style="width:100%">확인</button>', function () { $('#cl').onclick = closeSheet; });
         renderGame(); return;
       }
       bubble('좋아요, 계가해요.');
