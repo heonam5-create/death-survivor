@@ -143,7 +143,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div class="boardpic"><canvas id="heroCv"></canvas></div>
       <h1>바둑 한판</h1>
       <p>한국기원 바둑규칙 그대로 · 9급부터 9단까지 · 🧠 KataGo 신경망</p>
-      <p style="font-size:12px;opacity:.6">버전 2.9 (멘트 정리)</p>
+      <p style="font-size:12px;opacity:.6">버전 3.0 (계가 거절 안내)</p>
       <div class="menu">
         <button class="btn big hidden" id="resume"><span class="dot dot1"></span><span><b>두던 대국 이어 두기</b><small>저장된 AI 대국으로 돌아가요</small></span></button>
         <button class="btn big pri" id="mAI"><span class="dot dot1"></span><span><b>AI와 대국</b><small style="color:#3b2a12">난이도 9급 ~ 9단 · 19 / 13 / 9줄 · 접바둑</small></span></button>
@@ -1720,12 +1720,9 @@ function requestScore() {
       var j = scoreReady(G.b, r.own, G.n), open = j.open, fight = j.fight;
       var limit = Math.max(2, Math.round(G.n * .25));
       if (open + fight > limit) {
-        var why = [];
-        if (j.openAt.length) why.push('<li>경계가 아직 열린 곳 <b>' + j.openAt.length + '곳</b> (' + areaNames(j.openAt) + ')</li>');
-        if (j.fightAt.length) why.push('<li>살았는지 죽었는지 아직 정해지지 않은 돌이 있는 곳: <b>' + areaNames(j.fightAt) + '</b></li>');
-        bubble('아직 둘 곳이 남았어요. 조금 더 두어요.');
-        sheet('<h2>아직 계가할 수 없어요</h2><ul style="margin:0 0 10px;padding-left:20px;line-height:1.7">' + why.join('') + '</ul>' +
-          '<p style="color:var(--mute);margin:0 0 12px;line-height:1.6">그곳을 마저 두고 다시 계가를 눌러 보세요. 빅처럼 더 둘 곳이 없다면 <b>넘기기를 두 번</b> 하면 바로 계가할 수 있어요.</p>' +
+        bubble('아직 덜 끝난 것 같아요. 조금 더 두어요.');
+        sheet('<h2>AI가 계가를 거절했어요</h2>' +
+          '<p style="color:var(--mute);margin:0 0 12px;line-height:1.6">AI는 아직 덜 끝났다고 봐요. 조금 더 두거나, 끝났다고 생각하면 <b>넘기기를 두 번</b> 하세요.</p>' +
           '<button class="btn pri" id="cl" style="width:100%">확인</button>', function () { $('#cl').onclick = closeSheet; });
         renderGame(); return;
       }
