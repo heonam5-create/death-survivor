@@ -90,6 +90,8 @@ input[type=text]{width:100%;min-height:48px;border-radius:12px;border:1px solid 
 .status b{color:var(--ink)}
 .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .controls .btn{padding:8px 4px;font-size:15px}
+.controls.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.controls.c5 .btn{padding:8px 2px;font-size:14px;white-space:nowrap}
 .side{display:grid;gap:10px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
 .lnq{margin:0 0 10px;font-weight:700;font-size:17px;line-height:1.5;word-break:keep-all}
@@ -140,7 +142,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div class="boardpic"><canvas id="heroCv"></canvas></div>
       <h1>바둑 한판</h1>
       <p>한국기원 바둑규칙 그대로 · 9급부터 9단까지 · 🧠 KataGo 신경망</p>
-      <p style="font-size:12px;opacity:.6">버전 2.4 (책 퀴즈 확장)</p>
+      <p style="font-size:12px;opacity:.6">버전 2.5 (계가 버튼 추가)</p>
       <div class="menu">
         <button class="btn big hidden" id="resume"><span class="dot dot1"></span><span><b>두던 대국 이어 두기</b><small>저장된 AI 대국으로 돌아가요</small></span></button>
         <button class="btn big pri" id="mAI"><span class="dot dot1"></span><span><b>AI와 대국</b><small style="color:#3b2a12">난이도 9급 ~ 9단 · 19 / 13 / 9줄 · 접바둑</small></span></button>
@@ -1383,10 +1385,13 @@ var TALK = {
   think: ['음… 잠시만요, 생각 좀 해 볼게요.', '여기가 중요한 장면이네요.', '어렵네요… 수읽기가 길어지네요.'],
   ahead: ['조금 앞서는 것 같긴 한데, 아직 모르죠.', '형세가 나쁘지 않네요.', '이번 판은 운이 좀 따르네요.'],
   behind: ['어렵네요… 많이 배우고 있어요.', '형세가 좀 밀리는 것 같아요.', '오늘 컨디션이 좋으시네요.', '쉽지 않네요. 끝까지 둬 볼게요.'],
-  chat: ['바둑은 역시 두면 둘수록 재밌네요.', '차분하게 두시네요.', '포석이 좋으시네요.', '이 근처가 승부처 같아요.', '천천히 두셔도 괜찮아요.', '한 수 한 수가 아깝네요.'],
+  chat: ['바둑은 역시 두면 둘수록 재밌네요.', '이 근처가 승부처 같아요.', '천천히 두셔도 괜찮아요.', '한 수 한 수가 아깝네요.'],
+  chatGood: ['차분하게 잘 두고 계시네요.', '흐름이 좋으시네요. 제가 따라가야겠어요.', '수가 탄탄하네요.'],
+  chatBad: ['약한 돌부터 먼저 챙겨 보세요.', '형세판단으로 집을 한번 세어 보시겠어요?', '급한 곳이 어디인지 한번 살펴보세요.', '이번 판은 제가 조금 편해진 것 같아요.'],
+  slip: ['음, 그 수는 조금 아쉬운데요.', '여기는 제가 기회를 잡은 것 같아요.', '앗, 거기보다 더 급한 곳이 있었어요.', '그 수는 손해가 좀 있어 보여요.'],
   endgame: ['이제 끝내기가 중요하겠네요.', '거의 다 정리돼 가네요.', '마지막까지 집중해 볼게요.'],
   userPass: ['넘기셨군요. 저도 정리해 볼게요.', '더 둘 곳이 없으신가 보네요.'],
-  win: ['감사합니다. 즐거운 한 판이었어요!', '수고하셨습니다. 다음엔 제가 질 것 같아요 ㅎㅎ'],
+  win: ['감사합니다. 즐거운 한 판이었어요!', '수고하셨습니다. 복기해 보면 좋은 공부가 될 거예요.'],
   lose: ['제가 졌습니다. 정말 잘 두시네요!', '완패입니다. 한 수 배웠습니다.']
 };
 function pick(a) { var i; do { i = (Math.random() * a.length) | 0; } while (a.length > 1 && a[i] === pick.last); pick.last = a[i]; return a[i]; }
@@ -1411,10 +1416,18 @@ function reactAfterAI(r) {
   var mn = G.moves.length, n = G.n, wr = r.winrate;
   var prev = G.aiWr; if (typeof wr === 'number' && !r.book) G.aiWr = wr;
   if (G.lastCap && G.lastCap.col !== G.my && G.lastCap.n >= 2 && Math.random() < .5 && aiTalk('aiCap')) return;
-  if (typeof prev === 'number' && typeof wr === 'number' && prev - wr > .09 && mn > 8 && aiTalk('good', prev - wr > .18)) return;
+  var known = typeof prev === 'number' && typeof wr === 'number' && !r.book && mn > 10;
+  // 사람이 둔 수 평가: AI 승률이 크게 떨어지면 좋은 수, 크게 오르면 아쉬운 수
+  if (known && prev - wr > .12 && wr < .7 && aiTalk('good', prev - wr > .2)) return;
+  if (known && wr - prev > .12 && wr > .5 && aiTalk('slip', wr - prev > .2)) return;
   if (mn > n * n * .55 && !G.saidEnd && Math.random() < .5) { G.saidEnd = 1; if (aiTalk('endgame')) return; }
-  if (typeof wr === 'number' && mn > n * 2 && Math.random() < .18) { if (wr > .82 && aiTalk('ahead')) return; if (wr < .22 && aiTalk('behind')) return; }
-  if (mn > 6 && Math.random() < .1) aiTalk('chat');
+  if (typeof wr === 'number' && !r.book && mn > n * 2 && Math.random() < .18) { if (wr > .82 && aiTalk('ahead')) return; if (wr < .22 && aiTalk('behind')) return; }
+  if (mn > 6 && Math.random() < .1) {
+    // 형세에 맞는 잡담: 사람이 유리하면 칭찬, 불리하면 조언, 모르면 중립
+    if (typeof wr === 'number' && !r.book && wr !== .5 && wr < .4) aiTalk('chatGood');
+    else if (typeof wr === 'number' && !r.book && wr > .7) aiTalk('chatBad');
+    else aiTalk('chat');
+  }
 }
 function bubble(txt, ms) {
   var w = $('#bubble'); w.textContent = txt; w.classList.remove('hidden');
@@ -1459,13 +1472,13 @@ function renderGame() {
   if (G.phase === 'play') {
     html = '<button class="btn" id="bPass">넘기기</button>' +
       (G.mode === 'ai' ? '<button class="btn" id="bUndo">무르기</button><button class="btn" id="bEst">형세판단</button>' : '<button class="btn" id="bEmote">인사</button><button class="btn" id="bEst">형세판단</button>') +
-      '<button class="btn" id="bResign">기권</button>';
+      '<button class="btn" id="bScore">계가</button><button class="btn" id="bResign">기권</button>';
   } else if (G.phase === 'score') {
     html = '<button class="btn" id="bResume">이어 두기</button><button class="btn pri" id="bCount" style="grid-column:span 3">' + (G.mode === 'online' ? (G.accept[net.myColor] ? '상대 확인 기다리는 중' : '계가 확인') : '계가하기') + '</button>';
   } else {
     html = '<button class="btn" id="bHome">처음으로</button><button class="btn" id="bSgf">기보 복사</button><button class="btn pri" id="bAgain" style="grid-column:span 2">' + (G.mode === 'online' ? '다시 한 판' : '다시 두기') + '</button>';
   }
-  C.innerHTML = html;
+  C.innerHTML = html; C.classList.toggle('c5', G.phase === 'play');
   var on = function (id, f) { var e = $(id); if (e) e.onclick = f; };
   on('#bPass', function () { if (!isMyTurn()) return; var go = function () { if (!isMyTurn()) return; tryMove(0); afterMove(); }; if (G.passes === 0) ask('정말 넘길까요? 상대도 넘기면 대국이 끝나고 계가해요.', go); else go(); });
   on('#bUndo', function () {
@@ -1491,6 +1504,15 @@ function renderGame() {
     if (G.mode === 'ai') { bubble('감사합니다. 수고하셨습니다.'); saveAI(); }
     if (G.mode === 'online') pushOnline();
     renderGame();
+    });
+  });
+  on('#bScore', function () {
+    if (!isMyTurn()) { toast('내 차례에 계가할 수 있어요.'); return; }
+    ask('지금 계가할까요? 죽은 돌을 정리하고 흑집·백집에 사석과 덤(백 ' + G.komi + '집)을 더해 비교해요. 계가 화면에서 [이어 두기]로 돌아올 수 있어요.', function () {
+      if (!isMyTurn()) return;
+      G.estimate = null; enterScoring();
+      if (G.mode === 'ai') saveAI();
+      if (G.mode === 'online') pushOnline();
     });
   });
   on('#bEmote', emoteSheet);
