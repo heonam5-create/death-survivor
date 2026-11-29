@@ -1,0 +1,69 @@
+# 오목 게임(omok/)에 쓸 랩피(Rapfi) 엔진을 웹용(WASM)으로 빌드해서 omok/engine/ 에 넣습니다.
+# 다른 게임 폴더(baduk 등)는 건드리지 않습니다.
+name: Build Rapfi engine for Omok
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'omok/engine-src/**'
+      - '.github/workflows/omok-engine.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: omok-engine
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Rapfi source and networks
+        run: |
+          git clone --depth 1 https://github.com/dhbloo/rapfi.git rapfi-src
+          cd rapfi-src
+          git submodule update --init --depth 1 Networks
+          echo "RAPFI_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          cp ../omok/engine-src/config.toml Networks/omok-config.toml
+          cp ../omok/engine-src/wasm_preloads.txt Networks/wasm_preloads.txt
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+
+      - name: Build (SIMD)
+        run: |
+          emcmake cmake -S rapfi-src/Rapfi -B build-simd -DCMAKE_BUILD_TYPE=Release \
+            -DNO_COMMAND_MODULES=ON -DNO_MULTI_THREADING=ON -DUSE_WASM_SIMD=ON
+          cmake --build build-simd -j4
+
+      - name: Build (no SIMD, for old phones)
+        run: |
+          emcmake cmake -S rapfi-src/Rapfi -B build-plain -DCMAKE_BUILD_TYPE=Release \
+            -DNO_COMMAND_MODULES=ON -DNO_MULTI_THREADING=ON -DUSE_WASM_SIMD=OFF
+          cmake --build build-plain -j4
+
+      - name: Copy into omok/engine
+        run: |
+          ls -la build-simd build-plain
+          mkdir -p omok/engine
+          cp build-simd/rapfi-single-simd128.js build-simd/rapfi-single-simd128.wasm omok/engine/
+          cp build-plain/rapfi-single.js build-plain/rapfi-single.wasm omok/engine/
+          cp build-simd/rapfi-single-simd128.data omok/engine/rapfi.data
+          cp rapfi-src/Copying.txt omok/engine/LICENSE-Rapfi-GPLv3.txt
+          printf 'Rapfi (https://github.com/dhbloo/rapfi) commit %s\nGPL v3. Built by .github/workflows/omok-engine.yml with omok/engine-src settings.\n' "$RAPFI_COMMIT" > omok/engine/SOURCE.txt
+          ls -la omok/engine
+
+      - name: Commit engine files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add omok/engine
+          git commit -m "omok: build Rapfi engine (WASM)" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin HEAD:main

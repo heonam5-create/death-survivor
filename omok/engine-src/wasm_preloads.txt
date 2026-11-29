@@ -1,0 +1,4 @@
+omok-config.toml@config.toml
+classical@/
+mix9svq/mix9svqrenju_bs15_black.bin.lz4@mix9svqrenju_bs15_black.bin.lz4
+mix9svq/mix9svqrenju_bs15_white.bin.lz4@mix9svqrenju_bs15_white.bin.lz4
