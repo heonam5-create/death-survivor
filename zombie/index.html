@@ -2708,7 +2708,9 @@ const SND = (() => {
   function unlock() {
     if (unlocked) return; unlocked = true;
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
+    setTimeout(pre, 120);
   }
+  function pre() { if (ctx) ['dice', 'shake', 'pistol', 'melee', 'door', 'door_bash', 'door_pry', 'card', 'zg1', 'zdie1', 'zatk1', 'walk', 'bell', 'click', 'brute', 'zstep1', 'zstep2', 'zrun', 'rat_sq', 'rat_die', 'bal_creak', 'bal_shot', 'bal_roll', 'boom', 'ghost'].forEach(n => { try { get(n); } catch (e) {} }); }
   async function get(n) {
     if (buf[n]) return buf[n];
     buf[n] = fetch(base + n + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej))).catch(() => null);
@@ -2797,7 +2799,7 @@ const SND = (() => {
   return {
     play, synth, get muted() { return muted; },
     toggle() { muted = !muted; store('zsv-mute', muted); if (!muted) { unlock(); play('click'); } },
-    preload() { if (ctx) ['dice', 'shake', 'pistol', 'melee', 'door', 'door_bash', 'door_pry', 'card', 'zg1', 'zdie1', 'zatk1', 'walk', 'bell', 'click', 'zstep1', 'zstep2', 'zrun', 'rat_sq', 'rat_die'].forEach(get); },
+    preload() { pre(); },
   };
 })();
 /* ---------- 배경음악 (브라우저에서 직접 만드는 공포 앰비언트) ---------- */
@@ -3571,7 +3573,7 @@ function boardSVG() {
     });
   }
   // 발리스타
-  if (S.ballista) { const c = map.cells[S.ballista.cell], x = c.x * CS + 4, y = c.y * CS + 4; o += `<g style="pointer-events:none"><ellipse cx="${x + 16}" cy="${y + 22}" rx="17" ry="4" fill="#000" opacity=".55"/><g transform="${(S.ballista.face || 1) < 0 ? `translate(${2 * x + 34} 0) scale(-1 1)` : ''}"><image href="${EMB.ballista}" x="${x}" y="${y - 4}" width="34" height="30" ${px}/></g>${tagSVG('발리스타', 'bal', x + 17, y + 25)}</g>`; }
+  if (S.ballista) { const c = map.cells[S.ballista.cell], x = c.x * CS + 4, y = c.y * CS + 4; o += `<g style="pointer-events:none"><ellipse cx="${x + 16}" cy="${y + 22}" rx="17" ry="4" fill="#000" opacity=".55"/><g transform="${(S.ballista.face || 1) > 0 ? `translate(${2 * x + 34} 0) scale(-1 1)` : ''}"><image href="${EMB.ballista}" x="${x}" y="${y - 4}" width="34" height="30" ${px}/></g>${tagSVG('발리스타', 'bal', x + 17, y + 25)}</g>`; }
   // 드래곤 (리플레이 중엔 보여주는 위치)
   { const Dd = S.dragon, dc = RP.dispDr !== undefined ? RP.dispDr : Dd && Dd.cell;
     if (Dd && dc != null) { const c = map.cells[dc], cx = c.x * CS + 48, cy = c.y * CS + 50, img = EMB['dragon_' + Dd.kind];
@@ -4728,7 +4730,7 @@ function rpRun() {
         RP.lunge[e.sid] = { k: e.melee ? 'lunge' : 'recoil', t0: performance.now(), dx, dy };
         const D2 = RP.dispZ || D;
         (e.kid || []).forEach(id => { const z = D2.find(q => q.id === id); if (z) { RP.anim[id] = { k: 'hit', t0: performance.now() }; } });
-        setTimeout(() => { (e.kid || []).forEach(id => { const z = (RP.dispZ || D2).find(q => q.id === id); if (z) { z.dead = true; const kx = e.from !== e.cell ? Math.sign(B.x - A.x) * 10 : (Math.random() < .5 ? -8 : 8), ky = e.from !== e.cell ? Math.sign(B.y - A.y) * 8 : 0; const heavy = /샷건|엽총|저격|소총|전기톱|화염/.test(e.w || '') || e.fire; RP.anim[id] = { k: z.t === 'X' ? 'pop' : heavy ? 'dieb' : e.melee ? 'die' : (Math.random() < .5 ? 'die' : 'diec'), t0: performance.now(), dx: kx, dy: ky }; if (z.t === 'X') ratPop(e.cell); } }); if ((e.kid || []).length) { gore(e.cell, e.kid.length, /샷건|엽총|저격|소총|전기톱/.test(e.w || '') || e.fire ? 2 : 1, kx0(e)); RP.dying = true; setTimeout(() => { RP.dying = false; }, 1800); } render(); }, 200);
+        setTimeout(() => { (e.kid || []).forEach(id => { const z = (RP.dispZ || D2).find(q => q.id === id); if (z) { z.dead = true; const kx = e.from !== e.cell ? Math.sign(B.x - A.x) * 10 : (Math.random() < .5 ? -8 : 8), ky = e.from !== e.cell ? Math.sign(B.y - A.y) * 8 : 0; const heavy = /샷건|엽총|저격|소총|전기톱|화염|발리스타/.test(e.w || '') || e.fire; RP.anim[id] = { k: z.t === 'X' ? 'pop' : heavy ? 'dieb' : e.melee ? 'die' : (Math.random() < .5 ? 'die' : 'diec'), t0: performance.now(), dx: kx, dy: ky }; if (z.t === 'X') ratPop(e.cell); } }); if ((e.kid || []).length) { gore(e.cell, e.kid.length, /샷건|엽총|저격|소총|전기톱|발리스타/.test(e.w || '') || e.fire ? 2 : 1, kx0(e)); if (e.bolt) { SND.synth('splat', .02); SND.play('brute', .7, .02); SND.synth('drum', .06); shakeBoard(true); } RP.dying = true; setTimeout(() => { RP.dying = false; }, 1800); } render(); }, 200);
         setTimeout(() => { if (RP.dispZ) RP.dispZ = RP.dispZ.filter(z => !z.dead); render(); }, 1850);
         playFx(e); render();
         RP.hold = false; RP.holdUntil = performance.now() + (e.kid && e.kid.length ? 1300 : 700);
