@@ -1457,7 +1457,7 @@ function applyInner(st, pid, op, a) {
     if (op === 'reroll') {
       const R = st.roll;
       if (!R.re[a.src]) return { err: '다시 굴릴 수 없어요.' };
-      R.re[a.src] = false;
+      R.re[a.src] = false; R.rr = (R.rr || 0) + 1;
       R.dice = R.dice.map(() => d6());
       log(st, `${sname(s)}: 다시 굴림 → [${R.dice.join(', ')}]`);
       if (!R.re.lucky && !R.re.ammo) resolveRoll(st, s);
@@ -1566,7 +1566,7 @@ function applyInner(st, pid, op, a) {
       if (w.d.reload) { w.c.l = false; if (w.dual) s.inv[1 - a.slot].l = false; if (hasSkill(s, 'free_reload')) { w.c.l = true; } }
       const dice = []; for (let i = 0; i < w.dice; i++) dice.push(d6());
       const re = { lucky: hasSkill(s, 'lucky'), ammo: !!(w.d.ammo && hasItem(s, d => d.reroll === w.d.ammo)) };
-      st.roll = { sid: s.id, slot: a.slot, cell, dice, acc: w.acc, plus: w.roll, dmg: w.dmg, melee: w.melee, dual: w.dual, sniper: w.sniper, wname: w.d.n, re };
+      st.roll = { sid: s.id, slot: a.slot, cell, dice, acc: w.acc, plus: w.roll, dmg: w.dmg, melee: w.melee, dual: w.dual, sniper: w.sniper, wname: w.d.n, re, id: (st.rollSeq = (st.rollSeq || 0) + 1) };
       log(st, `${sname(s)} ${w.d.n}${w.dual ? '(쌍수)' : ''} ${w.melee ? '근접' : '사격'}: [${dice.join(', ')}] (${w.acc}+ 명중)`);
       if (!re.lucky && !re.ammo) resolveRoll(st, s);
       return;
@@ -1668,7 +1668,7 @@ function resolveRoll(st, s) {
   const txt = Object.keys(names).map(k => `${k} ${names[k]}`).join(', ');
   log(st, `→ 명중 ${hits} / ${vals.length}${killed.length ? ` · 처치: ${txt}` : ' · 처치 없음'}`, killed.length ? 'good' : '');
   fx(st, { k: 'atk', cell: R.cell, from: s.cell, melee: !!R.melee, w: R.wname, kills: killed.map(z => z.t), kid: killed.map(z => z.id), hits, sid: s.id, vals, acc: R.acc });
-  st.lastRoll = { sid: s.id, dice: R.dice, vals, acc: R.acc, hits, kills: killed.length, w: R.wname, t: Date.now() };
+  st.lastRoll = { sid: s.id, dice: R.dice, vals, acc: R.acc, hits, kills: killed.length, w: R.wname, t: Date.now(), rr: R.rr || 0 };
   if (left > 0) {
     const tough = zomAt(st, R.cell).filter(z => !can(z));
     if (tough.length) log(st, `🛡 남은 명중 ${left}개는 소용없어요: ${zLabel(tough[0].t, tough[0].sub)}는 피해 ${ZT[tough[0].t].dmgNeed} 이상이 필요한데 ${R.wname}은 피해 ${R.dmg}${!R.melee && !R.sniper ? ' (원거리는 표적 우선순위상 브루트·괴수부터 맞아요)' : ''}`, 'sys');
@@ -3527,7 +3527,7 @@ function diceHTML(vals, acc, key, small) {
 }
 
 /* ---------- 모달 ---------- */
-let rollKey = null;
+let rollKey = null, rollModalKey = '', rollModalVals = '', rollModalRR = -1;
 function rollLayer(html, key) {
   let el = document.getElementById('rollLayer');
   if (!el) { el = document.createElement('div'); el.id = 'rollLayer'; document.body.appendChild(el); }
@@ -3542,10 +3542,11 @@ function modals() {
   else if (S.roll) {
     const R = S.roll; const ctl = canControl();
     const vals = R.dice.map(v => Math.min(6, v + R.plus));
-    dk = 'R' + R.sid + R.dice.join('') + R.plus + ctl + JSON.stringify(R.re || {});
+    rollModalVals = vals.join(','); rollModalRR = R.rr || 0;
+    dk = 'R' + (R.id || '') + R.sid + R.dice.join('') + R.plus + ctl + JSON.stringify(R.re || {});
     dm += `<div class="modal"><div class="box" style="text-align:center">
       <b>${esc(ZE.SURV[R.sid].n)} · ${esc(R.wname)}${R.dual ? ' 쌍수' : ''}</b><div class="dim">${R.acc}+ 이상 명중 ${R.plus ? `(눈금 +${R.plus})` : ''} · 피해 ${R.dmg}</div>
-      ${diceHTML(vals, R.acc, 'r' + R.sid + R.wname + R.dice.join('') + (R.rr || 0) + (R.re ? JSON.stringify(R.re) : ''), false)}
+      ${diceHTML(vals, R.acc, (rollModalKey = 'r' + (R.id || '') + R.sid + R.wname + R.dice.join('') + (R.rr || 0) + (R.re ? JSON.stringify(R.re) : '')), false)}
       <div>명중 <b>${vals.filter(v => v >= R.acc).length}</b> / ${vals.length}</div>
       ${ctl ? `<div class="row" style="margin-top:12px;justify-content:center;flex-wrap:wrap">
         ${R.re.lucky ? '<button data-a="reroll" data-src="lucky">🍀 행운: 다시 굴리기</button>' : ''}
@@ -3778,10 +3779,10 @@ function aiPids() { return ['ai'].concat(Object.keys(aiFor).filter(p => aiFor[p]
 function aiTick() {
   if (Net.role !== 'host' || !S || S.phase !== 'players' || !window.ZAI) return;
   clearTimeout(aiT);
-  if (RP.busy || rollAnim || (S.wait && S.wait.length)) { aiT = setTimeout(aiTick, 500); return; }
+  if (RP.busy || rollAnim || performance.now() < annHold || (S.wait && S.wait.length)) { aiT = setTimeout(aiTick, 500); return; }
   for (const pid of aiPids()) {
     const n = ZAI.next(S, pid); if (!n) continue;
-    const delay = n[0] === 'accept' || n[0] === 'reroll' ? 1100 : n[0] === 'attack' ? 800 : n[0] === 'select' ? 500 : n[0] === 'swap' || n[0] === 'discard' ? 350 : 650;
+    const delay = n[0] === 'accept' || n[0] === 'reroll' ? 2300 : n[0] === 'attack' ? 800 : n[0] === 'select' ? 500 : n[0] === 'swap' || n[0] === 'discard' ? 350 : 650;
     aiT = setTimeout(() => {
       const n2 = ZAI.next(Net.state, pid); if (!n2) return;
       const r = Net.actAs(pid, n2[0], n2[1]);
@@ -4024,7 +4025,7 @@ Net.on('state', st => {
   else if (S.atkAnn && S.atkAnn.t !== lastAnnT) { lastAnnT = S.atkAnn.t; if (performance.now() - myAnnT > 2500) { annBanner(S.atkAnn); annHold = performance.now() + 1200; } }
   if (lastRollT < 0) lastRollT = S.lastRoll ? S.lastRoll.t : 0;
   else if (S.lastRoll && S.lastRoll.t !== lastRollT) { {
-      if (hadRoll) diceSeen['l' + S.lastRoll.t] = performance.now() - 1500; // 이미 굴린 주사위: 바로 결과 보여주기
+      if (hadRoll && S.lastRoll.vals && S.lastRoll.vals.join(',') === rollModalVals && (S.lastRoll.rr || 0) === rollModalRR && diceSeen[rollModalKey] && performance.now() - diceSeen[rollModalKey] > 1700) diceSeen['l' + S.lastRoll.t] = performance.now() - 1500; // 굴리는 모습을 이미 끝까지 봤을 때만 바로 결과
       rollAnim = true; clearTimeout(rollTO);
       const sv = S.survivors.find(x => x.id === S.lastRoll.sid), mineR = sv && sv.owner === me.pid;
       rollMine = !!mineR;
