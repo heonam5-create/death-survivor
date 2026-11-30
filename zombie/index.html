@@ -601,6 +601,9 @@ button:disabled img.pxi{filter:grayscale(.7) brightness(.6)}
 #zTip .zt-w em{font-style:normal;font-weight:900;font-size:10.5px;color:#1a0907;background:#d0806e;border-radius:5px;padding:0 5px;margin-right:5px}
 #zTip .zt-s{font-size:11px;color:#b8a78f;margin-top:3px}#zTip .zt-a{color:#f0b48a}
 @keyframes ztin{from{opacity:0;transform:translateY(4px)}}
+
+/* 지도 길게 누르기: 이미지 메뉴·글자 선택 막기 */
+#game,.boardwrap,.boardwrap *,#game img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 </style>
 <script>
 /* ===== 설정 (필요할 때만 바꾸세요) =====
@@ -3193,6 +3196,8 @@ function zTipShow(g, x, y) {
 function zTipHide() { const el = document.getElementById('zTip'); if (el) el.style.display = 'none'; }
 (function zTipEvents() {
   let st = null;
+  // 길게 누를 때 뜨는 브라우저 이미지 메뉴(이미지 저장/공유 등) 막기
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.boardwrap, #game')) e.preventDefault(); });
   document.addEventListener('pointerdown', e => {
     if (!(e.target.closest && e.target.closest('.boardwrap'))) return;
     const g = e.target.closest('[data-zt]') || (document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('[data-zt]')).find(Boolean)); if (!g) return;
