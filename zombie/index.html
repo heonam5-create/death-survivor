@@ -2713,7 +2713,7 @@ const SND = (() => {
   function pre() { if (ctx) ['dice', 'shake', 'pistol', 'melee', 'door', 'door_bash', 'door_pry', 'card', 'zg1', 'zdie1', 'zatk1', 'walk', 'bell', 'click', 'brute', 'zstep1', 'zstep2', 'zrun', 'rat_sq', 'rat_die', 'bal_creak', 'bal_shot', 'bal_roll', 'boom', 'ghost'].forEach(n => { try { get(n); } catch (e) {} }); }
   async function get(n) {
     if (buf[n]) return buf[n];
-    buf[n] = fetch(base + n + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej))).catch(() => null);
+    buf[n] = fetch(base + n + '.mp3?v=1796059623').then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej))).catch(() => null);
     return buf[n];
   }
   async function play(n, vol, delay) {
