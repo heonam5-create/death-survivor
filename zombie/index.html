@@ -561,6 +561,46 @@ button:disabled img.pxi{filter:grayscale(.7) brightness(.6)}
 @keyframes stin{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes stout{to{opacity:0;transform:translate(-50%,-8px)}}
 .zoom .zpb{font-size:15px;opacity:.55}.zoom .zpb.on{opacity:1;border-color:#8f2a20;background:#2a0f0cdd}
+/* 재굴림: 더 천천히, 더 오래 굴러감 */
+.tray.rr .dw,.tray.rr .dw .cube,.tray.rr .dw .dsh{animation-duration:2.45s}
+.tray.rr .dw.hit::after,.tray.rr .dw.miss .df,.tray.rr .dw .dmark{animation-delay:calc(var(--d) + 2350ms)}
+.rres.rr{animation-delay:calc(var(--d0) + 2600ms)}.rgo.rr{animation-delay:calc(var(--d0) + 2750ms)}
+.rrtag{display:inline-block;margin:4px auto 0;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:900;color:#d9f2c4;background:linear-gradient(#2f4a24,#1b2b15);border:1px solid #6f9a4c;box-shadow:0 0 10px #6f9a4c55}
+/* 큰 스킬 발동 연출 */
+#skB{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(#0000 25%,#000b)}
+#skB .sk-burst{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--skc,#7fbf5a)33 0 8deg,#0000 8deg 22deg);-webkit-mask:radial-gradient(#000 20%,#0000 65%);mask:radial-gradient(#000 20%,#0000 65%);animation:skrot 1.4s linear both,skbin .5s ease-out both}
+#skB .sk-in{position:relative;text-align:center;padding:16px 26px 14px;border-radius:16px;background:linear-gradient(#1e2a17f2,#0f160bf2);border:2px solid var(--skc,#7fbf5a);box-shadow:0 0 0 3px #000a,0 0 34px var(--skc,#7fbf5a),inset 0 0 20px #0008;animation:skin .5s cubic-bezier(.2,1.5,.4,1) both}
+#skB .sk-ic{font-size:46px;line-height:1;filter:drop-shadow(0 0 10px var(--skc,#7fbf5a));animation:skic 1.1s ease-in-out both}
+#skB .sk-who{font-size:12px;color:#b9c9a8;margin-top:6px;letter-spacing:.5px}
+#skB .sk-n{font-family:'Black Han Sans','Noto Sans KR';font-size:34px;font-weight:900;color:#eaffd8;letter-spacing:2px;text-shadow:0 0 12px var(--skc,#7fbf5a),0 3px 0 #000}
+#skB .sk-d{font-size:13px;color:#d6e6c6;margin-top:2px}
+#skB.sk-ammo{--skc:#d9a441}#skB.sk-ammo .sk-in{background:linear-gradient(#2e2210f2,#170f06f2)}#skB.sk-ammo .sk-n{color:#ffecc2}
+#skB.out .sk-in{animation:skout .3s ease-in both}#skB.out .sk-burst{opacity:0;transition:opacity .3s}
+@keyframes skin{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes skout{to{opacity:0;transform:scale(1.15)}}
+@keyframes skrot{to{transform:rotate(60deg)}}
+@keyframes skbin{from{opacity:0;transform:scale(.3)}}
+@keyframes skic{0%{transform:scale(.3) rotate(-90deg)}45%{transform:scale(1.25) rotate(10deg)}70%{transform:scale(.95)}100%{transform:none}}
+/* 작은 스킬 발동 (생존자 위) */
+.fx.skring{width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid var(--skc,#7fbf5a);box-shadow:0 0 12px var(--skc,#7fbf5a);animation:skr 1s ease-out both}
+@keyframes skr{0%{transform:scale(.3);opacity:1}100%{transform:scale(4.2);opacity:0}}
+.fx.skpop{transform:translate(-50%,-50%);white-space:nowrap;text-align:center;padding:4px 10px 5px;border-radius:9px;background:linear-gradient(#1e2a17f0,#0f160bf0);border:1.5px solid var(--skc,#7fbf5a);box-shadow:0 0 14px var(--skc,#7fbf5a),0 4px 10px #000c;animation:skp 1.7s ease-out both;z-index:30}
+.fx.skpop .si{font-size:16px;margin-right:3px;vertical-align:-2px}
+.fx.skpop b{font-size:14px;color:#eaffd8;font-weight:900;text-shadow:0 0 6px var(--skc,#7fbf5a)}
+.fx.skpop small{display:block;font-size:10px;color:#c9d9b8;margin-top:1px}
+@keyframes skp{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-70%)}100%{opacity:0;transform:translate(-50%,-85%)}}
+.sk-tough{--skc:#8fb3d9}.sk-medic,.sk-regeneration{--skc:#e07a7a}.sk-sprint,.sk-charge{--skc:#e0a14a}.sk-hit_run,.sk-slippery{--skc:#8fd9c9}.sk-search2,.sk-break_in{--skc:#d9c48f}
+/* 공격 안내의 스킬 표시 */
+#atkAnn .aa-sk{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+#atkAnn .aa-sk i{font-style:normal;font-size:11px;font-weight:800;color:#eaffd8;background:#24361b;border:1px solid #6f9a4c;border-radius:7px;padding:1px 6px;box-shadow:0 0 8px #6f9a4c66;animation:aask 1.2s ease-in-out infinite}
+@keyframes aask{50%{box-shadow:0 0 14px #8fd66f}}
+/* 좀비 약점 창 (누르는 동안만) */
+#zTip{position:fixed;z-index:9600;display:none;pointer-events:none;max-width:250px;padding:7px 10px 8px;border-radius:10px;background:linear-gradient(#24160f,#150d09);border:1.5px solid #8f2a20;box-shadow:0 0 0 2px #000a,0 6px 16px #000d;color:#e6d8c2;font-size:12px;line-height:1.4;animation:ztin .15s ease-out both}
+#zTip .zt-h{display:flex;align-items:center;gap:5px;font-size:14px;margin-bottom:3px}
+#zTip .zt-h b{color:#f3c2b2;font-weight:900}#zTip .zt-h i{font-style:normal;font-size:11px;color:#c9a38c;background:#3a1a12;border-radius:6px;padding:0 5px}
+#zTip .zt-w em{font-style:normal;font-weight:900;font-size:10.5px;color:#1a0907;background:#d0806e;border-radius:5px;padding:0 5px;margin-right:5px}
+#zTip .zt-s{font-size:11px;color:#b8a78f;margin-top:3px}#zTip .zt-a{color:#f0b48a}
+@keyframes ztin{from{opacity:0;transform:translateY(4px)}}
 </style>
 <script>
 /* ===== 설정 (필요할 때만 바꾸세요) =====
@@ -1024,6 +1064,7 @@ function placeZ(st, cell, t, n, sub) {
   if (ids.length) fx(st, { k: 'spawn', cell, zs: ids.map(id => { const z = st.zombies.find(q => q.id === id); return { id, t: z.t, sub: z.sub, cell }; }) });
   return ids;
 }
+function skFx(st, s, sk, x) { fx(st, Object.assign({ k: 'skill', sid: s.id, cell: s.cell, sk, n: SKILLS[sk] ? SKILLS[sk].n : sk }, x || {})); }
 function zLabel(t, sub) { return t === 'A' ? ABOMS[sub].n : ZT[t].n; }
 
 function activate(st, ids, why) {
@@ -1147,7 +1188,7 @@ function dealWounds(st, ss, n, src, why, dmgEach) {
     if (tk.length) { alive.splice(alive.indexOf(tk[0]), 1); alive.unshift(tk[0]); }
     const s = alive[0];
     let w = dmgEach;
-    if (hasSkill(s, 'tough') && !toughUsed[s.id]) { toughUsed[s.id] = true; w--; log(st, `${sname(s)}: 강인함으로 부상 1 무시`); }
+    if (hasSkill(s, 'tough') && !toughUsed[s.id]) { toughUsed[s.id] = true; w--; log(st, `${sname(s)}: 강인함으로 부상 1 무시`); skFx(st, s, 'tough', { d: '부상 1 무시!' }); }
     if (w <= 0) continue;
     s.wounds += w;
     fx(st, { k: 'hurt', cell: s.cell, sid: s.id, n: w, ff: src === 'ff', left: Math.max(0, hpLeft(s)), max: healthMax(s), i, of: n });
@@ -1467,6 +1508,7 @@ function applyInner(st, pid, op, a) {
       const R = st.roll;
       if (!R.re[a.src]) return { err: '다시 굴릴 수 없어요.' };
       R.re[a.src] = false; R.rr = (R.rr || 0) + 1;
+      st.skAnn = { t: ((st.skAnn && st.skAnn.t) || 0) + 1, sid: s.id, sk: a.src === 'lucky' ? 'lucky' : 'ammo', n: a.src === 'lucky' ? '행운' : '탄약 넉넉', d: '주사위를 다시 굴려요!' };
       R.dice = R.dice.map(() => d6());
       log(st, `${sname(s)}: 다시 굴림 → [${R.dice.join(', ')}]`);
       if (!R.re.lucky && !R.re.ammo) resolveRoll(st, s);
@@ -1511,10 +1553,12 @@ function applyInner(st, pid, op, a) {
       const opts = moveTargets(st, s).filter(o => o.cell === a.cell);
       if (!opts.length) return { err: '그곳으로는 이동할 수 없어요.' };
       const o = opts[0];
+      if (zomAt(st, s.cell).length && hasSkill(s, 'slippery') && !o.free) skFx(st, s, 'slippery', { d: '좀비 사이로 빠져나가요' });
       if (o.free) { s.hitRun = false; }
       else spend(s, 'move', o.extra);
       if (o.kidSlip) s.kidSlip = true;
-      if (o.sprint) s.sprintUsed = true;
+      if (o.sprint) { s.sprintUsed = true; skFx(st, s, 'sprint', { d: `${o.d}구역 질주!` }); }
+      else if (o.free) skFx(st, s, 'hit_run', { d: '공짜 이동' });
       s.reorg = false;
       s.cell = a.cell;
       log(st, `${sname(s)} 이동${o.d > 1 ? ` (${o.d}구역)` : ''}${o.extra ? ` (좀비 때문에 +${o.extra}행동)` : ''}${o.free ? ' (치고 빠지기)' : ''}`);
@@ -1522,7 +1566,7 @@ function applyInner(st, pid, op, a) {
     }
     case 'charge': {
       if (chargeTargets(st, s).indexOf(a.cell) < 0) return { err: '돌격할 수 없는 곳이에요.' };
-      clearT(); s.chargeUsed = true; s.cell = a.cell;
+      clearT(); s.chargeUsed = true; s.cell = a.cell; skFx(st, s, 'charge', { d: '좀비에게 돌진!' });
       log(st, `${sname(s)} 돌격!`);
       return;
     }
@@ -1530,6 +1574,7 @@ function applyInner(st, pid, op, a) {
       const e = canSearch(st, s); if (e) return { err: e };
       clearT(); spend(s, 'search'); s.searched = true;
       const n = hasSkill(s, 'search2') || hasItem(s, d => d.search2) ? 2 : 1;
+      if (hasSkill(s, 'search2')) skFx(st, s, 'search2', { d: '카드 2장!' });
       for (let i = 0; i < n; i++) {
         const c = drawEquip(st);
         if (!c) { log(st, '장비 덱이 비었어요.'); break; }
@@ -1552,6 +1597,7 @@ function applyInner(st, pid, op, a) {
       if (!canSpend(s, 'door')) return { err: '행동이 남지 않았어요.' };
       clearT(); spend(s, 'door');
       st.doors[d.k] = true; fx(st, { k: 'door', dk: d.k, cell: s.cell, noisy: tool === 'noisy' });
+      if (hasSkill(s, 'break_in')) skFx(st, s, 'break_in', { d: '조용히 문을 땄어요' });
       if (tool === 'noisy') st.noise[s.cell] = (st.noise[s.cell] || 0) + 1;
       log(st, `${sname(s)} 문을 열었어요${tool === 'noisy' ? ' (쾅! 소음)' : ''}`);
       [d.a, d.b].forEach(c => { const cc = map.cells[c]; if (cc.type === 'building') openBuilding(st, map, cc.b); });
@@ -1569,7 +1615,7 @@ function applyInner(st, pid, op, a) {
       if (!zomAt(st, cell).length && !w.d.molotov) return { err: '그 구역에 좀비가 없어요.' };
       if (!canSpend(s, w.melee ? 'melee' : 'ranged')) return { err: '행동이 남지 않았어요.' };
       clearT(); spend(s, w.melee ? 'melee' : 'ranged');
-      { const tg = {}; zomAt(st, cell).forEach(z => tg[z.t] = (tg[z.t] || 0) + 1); st.atkAnn = { t: ((st.atkAnn && st.atkAnn.t) || 0) + 1, sid: s.id, wn: w.d.n, wk: w.c.k, dice: w.dice, acc: w.acc, melee: !!w.melee, molo: !!w.d.molotov, tg }; }
+      { const tg = {}; zomAt(st, cell).forEach(z => tg[z.t] = (tg[z.t] || 0) + 1); const m = !!w.melee, sk = ['die_combat', m ? 'die_melee' : 'die_ranged', 'roll_combat', m ? 'roll_melee' : 'roll_ranged', 'dmg_combat', m ? 'dmg_melee' : 'dmg_ranged'].concat(m ? ['super_strength'] : ['sniper']).filter(k => hasSkill(s, k)).map(k => SKILLS[k].n); if (w.dual && !w.d.dual) sk.push('쌍수'); st.atkAnn = { t: ((st.atkAnn && st.atkAnn.t) || 0) + 1, sid: s.id, wn: w.d.n, wk: w.c.k, dice: w.dice, acc: w.acc, melee: m, molo: !!w.d.molotov, tg, sk }; }
       if (w.d.noisy) st.noise[s.cell] = (st.noise[s.cell] || 0) + 1;
       if (w.d.molotov) { molotov(st, s, w, cell); return; }
       if (w.d.reload) { w.c.l = false; if (w.dual) s.inv[1 - a.slot].l = false; if (hasSkill(s, 'free_reload')) { w.c.l = true; } }
@@ -1677,13 +1723,13 @@ function resolveRoll(st, s) {
   const txt = Object.keys(names).map(k => `${k} ${names[k]}`).join(', ');
   log(st, `→ 명중 ${hits} / ${vals.length}${killed.length ? ` · 처치: ${txt}` : ' · 처치 없음'}`, killed.length ? 'good' : '');
   fx(st, { k: 'atk', cell: R.cell, from: s.cell, melee: !!R.melee, w: R.wname, kills: killed.map(z => z.t), kid: killed.map(z => z.id), hits, sid: s.id, vals, acc: R.acc });
-  st.lastRoll = { sid: s.id, dice: R.dice, vals, acc: R.acc, hits, kills: killed.length, w: R.wname, t: Date.now(), rr: R.rr || 0 };
+  st.lastRoll = { sid: s.id, dice: R.dice, vals, acc: R.acc, hits, kills: killed.length, w: R.wname, t: Date.now(), rr: R.rr || 0, rid: R.id || 0 };
   if (left > 0) {
     const tough = zomAt(st, R.cell).filter(z => !can(z));
     if (tough.length) log(st, `🛡 남은 명중 ${left}개는 소용없어요: ${zLabel(tough[0].t, tough[0].sub)}는 피해 ${ZT[tough[0].t].dmgNeed} 이상이 필요한데 ${R.wname}은 피해 ${R.dmg}${!R.melee && !R.sniper ? ' (원거리는 표적 우선순위상 브루트·괴수부터 맞아요)' : ''}`, 'sys');
   }
   if (hits === 0) log(st, `💨 주사위가 모두 ${R.acc} 미만이라 빗나갔어요`, 'sys');
-  if (killed.length && hasSkill(s, 'hit_run')) { s.hitRun = true; log(st, `${sname(s)}: 치고 빠지기 — 공짜 이동 가능`); }
+  if (killed.length && hasSkill(s, 'hit_run')) { s.hitRun = true; log(st, `${sname(s)}: 치고 빠지기 — 공짜 이동 가능`); skFx(st, s, 'hit_run', { d: '공짜 이동 1번!' }); }
   // 아군 오사
   if (!R.melee && !R.sniper && misses > 0 && !hasSkill(s, 'steady_hand')) {
     const others = survAt(st, R.cell).filter(x => x !== s && !hasSkill(x, 'low_profile'));
@@ -1753,9 +1799,9 @@ function zombiePhase(st) {
   st.survivors.forEach(s => {
     if (s.dead || s.escaped) return;
     if (hasSkill(s, 'medic')) {
-      survAt(st, s.cell).forEach(x => { if (x.wounds > 0) { x.wounds--; addAP(st, s, 1); log(st, `💊 ${sname(s)}: ${sname(x)} 치료`, 'good'); } });
+      survAt(st, s.cell).forEach(x => { if (x.wounds > 0) { x.wounds--; addAP(st, s, 1); log(st, `💊 ${sname(s)}: ${sname(x)} 치료`, 'good'); skFx(st, s, 'medic', { d: `${sname(x)} 부상 1 회복` }); } });
     }
-    if (hasSkill(s, 'regeneration') && s.wounds) { s.wounds = 0; log(st, `${sname(s)} 재생: 체력 회복`, 'good'); }
+    if (hasSkill(s, 'regeneration') && s.wounds) { s.wounds = 0; log(st, `${sname(s)} 재생: 체력 회복`, 'good'); skFx(st, s, 'regeneration', { d: '체력 완전 회복!' }); }
   });
   st.survivors.forEach(s => {
     Object.assign(s, { used: 0, freeUsed: {}, done: false, searched: false, sprintUsed: false, chargeUsed: false, kidSlip: false, hitRun: false, reorg: false });
@@ -2873,7 +2919,7 @@ function zSprite0(t, sub, id, cx, by, n) {
   if (t === 'A') o += `<ellipse cx="${cx}" cy="${by - 2}" rx="21" ry="8" fill="${{ hobo: '#65a30d', cop: '#2563eb', wild: '#dc2626', p0: '#a21caf' }[sub] || '#dc2626'}" opacity=".45"><animate attributeName="opacity" values=".25;.6;.25" dur="1.6s" repeatCount="indefinite"/></ellipse>`;
   o += `<ellipse cx="${cx}" cy="${by}" rx="14" ry="5" fill="#0d0d0d" opacity=".85" stroke="${col}" stroke-width="2.2"/>`;
   o += `<image href="${EMB[k]}" x="${cx - W / 2}" y="${by - H - 1}" width="${W}" height="${H}" preserveAspectRatio="xMidYMax meet" ${px}/>`;
-  if (t !== 'W') o += `<rect x="${cx - 13}" y="${by + 3}" width="26" height="11" rx="3" fill="${col}" stroke="#000" stroke-width="1"/><text x="${cx}" y="${by + 11.5}" font-size="8.5" text-anchor="middle" fill="${t === 'R' ? '#111' : '#fff'}" font-weight="900">${t === 'A' ? ZE.ABOMS[sub].n.slice(0, 4) : ZBASE[t][1]}</text>`;
+  if (t !== 'W') { const nm = t === 'A' ? ZE.ABOMS[sub].n : ZBASE[t][1], lw = Math.max(26, nm.length * 8.4 + 8); o += `<rect x="${cx - lw / 2}" y="${by + 3}" width="${lw}" height="11" rx="3" fill="${col}" stroke="#000" stroke-width="1"/><text x="${cx}" y="${by + 11.5}" font-size="8.5" text-anchor="middle" fill="${t === 'R' ? '#111' : '#fff'}" font-weight="900">${nm}</text>`; }
   if (n > 1) o += `<circle cx="${cx + 15}" cy="${by - H + 4}" r="8.5" fill="#7f1d1d" stroke="#fff" stroke-width="1.5"/><text x="${cx + 15}" y="${by - H + 8}" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="800">${n}</text>`;
   return o;
 }
@@ -3012,7 +3058,7 @@ function boardSVG() {
       const cx = c.x * CS + (n === 1 ? 48 : 20 + i * (56 / (n - 1)));
       const by = c.y * CS + 53;
       const a = arr.map(z => RP.anim[z.id]).find(Boolean);
-      const spr = zSprite(tt[0], tt.slice(2), arr[0].id, cx, by, arr.length);
+      const spr = `<g data-zt="${tt[0]}" data-zs="${tt.slice(2)}" data-zn="${arr.length}" style="cursor:help">` + zSprite(tt[0], tt.slice(2), arr[0].id, cx, by, arr.length) + '</g>';
       o += a ? `<g class="an a-${a.k}" style="animation-delay:${-(now - a.t0) | 0}ms;--dx:${a.dx || 0}px;--dy:${a.dy || 0}px;--rot:${(a.dx || 0) < 0 ? -1 : 1}">${spr}</g>` : spr;
     });
   }
@@ -3127,6 +3173,34 @@ function centerOn(cellI) {
 
 
 /* ---------- 지도: 두 손가락 핀치 확대/축소 + 끌어서 이동 ---------- */
+/* ---------- 좀비 약점 (누르고 있는 동안만 표시) ---------- */
+const ZWEAK = {
+  W: ['🧟', '워커', '피해 1이면 처치 — 아무 무기로나 한 방', '느려요: 차례마다 1칸만 움직여요'],
+  R: ['🏃', '러너', '피해 1이면 처치 — 몸이 약해요', '좀비 차례에 2번 움직이고 2번 물어요 → 가까이 오기 전에 먼저 쏘세요'],
+  B: ['💪', '브루트', '피해 2 이상 무기만 통해요 (소방 도끼·샷건·전기톱 등)', '피해 1 무기(권총·배트 등)는 맞아도 버텨요 · 화염병은 통해요'],
+  A: ['👹', '괴수', '피해 3 이상만 통해요 — 화염병이 가장 확실', '근접 무기에 「괴력」 스킬이 있으면 피해 3으로 처치 가능'],
+};
+function zTipShow(g, x, y) {
+  const t = g.dataset.zt, sub = g.dataset.zs, n = +g.dataset.zn || 1, W = ZWEAK[t]; if (!W) return;
+  const ab = t === 'A' && ZE.ABOMS[sub];
+  let el = document.getElementById('zTip'); if (!el) { el = document.createElement('div'); el.id = 'zTip'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="zt-h"><span>${W[0]}</span><b>${esc(ab ? ab.n : W[1])}</b>${n > 1 ? `<i>×${n}</i>` : ''}</div><div class="zt-w"><em>약점</em>${esc(W[2])}</div><div class="zt-s">${esc(W[3])}</div>${ab ? `<div class="zt-s zt-a">⚠ ${esc(ab.d)}</div>` : ''}`;
+  el.style.display = 'block';
+  const r = el.getBoundingClientRect(), vw = innerWidth;
+  el.style.left = Math.max(6, Math.min(vw - r.width - 6, x - r.width / 2)) + 'px';
+  el.style.top = Math.max(6, y - r.height - 26) + 'px';
+}
+function zTipHide() { const el = document.getElementById('zTip'); if (el) el.style.display = 'none'; }
+(function zTipEvents() {
+  let st = null;
+  document.addEventListener('pointerdown', e => {
+    if (!(e.target.closest && e.target.closest('.boardwrap'))) return;
+    const g = e.target.closest('[data-zt]') || (document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('[data-zt]')).find(Boolean)); if (!g) return;
+    st = { x: e.clientX, y: e.clientY }; zTipShow(g, e.clientX, e.clientY);
+  }, { passive: true });
+  document.addEventListener('pointermove', e => { if (st && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 12) { st = null; zTipHide(); } }, { passive: true });
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'].forEach(ev => (ev === 'blur' ? window : document).addEventListener(ev, () => { st = null; zTipHide(); }, { passive: true }));
+})();
 (function mapGestures() {
   let pz = null, drag = null, blockClickUntil = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
@@ -3466,8 +3540,28 @@ const diceSeen = {};
 // 주사위 면을 JPEG 이미지로 미리 그림 (폰 다크모드가 CSS 색을 뒤집어 주사위가 시커멓게 보이는 문제 방지)
 const DIEIMG = {};
 // 공격 전 안내: "강민재가 소방 도끼로 좀비를 공격합니다!" → 잠시 후 주사위 (모든 플레이어·AI 공격에 표시)
-let atkBusy = false, annHold = 0, myAnnT = 0, lastAnnT = -1;
+let atkBusy = false, annHold = 0, myAnnT = 0, lastAnnT = -1, lastSkT = -1;
 function jo(w, a, b, ro) { const c = (w || '').charCodeAt(w.length - 1) - 0xAC00; if (c < 0 || c > 11171) return b; const jong = c % 28; if (!jong) return b; if (ro && jong === 8) return b; return a; }
+const SKIC = { lucky: '🍀', ammo: '🎯', tough: '🛡', hit_run: '💨', medic: '💊', regeneration: '❤', sprint: '⚡', charge: '💥', search2: '🔦', break_in: '🗝', slippery: '🌀' };
+// 큰 스킬 발동 연출 (화면 가운데): 행운·탄약 재굴림
+function skillBanner(A) {
+  const def = ZE.SURV[A.sid] || { n: '' };
+  let el = document.getElementById('skB'); if (el) el.remove();
+  el = document.createElement('div'); el.id = 'skB'; el.className = 'sk-' + A.sk;
+  el.innerHTML = `<div class="sk-burst"></div><div class="sk-in"><div class="sk-ic">${SKIC[A.sk] || '✨'}</div><div class="sk-who">${esc(def.n)} · 스킬 발동</div><div class="sk-n">${esc(A.n)}!</div><div class="sk-d">${esc(A.d || '')}</div></div>`;
+  document.body.appendChild(el);
+  SND.play('bell', .4); SND.play('shake', .3, .35);
+  try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {}
+  setTimeout(() => el.classList.add('out'), 1100); setTimeout(() => el.remove(), 1400);
+}
+// 작은 스킬 발동 연출 (생존자 머리 위)
+function skillPop(e) {
+  const p = cellPt(e.cell); if (!p) return;
+  const def = ZE.SURV[e.sid] || { n: '' };
+  fxEl('', p.x, p.y - 8, 'skring sk-' + e.sk, 1000);
+  fxEl(`<span class="si">${SKIC[e.sk] || '✨'}</span><b>${esc(e.n)}</b><small>${esc(def.n)}${e.d ? ' · ' + esc(e.d) : ''}</small>`, p.x, p.y - 34, 'skpop sk-' + e.sk, 1700);
+  SND.play('bell', .25);
+}
 function annBanner(A, ok, no) {
   const def = ZE.SURV[A.sid] || { n: '생존자' };
   const tgt = Object.keys(A.tg || {}).map(t => `${t === 'A' ? '괴수' : ZBASE[t][1]} ${A.tg[t]}`).join(' · ') || '그 구역';
@@ -3475,7 +3569,7 @@ function annBanner(A, ok, no) {
   const verb = A.molo ? '던집니다' : A.melee ? '좀비를 공격합니다' : '좀비를 사격합니다';
   let el = document.getElementById('atkAnn'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'atkAnn'; if (ok) el.className = 'ask';
-  el.innerHTML = `<div class="aa-in"><div class="aa-row"><div class="aa-ic">${ic}</div><div class="aa-t"><b>${esc(def.n)}</b>${jo(def.n, '이', '가')} <b class="w">${esc(A.wn)}</b>${A.molo ? jo(A.wn, '을', '를') : jo(A.wn, '으로', '로', true)} ${verb}!<small>🎯 ${tgt}${A.molo ? '' : ` · 🎲 ${A.dice}개 · ${A.acc}+ 명중`}</small></div></div>${ok ? `<div class="aa-btn"><button class="aa-no">취소</button><button class="ok aa-ok">확인 ▶ 주사위</button></div>` : ''}</div>`;
+  el.innerHTML = `<div class="aa-in"><div class="aa-row"><div class="aa-ic">${ic}</div><div class="aa-t"><b>${esc(def.n)}</b>${jo(def.n, '이', '가')} <b class="w">${esc(A.wn)}</b>${A.molo ? jo(A.wn, '을', '를') : jo(A.wn, '으로', '로', true)} ${verb}!<small>🎯 ${tgt}${A.molo ? '' : ` · 🎲 ${A.dice}개 · ${A.acc}+ 명중`}</small>${A.sk && A.sk.length ? `<span class="aa-sk">${A.sk.map(n => `<i>✨ ${esc(n)}</i>`).join('')}</span>` : ''}</div></div>${ok ? `<div class="aa-btn"><button class="aa-no">취소</button><button class="ok aa-ok">확인 ▶ 주사위</button></div>` : ''}</div>`;
   document.body.appendChild(el);
   const close = cb => { if (el.dataset.c) return; el.dataset.c = 1; SND.play('click', .5); el.classList.add('out'); setTimeout(() => el.remove(), 200); cb && cb(); };
   if (ok) {
@@ -3489,7 +3583,8 @@ function annBanner(A, ok, no) {
 function atkAnnounce(s, w, cell, go) {
   if (atkBusy) return; atkBusy = true;
   const tg = {}; ZE.zomAt(S, cell).forEach(z => tg[z.t] = (tg[z.t] || 0) + 1);
-  annBanner({ sid: s.id, wn: w.d.n, wk: w.c.k, dice: w.dice, acc: w.acc, melee: !!w.melee, molo: !!w.d.molotov, tg },
+  const m = !!w.melee, sk = ['die_combat', m ? 'die_melee' : 'die_ranged', 'roll_combat', m ? 'roll_melee' : 'roll_ranged', 'dmg_combat', m ? 'dmg_melee' : 'dmg_ranged'].concat(m ? ['super_strength'] : ['sniper']).filter(k => (s.skills || []).includes(k)).map(k => ZE.SKILLS[k].n); if (w.dual && !w.d.dual) sk.push('쌍수');
+  annBanner({ sid: s.id, wn: w.d.n, wk: w.c.k, dice: w.dice, acc: w.acc, melee: m, molo: !!w.d.molotov, tg, sk },
     () => { atkBusy = false; myAnnT = performance.now(); go(); },
     () => { atkBusy = false; });
 }
@@ -3517,7 +3612,7 @@ function dieFace(v, cls, hit) {
   if (im) return `<div class="df dimg ${cls}" style="background-image:url(${im})"></div>`;
   return `<div class="df ${cls}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<i class="${PIPS[v].includes(i) ? 'p' : ''}"></i>`).join('')}</div>`;
 }
-function diceHTML(vals, acc, key, small) {
+function diceHTML(vals, acc, key, small, rr) {
   if (!diceSeen[key]) {
     diceSeen[key] = performance.now();
     SND.play('shake', .45); SND.play('shake', .3, .25); SND.play('dice', .5, .7); SND.play('dice', .3, 1.0); SND.play('dice', .16, 1.25);
@@ -3525,9 +3620,9 @@ function diceHTML(vals, acc, key, small) {
     setTimeout(() => { try { if (navigator.vibrate) navigator.vibrate(vals.some(v => v >= acc) ? [18, 40, 30] : 12); } catch (e) {} }, 720);
   }
   const el = performance.now() - diceSeen[key];
-  return `<div class="tray ${small ? 'sm' : ''}" style="--d0:${-el}ms"><div class="tray-in">${vals.map((v, i) => {
+  return `<div class="tray ${small ? 'sm' : ''} ${rr ? 'rr' : ''}" style="--d0:${-el}ms"><div class="tray-in">${vals.map((v, i) => {
     const [rx, ry] = FACE[v], hit = v >= acc, sp = 1 + ((v * 7 + i * 3) % 3), tilt = ((i * 37 + v * 11) % 30) - 15;
-    const d = -(el - i * 170);
+    const d = -(el - i * (rr ? 260 : 170));
     return `<div class="dw ${hit ? 'hit' : 'miss'}" style="--i:${i};--rx:${rx}deg;--ry:${ry}deg;--sx:${sp * 360 + 180}deg;--sy:${(4 - sp) * 360}deg;--tz:${tilt}deg;--d:${d}ms">
       <div class="dsh"></div>
       <div class="cube">${dieFace(1, 'f1', hit)}${dieFace(6, 'f6', hit)}${dieFace(2, 'f2', hit)}${dieFace(5, 'f5', hit)}${dieFace(3, 'f3', hit)}${dieFace(4, 'f4', hit)}</div>
@@ -3536,7 +3631,7 @@ function diceHTML(vals, acc, key, small) {
 }
 
 /* ---------- 모달 ---------- */
-let rollKey = null, rollModalKey = '', rollModalVals = '', rollModalRR = -1;
+let rollKey = null, rollModalKey = '', rollModalVals = '', rollModalRR = -1, rollModalId = -1;
 function rollLayer(html, key) {
   let el = document.getElementById('rollLayer');
   if (!el) { el = document.createElement('div'); el.id = 'rollLayer'; document.body.appendChild(el); }
@@ -3551,11 +3646,11 @@ function modals() {
   else if (S.roll) {
     const R = S.roll; const ctl = canControl();
     const vals = R.dice.map(v => Math.min(6, v + R.plus));
-    rollModalVals = vals.join(','); rollModalRR = R.rr || 0;
+    rollModalVals = vals.join(','); rollModalRR = R.rr || 0; rollModalId = R.id || 0;
     dk = 'R' + (R.id || '') + R.sid + R.dice.join('') + R.plus + ctl + JSON.stringify(R.re || {});
     dm += `<div class="modal"><div class="box" style="text-align:center">
       <b>${esc(ZE.SURV[R.sid].n)} · ${esc(R.wname)}${R.dual ? ' 쌍수' : ''}</b><div class="dim">${R.acc}+ 이상 명중 ${R.plus ? `(눈금 +${R.plus})` : ''} · 피해 ${R.dmg}</div>
-      ${diceHTML(vals, R.acc, (rollModalKey = 'r' + (R.id || '') + R.sid + R.wname + R.dice.join('') + (R.rr || 0) + (R.re ? JSON.stringify(R.re) : '')), false)}
+      ${R.rr ? `<div class="rrtag">🍀 다시 굴림</div>` : ''}${diceHTML(vals, R.acc, (rollModalKey = 'r' + (R.id || '') + R.sid + R.wname + R.dice.join('') + (R.rr || 0) + (R.re ? JSON.stringify(R.re) : '')), false, R.rr)}
       <div>명중 <b>${vals.filter(v => v >= R.acc).length}</b> / ${vals.length}</div>
       ${ctl ? `<div class="row" style="margin-top:12px;justify-content:center;flex-wrap:wrap">
         ${R.re.lucky ? '<button data-a="reroll" data-src="lucky">🍀 행운: 다시 굴리기</button>' : ''}
@@ -3568,9 +3663,9 @@ function modals() {
     dk = 'L' + L.t + rollMine;
     dm += `<div class="rollpop big ${rollMine ? 'mine' : ''}"><div class="box" style="text-align:center">
       <div class="rhd"><img src="${EMBED_('head_' + L.sid)}"><div><b>${esc(ZE.SURV[L.sid].n)}</b> <span class="dim">· ${esc(L.w)}</span><small>🎯 ${L.acc}+ 이상이면 명중</small></div></div>
-      ${diceHTML(L.vals, L.acc, 'l' + L.t, L.vals.length > 5)}
-      ${(() => { const T = atkTier(L.kills, L.hits, L.vals, L.acc, false); return `<div class="rres t-${T.k}" style="--d0:${el0}ms">${T.t}${T.s ? `<small>${T.s}</small>` : ''}</div>`; })()}
-      ${rollMine ? `<button class="ok rgo" data-a="closeroll" style="--d0:${el0}ms">확인 ▶</button>` : `<div class="dim rwait">${esc(ZE.SURV[L.sid].n)}의 공격 결과</div>`}</div></div>`;
+      ${L.rr ? `<div class="rrtag">🍀 다시 굴림</div>` : ''}${diceHTML(L.vals, L.acc, 'l' + L.t, L.vals.length > 5, L.rr)}
+      ${(() => { const T = atkTier(L.kills, L.hits, L.vals, L.acc, false); return `<div class="rres t-${T.k} ${L.rr ? 'rr' : ''}" style="--d0:${el0}ms">${T.t}${T.s ? `<small>${T.s}</small>` : ''}</div>`; })()}
+      ${rollMine ? `<button class="ok rgo ${L.rr ? 'rr' : ''}" data-a="closeroll" style="--d0:${el0}ms">확인 ▶</button>` : `<div class="dim rwait">${esc(ZE.SURV[L.sid].n)}의 공격 결과</div>`}</div></div>`;
   }
   rollLayer(dm, dk);
   // 스킬 선택
@@ -3791,7 +3886,7 @@ function aiTick() {
   if (RP.busy || rollAnim || performance.now() < annHold || (S.wait && S.wait.length)) { aiT = setTimeout(aiTick, 500); return; }
   for (const pid of aiPids()) {
     const n = ZAI.next(S, pid); if (!n) continue;
-    const delay = n[0] === 'accept' || n[0] === 'reroll' ? 2300 : n[0] === 'attack' ? 800 : n[0] === 'select' ? 500 : n[0] === 'swap' || n[0] === 'discard' ? 350 : 650;
+    const delay = n[0] === 'accept' || n[0] === 'reroll' ? (S.roll && S.roll.rr ? 3100 : 2300) : n[0] === 'attack' ? 800 : n[0] === 'select' ? 500 : n[0] === 'swap' || n[0] === 'discard' ? 350 : 650;
     aiT = setTimeout(() => {
       const n2 = ZAI.next(Net.state, pid); if (!n2) return;
       const r = Net.actAs(pid, n2[0], n2[1]);
@@ -3963,6 +4058,8 @@ function rpRun() {
     } else if (e.k === 'zph') {
       if (e.s === 'start') { RP.zph = true; RP.zseen = true; RP.zstep = null; phaseBanner('z', e); SND.play(pickR(ZGROAN), .5, .1); wait = 2100; }
       else { RP.zph = false; RP.zstep = null; RP.trails = []; phaseBanner('p', e); SND.play('bell', .35); wait = 1500; }
+    } else if (e.k === 'skill') {
+      skillPop(e); wait = 900;
     } else if (e.k === 'zstep') {
       RP.zstep = e.s; stepBanner(e); wait = 950;
     } else if (e.k === 'zmove') {
@@ -4032,13 +4129,15 @@ Net.on('state', st => {
   if (prev && S.phase === 'over' && prev.phase !== 'over') setTimeout(() => showBanner(S.result.win ? '🏆 승리!' : '☠️ 패배…', S.result.win ? 'w' : 'z'), 0);
   if (lastAnnT < 0) lastAnnT = S.atkAnn ? S.atkAnn.t : 0;
   else if (S.atkAnn && S.atkAnn.t !== lastAnnT) { lastAnnT = S.atkAnn.t; if (performance.now() - myAnnT > 2500) { annBanner(S.atkAnn); annHold = performance.now() + 1200; } }
+  if (lastSkT < 0) lastSkT = S.skAnn ? S.skAnn.t : 0;
+  else if (S.skAnn && S.skAnn.t !== lastSkT) { lastSkT = S.skAnn.t; skillBanner(S.skAnn); annHold = Math.max(annHold, performance.now() + 1350); }
   if (lastRollT < 0) lastRollT = S.lastRoll ? S.lastRoll.t : 0;
   else if (S.lastRoll && S.lastRoll.t !== lastRollT) { {
-      if (hadRoll && S.lastRoll.vals && S.lastRoll.vals.join(',') === rollModalVals && (S.lastRoll.rr || 0) === rollModalRR && diceSeen[rollModalKey] && performance.now() - diceSeen[rollModalKey] > 1700) diceSeen['l' + S.lastRoll.t] = performance.now() - 1500; // 굴리는 모습을 이미 끝까지 봤을 때만 바로 결과
+      if (S.lastRoll.vals && S.lastRoll.vals.join(',') === rollModalVals && (S.lastRoll.rr || 0) === rollModalRR && (S.lastRoll.rid || 0) === rollModalId && rollModalId > 0 && diceSeen[rollModalKey]) diceSeen['l' + S.lastRoll.t] = diceSeen[rollModalKey]; // 같은 굴림을 이미 보고 있었으면 처음부터 다시 굴리지 않고 이어서 보여줌
       rollAnim = true; clearTimeout(rollTO);
       const sv = S.survivors.find(x => x.id === S.lastRoll.sid), mineR = sv && sv.owner === me.pid;
       rollMine = !!mineR;
-      if (!mineR) rollTO = setTimeout(() => { rollAnim = false; render(); aiTick(); }, 4800 + Math.max(0, annHold - performance.now()));
+      if (!mineR) rollTO = setTimeout(() => { rollAnim = false; render(); aiTick(); }, 4800 + (S.lastRoll.rr ? 900 : 0) + Math.max(0, annHold - performance.now()));
     } lastRollT = S.lastRoll.t; }
   hadRoll = !!S.roll;
   if (prev && S.phase === 'players' && prev.active !== S.active) { ui.sel = null; ui.mode = 'move'; }
