@@ -635,6 +635,10 @@ body.gblood .fx.gorepop{background:radial-gradient(#d9f2a0,#6f9a2a 45%,#0000 72%
 .a-pop{animation:zpop .42s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 70%}
 @keyframes zpop{0%{transform:none;opacity:1;filter:none}35%{transform:scale(1.35,1.2);filter:brightness(1.6) sepia(.6) hue-rotate(40deg)}60%{transform:scale(1.55,.6);opacity:.9}100%{transform:scale(1.8,.2);opacity:0}}
 .fx.ratpop{width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(#f0f5d0,#9bc23a 40%,#4f7a1f 62%,#0000 72%);animation:zboom .5s ease-out forwards;z-index:25}
+
+/* 이모지: 게임 톤(채도↓ · 약간 바랜 갈색 · 어둡게) */
+.emo{font-style:normal;filter:saturate(.42) sepia(.35) brightness(.86) contrast(1.06)}
+.skpop .emo,#skB .emo{filter:saturate(.5) sepia(.3) brightness(.92) drop-shadow(0 0 6px var(--skc,#7fbf5a))}
 </style>
 <script>
 /* ===== 설정 (필요할 때만 바꾸세요) =====
@@ -2906,7 +2910,7 @@ function sfxLines(neu) {
     // 공격 효과음은 주사위 결과 확인 뒤 playFx에서 (순서: 주사위 → 확인 → 공격음 → 쓰러짐)
     if (/근접:|사격:|^→ 명중/.test(m)) return;
     if (/다시 굴림/.test(m)) { P('shake', .4, .15); P('dice', .45); return; }
-    if (/화염병/.test(m)) { P('boom', .7, .3); Y('fire', .2); return; }
+    if (/^🔥.*화염병!/.test(m)) { P('boom', .7, .3); Y('fire', .2); return; }
     if (/재장전/.test(m)) { P('reload2', .55); return; }
     if (/문을 열었/.test(m)) return; // 문 부수는 소리는 playFx('door')에서
     if (/건물이 열렸/.test(m)) { P(pickR(['zid2', 'zid3']), .5, .2); return; }
@@ -2932,6 +2936,26 @@ function sfxLines(neu) {
   });
 }
 
+// 멀리서 들리는 새 울음 (작게, 가끔)
+setInterval(() => { if (!S || (S.phase !== 'players' && S.phase !== 'zombies') || document.hidden) return; if (Math.random() < .35) SND.play('bird', .14 + Math.random() * .06); }, 20000);
+/* ---------- 이모지 색감: 채도·밝기를 낮춰 게임 그림과 어울리게 ---------- */
+(function emoTone() {
+  const RX = /\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*️?/gu;
+  const fix = root => {
+    if (!root || root.nodeType !== 1) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => { const p = n.parentNode; if (!p || p.closest('svg,script,style,textarea,input,.emo')) return NodeFilter.FILTER_REJECT; RX.lastIndex = 0; return RX.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    const list = []; let n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(t => {
+      const frag = document.createDocumentFragment(), v = t.nodeValue; let last = 0; RX.lastIndex = 0; let m;
+      while ((m = RX.exec(v))) { if (m.index > last) frag.appendChild(document.createTextNode(v.slice(last, m.index))); const sp = document.createElement('i'); sp.className = 'emo'; sp.textContent = m[0]; frag.appendChild(sp); last = m.index + m[0].length; }
+      if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  };
+  const obs = new MutationObserver(ms => { obs.disconnect(); ms.forEach(m => m.addedNodes.forEach(x => { if (x.nodeType === 1) fix(x); else if (x.nodeType === 3 && x.parentNode) fix(x.parentNode); })); obs.observe(document.body, { childList: true, subtree: true, characterData: false }); });
+  const go = () => { fix(document.body); obs.observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
 /* ---------- 토스트 ---------- */
 let toastT;
 function toast(m, err) {
@@ -4465,6 +4489,13 @@ function gore(cell, n, pow, dir) {
 }
 /* ---------- 확장 효과: 폭발 뚱보 · 드래곤 · 발리스타 · 잔해 ---------- */
 function shakeBoard(big) { const bw = $('.boardwrap'); if (bw) { bw.classList.remove('dshake'); void bw.offsetWidth; bw.classList.add('dshake'); } if (big) app.animate([{ transform: 'none' }, { transform: 'translate(-7px,5px)' }, { transform: 'translate(6px,-5px)' }, { transform: 'translate(-3px,3px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); try { navigator.vibrate && navigator.vibrate(big ? [60, 40, 90] : 40); } catch (x) {} }
+// 확장 괴수(좀비가 아닌 괴물)·유령 워커·드래곤 효과음
+const xAb = z => z && z.t === 'A' && ZE.ABOMS[z.sub] && ZE.ABOMS[z.sub].x;
+function monCall(zs, v, die) {
+  const a = zs.find(xAb); if (a) { SND.play((die ? 'md_' : 'm_') + a.sub, v); return true; }
+  if (zs.some(z => z && z.t === 'S')) { SND.play('ghost', v * .6); return true; }
+  return false;
+}
 function ratPop(cell) {
   const p = cellPt(cell); if (!p) return; document.body.classList.toggle('gblood', isExp());
   setTimeout(() => {
@@ -4477,6 +4508,7 @@ function killDisp(D, kid, cell, heavy) {
   const now = performance.now(); let n = 0;
   let rats = 0; (kid || []).forEach(id => { const z = D.find(q => q.id === id); if (z) { z.dead = true; n++; if (z.t === 'X') { rats++; RP.anim[id] = { k: 'pop', t0: now }; } else RP.anim[id] = { k: 'dieb', t0: now, dx: Math.random() < .5 ? -10 : 10, dy: 4 }; } });
   if (rats) { ratPop(cell); setTimeout(() => SND.play('rat_die', .8), 120); }
+  { const dz = (kid || []).map(id => D.find(q => q.id === id)).filter(Boolean); if (dz.some(z => xAb(z) || z.t === 'S')) setTimeout(() => monCall(dz, .65, true), 200); }
   if (n) { gore(cell, n, heavy ? 2 : 1, 0); RP.dying = true; setTimeout(() => { RP.dying = false; }, 1800); setTimeout(() => { if (RP.dispZ) RP.dispZ = RP.dispZ.filter(z => !z.dead); render(); }, 1850); let t = 120; for (let i = 0; i < Math.min(n, 4); i++) { setTimeout(() => SND.play('zdie' + (1 + Math.floor(Math.random() * 3)), .5), t); t += 180; } }
   return n;
 }
@@ -4490,7 +4522,7 @@ function expFx(e, D) {
     }
     case 'dland': case 'dfly': {
       RP.dispDr = e.cell; if (p) { ensureVisible(e.cell); fxEl('', p.x, p.y, 'dshadow', 900); fxEl(e.k === 'dland' ? '🐉 <b>드래곤 등장!</b>' : '🐉 <b>드래곤이 날아와요!</b>', p.x, p.y - 40, 'pop zatk', 1700); }
-      SND.play('howl', .7); setTimeout(() => SND.play('brute', .6), 300); return 1100;
+      SND.play('d_wings', .7); setTimeout(() => SND.play('d_' + ((S.dragon && S.dragon.kind) || 'feral'), .75), 250); return 1100;
     }
     case 'dstomp': {
       if (p) { fxEl('', p.x, p.y + 10, 'dquake', 900); for (let i = 0; i < 18; i++) { const a = Math.random() * 6.283, d = 20 + Math.random() * 46; const b = fxEl('', p.x, p.y + 10, 'splint', 800); b.style.setProperty('--tx', Math.cos(a) * d + 'px'); b.style.setProperty('--ty', Math.sin(a) * d * .6 + 'px'); b.style.setProperty('--fy', (8 + Math.random() * 10) + 'px'); b.style.setProperty('--r', (Math.random() * 360 | 0) + 'deg'); b.style.width = (3 + Math.random() * 5 | 0) + 'px'; b.style.height = (2 + Math.random() * 3 | 0) + 'px'; b.style.background = ['#3b3631', '#57504a', '#2a2622', '#6d655c'][i % 4]; } }
@@ -4500,16 +4532,16 @@ function expFx(e, D) {
     case 'dfire': {
       const a = cellPt(e.from); if (a && p) { const L = Math.hypot(p.x - a.x, p.y - a.y), ang = Math.atan2(p.y - a.y, p.x - a.x) * 180 / Math.PI; const t = fxEl('', a.x, a.y, 'dbreath', 900); t.style.width = Math.max(30, L) + 'px'; t.style.transform = `rotate(${ang}deg)`; }
       if (p) { ensureVisible(e.cell); fxEl('', p.x, p.y, 'dflame', 1200); fxEl('🔥 <b>드래곤의 불길!</b>', p.x, p.y - 34, 'pop zatk', 1700); }
-      killDisp(D, e.kid, e.cell, true); SND.play('howl', .5); SND.play('boom', .55, .15); shakeBoard(false); return 1100;
+      killDisp(D, e.kid, e.cell, true); SND.play('d_feral', .7); SND.play('boom', .45, .35); shakeBoard(false); return 1100;
     }
     case 'dgush': {
       const a = cellPt(e.from); if (a && p) { const L = Math.hypot(p.x - a.x, p.y - a.y), ang = Math.atan2(p.y - a.y, p.x - a.x) * 180 / Math.PI; const t = fxEl('', a.x, a.y, 'dbreath gush', 900); t.style.width = Math.max(30, L) + 'px'; t.style.transform = `rotate(${ang}deg)`; }
       if (p) { ensureVisible(e.cell); fxEl('', p.x, p.y, 'dgushpool', 1400); fxEl('🤮 <b>좀비를 토해 내요!</b>', p.x, p.y - 34, 'pop zatk', 1700); }
-      SND.play('howl', .5); SND.play('bite', .5, .2); return 900;
+      SND.play('d_necro', .7); SND.play('bite', .5, .4); return 900;
     }
     case 'dhit': {
       if (p) { fxEl('', p.x, p.y, 'ring', 500); fxEl(`🐉 <b>명중! 드래곤이 달아나요</b><small>남은 약점 ${e.left}장</small>`, p.x, p.y - 34, 'pop kill', 2000); fxEl('', p.x, p.y, 'dshadow out', 900); }
-      RP.dispDr = null; SND.play('howl', .8); setTimeout(() => SND.play('brute', .6), 200); shakeBoard(true); return 1200;
+      RP.dispDr = null; SND.play('d_' + ((S.dragon && S.dragon.kind) || 'feral'), .85); setTimeout(() => SND.play('d_wings', .6), 500); shakeBoard(true); return 1200;
     }
     case 'dkill': { if (p) fxEl('🏆 드래곤 처치!', p.x, p.y + 20, 'stamp big t-crit', 1800); SND.play('ready', .6); return 1400; }
     case 'dvuln': { if (p) fxEl(`약점: <b>${VN(e.v)}</b><small>또는 발리스타</small>`, p.x, p.y + 44, 'pop vuln', 2200); SND.play('card', .4); return 600; }
@@ -4573,7 +4605,7 @@ function playFx(e) {
       SND.synth(e.melee ? 'bonk' : 'splat', .12); setTimeout(() => SND.synth('drum'), 160);
     }
     fxEl(`<small>${who} · ${e.w}</small>${txt}`, p.x, p.y - 20 * p.k * 1.2, 'pop ' + (e.kills.length ? 'kill' : 'miss'), 1900);
-    let t = 160; e.kills.forEach(z => { setTimeout(() => SND.play(z === 'B' || z === 'A' ? 'brute' : 'melee', z === 'A' ? .7 : .45), t); setTimeout(() => SND.play(z === 'X' ? 'rat_die' : 'zdie' + (1 + Math.floor(Math.random() * 3)), z === 'X' ? .8 : .55), t + 90); t += 220; });
+    let t = 160; e.kills.forEach((z, i) => { const zz = e._ks && e._ks[i]; setTimeout(() => SND.play(z === 'B' || z === 'A' ? 'brute' : 'melee', z === 'A' ? .7 : .45), t); setTimeout(() => { if (zz && (xAb(zz) || zz.t === 'S')) monCall([zz], .7, true); else SND.play(z === 'X' ? 'rat_die' : 'zdie' + (1 + Math.floor(Math.random() * 3)), z === 'X' ? .8 : .55); }, t + 90); t += 220; });
     if (!e.kills.length) setTimeout(() => SND.synth(e.hits ? 'bonk' : 'whoosh'), 0);
   } else if (e.k === 'hurt') {
     const p = cellPt(e.cell, 48, 70); if (!p) return;
@@ -4638,7 +4670,7 @@ function rpRun() {
     if (e.k === 'spawn') {
       e.zs.forEach(z => { if (!D.some(q => q.id === z.id)) D.push({ id: z.id, t: z.t, sub: z.sub, cell: z.cell }); RP.anim[z.id] = { k: 'sp', t0: now() }; });
       const p = cellPt(e.cell); if (p) { fxEl('', p.x, p.y, 'spawnfog', 900); const cnt = {}; e.zs.forEach(z => cnt[z.t] = (cnt[z.t] || 0) + 1); fxEl('🃏 ' + Object.keys(cnt).map(t => `<b style="color:${zTxt(t)}">${t === 'A' ? '괴수' : ZBASE[t][1]} ×${cnt[t]}</b>`).join(' ') + ' 등장', p.x, p.y - 30, 'pop spawn', 1700); }
-      SND.play(pickR(['zid1', 'zid2', 'zid3']), .4); if (e.zs.some(z => z.t === 'X')) SND.play('rat_sq', .7, .1);
+      if (!monCall(e.zs, .6)) SND.play(pickR(['zid1', 'zid2', 'zid3']), .4); if (e.zs.some(z => z.t === 'X')) SND.play('rat_sq', .7, .1);
       wait = 750;
     } else if (e.k === 'zph') {
       if (e.s === 'start') { RP.zph = true; RP.zseen = true; RP.zstep = null; phaseBanner('z', e); SND.play(pickR(ZGROAN), .5, .1); wait = 2100; }
@@ -4657,7 +4689,9 @@ function rpRun() {
         SND.play(run ? 'zrun' : pickR(['zstep1', 'zstep2']), Math.min(.9, .45 + nm * .05), .08);
         if (nm >= 4 && !run) setTimeout(() => SND.play(pickR(['zstep1', 'zstep2']), .35, .12), 170);
         SND.play(pickR(ZGROAN), .28, .2);
-        if (e.moves.some(([id]) => { const z = D.find(q => q.id === id); return z && z.t === 'X'; })) SND.play('rat_sq', .6, .05); }
+        const mz = e.moves.map(([id]) => D.find(q => q.id === id)).filter(Boolean);
+        if (mz.some(z => z.t === 'X')) SND.play('rat_sq', .6, .05);
+        if (mz.some(xAb) || (mz.some(z => z.t === 'S') && Math.random() < .5)) monCall(mz, .38); }
       wait = 1150;
     } else if (e.k === 'door') {
       playFx(e); wait = e.noisy ? 650 : 500;
@@ -4666,7 +4700,7 @@ function rpRun() {
     } else if (e.k === 'zatk') {
       ensureVisible(e.cell);
       e.ids.forEach(id => RP.anim[id] = { k: 'bite', t0: now(), dx: 0, dy: 16 });
-      if (e.ids.some(id => { const z = D.find(q => q.id === id); return z && z.t === 'X'; })) SND.play('rat_sq', .75);
+      { const az = e.ids.map(id => D.find(q => q.id === id)).filter(Boolean); if (az.some(z => z.t === 'X')) SND.play('rat_sq', .75); monCall(az, .65); }
       const p = cellPt(e.cell, 48, 20); if (p) fxEl(`🧟 좀비 <b>${e.ids.length}</b>마리 공격!<small>${e.ids.length > 1 ? '좀비 1마리당 부상 1' : '부상 1'}</small>`, p.x, p.y, 'pop zatk', 1900);
       wait = 650;
     } else if (e.k === 'hurt') {
@@ -4674,6 +4708,7 @@ function rpRun() {
       playFx(e); wait = 700;
     } else if (e.k === 'atk') {
       const pre = 0;
+      e._ks = (e.kid || []).map(id => D.find(q => q.id === id) || null);
       const waitRoll = cb => { if (rollAnim || S.roll) setTimeout(() => waitRoll(cb), 50); else cb(); };
       RP.hold = true;
       setTimeout(() => waitRoll(() => {
