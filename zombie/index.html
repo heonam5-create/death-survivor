@@ -2713,7 +2713,7 @@ const SND = (() => {
   function pre() { if (ctx) ['dice', 'shake', 'pistol', 'melee', 'door', 'door_bash', 'door_pry', 'card', 'zg1', 'zdie1', 'zatk1', 'walk', 'bell', 'click', 'brute', 'zstep1', 'zstep2', 'zrun', 'rat_sq', 'rat_die', 'bal_creak', 'bal_shot', 'bal_roll', 'boom', 'ghost'].forEach(n => { try { get(n); } catch (e) {} }); }
   async function get(n) {
     if (buf[n]) return buf[n];
-    buf[n] = fetch(base + n + '.mp3?v=1796060128').then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej))).catch(() => null);
+    buf[n] = fetch(base + n + '.mp3?v=1796060677').then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej))).catch(() => null);
     return buf[n];
   }
   async function play(n, vol, delay) {
@@ -2937,7 +2937,7 @@ function sfxLines(neu) {
       else P(pickR(['zid1', 'zid2', 'zid3', 'zg3', 'zg4', 'zg5']), .4, .2);
       return;
     }
-    if (/라운드 시작/.test(m)) { P('bell', .35); return; }
+    if (/라운드 시작/.test(m)) return; // 차례 시작 종소리 없음
   });
 }
 
@@ -4688,7 +4688,7 @@ function rpRun() {
       wait = 750;
     } else if (e.k === 'zph') {
       if (e.s === 'start') { RP.zph = true; RP.zseen = true; RP.zstep = null; phaseBanner('z', e); SND.play(pickR(ZGROAN), .5, .1); wait = 2100; }
-      else { RP.zph = false; RP.zstep = null; RP.trails = []; phaseBanner('p', e); SND.play('bell', .35); wait = 1500; }
+      else { RP.zph = false; RP.zstep = null; RP.trails = []; phaseBanner('p', e); wait = 1500; }
     } else if (e.k === 'skill') {
       skillPop(e); wait = 900;
     } else if (e.k === 'zstep') {
@@ -4762,7 +4762,6 @@ Net.on('state', st => {
   BGM.mood(st.phase === 'zombies' || (st.zombies && st.zombies.length > 12));
   if (S.phase !== 'lobby' && ui.zoomFor !== S.mission) { autoZoom(); setTimeout(() => S.active && centerOn(ZE.survAt ? (S.survivors.find(x => x.id === S.active) || {}).cell : 0), 50); }
   if (prev && S.active && prev.active !== S.active) { const a = S.survivors.find(x => x.id === S.active); if (a) setTimeout(() => centerOn(a.cell), 30); }
-  if (prev && S.phase === 'players' && prev.phase === 'zombies') SND.play('bell', .35);
   const newRound = prev && prev.round && S.round > prev.round && S.phase !== 'over';
   if (prev && S.phase === 'over' && prev.phase !== 'over') setTimeout(() => showBanner(S.result.win ? '🏆 승리!' : '☠️ 패배…', S.result.win ? 'w' : 'z'), 0);
   if (lastAnnT < 0) lastAnnT = S.atkAnn ? S.atkAnn.t : 0;
