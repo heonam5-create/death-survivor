@@ -630,6 +630,11 @@ body.gblood .fx.gorepool{background:radial-gradient(ellipse,#2f5a14ee 0%,#3f6b1f
 body.gblood .fx.gmist{background:radial-gradient(#4f7a1fcc,#2f5a1488 45%,#0000 70%)}
 body.gblood .fx.blood{background:#5a8a26}
 body.gblood .fx.gorepop{background:radial-gradient(#d9f2a0,#6f9a2a 45%,#0000 72%)}
+
+/* 쥐떼 죽음: 부풀었다가 퍽 터짐 */
+.a-pop{animation:zpop .42s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 70%}
+@keyframes zpop{0%{transform:none;opacity:1;filter:none}35%{transform:scale(1.35,1.2);filter:brightness(1.6) sepia(.6) hue-rotate(40deg)}60%{transform:scale(1.55,.6);opacity:.9}100%{transform:scale(1.8,.2);opacity:0}}
+.fx.ratpop{width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(#f0f5d0,#9bc23a 40%,#4f7a1f 62%,#0000 72%);animation:zboom .5s ease-out forwards;z-index:25}
 </style>
 <script>
 /* ===== 설정 (필요할 때만 바꾸세요) =====
@@ -2786,7 +2791,7 @@ const SND = (() => {
   return {
     play, synth, get muted() { return muted; },
     toggle() { muted = !muted; store('zsv-mute', muted); if (!muted) { unlock(); play('click'); } },
-    preload() { if (ctx) ['dice', 'shake', 'pistol', 'melee', 'door', 'door_bash', 'door_pry', 'card', 'zg1', 'zdie1', 'zatk1', 'walk', 'bell', 'click', 'zstep1', 'zstep2', 'zrun'].forEach(get); },
+    preload() { if (ctx) ['dice', 'shake', 'pistol', 'melee', 'door', 'door_bash', 'door_pry', 'card', 'zg1', 'zdie1', 'zatk1', 'walk', 'bell', 'click', 'zstep1', 'zstep2', 'zrun', 'rat_sq', 'rat_die'].forEach(get); },
   };
 })();
 /* ---------- 배경음악 (브라우저에서 직접 만드는 공포 앰비언트) ---------- */
@@ -4460,9 +4465,18 @@ function gore(cell, n, pow, dir) {
 }
 /* ---------- 확장 효과: 폭발 뚱보 · 드래곤 · 발리스타 · 잔해 ---------- */
 function shakeBoard(big) { const bw = $('.boardwrap'); if (bw) { bw.classList.remove('dshake'); void bw.offsetWidth; bw.classList.add('dshake'); } if (big) app.animate([{ transform: 'none' }, { transform: 'translate(-7px,5px)' }, { transform: 'translate(6px,-5px)' }, { transform: 'translate(-3px,3px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); try { navigator.vibrate && navigator.vibrate(big ? [60, 40, 90] : 40); } catch (x) {} }
+function ratPop(cell) {
+  const p = cellPt(cell); if (!p) return; document.body.classList.toggle('gblood', isExp());
+  setTimeout(() => {
+    fxEl('', p.x, p.y - 4, 'ratpop', 500);
+    for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, d = 10 + Math.random() * 26; const b = fxEl('', p.x, p.y - 4, 'gore', 600); b.style.setProperty('--tx', Math.cos(a) * d + 'px'); b.style.setProperty('--ty', Math.sin(a) * d * .7 + 'px'); b.style.setProperty('--fy', (6 + Math.random() * 8) + 'px'); b.style.width = b.style.height = (2 + Math.random() * 3 | 0) + 'px'; }
+    for (let i = 0; i < 5; i++) { const a = Math.random() * 6.283, d = 8 + Math.random() * 18; const b = fxEl('', p.x, p.y - 4, 'splint', 650); b.style.setProperty('--tx', Math.cos(a) * d + 'px'); b.style.setProperty('--ty', Math.sin(a) * d * .7 + 'px'); b.style.setProperty('--fy', '6px'); b.style.setProperty('--r', (Math.random() * 360 | 0) + 'deg'); b.style.width = '4px'; b.style.height = '2px'; b.style.background = ['#5a4a3e', '#3e332b', '#7a6a5c'][i % 3]; }
+  }, 140);
+}
 function killDisp(D, kid, cell, heavy) {
   const now = performance.now(); let n = 0;
-  (kid || []).forEach(id => { const z = D.find(q => q.id === id); if (z) { z.dead = true; n++; RP.anim[id] = { k: 'dieb', t0: now, dx: Math.random() < .5 ? -10 : 10, dy: 4 }; } });
+  let rats = 0; (kid || []).forEach(id => { const z = D.find(q => q.id === id); if (z) { z.dead = true; n++; if (z.t === 'X') { rats++; RP.anim[id] = { k: 'pop', t0: now }; } else RP.anim[id] = { k: 'dieb', t0: now, dx: Math.random() < .5 ? -10 : 10, dy: 4 }; } });
+  if (rats) { ratPop(cell); setTimeout(() => SND.play('rat_die', .8), 120); }
   if (n) { gore(cell, n, heavy ? 2 : 1, 0); RP.dying = true; setTimeout(() => { RP.dying = false; }, 1800); setTimeout(() => { if (RP.dispZ) RP.dispZ = RP.dispZ.filter(z => !z.dead); render(); }, 1850); let t = 120; for (let i = 0; i < Math.min(n, 4); i++) { setTimeout(() => SND.play('zdie' + (1 + Math.floor(Math.random() * 3)), .5), t); t += 180; } }
   return n;
 }
@@ -4559,7 +4573,7 @@ function playFx(e) {
       SND.synth(e.melee ? 'bonk' : 'splat', .12); setTimeout(() => SND.synth('drum'), 160);
     }
     fxEl(`<small>${who} · ${e.w}</small>${txt}`, p.x, p.y - 20 * p.k * 1.2, 'pop ' + (e.kills.length ? 'kill' : 'miss'), 1900);
-    let t = 160; e.kills.forEach(z => { setTimeout(() => SND.play(z === 'B' || z === 'A' ? 'brute' : 'melee', z === 'A' ? .7 : .45), t); setTimeout(() => SND.play('zdie' + (1 + Math.floor(Math.random() * 3)), .55), t + 90); t += 220; });
+    let t = 160; e.kills.forEach(z => { setTimeout(() => SND.play(z === 'B' || z === 'A' ? 'brute' : 'melee', z === 'A' ? .7 : .45), t); setTimeout(() => SND.play(z === 'X' ? 'rat_die' : 'zdie' + (1 + Math.floor(Math.random() * 3)), z === 'X' ? .8 : .55), t + 90); t += 220; });
     if (!e.kills.length) setTimeout(() => SND.synth(e.hits ? 'bonk' : 'whoosh'), 0);
   } else if (e.k === 'hurt') {
     const p = cellPt(e.cell, 48, 70); if (!p) return;
@@ -4624,7 +4638,7 @@ function rpRun() {
     if (e.k === 'spawn') {
       e.zs.forEach(z => { if (!D.some(q => q.id === z.id)) D.push({ id: z.id, t: z.t, sub: z.sub, cell: z.cell }); RP.anim[z.id] = { k: 'sp', t0: now() }; });
       const p = cellPt(e.cell); if (p) { fxEl('', p.x, p.y, 'spawnfog', 900); const cnt = {}; e.zs.forEach(z => cnt[z.t] = (cnt[z.t] || 0) + 1); fxEl('🃏 ' + Object.keys(cnt).map(t => `<b style="color:${zTxt(t)}">${t === 'A' ? '괴수' : ZBASE[t][1]} ×${cnt[t]}</b>`).join(' ') + ' 등장', p.x, p.y - 30, 'pop spawn', 1700); }
-      SND.play(pickR(['zid1', 'zid2', 'zid3']), .4);
+      SND.play(pickR(['zid1', 'zid2', 'zid3']), .4); if (e.zs.some(z => z.t === 'X')) SND.play('rat_sq', .7, .1);
       wait = 750;
     } else if (e.k === 'zph') {
       if (e.s === 'start') { RP.zph = true; RP.zseen = true; RP.zstep = null; phaseBanner('z', e); SND.play(pickR(ZGROAN), .5, .1); wait = 2100; }
@@ -4642,7 +4656,8 @@ function rpRun() {
       { const nm = e.moves.length, run = RP.zstep === 'run';
         SND.play(run ? 'zrun' : pickR(['zstep1', 'zstep2']), Math.min(.9, .45 + nm * .05), .08);
         if (nm >= 4 && !run) setTimeout(() => SND.play(pickR(['zstep1', 'zstep2']), .35, .12), 170);
-        SND.play(pickR(ZGROAN), .28, .2); }
+        SND.play(pickR(ZGROAN), .28, .2);
+        if (e.moves.some(([id]) => { const z = D.find(q => q.id === id); return z && z.t === 'X'; })) SND.play('rat_sq', .6, .05); }
       wait = 1150;
     } else if (e.k === 'door') {
       playFx(e); wait = e.noisy ? 650 : 500;
@@ -4651,6 +4666,7 @@ function rpRun() {
     } else if (e.k === 'zatk') {
       ensureVisible(e.cell);
       e.ids.forEach(id => RP.anim[id] = { k: 'bite', t0: now(), dx: 0, dy: 16 });
+      if (e.ids.some(id => { const z = D.find(q => q.id === id); return z && z.t === 'X'; })) SND.play('rat_sq', .75);
       const p = cellPt(e.cell, 48, 20); if (p) fxEl(`🧟 좀비 <b>${e.ids.length}</b>마리 공격!<small>${e.ids.length > 1 ? '좀비 1마리당 부상 1' : '부상 1'}</small>`, p.x, p.y, 'pop zatk', 1900);
       wait = 650;
     } else if (e.k === 'hurt') {
@@ -4666,7 +4682,7 @@ function rpRun() {
         RP.lunge[e.sid] = { k: e.melee ? 'lunge' : 'recoil', t0: performance.now(), dx, dy };
         const D2 = RP.dispZ || D;
         (e.kid || []).forEach(id => { const z = D2.find(q => q.id === id); if (z) { RP.anim[id] = { k: 'hit', t0: performance.now() }; } });
-        setTimeout(() => { (e.kid || []).forEach(id => { const z = (RP.dispZ || D2).find(q => q.id === id); if (z) { z.dead = true; const kx = e.from !== e.cell ? Math.sign(B.x - A.x) * 10 : (Math.random() < .5 ? -8 : 8), ky = e.from !== e.cell ? Math.sign(B.y - A.y) * 8 : 0; const heavy = /샷건|엽총|저격|소총|전기톱|화염/.test(e.w || '') || e.fire; RP.anim[id] = { k: heavy ? 'dieb' : e.melee ? 'die' : (Math.random() < .5 ? 'die' : 'diec'), t0: performance.now(), dx: kx, dy: ky }; } }); if ((e.kid || []).length) { gore(e.cell, e.kid.length, /샷건|엽총|저격|소총|전기톱/.test(e.w || '') || e.fire ? 2 : 1, kx0(e)); RP.dying = true; setTimeout(() => { RP.dying = false; }, 1800); } render(); }, 200);
+        setTimeout(() => { (e.kid || []).forEach(id => { const z = (RP.dispZ || D2).find(q => q.id === id); if (z) { z.dead = true; const kx = e.from !== e.cell ? Math.sign(B.x - A.x) * 10 : (Math.random() < .5 ? -8 : 8), ky = e.from !== e.cell ? Math.sign(B.y - A.y) * 8 : 0; const heavy = /샷건|엽총|저격|소총|전기톱|화염/.test(e.w || '') || e.fire; RP.anim[id] = { k: z.t === 'X' ? 'pop' : heavy ? 'dieb' : e.melee ? 'die' : (Math.random() < .5 ? 'die' : 'diec'), t0: performance.now(), dx: kx, dy: ky }; if (z.t === 'X') ratPop(e.cell); } }); if ((e.kid || []).length) { gore(e.cell, e.kid.length, /샷건|엽총|저격|소총|전기톱/.test(e.w || '') || e.fire ? 2 : 1, kx0(e)); RP.dying = true; setTimeout(() => { RP.dying = false; }, 1800); } render(); }, 200);
         setTimeout(() => { if (RP.dispZ) RP.dispZ = RP.dispZ.filter(z => !z.dead); render(); }, 1850);
         playFx(e); render();
         RP.hold = false; RP.holdUntil = performance.now() + (e.kid && e.kid.length ? 1300 : 700);
