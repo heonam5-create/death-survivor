@@ -3359,6 +3359,31 @@ function tokK() { const zp = CS * scaleBase() * (ui.zoom || 1); return Math.max(
 function zSprite(t, sub, id, cx, by, n) {
   const kk = tokK() * .8; return `<g transform="translate(${cx} ${by}) scale(${kk}) translate(${-cx} ${-by})">` + zSprite0(t, sub, id, cx, by, n) + '</g>';
 }
+/* ---------- 지도 이름표: 어두운 철판 + 바랜 글씨 (JPEG 그림이라 폰 다크모드가 색을 못 바꿈) ---------- */
+const TAGIMG = {};
+const TAGC = { R: ['#c9a24a', '#6b5222'], B: ['#a993d6', '#4a3a6e'], A: ['#d88a7a', '#6b2a20'], F: ['#a9bf5e', '#4a5a22'], S: ['#9fc9cf', '#2f5a60'], X: ['#b8a08e', '#5a4a3e'], bal: ['#c8b89a', '#5a4630'], feral: ['#e0c4a0', '#8a4a2a'], necro: ['#cfe0b8', '#4a6a3a'] };
+function tagImg(txt, fg, bd) {
+  const k = txt + fg + bd; if (TAGIMG[k]) return TAGIMG[k];
+  try {
+    const K = 4, H = 11, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    const font = `900 ${8.5 * K}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+    g.font = font; const W = Math.max(22, Math.ceil(g.measureText(txt).width / K) + 8);
+    cv.width = W * K; cv.height = H * K; g.font = font;
+    g.fillStyle = '#16120f'; g.fillRect(0, 0, cv.width, cv.height);
+    g.strokeStyle = bd; g.lineWidth = 1.3 * K; g.strokeRect(.7 * K, .7 * K, cv.width - 1.4 * K, cv.height - 1.4 * K);
+    let sd = txt.length * 97; g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 8; i++) { sd = (sd * 16807) % 2147483647; g.fillRect(sd % cv.width, (sd >> 3) % cv.height, (1 + sd % 3) * K * .6, K * .6); }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#000'; g.fillText(txt, cv.width / 2, cv.height / 2 + 1.2 * K);
+    g.fillStyle = fg; g.fillText(txt, cv.width / 2, cv.height / 2 + .5 * K);
+    TAGIMG[k] = { url: cv.toDataURL('image/jpeg', .9), w: W, h: H };
+  } catch (e) { TAGIMG[k] = null; }
+  return TAGIMG[k];
+}
+function tagSVG(txt, kind, cx, y) {
+  const c = TAGC[kind] || TAGC.A, T = tagImg(txt, c[0], c[1]);
+  if (!T) return `<text x="${cx}" y="${y + 8.5}" font-size="8.5" text-anchor="middle" fill="${c[0]}" font-weight="900">${txt}</text>`;
+  return `<image href="${T.url}" x="${cx - T.w / 2}" y="${y}" width="${T.w}" height="${T.h}"/>`;
+}
 function zSprite0(t, sub, id, cx, by, n) {
   const k = t === 'W' ? 'z_w' + (1 + (id % 5)) : t === 'R' ? 'z_r' : t === 'B' ? 'z_b' : t === 'F' ? 'z_f' : t === 'S' ? 'z_s' : t === 'X' ? 'z_x' : (EMB['z_a_' + sub] ? 'z_a_' + sub : 'z_a');
   const nA = t === 'A' && EMB['z_a_' + sub], RS = t === 'R' ? .86 : 1;
@@ -3367,7 +3392,7 @@ function zSprite0(t, sub, id, cx, by, n) {
   if (t === 'A') o += `<ellipse cx="${cx}" cy="${by - 2}" rx="21" ry="8" fill="${{ hobo: '#65a30d', cop: '#2563eb', wild: '#dc2626', p0: '#a21caf' }[sub] || '#dc2626'}" opacity=".45"><animate attributeName="opacity" values=".25;.6;.25" dur="1.6s" repeatCount="indefinite"/></ellipse>`;
   o += `<ellipse cx="${cx}" cy="${by}" rx="14" ry="5" fill="#0d0d0d" opacity=".85" stroke="${col}" stroke-width="2.2"/>`;
   o += `<image href="${EMB[k]}" x="${cx - W / 2}" y="${by - H - 1}" width="${W}" height="${H}" preserveAspectRatio="xMidYMax meet" ${px}/>`;
-  if (t !== 'W') { const nm = t === 'A' ? ZE.ABOMS[sub].n : ZBASE[t][1], lw = Math.max(26, nm.length * 8.4 + 8); o += `<rect x="${cx - lw / 2}" y="${by + 3}" width="${lw}" height="11" rx="3" fill="${col}" stroke="#000" stroke-width="1"/><text x="${cx}" y="${by + 11.5}" font-size="8.5" text-anchor="middle" fill="${t === 'R' ? '#111' : '#fff'}" font-weight="900">${nm}</text>`; }
+  if (t !== 'W') { const nm = t === 'A' ? ZE.ABOMS[sub].n : ZBASE[t][1]; o += tagSVG(nm, t, cx, by + 3); }
   if (n > 1) o += `<circle cx="${cx + 15}" cy="${by - H + 4}" r="8.5" fill="#7f1d1d" stroke="#fff" stroke-width="1.5"/><text x="${cx + 15}" y="${by - H + 8}" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="800">${n}</text>`;
   return o;
 }
@@ -3514,11 +3539,11 @@ function boardSVG() {
     });
   }
   // 발리스타
-  if (S.ballista) { const c = map.cells[S.ballista.cell], x = c.x * CS + 4, y = c.y * CS + 4; o += `<g style="pointer-events:none"><ellipse cx="${x + 16}" cy="${y + 22}" rx="17" ry="4" fill="#000" opacity=".55"/><image href="${EMB.ballista}" x="${x}" y="${y}" width="34" height="25" ${px}/><text x="${x + 17}" y="${y + 33}" font-size="7.5" text-anchor="middle" fill="#e8d9b0" font-weight="900" stroke="#000" stroke-width="2.4" paint-order="stroke">발리스타</text></g>`; }
+  if (S.ballista) { const c = map.cells[S.ballista.cell], x = c.x * CS + 4, y = c.y * CS + 4; o += `<g style="pointer-events:none"><ellipse cx="${x + 16}" cy="${y + 22}" rx="17" ry="4" fill="#000" opacity=".55"/><image href="${EMB.ballista}" x="${x}" y="${y}" width="34" height="25" ${px}/>${tagSVG('발리스타', 'bal', x + 17, y + 25)}</g>`; }
   // 드래곤 (리플레이 중엔 보여주는 위치)
   { const Dd = S.dragon, dc = RP.dispDr !== undefined ? RP.dispDr : Dd && Dd.cell;
     if (Dd && dc != null) { const c = map.cells[dc], cx = c.x * CS + 48, cy = c.y * CS + 50, img = EMB['dragon_' + Dd.kind];
-      o += `<g data-zt="D" style="cursor:help"><ellipse cx="${cx}" cy="${cy + 34}" rx="40" ry="10" fill="#000" opacity=".55"><animate attributeName="rx" values="38;44;38" dur="2.2s" repeatCount="indefinite"/></ellipse><circle cx="${cx}" cy="${cy + 6}" r="44" fill="none" stroke="${Dd.kind === 'feral' ? '#e0713a' : '#7fbf5a'}" stroke-width="2.5" stroke-dasharray="8 6" opacity=".7"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy + 6}" to="360 ${cx} ${cy + 6}" dur="9s" repeatCount="indefinite"/></circle><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.2s" repeatCount="indefinite"/><image href="${img}" x="${cx - 42}" y="${cy - 52}" width="84" height="92" ${px}/></g>${Dd.cur ? `<g transform="translate(${cx} ${cy + 46})"><rect x="-38" y="-8" width="76" height="14" rx="4" fill="#1a0f0c" stroke="${Dd.kind === 'feral' ? '#e0713a' : '#7fbf5a'}" stroke-width="1.5"/><text y="2.5" font-size="8.5" text-anchor="middle" fill="#f8e2c8" font-weight="900">약점: ${ZE.VULN[Dd.cur]}</text></g>` : ''}</g>`; } }
+      o += `<g data-zt="D" style="cursor:help"><ellipse cx="${cx}" cy="${cy + 34}" rx="40" ry="10" fill="#000" opacity=".55"><animate attributeName="rx" values="38;44;38" dur="2.2s" repeatCount="indefinite"/></ellipse><circle cx="${cx}" cy="${cy + 6}" r="44" fill="none" stroke="${Dd.kind === 'feral' ? '#e0713a' : '#7fbf5a'}" stroke-width="2.5" stroke-dasharray="8 6" opacity=".7"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy + 6}" to="360 ${cx} ${cy + 6}" dur="9s" repeatCount="indefinite"/></circle><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.2s" repeatCount="indefinite"/><image href="${img}" x="${cx - 42}" y="${cy - 52}" width="84" height="92" ${px}/></g>${Dd.cur ? tagSVG('약점: ' + ZE.VULN[Dd.cur], Dd.kind, cx, cy + 39) : ''}</g>`; } }
   // 생존자 (얼굴 토큰)
   const sc = {};
   S.survivors.forEach(x => { if (!x.dead && !x.escaped) (sc[x.cell] = sc[x.cell] || []).push(x); });
