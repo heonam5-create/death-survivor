@@ -3379,6 +3379,7 @@ function tagImg(txt, fg, bd) {
   } catch (e) { TAGIMG[k] = null; }
   return TAGIMG[k];
 }
+function zTxt(t) { return t === 'W' ? '#9fb07e' : (TAGC[t] || TAGC.A)[0]; }
 function tagSVG(txt, kind, cx, y) {
   const c = TAGC[kind] || TAGC.A, T = tagImg(txt, c[0], c[1]);
   if (!T) return `<text x="${cx}" y="${y + 8.5}" font-size="8.5" text-anchor="middle" fill="${c[0]}" font-weight="900">${txt}</text>`;
@@ -4535,7 +4536,7 @@ function playFx(e) {
     }
     if (!e.melee && e.from !== e.cell) { const a = cellPt(e.from); if (a) { const L = Math.hypot(p.x - a.x, p.y - a.y), ang = Math.atan2(p.y - a.y, p.x - a.x) * 180 / Math.PI; const t = fxEl('', a.x, a.y, e.fire ? 'tracer fire' : e.bolt ? 'tracer bolt' : 'tracer', 450); t.style.width = L + 'px'; t.style.transform = `rotate(${ang}deg)`; } }
     const cnt = {}; e.kills.forEach(t => cnt[t] = (cnt[t] || 0) + 1);
-    const names = Object.keys(cnt).map(t => `<b style="color:${ZBASE[t][0] === '#6b7d5a' ? '#a3c47f' : ZBASE[t][0]}">${ZBASE[t][1]}${cnt[t] > 1 ? ' ×' + cnt[t] : ''}</b>`).join(' ');
+    const names = Object.keys(cnt).map(t => `<b style="color:${zTxt(t)}">${ZBASE[t][1]}${cnt[t] > 1 ? ' ×' + cnt[t] : ''}</b>`).join(' ');
     const who = ZE.SURV[e.sid] ? ZE.SURV[e.sid].n : '';
     const txt = e.kills.length ? `${e.fire ? '🔥' : e.melee ? '🪓' : '🎯'} ${names} 처치!` : e.hits ? '🛡 명중했지만 안 죽어요' : '💨 빗나감';
     fxEl(e.kills.length ? '💥' : e.hits ? '💢' : '', p.x, p.y, 'burst' + (e.kills.length ? '' : ' weak'), 700);
@@ -4622,7 +4623,7 @@ function rpRun() {
     const D = RP.dispZ || (RP.dispZ = clone(S.zombies));
     if (e.k === 'spawn') {
       e.zs.forEach(z => { if (!D.some(q => q.id === z.id)) D.push({ id: z.id, t: z.t, sub: z.sub, cell: z.cell }); RP.anim[z.id] = { k: 'sp', t0: now() }; });
-      const p = cellPt(e.cell); if (p) { fxEl('', p.x, p.y, 'spawnfog', 900); const cnt = {}; e.zs.forEach(z => cnt[z.t] = (cnt[z.t] || 0) + 1); fxEl('🃏 ' + Object.keys(cnt).map(t => `<b style="color:${t === 'W' ? '#a3c47f' : ZBASE[t][0]}">${t === 'A' ? '괴수' : ZBASE[t][1]} ×${cnt[t]}</b>`).join(' ') + ' 등장', p.x, p.y - 30, 'pop spawn', 1700); }
+      const p = cellPt(e.cell); if (p) { fxEl('', p.x, p.y, 'spawnfog', 900); const cnt = {}; e.zs.forEach(z => cnt[z.t] = (cnt[z.t] || 0) + 1); fxEl('🃏 ' + Object.keys(cnt).map(t => `<b style="color:${zTxt(t)}">${t === 'A' ? '괴수' : ZBASE[t][1]} ×${cnt[t]}</b>`).join(' ') + ' 등장', p.x, p.y - 30, 'pop spawn', 1700); }
       SND.play(pickR(['zid1', 'zid2', 'zid3']), .4);
       wait = 750;
     } else if (e.k === 'zph') {
