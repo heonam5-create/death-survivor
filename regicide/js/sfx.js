@@ -18,7 +18,7 @@ var SFX = (function () {
     metalheavy: ['metalheavy', .6], woodheavy: ['woodheavy', .9], plateheavy: ['plateheavy', .6], bell: ['bell', .7], glass: ['glass', .7], softland: ['softland', .7],
     sword1: ['sword1', .85], sword2: ['sword2', .85], shieldblock1: ['shieldblock1', .85], shieldblock2: ['shieldblock2', .85],
     magicproj1: ['magicproj1', .8], magicproj2: ['magicproj2', .8], thunk1: ['thunk1', .7], thunk2: ['thunk2', .7], whoosh: ['whoosh', .6], slash2: ['slash2', .7], smash: ['smash', .9],
-    carddraw: ['carddraw', .7], cardflip: ['cardflip', .7], decksq: ['decksq', .7], cardhover: ['cardhover', .55], invalid: ['invalid', .7],
+    carddraw: ['carddraw', .7], cardflip: ['cardflip', .7], decksq: ['decksq', .7], cardhover: ['cardhover', .55], cardsel: ['cardsel', .9], invalid: ['invalid', .7],
     click: ['click', .6], drop: ['drop', .6], confirm: ['confirm', .55], fireball: ['fireball', .7], lightning: ['lightning', .55]
   };
   function init() {
@@ -60,7 +60,7 @@ var SFX = (function () {
   // 게임 상황별 조합
   var cues = {
     tap: function () { p('click'); },
-    sel: function () { p('cardhover'); },
+    sel: function () { p('cardsel', 0, 1, 0.97 + Math.random() * .06); },
     card: function () { p('cardflip'); p('slide', .05, .5); },
     fly: function () { p('carddraw', 0, .8, 0.9 + Math.random() * .2); },
     land: function () { p('softland', 0, .8); p('place', .01, .5); },
