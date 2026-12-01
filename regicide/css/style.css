@@ -429,3 +429,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .logo-cards .card { width: clamp(68px, 10.5vh, 88px); }
 .menu .row .btn { white-space: nowrap; padding: 0 6px; font-size: 14px; }
 @media (max-height: 760px) { .ribbon .logo { font-size: 34px; } .ribbon { padding: 14px 34px 20px; } #title .sub { margin-bottom: 6px; } #title .btn { min-height: 46px; } }
+/* 로비 리본: 글씨를 리본 정중앙에 */
+.ribbon.small { display: flex; align-items: center; justify-content: center; width: min(88%, 340px); aspect-ratio: 360 / 183; padding: 0 19% 4%; margin: 4px auto 10px; box-sizing: border-box; }
+.ribbon.small h2 { width: 100%; text-align: center; white-space: nowrap; font-size: clamp(18px, 5.4vw, 24px); line-height: 1; }
