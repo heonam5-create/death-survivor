@@ -11,7 +11,7 @@ export function modal(html) { $('#mbody').innerHTML = html; $('#modal').classLis
 export function closeModal() { $('#modal').classList.remove('on'); }
 export function zoomCard(k, mode = 'guest') {
   const g = GUESTS[k]; if (!g) return;
-  sfx('flip', { vol: .6 });
+  sfx('click'); sfx('flip', { vol: .5 });
   modal(`<div class="zoom"><div class="card" style="background-image:url(${img[mode](k)})"></div><h2>${g.name}${g.adv ? ' <small style="font-size:13px;color:#b9a98a">(고급)</small>' : ''}</h2><div class="desc">${esc(g.desc)}</div></div>`);
 }
 
@@ -313,6 +313,7 @@ export class GameUI {
         const els = ov.querySelectorAll('.results .c3');
         let y = 0, n = 0;
         for (let j = 0; j < els.length; j++) { els[j].classList.remove('down'); sfx('flip'); if (f.cards[j]) { y++; sfx('shine', { vol: .5, delay: 120 }); } else { n++; sfx('thud', { vol: .8, delay: 120 }); } $('#rmsg').innerHTML = `네 ${y} · 아니요 ${n}`; await S(600); }
+        if (n === 0) sfx('result');
         $('#rmsg').innerHTML = n === 0 ? '<b style="color:#7dffb0;font-size:18px">전부 「네」!!</b>' : `<b style="color:#ff8f8f;font-size:18px">「아니요」가 ${n}장… 실패!</b>`;
         if (n) sfx('error', { vol: .5 });
         await S(1300);
@@ -323,7 +324,7 @@ export class GameUI {
       case 'win': {
         this.accTags = {};
         const iw = f.p === me;
-        sfx(iw ? 'victory' : 'lose2'); if (iw) sfx('achieve', { delay: 600 });
+        if (iw) sfx('result'); else sfx('lose2');
         playBgm('lobby');
         const why = { accuse: '모든 손님의 정체를 맞혔습니다!', cat: '고양이 도둑의 고발 적중!', phantom: '박물관의 유령의 고발 적중!', arch: '고고학자가 미라를 찾아냈습니다!' }[f.why];
         const ov = $('#ov'); ov.className = 'ov on dark';

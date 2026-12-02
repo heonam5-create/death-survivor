@@ -71,7 +71,7 @@ function initTitle() {
   $('#nameInput').onchange = () => { try { localStorage.setItem('mummy-name', myName()); } catch (e) {} };
   const first = () => { Audio.unlock(); $('#tapMusic').style.display = 'none'; };
   document.addEventListener('pointerdown', first, { once: false, passive: true });
-  document.addEventListener('click', e => { if (e.target.closest('button')) sfx('click', { vol: .45 }); }, true);
+  document.addEventListener('click', e => { if (e.target.closest('button, .card, .sc, .seat, .gp, .mslot, .accrow, .pk, label.btn')) sfx('click'); }, true);
   $('#btnSolo').onclick = () => openRoom('solo');
   $('#btnHost').onclick = () => openRoom('host');
   $('#btnJoinOpen').onclick = () => { $('#mainMenu').classList.add('hidden'); $('#joinMenu').classList.remove('hidden'); $('#codeInput').focus(); };
@@ -293,14 +293,26 @@ function showRules() {
 }
 function showSound(inGame) {
   const pr = Audio.getPrefs();
+  const mine = Audio.getMine();
+  const vol = (id, label, k) => `<div class="vol"><span style="min-width:62px">${label}</span><input type="range" min="0" max="1" step="0.05" id="${id}" value="${pr[k]}"><b id="${id}v" style="min-width:34px;text-align:right">${Math.round(pr[k] * 100)}</b></div>`;
   modal(`<h2>소리 설정</h2>
-    <div class="vol">배경음 <input type="range" min="0" max="1" step="0.05" id="vb" value="${pr.bgm}"></div>
-    <div class="vol">효과음 <input type="range" min="0" max="1" step="0.05" id="vs" value="${pr.sfx}"></div>
-    <h4>배경음악</h4><div class="tracks" id="trk">${Audio.TRACKS.map(([k, n]) => `<button data-k="${k}" class="${pr.track === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <h4>볼륨</h4>
+    ${vol('vB', '배경음악', 'bgm')}${vol('vS', '효과음', 'sfx')}${vol('vC', '클릭음', 'clickVol')}${vol('vR', '결과음', 'resultVol')}
+    <h4>카드·버튼 클릭음</h4><div class="tracks" id="cks">${Audio.CLICKS.map(([k, n]) => `<button data-k="${k}" class="${pr.click === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <h4>결과음 <small style="font-size:12px;color:#b9a98a">(승리·고발 성공)</small></h4><div class="tracks" id="rss">${Audio.RESULTS.map(([k, n]) => `<button data-k="${k}" class="${pr.result === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <h4>배경음악</h4><div class="tracks" id="trk">${Audio.TRACKS.map(([k, n]) => `<button data-k="${k}" class="${pr.track === k ? 'on' : ''}">${n}</button>`).join('')}${mine.map(s => `<button data-k="u:${s.id}" class="${pr.track === 'u:' + s.id ? 'on' : ''}">♪ ${esc(s.name)}</button>`).join('')}</div>
+    <h4>내 휴대폰 음악 추가</h4>
+    <p style="font-size:12px;color:#b9a98a;margin:2px 0 8px">휴대폰에 있는 음악 파일(mp3 등)을 골라 배경음악으로 쓸 수 있어요. 이 기기에만 저장되고 다른 사람에게는 들리지 않습니다.</p>
+    <label class="btn small" style="display:inline-block;width:auto">＋ 음악 파일 고르기<input type="file" id="mf" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple style="display:none"></label>
+    <div id="mineList" style="margin-top:8px">${mine.map(s => `<div class="logl" style="display:flex;align-items:center;gap:8px"><span style="flex:1">♪ ${esc(s.name)}</span><button class="btn small ghost" data-del="${s.id}">삭제</button></div>`).join('') || '<p style="font-size:12px;color:#8d7d66">아직 추가한 음악이 없습니다.</p>'}</div>
     ${inGame === true ? '<br><button class="btn ghost" id="sLeave">게임 나가기</button>' : ''}`);
-  $('#vb').oninput = e => Audio.setPref('bgm', +e.target.value);
-  $('#vs').oninput = e => { Audio.setPref('sfx', +e.target.value); sfx('flip'); };
-  document.querySelectorAll('#trk button').forEach(b => b.onclick = () => { Audio.setPref('track', b.dataset.k); document.querySelectorAll('#trk button').forEach(x => x.classList.toggle('on', x === b)); });
+  const bindVol = (id, k, fn) => { $('#' + id).oninput = e => { Audio.setPref(k, +e.target.value); $('#' + id + 'v').textContent = Math.round(+e.target.value * 100); fn && fn(); }; };
+  let t = 0; const throttle = f => () => { const n = Date.now(); if (n - t > 180) { t = n; f(); } };
+  bindVol('vB', 'bgm'); bindVol('vS', 'sfx', throttle(() => sfx('flip'))); bindVol('vC', 'clickVol', throttle(() => sfx('click'))); bindVol('vR', 'resultVol', throttle(() => sfx('result')));
+  const group = (id, k, play) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = e => { e.stopPropagation(); Audio.setPref(k, b.dataset.k); document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); play && play(); });
+  group('cks', 'click', () => sfx('click')); group('rss', 'result', () => sfx('result')); group('trk', 'track');
+  $('#mf').onchange = async e => { const n = await Audio.addMine([...e.target.files]); toast(n ? `🎵 음악 ${n}곡을 추가했습니다` : '음악 파일이 아닙니다'); showSound(inGame); };
+  document.querySelectorAll('#mineList [data-del]').forEach(b => b.onclick = async () => { await Audio.delMine(+b.dataset.del); showSound(inGame); });
   if ($('#sLeave')) $('#sLeave').onclick = () => { closeModal(); leave(); };
 }
 
