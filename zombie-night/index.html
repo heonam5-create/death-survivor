@@ -529,8 +529,8 @@ async function makeBg(){
 const img=(id,cls='',alt='')=>ART[id]?`<img class="${cls}" src="${ART[id]}" alt="${esc(alt)}" draggable="false">`:'';
 
 /* ===== 사운드 ===== */
-const SND={pistol:['g_pistol'],silp:['g_sil'],shotgun:['g_shot'],rack:['g_rack'],reload:['g_reload'],casing:['g_casing'],slash:['m_slash'],draw:['m_draw'],blunt:['m_blunt'],boom:['x_boom'],pin:['x_pin'],fly:['b_fly'],thunk:['b_wood'],hitmk:['u_hit'],win:['u_win'],med:['u_med'],card:['card1','card2','card3'],hit:['hit1','hit2','hit3'],gore:['gore1','gore2'],blood:['blood1','blood2','blood3'],fall:['fall1','fall2','fall3'],bone:['bone-crack'],death:['zombie-death-short','zombie-fall-down'],groan:['zombie-groan-low-1','z1idle1','z3idle2'],snarl:['zombie-feral-snarl','z1atk1','z3atk1'],swipe:['zombie-claw-swipe','zombie-attack-lunge'],bite:['bite1','bite2'],eat:['eat1','eat2','eat3'],mon:['mon1','mon2','mon3'],step:['step1','step2','step3','step4'],cough:['infected-cough'],crawl:['crawl1','crawl2','crawl3'],hurt:['z1hurt1','z3hurt2','z1hurt3'],amb:['z1idle2','z1idle3','z3idle1','z3idle3','infected-cough','crawl2','step3','zombie-groan-low-1']};
-const CAT={pistol:'hit',silp:'hit',shotgun:'hit',rack:'hit',reload:'hit',casing:'hit',slash:'hit',draw:'hit',blunt:'hit',boom:'hit',pin:'hit',fly:'hit',thunk:'hit',hitmk:'card',win:'card',med:'card',card:'card',hit:'hit',gore:'hit',blood:'hit',fall:'hit',bone:'hit',swipe:'hit',bite:'hit',death:'voice',groan:'voice',snarl:'voice',eat:'voice',mon:'voice',hurt:'voice',step:'amb',cough:'amb',crawl:'amb',amb:'amb'};
+const SND={rummage:['r_rummage'],pistol:['g_pistol'],silp:['g_sil'],shotgun:['g_shot'],rack:['g_rack'],reload:['g_reload'],casing:['g_casing'],slash:['m_slash'],draw:['m_draw'],blunt:['m_blunt'],boom:['x_boom'],pin:['x_pin'],fly:['b_fly'],thunk:['b_wood'],hitmk:['u_hit'],win:['u_win'],med:['u_med'],card:['card1','card2','card3'],hit:['hit1','hit2','hit3'],gore:['gore1','gore2'],blood:['blood1','blood2','blood3'],fall:['fall1','fall2','fall3'],bone:['bone-crack'],death:['zombie-death-short','zombie-fall-down'],groan:['zombie-groan-low-1','z1idle1','z3idle2'],snarl:['zombie-feral-snarl','z1atk1','z3atk1'],swipe:['zombie-claw-swipe','zombie-attack-lunge'],bite:['bite1','bite2'],eat:['eat1','eat2','eat3'],mon:['mon1','mon2','mon3'],step:['step1','step2','step3','step4'],cough:['infected-cough'],crawl:['crawl1','crawl2','crawl3'],hurt:['z1hurt1','z3hurt2','z1hurt3'],amb:['z1idle2','z1idle3','z3idle1','z3idle3','infected-cough','crawl2','step3','zombie-groan-low-1']};
+const CAT={rummage:'card',pistol:'hit',silp:'hit',shotgun:'hit',rack:'hit',reload:'hit',casing:'hit',slash:'hit',draw:'hit',blunt:'hit',boom:'hit',pin:'hit',fly:'hit',thunk:'hit',hitmk:'card',win:'card',med:'card',card:'card',hit:'hit',gore:'hit',blood:'hit',fall:'hit',bone:'hit',swipe:'hit',bite:'hit',death:'voice',groan:'voice',snarl:'voice',eat:'voice',mon:'voice',hurt:'voice',step:'amb',cough:'amb',crawl:'amb',amb:'amb'};
 let ST={master:.8,bgm:.45,sfx:.85,drone:true,amb:true,card:true,hit:true,voice:true};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('zn_snd')||'{}'))}catch(e){}
 const saveST=()=>{try{localStorage.setItem('zn_snd',JSON.stringify(ST))}catch(e){}};
@@ -675,7 +675,7 @@ function apply(seat,a){
  if(S.md>=0||S.req)return;
  if(S.act!==seat)return;
  if(S.ph==='search'){
-  if(a.t==='search'){const n=s.h==='drifter'?1+mult(seat):1;s.k.rs++;for(let i=0;i<n&&!S.res;i++)gain(seat,drawCard());log(`${H(seat).n}: 잔해를 뒤졌다`)}
+  if(a.t==='search'){const n=s.h==='drifter'?1+mult(seat):1;s.k.rs++;const before=s.inv.length;for(let i=0;i<n&&!S.res;i++)gain(seat,drawCard());const got=s.inv.length-before;log(`${H(seat).n}: 잔해를 뒤져 카드 ${Math.max(0,got)}장 획득 (이번 라운드 ${s.k.rs}번째)`);if(!S.fx||S.fx.k!=='ev')fx({k:'search',s:seat,n:Math.max(0,got),c:s.k.rs})}
   else if(a.t==='craft'){if(!craft(seat,a.k))return}
   else if(a.t==='give'){const free=s.h==='haggler'&&S.fg<mult(seat);if(!give(seat,a.i,a.to))return;if(free){S.fg++;commit();return}}
   else if(a.t==='take'){if(!mkReq(seat,a.to,a.i))return;commit();return}
@@ -1078,7 +1078,7 @@ function renderInfo(){
  else if(S.md>=0)t=`<b>${H(S.md).n}</b> 소지 한도 초과 — 버릴 카드를 누르세요`;
  else if(S.pend)t=Date.now()<rollUntil?`<b>${H(S.pend.s).n}</b> 주사위 굴리는 중…`:`<b>결과</b> ${esc(predictText())}`;
  else if(S.busy)t='진행 중…';
- else if(S.ph==='search')t=canCtrl(S.act)?'할 일: <b>잔해 뒤지기</b>로 카드를 얻으세요. 시간이 끝날 때 차례인 사람이 좀비 떼를 받아요!':'다른 사람이 수색 중이에요. 시간이 끝날 때 차례인 사람이 좀비 떼를 받아요.';
+ else if(S.ph==='search'){const sa=S.seats[S.act];const per=sa.h==='drifter'?1+mult(S.act):1;t=canCtrl(S.act)?`할 일: <b>잔해 뒤지기</b> — 누르면 카드 ${per}장 획득. 내 차례마다 1번씩, 시간이 끝날 때까지 몇 번이든 돌아가며 뒤질 수 있어요. (가방 ${slots(S.act)}/${cap(S.act)}칸 · 이번 라운드 ${sa.k.rs}번 뒤짐)`:`${H(S.act).n}이(가) 수색 중… 시간이 끝날 때 차례인 사람이 좀비 떼를 받아요.`}
  else if(S.ph==='combat')t=canCtrl(S.act)?`할 일: <b>공격!</b>을 눌러 무기를 고르세요 (남은 행동 ${S.acts}). 할 게 없으면 <b>턴 종료</b>.`:`${H(S.act).n}이(가) 싸우는 중…`;
  $('#info').innerHTML=t;
 }
@@ -1088,7 +1088,7 @@ function renderActs(){
  if(S.pend&&canCtrl(S.pend.s)){const s=S.seats[S.pend.s];const wait=Date.now()<rollUntil;b('aRes',wait?'주사위 굴리는 중…':'확인! 공격하기','bR'+(wait?'':' go'),()=>send({t:'resolve',seat:S.pend.s}),wait);
   if(has(S.pend.s,'lucky'))b('aLu','행운: 주사위 다시 굴리기','bL',()=>send({t:'lucky',seat:S.pend.s}),wait);
   if(has(S.pend.s,'blood')&&S.pend.dice.includes(1))b('aBl','피의 갈증: 명중→치명타','bL',()=>send({t:'blood',seat:S.pend.s}),wait)}
- else if(S.ph==='search'){b('aS','잔해 뒤지기','bG',()=>send({t:'search',seat:S.act}),!me);b('aC','제작','',()=>craftMenu(S.act),!me||!canCraft(S.act));b('aT','받기','',()=>takeMenu(S.act),!me);b('aP','다음 사람','',()=>send({t:'pass',seat:S.act}),!me)}
+ else if(S.ph==='search'){b('aS',`잔해 뒤지기 (+${S.seats[S.act].h==='drifter'?1+mult(S.act):1}장)`,'bG',()=>send({t:'search',seat:S.act}),!me);b('aC','제작','',()=>craftMenu(S.act),!me||!canCraft(S.act));b('aT','받기','',()=>takeMenu(S.act),!me);b('aP','다음 사람','',()=>send({t:'pass',seat:S.act}),!me)}
  else if(S.ph==='combat'&&!S.pend){b('aA','공격!','bR',()=>openAttack(S.act),!me||!S.seats.some(s=>s.en.length));b('aC','제작','',()=>craftMenu(S.act),!me||!canCraft(S.act));b('aT','받기','',()=>takeMenu(S.act),!me);b('aE','턴 종료','',()=>send({t:'end',seat:S.act}),!me)}
  el.innerHTML=B.map(x=>`<button id="${x.id}" class="${x.c}" ${x.d?'disabled':''}>${x.l}</button>`).join('');
  B.forEach(x=>{const e=document.getElementById(x.id);if(e)e.onclick=()=>{if(!e.disabled)x.f()}});
@@ -1197,7 +1197,7 @@ function bang(kind,sil){
 }
 function whoosh(){if(buf.b_fly){play('fly',{vol:.6,rate:1.7});return}if(!AC||ST.hit===false)return;const t=AC.currentTime,len=.22;const nb=AC.createBuffer(1,Math.floor(AC.sampleRate*len),AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);
  const n=AC.createBufferSource();n.buffer=nb;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(2400,t+len);const g=AC.createGain();g.gain.value=.5;n.connect(f);f.connect(g);g.connect(gS);n.start(t)}
-function decal(el,type){if(!el)return;const d=document.createElement('div');d.className='dec '+type;const w=el.clientWidth,h=el.clientHeight;
+function decal(el,type){return;const d=document.createElement('div');d.className='dec '+type;const w=el.clientWidth,h=el.clientHeight;
  if(type==='slash'){d.style.left=(w*.5-35)+'px';d.style.top=(h*(.3+Math.random()*.4))+'px';d.style.transform=`rotate(${-35+Math.random()*20}deg)`}
  else if(type==='arrow'){d.style.left=(w*.15)+'px';d.style.top=(h*(.3+Math.random()*.4))+'px';d.style.setProperty('--r',(-25+Math.random()*50)+'deg')}
  else{const sz=type==='crack'?30:15;d.style.left=(w*(.2+Math.random()*.6)-sz/2)+'px';d.style.top=(h*(.2+Math.random()*.55)-sz/2)+'px'}
@@ -1208,7 +1208,7 @@ function shotsOn(a,w,dice,onDone,sil){
  const targets=[];dead.forEach(e=>{targets.push(e);if(targets.length<hits&&!e.classList.contains('W'))targets.push(e)});while(targets.length<hits&&(alive[0]||dead[0]))targets.push(alive[0]||dead[0]);
  const n=Math.max(1,Math.min(targets.length,8));const gap=t==='gun'?(w==='shotgun'?320:170):t==='bow'?220:t==='bomb'?60:240;
  for(let i=0;i<n;i++)setTimeout(()=>{const e=targets[i]||lane[0];const r=e.getBoundingClientRect();const g=!e.classList.contains('R')&&!e.classList.contains('S');
-  if(t==='gun'){bang(w==='shotgun'?'shotgun':'gun',sil);play('hitmk',{vol:.35,delay:.05});decal(e,'hole');if(w==='shotgun'){decal(e,'hole');decal(e,'hole')}const f=document.createElement('div');f.className='mflash';f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top+r.height*.45)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),200)}
+  if(t==='gun'){bang(w==='shotgun'?'shotgun':'gun',sil);play('hitmk',{vol:.35,delay:.05});decal(e,'hole');if(w==='shotgun'){decal(e,'hole');decal(e,'hole')}}
   else if(t==='blade'){play('slash',{vol:1,rate:.95+Math.random()*.1});decal(e,'slash');play('gore',{vol:.7,rate:1.1,delay:.05})}
   else if(t==='blunt'){play('blunt',{vol:1,rate:.85+Math.random()*.15});play('hit',{vol:.8,rate:.75,delay:.02});play('bone',{vol:.7,delay:.04});decal(e,'crack')}
   else if(t==='bow'){whoosh();setTimeout(()=>{play('thunk',{vol:.9,rate:1.1});play('blood',{vol:.7,rate:1.35})},90);decal(e,'arrow')}
@@ -1304,7 +1304,9 @@ function handleFx(){
   case 'kill':{const a=f.a;stageKey='';stageHide();const dice=f.dice||[1];const tw=wtype(f.w);
    const go=()=>{if(f.w==='bomb')play('pin',{vol:.8});const dur=shotsOn(a,f.w,dice,()=>{document.querySelectorAll(`.area[data-seat="${a}"] .en.d`).forEach((e,j)=>{const r=e.getBoundingClientRect();setTimeout(()=>{burst(r.left+r.width/2,r.top+r.height/2);play('fall',{vol:.6})},j*90)});if(f.n>=2)shake()},f.sil)||0;
     document.querySelectorAll(`.area[data-seat="${a}"] .en.d`).forEach(e=>e.style.setProperty('--dd',(dur/1000+.15)+'s'))};
-   if(tw==='gun'||tw==='bow'){const hc=document.querySelector(`.area[data-seat="${f.s}"] .hc`);if(hc){hc.animate([{transform:'none'},{transform:'translateY(-6px) scale(1.12) rotate(-4deg)'},{transform:'none'}],{duration:260})}go()}else flyWeapon(f.w,f.s,a,go);
+   const hc=(()=>{const h=document.querySelector(`.area[data-seat="${f.s}"] .hc`);return h&&h.getBoundingClientRect().width?h:document.querySelector(`.area[data-seat="${f.s}"] .hero`)})();
+   const tg=document.querySelector(`.area[data-seat="${a}"] .lane .en.d`)||document.querySelector(`.area[data-seat="${a}"] .lane .en`);
+   if(hc&&tg){play('fly',{vol:.35,rate:2});cardStrike(hc,tg,{dur:720,onHit:()=>{shake();burst(tg.getBoundingClientRect().left+tg.clientWidth/2,tg.getBoundingClientRect().top+tg.clientHeight/2);go()}})}else go();
    const pt=posOf(`.area[data-seat="${a}"] .lane`);if(f.n){setTimeout(()=>play('death',{vol:.8}),300);if(f.n>=3)shake();floatTxt(pt.x,pt.y,f.n>=3?`${f.n}연속 처치!`:`처치 ${f.n}`,'#f0c45a')}else{play('snarl');floatTxt(pt.x,pt.y,'막혔다!','#9fb2b6');document.querySelectorAll(`.area[data-seat="${a}"] .en`).forEach(e=>e.classList.add('hit'))}
    if(f.m)play('mon',{vol:.7,delay:.2});break}
   case 'deal':if(f.t==='M'){play('mon');shake()}else if(f.t==='S')play('card');else{play('step',{vol:.6});if(Math.random()<.4)play('groan',{vol:.6})}break;
@@ -1315,8 +1317,9 @@ function handleFx(){
   case 'hurt':{play('bite',{vol:1});play('hit',{vol:.8,rate:.9,delay:.05});play('hurt',{vol:.9,rate:1.45,delay:.12});const hh=document.querySelector(`.area[data-seat="${f.s}"] .hero`);if(hh){hh.classList.remove('ouch');void hh.offsetWidth;hh.classList.add('ouch');const r=hh.getBoundingClientRect();splat(r.left+r.width/2,r.top+40,false);splat(r.left+r.width/2,r.top+40,false)}const vg=$('#vig');vg.classList.remove('on');void vg.offsetWidth;vg.classList.add('on');if(f.n>=2)shake();break}
   case 'eat':play('eat');break;case 'block':play('hit',{vol:.5,rate:.7});break;
   case 'trap':{play('gore');play('bone',{delay:.1});const pt=posOf(`.area[data-seat="${f.a}"] .lane`);burst(pt.x,pt.y);floatTxt(pt.x,pt.y,'함정 발동!','#f0c45a');shake();break}
-  case 'heal':play('med',{vol:.8});break;case 'craft':case 'card':play('card');break;
-  case 'ev':{play('snarl',{vol:.7});const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,kd(f.c).n,'#ff8a8f');break}
+  case 'heal':play('med',{vol:.8});break;
+  case 'search':{play('rummage',{vol:.9});const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,`카드 +${f.n}`,'#b6e05a');toastOnce(`${H(f.s).n}: 잔해에서 카드 ${f.n}장 획득! (가방 ${slots(f.s)}/${cap(f.s)}칸 · 이번 라운드 ${f.c}번째)`);break}case 'craft':case 'card':play('card');break;
+  case 'ev':{play('rummage',{vol:.8});play('snarl',{vol:.7,delay:.3});const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,kd(f.c).n,'#ff8a8f');break}
   case 'save':{play('card');const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,'생존자 구출!','#b6e05a');break}
   case 'obj':banner(`${H(f.s).n} · 목표 달성! ${OBJ[f.o].n}`,'o');play('card');play('bone',{rate:1.6,vol:.5,delay:.1});break;
   case 'lead':{const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,'리더!','#f0c45a');break}
