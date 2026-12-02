@@ -28,7 +28,7 @@ export const HIDERS = ['mummy', 'sarc', 'anubis', 'phantom', 'dorian', 'sasq'];
 export const guestCount = n => ({ 4: 6, 5: 7, 6: 7, 7: 8, 8: 9 })[n];
 export const mysteryCount = n => (n <= 5 ? 2 : 1);
 export const gname = k => (GUESTS[k] ? GUESTS[k].name : '?');
-export const img = { guest: k => `assets/cards/g_${k}.webp`, acc: k => `assets/cards/acc_${k}.webp`, back: 'assets/cards/back.webp', yes: 'assets/cards/w_yes.webp?v=3', no: 'assets/cards/w_no.webp?v=3' };
+export const img = { guest: k => `assets/cards/g_${k}.webp`, acc: k => `assets/cards/acc_${k}.webp`, back: 'assets/cards/back.webp', yes: 'assets/cards/w_yes.webp?v=4', no: 'assets/cards/w_no.webp?v=4' };
 
 // 룰북 "조합 규칙"을 지키는지 검사
 export function validSet(set, n) {
