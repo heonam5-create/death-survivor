@@ -1,5 +1,5 @@
 // AI 손님 — 들은 정보로 가능한 정체 조합을 계산해서 추리합니다.
-import { HIDERS } from './data.js';
+import { HIDERS } from './data.js?v=5';
 
 const HIDE_ALWAYS = ['mummy', 'sarc', 'anubis', 'phantom', 'dorian'];
 const rnd = a => a[Math.floor(Math.random() * a.length)];

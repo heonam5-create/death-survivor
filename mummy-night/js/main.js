@@ -1,10 +1,10 @@
 // 미라의 밤 — 타이틀 · 대기실 · 온라인 연결
-import { GUESTS, ORDER, BOT_NAMES, guestCount, mysteryCount, randomSet, validSet, shuffle, img, gname } from './data.js';
-import { Engine } from './engine.js';
-import { Brain } from './ai.js';
-import { Host, Client, makeCode } from './net.js';
-import { GameUI, toast, modal, closeModal, zoomCard } from './ui.js';
-import * as Audio from './audio.js';
+import { GUESTS, ORDER, BOT_NAMES, guestCount, mysteryCount, randomSet, validSet, shuffle, img, gname } from './data.js?v=5';
+import { Engine } from './engine.js?v=5';
+import { Brain } from './ai.js?v=5';
+import { Host, Client, makeCode } from './net.js?v=5';
+import { GameUI, toast, modal, closeModal, zoomCard } from './ui.js?v=5';
+import * as Audio from './audio.js?v=5';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -1,6 +1,6 @@
 // 게임 화면 — 렌더링 · 카드 연출 · 선택창
-import { GUESTS, gname, img } from './data.js';
-import { sfx, playBgm, nextNight } from './audio.js';
+import { GUESTS, gname, img } from './data.js?v=5';
+import { sfx, playBgm, nextNight } from './audio.js?v=5';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));

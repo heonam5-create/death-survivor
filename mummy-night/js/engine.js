@@ -2,7 +2,7 @@
 // io.info(pi, msg)  : 플레이어별 메시지 (fx=연출, k=지식, log=기록)
 // io.ask(pi, prompt, ms): 결정 요청 → Promise<answer>
 // io.sync(pi, view) : 화면 상태
-import { GUESTS, gname, mysteryCount, shuffle } from './data.js';
+import { GUESTS, gname, mysteryCount, shuffle } from './data.js?v=5';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HIDE_ALWAYS = ['mummy', 'sarc', 'anubis', 'phantom', 'dorian'];
