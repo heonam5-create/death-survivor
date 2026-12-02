@@ -23,7 +23,7 @@ const BGM = {
   lobby: 'assets/bgm/lobby.mp3', night1: 'assets/bgm/night1.mp3', night2: 'assets/bgm/night2.mp3', tension: 'assets/bgm/tension.mp3',
   hall: 'assets/bgm/hall.mp3', crypt: 'assets/bgm/crypt.mp3', curse: 'assets/bgm/curse.mp3',
 };
-export const TRACKS = [['auto', '자동'], ['lobby', '박물관의 밤'], ['night1', '가면무도회'], ['night2', '어둠의 전시실'], ['hall', '달빛 회랑'], ['crypt', '지하 묘실'], ['tension', '저주의 시간'], ['curse', '파라오의 분노'], ['mine', '내 음악 전체'], ['off', '끄기']];
+export const TRACKS = [['auto', '자동'], ['lobby', '박물관의 밤'], ['night1', '가면무도회 (dungeon1)'], ['hall', '달빛 회랑 (dungeon2)'], ['night2', '어둠의 전시실 (dungeon3)'], ['crypt', '지하 묘실 (dungeon4)'], ['curse', '파라오의 분노 (dungeon5)'], ['tension', '저주의 시간 (boss)'], ['mine', '내 음악 전체'], ['off', '끄기']];
 
 const KEY = 'mummy-audio3';
 let prefs = { bgm: 0.4, master: 0.9, misc: 0.6, track: 'auto', s: {} };

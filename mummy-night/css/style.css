@@ -268,3 +268,9 @@ input{font-family:inherit}
 .slot-top b{flex:1;color:var(--ink);font-weight:700}
 .slot-top select{max-width:46%;padding:6px 6px;border-radius:8px;border:1px solid #6d4a2a;background:#0d0709;color:var(--ink);font-size:13px;font-family:inherit}
 .slot-top .pv{width:34px;height:32px;border-radius:8px;border:1px solid #8a6034;background:linear-gradient(#f1cd6c,#b8862e);color:#2a1606;font-size:12px;cursor:pointer;flex:none}
+
+/* 2D 카드 뒤집기: 3D 회전을 쓰지 않아 어떤 휴대폰에서도 좌우 반전 없음 */
+.c3,.c3.down{transform:none!important;transform-style:flat;transition:none}
+.c3>.b{transform:none}
+.c3.down>.f{visibility:hidden}
+.c3:not(.down)>.b{visibility:hidden}

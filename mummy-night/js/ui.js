@@ -6,6 +6,12 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// 카드 뒤집기 — 2D 방식(좌우 반전 없이 항상 바르게 보임)
+function flipC(el, down) {
+  if (!el || el.classList.contains('down') === down) return;
+  const a = el.animate([{ scale: '1 1' }, { scale: '0.02 1' }], { duration: 140, easing: 'ease-in' });
+  a.onfinish = () => { el.classList.toggle('down', down); el.animate([{ scale: '0.02 1' }, { scale: '1.06 1' }, { scale: '1 1' }], { duration: 230, easing: 'ease-out' }); };
+}
 export function toast(t, ms = 1800) { const el = $('#toast'); el.innerHTML = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), ms); }
 export function modal(html) { $('#mbody').innerHTML = html; $('#modal').classList.add('on'); }
 export function closeModal() { $('#modal').classList.remove('on'); }
@@ -139,7 +145,7 @@ export class GameUI {
     ], { duration: dur, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
     await an.finished.catch(() => {});
     if (land) sfx(land, { vol: .55 });
-    if (flip) { const c = el.firstChild; c.classList.toggle('down'); sfx('flip', { vol: .7 }); await sleep(560); }
+    if (flip) { const c = el.firstChild; flipC(c, !c.classList.contains('down')); sfx('flip', { vol: .7 }); await sleep(560); }
     if (keep) await sleep(keep);
     if (keep >= 0) el.remove();
     return el;
@@ -164,7 +170,7 @@ export class GameUI {
       case 'own': {
         const ov = $('#ov'); ov.className = 'ov on dim';
         ov.innerHTML = `<div class="ttl">나의 손님 카드</div><div class="c3 down bigcard" id="ownc" style="width:min(56vw,240px)"><div class="f" style="background-image:url(${img.guest(f.guest)})"></div><div class="b"></div></div><div class="sub" style="margin-top:10px">다른 사람에게 들키지 마세요!<br><b style="color:var(--gold2)">${gname(f.guest)}</b> — ${esc(GUESTS[f.guest].short)}</div>`;
-        await S(500); $('#ownc').classList.remove('down'); sfx('flip'); sfx('magic', { vol: .4, delay: 200 });
+        await S(500); flipC($('#ownc'), false); sfx('flip'); sfx('magic', { vol: .4, delay: 200 });
         await S(2600); ov.className = 'ov'; ov.innerHTML = '';
         break;
       }
@@ -193,7 +199,7 @@ export class GameUI {
           await this.fly(from, $('#myWhispers'), { back: img.back, ratio: 578 / 420, w: 40, sound: 'slide', land: null, arc: 20 });
           const ov = $('#ov'); ov.className = 'ov on dim';
           ov.innerHTML = `<div class="sub">${nm(f.from)}의 속삭임…</div><div class="c3 w down bigcard" id="wc" style="width:min(48vw,200px)"><div class="f" style="background-image:url(${f.ans ? img.yes : img.no})"></div><div class="b"></div></div>`;
-          await S(350); $('#wc').classList.remove('down'); sfx('flip'); sfx(f.ans ? 'shine' : 'thud', { vol: .8, delay: 250 });
+          await S(350); flipC($('#wc'), false); sfx('flip'); sfx(f.ans ? 'shine' : 'thud', { vol: .8, delay: 250 });
           await S(1500); ov.className = 'ov'; ov.innerHTML = '';
         } else {
           await this.fly(from, to, { back: img.back, ratio: 578 / 420, w: 30, sound: 'slide', land: 'place', arc: 20 });
@@ -238,7 +244,7 @@ export class GameUI {
           const box = df.querySelector(`[data-d="${d}"]`); if (!box) continue;
           const sh = f.shown[d];
           const c3 = box.querySelector('.c3');
-          if (sh !== 'back') { box.querySelector('.f').style.backgroundImage = `url(${img.guest(sh)})`; await S(200); c3.classList.remove('down'); sfx('flip', { delay: k * 60 }); }
+          if (sh !== 'back') { box.querySelector('.f').style.backgroundImage = `url(${img.guest(sh)})`; await S(200); flipC(c3, false); sfx('flip', { delay: k * 60 }); }
           else { box.querySelector('.hidetag').innerHTML = `<img src="assets/art/hide.webp" alt="">얼굴을 가림`; sfx('pluck', { vol: .4 }); }
           k++;
         }
@@ -250,14 +256,14 @@ export class GameUI {
       case 'peek': { this.peeked[f.slot] = f.guest; const d = $('#dmsg'); if (d) d.innerHTML += `<br>🔍 수수께끼 ${f.slot + 1}번 = <b style="color:var(--gold2)">${gname(f.guest)}</b>`; sfx('reveal'); toast(`🔍 수수께끼 ${f.slot + 1}번: ${gname(f.guest)}`, 2200); await S(1000); break; }
       case 'dorianSwap': {
         const box = document.querySelector(`#df [data-d="${f.who}"]`);
-        if (box) { box.querySelector('.f').style.backgroundImage = `url(${img.guest('dorian')})`; box.querySelector('.c3').classList.remove('down'); sfx('flip'); await S(900); box.querySelector('.c3').classList.add('down'); }
+        if (box) { box.querySelector('.f').style.backgroundImage = `url(${img.guest('dorian')})`; flipC(box.querySelector('.c3'), false); sfx('flip'); await S(900); flipC(box.querySelector('.c3'), true); }
         sfx('magic'); const d = $('#dmsg'); if (d) d.innerHTML += `<br>🖼 ${nm(f.who)}는 <b>도리언 그레이</b>였고, 수수께끼 ${f.slot + 1}번과 카드를 바꿨다!`;
         await S(1000); break;
       }
       case 'newGuest': {
         sfx('magic');
         const box = document.querySelector(`#df [data-d="${me}"]`);
-        if (box) { const c3 = box.querySelector('.c3'); c3.classList.add('down'); await S(500); box.querySelector('.f').style.backgroundImage = `url(${img.guest(f.guest)})`; c3.classList.remove('down'); sfx('flip'); }
+        if (box) { const c3 = box.querySelector('.c3'); flipC(c3, true); await S(500); box.querySelector('.f').style.backgroundImage = `url(${img.guest(f.guest)})`; flipC(c3, false); sfx('flip'); }
         toast(`🖼 이제 나는 「${gname(f.guest)}」입니다!`, 2600);
         await S(1200); break;
       }
@@ -272,7 +278,7 @@ export class GameUI {
         const el = document.querySelector(`.mslot[data-s="${f.slot}"] .card`);
         const ov = $('#ov'); ov.className = 'ov on dim';
         ov.innerHTML = `<div class="ttl">수수께끼 손님 공개!</div><div class="c3 down bigcard" id="mr"><div class="f" style="background-image:url(${img.guest(f.guest)})"></div><div class="b"></div></div>`;
-        await S(400); $('#mr').classList.remove('down'); sfx('reveal'); sfx('flip');
+        await S(400); flipC($('#mr'), false); sfx('reveal'); sfx('flip');
         await S(1600); ov.className = 'ov'; ov.innerHTML = '';
         if (el) { el.classList.remove('back'); el.style.backgroundImage = `url(${img.guest(f.guest)})`; }
         break;
@@ -280,7 +286,7 @@ export class GameUI {
       case 'reveal': {
         const ov = $('#ov'); ov.className = 'ov on dim';
         ov.innerHTML = `<div class="ttl">${nm(f.who)}의 정체 공개!</div><div class="c3 down bigcard" id="rv"><div class="f" style="background-image:url(${img.guest(f.guest)})"></div><div class="b"></div></div><div class="sub" style="margin-top:8px">${gname(f.guest)}</div>`;
-        await S(400); $('#rv').classList.remove('down'); sfx('reveal'); sfx('flip');
+        await S(400); flipC($('#rv'), false); sfx('reveal'); sfx('flip');
         await S(1500); ov.className = 'ov'; ov.innerHTML = '';
         const el = this.seatEl(f.who); if (el && f.who !== me) { el.classList.remove('back'); el.style.backgroundImage = `url(${img.guest(f.guest)})`; }
         break;
@@ -312,7 +318,7 @@ export class GameUI {
         await S(500);
         const els = ov.querySelectorAll('.results .c3');
         let y = 0, n = 0;
-        for (let j = 0; j < els.length; j++) { els[j].classList.remove('down'); sfx('flip'); if (f.cards[j]) { y++; sfx('shine', { vol: .5, delay: 120 }); } else { n++; sfx('thud', { vol: .8, delay: 120 }); } $('#rmsg').innerHTML = `네 ${y} · 아니요 ${n}`; await S(600); }
+        for (let j = 0; j < els.length; j++) { flipC(els[j], false); sfx('flip'); if (f.cards[j]) { y++; sfx('shine', { vol: .5, delay: 120 }); } else { n++; sfx('thud', { vol: .8, delay: 120 }); } $('#rmsg').innerHTML = `네 ${y} · 아니요 ${n}`; await S(600); }
         if (n === 0) sfx('result');
         $('#rmsg').innerHTML = n === 0 ? '<b style="color:#7dffb0;font-size:18px">전부 「네」!!</b>' : `<b style="color:#ff8f8f;font-size:18px">「아니요」가 ${n}장… 실패!</b>`;
         if (n) sfx('error', { vol: .5 });
