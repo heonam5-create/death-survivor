@@ -252,7 +252,7 @@ select,input[type=text]{font:inherit;font-size:16px;background:#0e1b20;color:var
 <body>
 <div id="bgl"></div><div id="fog"></div>
 <section id="title" class="scr">
-  <div class="logo"><img class="hands" src="img/hands.png" alt=""><h1>언틸 데이라이트</h1><div class="sub">새벽까지 살아남아라 · 한글판</div></div>
+  <div class="logo"><img class="hands" src="img/hands.png" alt=""><h1>언틸 데이라이트</h1><div class="sub">새벽까지 살아남아라 · 한글판</div><div class="small" id="ver">버전 12.02-v7 (근접=검 소리)</div></div>
   <div class="fan" id="fan"></div>
   <div class="card-p artBox" id="artBox"></div>
   <div class="menu">
@@ -1342,7 +1342,7 @@ function handleFx(){
    const fe=document.querySelector(`.area[data-seat="${f.f}"] .hero`),te=document.querySelector(`.area[data-seat="${f.t}"] .hero`);
    if(fe&&te&&ART[art(f.c)]){const a=fe.getBoundingClientRect(),b=te.getBoundingClientRect();const im=document.createElement('img');im.className='flyw';im.src=ART[art(f.c)];im.style.transition='none';im.style.left=(a.left+a.width/2-36)+'px';im.style.top=(a.top+a.height/2-55)+'px';document.body.appendChild(im);
     const dx=b.left-a.left+(b.width-a.width)/2,dy=b.top-a.top+(b.height-a.height)/2;const an=im.animate([{transform:'scale(.4) rotate(-10deg)',opacity:0},{transform:'scale(1.1) rotate(5deg)',opacity:1,offset:.25},{transform:`translate(${dx}px,${dy}px) scale(.9) rotate(0)`,opacity:1,offset:.85},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:0}],{duration:850,easing:'cubic-bezier(.4,0,.2,1)'});an.onfinish=()=>im.remove()}
-   setTimeout(()=>{if(d.w==='melee')play(['knife','fork','axe','hatchet'].includes(k)?'draw':'blunt',{vol:.9,rate:1});else if(d.fire)play('reload',{vol:1,rate:1});else if(d.w)play('thunk',{vol:.9});else play('hitmk',{vol:.6,rate:1});
+   setTimeout(()=>{if(d.w==='melee')play('draw',{vol:.9,rate:1});else if(d.fire)play('reload',{vol:1,rate:1});else if(d.w)play('thunk',{vol:.9});else play('hitmk',{vol:.6,rate:1});
     const pt=posOf(`.area[data-seat="${f.t}"] .hero`);floatTxt(pt.x,pt.y,(f.steal?'훔침! ':'+ ')+cname(f.c),f.steal?'#ff8a8f':'#b6e05a')},700);break}
   case 'search':{play('rummage',{vol:.9});const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,`카드 +${f.n}`,'#b6e05a');toastOnce(`${H(f.s).n}: 잔해에서 카드 ${f.n}장 획득! (가방 ${slots(f.s)}/${cap(f.s)}칸 · 이번 라운드 ${f.c}번째)`);break}case 'craft':case 'card':play('card');break;
   case 'ev':{play('rummage',{vol:.8});play('snarl',{vol:.7,delay:.3});const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,kd(f.c).n,'#ff8a8f');break}
@@ -1395,7 +1395,7 @@ $('#bJoin').onclick=()=>{modal(`<h2>방 참가</h2><p>방 코드 5자리를 입�
 $('#bStart').onclick=()=>{audioInit();if(MODE==='host'){if(!LOBBY.seats.length)return;hostStart()}else startLocal()};
 $('#bInvite').onclick=inviteSheet;$('#gInv').onclick=inviteSheet;
 $('#bBack').onclick=quit;$('#bRules').onclick=rules;$('#bSet').onclick=settings;$('#gObj').onclick=objSheet;
-$('#gMenu').onclick=()=>{modal('<h2>메뉴</h2><div class="menu" style="width:100%"><button class="bG" id="m1">게임 설명</button><button id="m2">소리 설정</button><button class="bR" id="m3">게임 나가기</button><button id="m4">닫기</button></div>');$('#m1').onclick=rules;$('#m2').onclick=settings;$('#m3').onclick=()=>{modal('<h2>나갈까요?</h2><p>진행 중인 게임이 끝납니다.</p><div class="mrow"><button class="bR" id="qY">나가기</button><button id="qN">계속하기</button></div>');$('#qY').onclick=quit;$('#qN').onclick=closeModal};$('#m4').onclick=closeModal};
+$('#gMenu').onclick=()=>{modal('<h2>메뉴</h2><p class="small">버전 12.02-v7 (근접=검 소리)</p><div class="menu" style="width:100%"><button class="bG" id="m1">게임 설명</button><button id="m2">소리 설정</button><button class="bR" id="m3">게임 나가기</button><button id="m4">닫기</button></div>');$('#m1').onclick=rules;$('#m2').onclick=settings;$('#m3').onclick=()=>{modal('<h2>나갈까요?</h2><p>진행 중인 게임이 끝납니다.</p><div class="mrow"><button class="bR" id="qY">나가기</button><button id="qN">계속하기</button></div>');$('#qY').onclick=quit;$('#qN').onclick=closeModal};$('#m4').onclick=closeModal};
 
 (async()=>{
  await loadCachedArt();renderTitle();makeBg();
