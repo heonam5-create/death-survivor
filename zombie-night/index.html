@@ -117,7 +117,7 @@ select,input[type=text]{font:inherit;font-size:16px;background:#0e1b20;color:var
 .en.tk{box-shadow:0 0 0 3px #ff5a64,0 0 16px #ff3b4a}.en.tk .tag{background:#c0182ae6}
 .en.tb{box-shadow:0 0 0 3px #9fb2b6}.en.tb .tag{background:#33464ee6}
 .en.tn{opacity:.55}
-.zinfo{position:absolute;right:8px;bottom:4px;font-size:10.5px;font-weight:900;color:#ffb3b8;background:#000a;border-radius:7px;padding:1px 6px;pointer-events:none}
+.zinfo{position:absolute;right:8px;bottom:4px;max-width:calc(100% - 110px);text-align:right;line-height:1.25;font-size:11px;font-weight:900;color:#ffb3b8;background:#000a;border-radius:7px;padding:1px 6px;pointer-events:none}
 .area.atk::before{content:"공격 대상";position:absolute;top:-9px;left:14px;font-size:11px;font-weight:900;background:#c0182a;border-radius:8px;padding:1px 7px;z-index:2}
 #stage.res{justify-content:flex-start;padding-top:6px;background:linear-gradient(#000d,#000a 40%,transparent 70%)}#stage.res.bot{justify-content:flex-end;padding-bottom:8px;background:linear-gradient(transparent 30%,#000a 60%,#000d)}#stage.res .sd{width:44px;height:44px}#stage.res .sd svg{width:32px;height:32px}#stage.res .scap{font-size:16px}#stage.res .sres{font-size:18px}.en.M{border-color:#c0485c}.en.B{border-color:#8a6a9a}.en.R{border-color:#9a7a50}
 .en.in{animation:slam .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -264,7 +264,7 @@ select,input[type=text]{font:inherit;font-size:16px;background:#0e1b20;color:var
 <body>
 <div id="bgl"></div><div id="fog"></div>
 <section id="title" class="scr">
-  <div class="logo"><img class="hands" src="img/hands.png" alt=""><h1>언틸 데이라이트</h1><div class="sub">새벽까지 살아남아라 · 한글판</div><div class="small" id="ver">버전 12.02-v18 (피가 카드에 묻은 뒤 터짐)</div></div>
+  <div class="logo"><img class="hands" src="img/hands.png" alt=""><h1>언틸 데이라이트</h1><div class="sub">새벽까지 살아남아라 · 한글판</div><div class="small" id="ver">버전 12.02-v19 (체력 감소 이유·공격 차례 표시)</div></div>
   <div class="fan" id="fan"></div>
   <div class="card-p artBox" id="artBox"></div>
   <div class="menu">
@@ -671,9 +671,9 @@ function gain(seat,c){
 }
 function resolveEvent(seat,c){
  const s=S.seats[seat],k=KIND[c];disc(c);log(`${H(seat).n}: 「${kd(c).n}」!`);fx({k:'ev',s:seat,c});
- if(k==='rat'||k==='crow')damage(seat,1,{noBar:1});
+ if(k==='rat'||k==='crow')damage(seat,1,{noBar:1,why:`잔해에서 「${kd(c).n}」 습격!`});
  else if(k==='bag'){for(let i=0;i<2&&s.inv.length;i++)takeOut(seat,autoDiscardIdx(seat))}
- else if(k==='bone'){s.mx=Math.max(1,s.mx-1);if(s.hp>s.mx)s.hp=s.mx;if(s.hp<=0)gameOver(false,`${H(seat).n}이(가) 쓰러졌다…`)}
+ else if(k==='bone'){s.mx=Math.max(1,s.mx-1);if(s.hp>s.mx)s.hp=s.mx;fx({k:'hurt',s:seat,n:1,why:'「골절」! 최대 체력 -1'});log(`${H(seat).n}: 골절! 최대 체력 -1`);if(s.hp<=0)gameOver(false,`${H(seat).n}이(가) 쓰러졌다…`)}
  else{const f=k==='gunbrk'?x=>kd(x).fire:k==='mbrk'?x=>kd(x).w==='melee':k==='bowbrk'?x=>['bow','hbow','xbow'].includes(KIND[x]):x=>!!kd(x).w;
   const i=s.inv.findIndex(f);if(i>=0){takeOut(seat,i);obj(seat,'badluck')}}
 }
@@ -687,7 +687,7 @@ function damage(seat,n,o={}){
   if(o.raid&&s.inv.length)takeOut(seat,autoDiscardIdx(seat));
   if(s.hp<=0)break;
  }
- if(hpLost)fx({k:'hurt',s:seat,n:hpLost});
+ if(hpLost){fx({k:'hurt',s:seat,n:hpLost,why:o.why||''});if(o.why)log(`${H(seat).n}: ${o.why} → 체력 -${hpLost}`)}
  if(s.hp<=0&&!S.res)gameOver(false,`${H(seat).n}이(가) 쓰러졌다…`);
  return {hpLost,absorbed};
 }
@@ -829,7 +829,7 @@ async function resolveAttack(){
  const silent=!p.bm&&(['bow','hbow','xbow'].includes(w)||(d.fire&&has(seat,'sil'))||(d.w==='melee'&&has(seat,'mask')));if(silent&&killed.some(e=>e.t!=='S'))obj(seat,'stealth');
  let coll=0;
  if(p.a!==seat){
-  if(!p.fo&&!p.bm&&d.w==='ranged'&&m>0){coll=m;damage(p.a,m,{noBar:1});onInjure(seat,p.a);log(`빗나간 공격 ${m}발이 ${H(p.a).n}에게!`)}
+  if(!p.fo&&!p.bm&&d.w==='ranged'&&m>0){coll=m;damage(p.a,m,{noBar:1,why:`${H(seat).n}의 빗나간 공격에 맞음`});onInjure(seat,p.a);log(`빗나간 공격 ${m}발이 ${H(p.a).n}에게!`)}
   if(d.w==='ranged'&&!coll)obj(seat,'slinger');
   if(kInf>=2)obj(seat,'goodsam');if(kInf>=1&&!coll)obj(seat,'metic');
   if(!S.res){let noisy=false;if(p.bm)noisy=true;else if(d.fire)noisy=!has(seat,'sil');else if(d.w==='melee')noisy=!has(seat,'mask');
@@ -853,8 +853,8 @@ async function endSearch(){
  const factor=[.55,.75,1][S.df]??1;await sleep(0);let n=Math.max(1,Math.round((S.seats.length+S.rd)*factor));
  if(fr.k==='m')n=Math.max(0,n-1);if(fr.k==='p')n++;
  if(fr.k==='d'&&r.inv.length)takeOut(S.rcv,autoDiscardIdx(S.rcv));
- if(fr.k==='c')gain(S.rcv,drawCard());if(fr.k==='h'&&r.hp<r.mx)r.hp++;if(fr.k==='x')damage(S.rcv,1);
- log(`운명의 주사위: ${fr.n}`);fx({k:'fate',f,s:S.rcv});commit();await sleep(3000);if(S.res)return;
+ if(fr.k==='c')gain(S.rcv,drawCard());if(fr.k==='h'&&r.hp<r.mx)r.hp++;if(fr.k==='x'){damage(S.rcv,1,{why:'운명의 주사위: 피해 1'})}
+ log(`운명의 주사위: ${fr.n}`);fx({k:'fate',f,s:S.rcv,dmg:fr.k==='x'?1:0});commit();await sleep(3000);if(S.res)return;
  for(let i=0;i<n;i++){const c=drawHorde();r.en.push({u:uid(),c,t:HT[c]});fx({k:'deal',t:HT[c],a:S.rcv});commit();await sleep(HT[c]==='M'?900:330)}
  log(`${H(S.rcv).n} 구역에 ${n}장이 들이닥쳤다!`);checkHold();
  S.busy=0;S.deal=0;S.cq=0;S.act=S.rcv;S.acts=1;S.fg=0;S.seats.forEach(s=>{s.k.th=0;s.k.ti=0;s.k.tb=0});
@@ -1059,7 +1059,10 @@ function render(){
   const tok=(ART.tokT?img('tokT','','함정'):'<span class="tx">함정</span>').repeat(s.tr)+(ART.tokB?img('tokB','','바리케이드'):'<span class="tx">바리</span>').repeat(s.ba);
   const dyn=`${own?`<div class="who">${own}</div>`:''}<div class="hpk${R<=.34?' low':''}"><div class="pb skh"><i class="fill" style="width:calc(67px*var(--u)*${R.toFixed(3)})"></i><b class="fr"></b></div><span>체력 ${Math.max(0,s.hp)}/${s.mx}</span></div><div class="stats"><span>★${xp(i)}</span><span>구출 ${s.sv}</span><span>${slots(i)}/${cap(i)}칸</span></div><div class="tok">${tok}</div>`;
   const hd=el.querySelector('.hdyn');if(hd._h!==dyn){hd._h=dyn;hd.innerHTML=dyn}
-  const zd=s.en.reduce((a,e)=>a+(e.t==='S'?0:EN[e.t].dc),0);let zi=el.querySelector('.zinfo');const zt=zd&&(S.ph==='combat'||S.ph==='enemy')?`좀비 공격 예정: 주사위 ${zd}개`:'';
+  const zd=s.en.reduce((a,e)=>a+(e.t==='S'?0:EN[e.t].dc),0);let zi=el.querySelector('.zinfo');const nS=S.seats.length,ko=((i-S.rcv)%nS+nS)%nS+1;let zt='';
+  if(zd){if(S.ph==='combat'){const rem=Math.max(0,nS-S.cq);zt=rem<=1?`⚠ 이번 차례 끝나면 좀비 공격! (${ko}번째 · 주사위 ${zd}개)`:`⚠ ${rem}차례 뒤 좀비 공격 (${ko}번째 · 주사위 ${zd}개)`}
+   else if(S.ph==='enemy'){const kz=S.zt>=0?((S.zt-S.rcv)%nS+nS)%nS+1:0;zt=S.zt===i?`🩸 지금 공격받는 중! (주사위 ${zd}개)`:ko>kz?`⚠ 곧 공격 (${ko}번째 · 주사위 ${zd}개)`:'공격 끝'}
+   else if(S.ph==='search')zt=`⚠ 이번 라운드 전투가 끝나면 공격 (주사위 ${zd}개)`}
   if(zt){if(!zi){zi=document.createElement('div');zi.className='zinfo';el.appendChild(zi)}if(zi.textContent!==zt)zi.textContent=zt}else if(zi)zi.remove();
   const ls=el.querySelector('.lslot');const lh=isLeader(i)?(ART.tokL?img('tokL','lead','리더'):'<span class="lead" style="background:var(--gold)"></span>'):'';if(ls._h!==lh){ls._h=lh;ls.innerHTML=lh}
   // 좀비 줄: 같은 카드는 그대로 두고 바뀐 것만 (그림 다시 안 불러옴)
@@ -1460,8 +1463,8 @@ function handleFx(){
   case 'fate':{const r=FATE[f.f];const st=$('#stage');st.classList.add('on');st.querySelector('.scap').textContent='운명의 주사위';st.querySelector('.scap').className='scap';st.querySelector('.sres').classList.remove('on');st.querySelector('.shint').textContent='';
    st.querySelector('.szs').innerHTML='';const tray=st.querySelector('.stray');tray.innerHTML='<div class="sd fate spin"><span></span></div>';const d=tray.firstChild;clearInterval(stageShow.iv);stageShow.iv=setInterval(()=>{d.firstChild.textContent=FATE[rnd(6)].n},90);rattle(2000);
    setTimeout(()=>{clearInterval(stageShow.iv);d.classList.remove('spin');d.classList.add('land');d.firstChild.textContent=r.n;const rs=st.querySelector('.sres');rs.innerHTML=`<i>${esc(r.n)}</i>`;rs.classList.add('on');play('bone',{vol:.6})},2000);
-   setTimeout(stageHide,2900);break}
-  case 'hurt':{play('bite',{vol:1});play('hit',{vol:.9,rate:.9,delay:.04});play('pain',{vol:1.8,rate:1,delay:.08});const hh=document.querySelector(`.area[data-seat="${f.s}"] .hero`);if(hh){hh.classList.remove('ouch');void hh.offsetWidth;hh.classList.add('ouch');const hc=hh.querySelector('.hc')||hh;if(f.n>=2)setTimeout(()=>play('pain',{vol:1.5,rate:.92}),280);
+   setTimeout(stageHide,2900);if(f.dmg)setTimeout(()=>{const hh=document.querySelector(`.area[data-seat="${f.s}"] .hero`);if(hh){hh.classList.remove('ouch');void hh.offsetWidth;hh.classList.add('ouch')}play('pain',{vol:1.6});shakeBig();const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y-40,'운명의 주사위: 피해 1','#ff8a8f');toast(`${H(f.s).n}: 운명의 주사위로 체력 -1`)},2100);break}
+  case 'hurt':{if(f.why){const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y-40,f.why,'#ff8a8f');toast(`${H(f.s).n}: ${f.why} (체력 -${f.n})`)}play('bite',{vol:1});play('hit',{vol:.9,rate:.9,delay:.04});play('pain',{vol:1.8,rate:1,delay:.08});const hh=document.querySelector(`.area[data-seat="${f.s}"] .hero`);if(hh){hh.classList.remove('ouch');void hh.offsetWidth;hh.classList.add('ouch');const hc=hh.querySelector('.hc')||hh;if(f.n>=2)setTimeout(()=>play('pain',{vol:1.5,rate:.92}),280);
    if(S.seats[f.s]&&S.seats[f.s].hp<=0)heroDie(f.s,0)}shakeBig();break}
   case 'eat':play('eat');break;case 'block':play('hit',{vol:.5,rate:.7});break;
   case 'trap':{play('ctrap',{vol:1.2,rate:1});play('gore',{delay:.1});const pt=posOf(`.area[data-seat="${f.a}"] .lane`);floatTxt(pt.x,pt.y,'함정 발동!','#f0c45a');shakeBig();document.querySelectorAll(`.area[data-seat="${f.a}"] .en.d`).forEach((e,j)=>zdie(e,j*170));break}
@@ -1530,14 +1533,14 @@ $('#gSnd').onclick=()=>{audioInit();const sl=(k,l)=>`<label class="row" style="d
  $('#qD').onclick=settings;$('#qX').onclick=closeModal};
 $('#bInvite').onclick=inviteSheet;$('#gInv').onclick=inviteSheet;
 $('#bBack').onclick=quit;$('#bRules').onclick=rules;$('#bSet').onclick=settings;$('#gObj').onclick=objSheet;
-$('#gMenu').onclick=()=>{modal('<h2>메뉴</h2><p class="small">버전 12.02-v18 (피가 카드에 묻은 뒤 터짐)</p><div class="menu" style="width:100%"><button class="bG" id="m1">게임 설명</button><button id="m2">소리 설정</button><button class="bR" id="m3">게임 나가기</button><button id="m4">닫기</button></div>');$('#m1').onclick=rules;$('#m2').onclick=settings;$('#m3').onclick=()=>{modal('<h2>나갈까요?</h2><p>진행 중인 게임이 끝납니다.</p><div class="mrow"><button class="bR" id="qY">나가기</button><button id="qN">계속하기</button></div>');$('#qY').onclick=quit;$('#qN').onclick=closeModal};$('#m4').onclick=closeModal};
+$('#gMenu').onclick=()=>{modal('<h2>메뉴</h2><p class="small">버전 12.02-v19 (체력 감소 이유·공격 차례 표시)</p><div class="menu" style="width:100%"><button class="bG" id="m1">게임 설명</button><button id="m2">소리 설정</button><button class="bR" id="m3">게임 나가기</button><button id="m4">닫기</button></div>');$('#m1').onclick=rules;$('#m2').onclick=settings;$('#m3').onclick=()=>{modal('<h2>나갈까요?</h2><p>진행 중인 게임이 끝납니다.</p><div class="mrow"><button class="bR" id="qY">나가기</button><button id="qN">계속하기</button></div>');$('#qY').onclick=quit;$('#qN').onclick=closeModal};$('#m4').onclick=closeModal};
 
 (async()=>{
  await loadCachedArt();renderTitle();makeBg();
  const rc=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(rc.length===5){const wait=async()=>{for(let i=0;i<40&&!window.Peer;i++)await sleep(100)};await wait();doJoin(rc)}
 })();
-window.__zn={get S(){return S},apply,send,startLocal,set pick(v){pick6=v},endSearch,importPdf,get artReady(){return artReady},ART};
+window.__zn={get S(){return S},apply,send,startLocal,set pick(v){pick6=v},endSearch,importPdf,get artReady(){return artReady},ART,KIND,commit};
 }
 </script>
 </body>
