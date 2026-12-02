@@ -249,3 +249,15 @@ input{font-family:inherit}
 @media (min-height:760px){:root{--cw:62px}}
 @media (min-width:700px){:root{--cw:72px}.seat{width:110px}.seat .nm{max-width:110px}}
 @media (max-height:640px){:root{--cw:46px}.strip .sc{width:24px}.act small{display:none}.ticker{min-height:30px}}
+
+/* 블라인드(비공개 춤) — 춤추지 않는 사람 화면을 완전히 가림 */
+.ov.blind{background:#07030a;pointer-events:auto;overflow:hidden}
+.ov.blind .cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#5c0f22 0 18px,#7a1a30 18px 30px,#4a0a1a 30px 44px);box-shadow:inset 0 -60px 80px #000a,0 0 30px #000;animation:curIn .55s cubic-bezier(.3,.9,.3,1) both}
+.ov.blind .cur::after{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(#c99a3a,#6b4a1a);box-shadow:0 4px 10px #000}
+.ov.blind .cur.l{left:0;transform-origin:left}.ov.blind .cur.r{right:0;transform-origin:right}
+@keyframes curIn{from{transform:scaleX(0)}}
+.ov.blind.opening .cur{animation:curOut .6s ease-in both}
+.ov.blind.opening .blindbox{opacity:0;transition:opacity .3s}
+@keyframes curOut{to{transform:scaleX(0)}}
+.blindbox{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;background:#0b0508e6;border:1px solid #8a6034;border-radius:18px;padding:18px 20px;box-shadow:0 10px 40px #000;max-width:320px}
+.blindbox .eyes{width:110px;height:170px}

@@ -161,7 +161,7 @@ export class Engine {
 
   async runDance(D) {
     const t0 = Date.now();
-    this.log(i => `🎶 ${D.map(x => this.nm(x, i)).join(' & ')}의 춤 — 다른 손님들은 눈을 감습니다.`);
+    this.log(i => `🎶 ${D.map(x => this.nm(x, i)).join(' & ')}의 비공개 춤 — 다른 손님 화면은 블라인드 처리됩니다.`);
     this.all(i => ({ fx: { type: 'danceStart', dancers: D.slice(), inDance: D.includes(i) } }));
     this.sync();
     await sleep(1200);
@@ -219,7 +219,7 @@ export class Engine {
     const wait = 5200 - (Date.now() - t0);
     if (wait > 0) await sleep(wait);
     this.all(i => ({ fx: { type: 'danceEnd', dancers: D.slice() } }));
-    this.log('🎶 춤이 끝났습니다. 모두 눈을 뜹니다.', 'sys');
+    this.log('🎶 춤이 끝났습니다. 블라인드가 걷힙니다.', 'sys');
     this.sync();
     await sleep(900);
     for (const x of order) {

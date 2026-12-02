@@ -211,13 +211,20 @@ export class GameUI {
           sfx('chips', { vol: .5 });
         } else {
           ov.className = 'ov on dark';
-          ov.innerHTML = `<div class="eyes"></div><div class="ttl">눈을 감으세요…</div><div class="sub">${f.dancers.map(nm).join(' & ')}의 비밀스러운 춤이 진행 중입니다.<br>(테이블을 가볍게 두드리는 중)</div><div class="drum"><i></i><i></i><i></i></div>`;
-          this.drumT = setInterval(() => sfx('thud', { vol: .12, rate: 1.4 }), 600);
+          ov.className = 'ov on blind';
+          ov.innerHTML = `<div class="cur l"></div><div class="cur r"></div><div class="blindbox"><div class="eyes"></div><div class="ttl">🔒 블라인드</div><div class="sub"><b style="color:var(--gold2)">${f.dancers.map(nm).join(' & ')}</b>가 비공개로 춤추는 중입니다.<br>춤추는 사람끼리만 카드를 볼 수 있어요.</div><div class="drum"><i></i><i></i><i></i></div><div class="sub" id="blindT" style="margin-top:8px;font-size:12px">잠시만 기다려 주세요…</div></div>`;
+          sfx('slide', { vol: .6, rate: .7 });
+          let sec = 0; this.drumT = setInterval(() => { sec++; const t = document.getElementById('blindT'); if (t) t.textContent = `비공개 춤 진행 중 · ${sec}초`; }, 1000);
         }
         await S(500);
         break;
       }
       case 'gargJoin': {
+        if (!$('#df') && f.who === me) {
+          clearInterval(this.drumT);
+          const ov = $('#ov'); ov.className = 'ov on dark';
+          ov.innerHTML = `<div class="ttl">🦇 춤에 끼어들었습니다</div><div class="sub">춤추는 사람끼리만 카드를 봅니다</div><div class="dance-floor" id="df">${(this.dancers || []).map(i => this.dancerHtml(i)).join('')}</div><div class="sub" id="dmsg"></div>`;
+        }
         const df = $('#df'); if (df && !df.querySelector(`[data-d="${f.who}"]`)) { df.insertAdjacentHTML('beforeend', this.dancerHtml(f.who, 'garg')); }
         sfx('magic', { vol: .7 }); toast(f.who === me ? '가고일로 춤에 끼어들었습니다!' : `🦇 ${nm(f.who)}가 가고일로 끼어들었습니다!`);
         await S(800);
@@ -256,7 +263,9 @@ export class GameUI {
       }
       case 'danceEnd': {
         clearInterval(this.drumT);
-        const ov = $('#ov'); ov.className = 'ov'; ov.innerHTML = '';
+        const ov = $('#ov');
+        if (ov.classList.contains('blind')) { ov.classList.add('opening'); sfx('slide', { vol: .5, rate: .8 }); await S(650); }
+        ov.className = 'ov'; ov.innerHTML = '';
         sfx('hover', { vol: .5 }); break;
       }
       case 'mysReveal': {
