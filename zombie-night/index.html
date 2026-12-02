@@ -717,13 +717,13 @@ function craft(seat,k){
 function give(seat,i,to){
  const s=S.seats[seat],c=s.inv[i];if(c===undefined||to===seat||!S.seats[to])return false;
  s.inv.splice(i,1);S.seats[to].inv.push(c);checkCap(to);s.k.rg++;if(s.k.rg>=2)obj(seat,'giver');onExchange(seat,to);
- log(`${H(seat).n} → ${H(to).n}: ${cname(c)}`);fx({k:'card'});return true;
+ log(`${H(seat).n} → ${H(to).n}: ${cname(c)} 건넴`);fx({k:'trade',f:seat,t:to,c});return true;
 }
 function mkReq(seat,to,i){const t=S.seats[to];if(!t||to===seat||t.inv[i]===undefined)return false;S.req={f:seat,to,i,c:t.inv[i]};log(`${H(seat).n}: ${H(to).n}에게 「${cname(t.inv[i])}」를 달라고 요청`);fx({k:'card'});return true}
 function answerReq(seat,ok){
  const r=S.req;if(!r||r.to!==seat)return;S.req=null;
  const t=S.seats[r.to];const i=t.inv.indexOf(r.c);
- if(ok&&i>=0){t.inv.splice(i,1);S.seats[r.f].inv.push(r.c);checkCap(r.f);onExchange(r.f,r.to);log(`${H(r.to).n}이(가) 승낙했다`);
+ if(ok&&i>=0){t.inv.splice(i,1);S.seats[r.f].inv.push(r.c);checkCap(r.f);onExchange(r.f,r.to);log(`${H(r.to).n}이(가) 승낙! ${cname(r.c)} 전달`);fx({k:'trade',f:r.to,t:r.f,c:r.c});
   const s=S.seats[r.f];const free=s.h==='haggler'&&S.fg<mult(r.f);
   if(free)S.fg++;else{if(S.ph==='search'){S.fg=0;nextSearchSeat()}else{S.acts--;if(S.acts<=0)endTurn()}}}
  else log(`${H(r.to).n}이(가) 거절했다`);
@@ -731,7 +731,7 @@ function answerReq(seat,ok){
 }
 function healUse(seat,i){const s=S.seats[seat],c=s.inv[i];const k=KIND[c];if(!SUPPLY.includes(k)||s.hp>=s.mx)return false;takeOut(seat,i);if(k==='medikit')s.hp=s.mx;else s.hp++;if(k==='obar')obj(seat,'organic');log(`${H(seat).n}: ${kd(c).n} 사용, 체력 회복`);fx({k:'heal',s:seat});return true}
 function pickpocket(seat,to,j){const s=S.seats[seat];const t=S.seats[to];if(!t||to===seat||!has(seat,'pick')||t.inv[j]===undefined)return false;removeK(seat,'pick');const c=t.inv.splice(j,1)[0];s.inv.push(c);checkCap(seat);const k=KIND[c];
- if(k==='drink'||k==='vital')obj(seat,'taker');if(AMMOK.includes(k))obj(seat,'ammothief');if(K[k].w)obj(seat,'wthief');log(`${H(seat).n}: ${H(to).n}의 ${cname(c)}을(를) 슬쩍!`);fx({k:'card'});return true}
+ if(k==='drink'||k==='vital')obj(seat,'taker');if(AMMOK.includes(k))obj(seat,'ammothief');if(K[k].w)obj(seat,'wthief');log(`${H(seat).n}: ${H(to).n}의 ${cname(c)}을(를) 슬쩍!`);fx({k:'trade',f:to,t:seat,c,steal:1});return true}
 function firecr(seat,to){const s=S.seats[seat];if(to===seat||!S.seats[to]||!has(seat,'firecr'))return false;const inf=s.en.filter(e=>INF(e.t));const n=Math.floor(inf.length/2);removeK(seat,'firecr');const mv=inf.slice(0,n);s.en=s.en.filter(e=>!mv.includes(e));S.seats[to].en.push(...mv);
  if(n>=3)obj(seat,'getaway');const tg=S.seats[to];if(n>=4&&tg.mx-tg.hp>=2)obj(seat,'sadist');log(`${H(seat).n}: 폭죽! 감염자 ${n}명을 ${H(to).n} 쪽으로`);fx({k:'fire'});return true}
 function tromba(seat){if(!has(seat,'tromba'))return false;removeK(seat,'tromba');let n=0;S.seats.forEach((o,i)=>{if(i===seat)return;const inf=o.en.filter(e=>INF(e.t));const m=inf.slice(0,Math.floor(inf.length/2));o.en=o.en.filter(e=>!m.includes(e));S.seats[seat].en.push(...m);n+=m.length});onAttract(seat,n);log(`${H(seat).n}: 트롬바! 감염자 ${n}명이 몰려온다`);fx({k:'lure'});return true}
@@ -1329,6 +1329,12 @@ function handleFx(){
   case 'eat':play('eat');break;case 'block':play('hit',{vol:.5,rate:.7});break;
   case 'trap':{play('gore');play('bone',{delay:.1});const pt=posOf(`.area[data-seat="${f.a}"] .lane`);burst(pt.x,pt.y);floatTxt(pt.x,pt.y,'함정 발동!','#f0c45a');shake();break}
   case 'heal':play('med',{vol:.8});break;
+  case 'trade':{const k=KIND[f.c],d=K[k]||{};play('card',{vol:1.2,rate:1});play('fly',{vol:.45,rate:2.2,delay:.05});if(f.steal)play('snarl',{vol:.3,rate:1.6});
+   const fe=document.querySelector(`.area[data-seat="${f.f}"] .hero`),te=document.querySelector(`.area[data-seat="${f.t}"] .hero`);
+   if(fe&&te&&ART[art(f.c)]){const a=fe.getBoundingClientRect(),b=te.getBoundingClientRect();const im=document.createElement('img');im.className='flyw';im.src=ART[art(f.c)];im.style.transition='none';im.style.left=(a.left+a.width/2-36)+'px';im.style.top=(a.top+a.height/2-55)+'px';document.body.appendChild(im);
+    const dx=b.left-a.left+(b.width-a.width)/2,dy=b.top-a.top+(b.height-a.height)/2;const an=im.animate([{transform:'scale(.4) rotate(-10deg)',opacity:0},{transform:'scale(1.1) rotate(5deg)',opacity:1,offset:.25},{transform:`translate(${dx}px,${dy}px) scale(.9) rotate(0)`,opacity:1,offset:.85},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:0}],{duration:850,easing:'cubic-bezier(.4,0,.2,1)'});an.onfinish=()=>im.remove()}
+   setTimeout(()=>{if(d.w==='melee')play(['knife','fork','axe','hatchet'].includes(k)?'draw':'blunt',{vol:.9,rate:1});else if(d.fire)play('reload',{vol:1,rate:1});else if(d.w)play('thunk',{vol:.9});else play('hitmk',{vol:.6,rate:1});
+    const pt=posOf(`.area[data-seat="${f.t}"] .hero`);floatTxt(pt.x,pt.y,(f.steal?'훔침! ':'+ ')+cname(f.c),f.steal?'#ff8a8f':'#b6e05a')},700);break}
   case 'search':{play('rummage',{vol:.9});const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,`카드 +${f.n}`,'#b6e05a');toastOnce(`${H(f.s).n}: 잔해에서 카드 ${f.n}장 획득! (가방 ${slots(f.s)}/${cap(f.s)}칸 · 이번 라운드 ${f.c}번째)`);break}case 'craft':case 'card':play('card');break;
   case 'ev':{play('rummage',{vol:.8});play('snarl',{vol:.7,delay:.3});const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,kd(f.c).n,'#ff8a8f');break}
   case 'save':{play('card');const pt=posOf(`.area[data-seat="${f.s}"] .hero`);floatTxt(pt.x,pt.y,'생존자 구출!','#b6e05a');break}
