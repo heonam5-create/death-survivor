@@ -529,8 +529,8 @@ async function makeBg(){
 const img=(id,cls='',alt='')=>ART[id]?`<img class="${cls}" src="${ART[id]}" alt="${esc(alt)}" draggable="false">`:'';
 
 /* ===== 사운드 ===== */
-const SND={rummage:['r_rummage'],pistol:['g_pistol'],silp:['g_sil'],shotgun:['g_shot'],rack:['g_rack'],reload:['g_reload'],casing:['g_casing'],slash:['m_slash'],draw:['m_draw'],blunt:['m_blunt'],boom:['x_boom'],pin:['x_pin'],fly:['b_fly'],thunk:['b_wood'],hitmk:['u_hit'],win:['u_win'],med:['u_med'],card:['card1','card2','card3'],hit:['hit1','hit2','hit3'],gore:['gore1','gore2'],blood:['blood1','blood2','blood3'],fall:['fall1','fall2','fall3'],bone:['bone-crack'],death:['zombie-death-short','zombie-fall-down'],groan:['zombie-groan-low-1','z1idle1','z3idle2'],snarl:['zombie-feral-snarl','z1atk1','z3atk1'],swipe:['zombie-claw-swipe','zombie-attack-lunge'],bite:['bite1','bite2'],eat:['eat1','eat2','eat3'],mon:['mon1','mon2','mon3'],step:['step1','step2','step3','step4'],cough:['infected-cough'],crawl:['crawl1','crawl2','crawl3'],hurt:['z1hurt1','z3hurt2','z1hurt3'],amb:['z1idle2','z1idle3','z3idle1','z3idle3','infected-cough','crawl2','step3','zombie-groan-low-1']};
-const CAT={rummage:'card',pistol:'hit',silp:'hit',shotgun:'hit',rack:'hit',reload:'hit',casing:'hit',slash:'hit',draw:'hit',blunt:'hit',boom:'hit',pin:'hit',fly:'hit',thunk:'hit',hitmk:'card',win:'card',med:'card',card:'card',hit:'hit',gore:'hit',blood:'hit',fall:'hit',bone:'hit',swipe:'hit',bite:'hit',death:'voice',groan:'voice',snarl:'voice',eat:'voice',mon:'voice',hurt:'voice',step:'amb',cough:'amb',crawl:'amb',amb:'amb'};
+const SND={pshot:['p_shot1','p_shot2','p_shot3'],rshot:['r_shot1','r_shot2'],sshot:['s_shot1','s_shot2'],preload:['p_reload'],spump:['s_pump'],sword:['sword'],rummage:['r_rummage'],pistol:['g_pistol'],silp:['g_sil'],shotgun:['g_shot'],rack:['g_rack'],reload:['g_reload'],casing:['g_casing'],slash:['m_slash'],draw:['m_draw'],blunt:['m_blunt'],boom:['x_boom'],pin:['x_pin'],fly:['b_fly'],thunk:['b_wood'],hitmk:['u_hit'],win:['u_win'],med:['u_med'],card:['card1','card2','card3'],hit:['hit1','hit2','hit3'],gore:['gore1','gore2'],blood:['blood1','blood2','blood3'],fall:['fall1','fall2','fall3'],bone:['bone-crack'],death:['zombie-death-short','zombie-fall-down'],groan:['zombie-groan-low-1','z1idle1','z3idle2'],snarl:['zombie-feral-snarl','z1atk1','z3atk1'],swipe:['zombie-claw-swipe','zombie-attack-lunge'],bite:['bite1','bite2'],eat:['eat1','eat2','eat3'],mon:['mon1','mon2','mon3'],step:['step1','step2','step3','step4'],cough:['infected-cough'],crawl:['crawl1','crawl2','crawl3'],hurt:['z1hurt1','z3hurt2','z1hurt3'],amb:['z1idle2','z1idle3','z3idle1','z3idle3','infected-cough','crawl2','step3','zombie-groan-low-1']};
+const CAT={pshot:'hit',rshot:'hit',sshot:'hit',preload:'hit',spump:'hit',sword:'hit',rummage:'card',pistol:'hit',silp:'hit',shotgun:'hit',rack:'hit',reload:'hit',casing:'hit',slash:'hit',draw:'hit',blunt:'hit',boom:'hit',pin:'hit',fly:'hit',thunk:'hit',hitmk:'card',win:'card',med:'card',card:'card',hit:'hit',gore:'hit',blood:'hit',fall:'hit',bone:'hit',swipe:'hit',bite:'hit',death:'voice',groan:'voice',snarl:'voice',eat:'voice',mon:'voice',hurt:'voice',step:'amb',cough:'amb',crawl:'amb',amb:'amb'};
 let ST={master:.8,bgm:.45,sfx:.85,drone:true,amb:true,card:true,hit:true,voice:true};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('zn_snd')||'{}'))}catch(e){}
 const saveST=()=>{try{localStorage.setItem('zn_snd',JSON.stringify(ST))}catch(e){}};
@@ -1213,20 +1213,29 @@ function decal(el,type){return;const d=document.createElement('div');d.className
  else{const sz=type==='crack'?30:15;d.style.left=(w*(.2+Math.random()*.6)-sz/2)+'px';d.style.top=(h*(.2+Math.random()*.55)-sz/2)+'px'}
  el.appendChild(d)}
 function shotsOn(a,w,dice,onDone,sil){
- const t=wtype(w);const hits=dice.filter(d=>d>0).length;const lane=[...document.querySelectorAll(`.area[data-seat="${a}"] .lane .en`)];if(!lane.length){onDone&&onDone();return}
+ const t=wtype(w);const hits=dice.filter(d=>d>0).length;const lane=[...document.querySelectorAll(`.area[data-seat="${a}"] .lane .en`)];if(!lane.length){onDone&&onDone();return 0}
  const dead=lane.filter(e=>e.classList.contains('d'));const alive=lane.filter(e=>!e.classList.contains('d'));
- const targets=[];dead.forEach(e=>{targets.push(e);if(targets.length<hits&&!e.classList.contains('W'))targets.push(e)});while(targets.length<hits&&(alive[0]||dead[0]))targets.push(alive[0]||dead[0]);
- const n=Math.max(1,Math.min(targets.length,8));const gap=t==='gun'?(w==='shotgun'?320:170):t==='bow'?220:t==='bomb'?60:240;
- for(let i=0;i<n;i++)setTimeout(()=>{const e=targets[i]||lane[0];const r=e.getBoundingClientRect();const g=!e.classList.contains('R')&&!e.classList.contains('S');
-  if(t==='gun'){bang(w==='shotgun'?'shotgun':'gun',sil);decal(e,'hole');if(w==='shotgun'){decal(e,'hole');decal(e,'hole')}}
-  else if(t==='blade'){play('slash',{vol:1.6,rate:1});decal(e,'slash')}
-  else if(t==='blunt'){play('blunt',{vol:1.7,rate:1});decal(e,'crack')}
-  else if(t==='bow'){play('fly',{vol:1,rate:1.5});setTimeout(()=>play('thunk',{vol:1.6,rate:1}),120);decal(e,'arrow')}
-  else{if(i===0){play('boom',{vol:1.6,rate:1});shake()}}
-  e.classList.remove('zap');void e.offsetWidth;e.classList.add('zap');splat(r.left+r.width/2,r.top+r.height/2,g);
-  if(i%2===0)play(g?'hurt':'snarl',{vol:.55,rate:g?.7+Math.random()*.2:1.15,delay:.12});
-  if(i===n-1){if(w==='shotgun')play('rack',{vol:1.2,rate:1,delay:.4});setTimeout(()=>onDone&&onDone(),120)}},i*gap);
- return n*gap;
+ const tgts=[...dead];if(!tgts.length&&alive[0])tgts.push(alive[0]);
+ const hitFx=(e)=>{if(!e)return;const r=e.getBoundingClientRect();const g=!e.classList.contains('R')&&!e.classList.contains('S');e.classList.remove('zap');void e.offsetWidth;e.classList.add('zap');if(hits)splat(r.left+r.width/2,r.top+r.height/2,g)};
+ let n,gap,snd;
+ if(t==='gun'){n=w==='shotgun'?2:3;gap=w==='shotgun'?380:190;snd=sil?'silp':w==='shotgun'?'sshot':w==='hgun'?'rshot':'pshot'}
+ else if(t==='blade'||t==='blunt'){n=Math.max(1,Math.min(3,tgts.length));gap=300;snd='sword'}
+ else if(t==='bow'){n=Math.max(1,Math.min(3,tgts.length));gap=320;snd='bow'}
+ else{n=1;gap=0;snd='boom'}
+ for(let i=0;i<n;i++)setTimeout(()=>{
+  if(snd==='bow'){play('fly',{vol:1,rate:1.5});setTimeout(()=>play('thunk',{vol:1.5,rate:1}),110)}
+  else if(snd==='boom'){play('boom',{vol:1.6,rate:1});shake()}
+  else play(snd,{vol:snd==='sword'?1.5:1.45,rate:1});
+  const e=tgts.length?tgts[i%tgts.length]:lane[0];setTimeout(()=>hitFx(e),snd==='bow'?110:20);
+  if(snd==='boom')tgts.forEach((x,k)=>setTimeout(()=>hitFx(x),k*60));
+ },i*gap);
+ const end=(n-1)*gap+(t==='gun'?260:320);
+ setTimeout(()=>{
+  if(hits){const g=tgts.some(x=>!x.classList.contains('R')&&!x.classList.contains('S'));play(g?'hurt':'snarl',{vol:1.15,rate:g?.78:1.05});if(tgts.length>1)setTimeout(()=>play(g?'hurt':'snarl',{vol:.9,rate:.68}),280)}
+  if(w==='shotgun')setTimeout(()=>play('spump',{vol:1.1,rate:1}),350);
+  onDone&&onDone();
+ },end);
+ return end+150;
 }
 const WSND={blunt:['bat','hammer','crowbar','flail'],blade:['knife','fork','axe','hatchet'],gun:['gun','tgun','hgun','shotgun'],bow:['bow','hbow','xbow']};
 const wtype=w=>w==='bomb'?'bomb':Object.keys(WSND).find(k=>WSND[k].includes(w))||'blunt';
@@ -1306,7 +1315,7 @@ function handleFx(){
  const f=S.fx;if(!f||f.i===lastFx)return;const skip=lastFx===0&&f.i>1;lastFx=f.i;if(skip)return;
  switch(f.k){
   case 'ban':banner(f.t,f.g?'g':'');if(!f.g){play('groan');play('step',{delay:.2})}else play('card');break;
-  case 'roll':{if(!f.en&&!f.still&&S.pend&&f.cap&&!f.cap.includes('행운')){const t=wtype(S.pend.w);if(t==='gun')play(S.pend.w==='shotgun'?'rack':'reload',{vol:1.1,rate:1});else if(t==='blade')play('draw',{vol:1.2,rate:1});else if(t==='bomb')play('pin',{vol:1.2,rate:1})}
+  case 'roll':{if(!f.en&&!f.still&&S.pend&&f.cap&&!f.cap.includes('행운')){const t=wtype(S.pend.w);if(t==='gun')play(S.pend.w==='shotgun'?'spump':'preload',{vol:1.1,rate:1});else if(t==='blade'||t==='blunt')play('draw',{vol:1.1,rate:1});else if(t==='bomb')play('pin',{vol:1.2,rate:1})}
    stageKey=f.en?'':(S.pend?S.pend.s+':'+S.pend.dice.join(''):'');stageShow(f.dice,f.cap,{still:f.still,en:f.en,mine:S.pend&&canCtrl(S.pend.s)});
    if(f.en){play('snarl',{vol:.7});const lt=2000+f.dice.length*170+950;const raid=f.cap.includes('약탈');const hits=f.dice.filter(d=>d===2).length+Math.floor(f.dice.filter(d=>d===1).length/2);
     setTimeout(()=>{stageHide();const tgt=document.querySelector(`.area[data-seat="${f.s}"] .hc`)||document.querySelector(`.area[data-seat="${f.s}"] .hero`);
