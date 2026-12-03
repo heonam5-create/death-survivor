@@ -533,3 +533,7 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 /* 이동·탐험 표시: 누르기 쉽게 */
 .mk{font-size:13px;padding:7px 11px}
 .mk:before{content:'';position:absolute;inset:-10px}
+/* 새 규칙: 소환 게이지 · 레벨 */
+#world .ip.sg{width:auto;height:auto;background:#3a0d0ae6!important;border:1.5px solid #ff7a5a;border-radius:10px;padding:1px 6px;font-size:12px;color:#ffd0c0;white-space:nowrap;z-index:5;letter-spacing:1px;line-height:1.4}
+.lvb{background:#c99a4a;color:#2a1604;border-radius:6px;padding:0 4px;font-size:10px}
+#mbox .mrow .big small{font-weight:600;opacity:.85}
