@@ -393,11 +393,13 @@ async function monsterMove(){
  S.mons.forEach(m=>m.frozen=0);
 }
 function pathStep(from,goal){
- if(from===goal)return null;const prev={[from]:null},q=[from];
- while(q.length){const c=q.shift();if(c===goal)break;edges(c).forEach(e=>{if(e.to&&prev[e.to]===undefined&&(monOk(e.to))){prev[e.to]=c;q.push(e.to)}})}
- if(prev[goal]===undefined){ // 목표가 시작방 등 → 가장 가까운 곳까지
-  return null}
- let c=goal;while(prev[c]!==from&&prev[c]!=null)c=prev[c];return prev[c]===from?c:null;
+ // 목표 방까지 1칸. 목표가 시작 방처럼 몬스터가 못 들어가는 곳이면, 그 바로 옆 방까지 다가간다.
+ if(from===goal)return null;
+ const ok=monOk(goal);const targets=new Set(ok?[goal]:edges(goal).filter(e=>e.to&&monOk(e.to)).map(e=>e.to));
+ if(targets.has(from))return null;
+ const prev={[from]:null},q=[from];let hit=null;
+ while(q.length&&!hit){const c=q.shift();for(const e of edges(c)){if(!e.to||prev[e.to]!==undefined||!monOk(e.to))continue;prev[e.to]=c;if(targets.has(e.to)){hit=e.to;break}q.push(e.to)}}
+ if(!hit)return null;let c=hit;while(prev[c]!==from)c=prev[c];return c;
 }
 function bossMove(){
  const cand=Object.values(S.rooms).filter(r=>!r.dead&&r.kind!=='start'&&r.kind!=='boss');if(!cand.length)return;
