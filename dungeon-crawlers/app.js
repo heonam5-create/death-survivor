@@ -11,7 +11,7 @@ const CS=120;
 const SFX={click:[.32,1,60],toggle:[.4,1,80],
  step:[.55,1,90,['step1','step2']],mstep:[.6,1,110,['mstep1','mstep2']],place:[.55,1,80],discover:[.7,2,300],turn:[.45,1,300],phase:[.5,1,500],
  draw:[.7,1,90],rare:[.85,2,300],legend:[1,3,500],give:[.6,1,120],drop:[.55,1,90],use:[.7,1,90],shuffle:[.6,1,500],deal:[.6,1,200],tick:[.28,0,45],
- dshake:[.8,2,300],dthrow:[.8,2,200],droll:[.9,2,300],drollq:[.85,2,200],dhit:[.8,1,30,['dhit1','dhit2','dhit3','dhit4','dhit5','dhit6']],dclack:[.75,1,30,['dclack1','dclack2','dclack3','dclack4']],dstop:[.6,1,80],
+ dshake:[.8,2,300],dthrow:[.8,2,200],droll:[.9,2,300],drollq:[.85,2,200],dstop:[.6,1,80],
  warp:[.75,2,200],freeze:[.75,2,200],page:[.6,1,150],evade:[.85,2,150],phasewall:[.7,2,200],boom:[1,3,200],
  treasure:[1,3,600],trap:[.95,2,300],monster:[.95,2,400],boss:[1,3,800],alert:[.9,3,600],collapse:[1,3,500],coin:[.75,2,500],
  fight:[.9,2,400],swing:[.8,1,60],hit:[1,2,40],hitfist:[1,2,40],hitblade:[1,2,40],hitblunt:[1,2,40],hitbig:[1,3,40],crit:[1,3,80],block:[.95,2,150],hurt:[1,2,80],
@@ -448,6 +448,16 @@ function renderFight(){
  $$('#fightM .fc:not(.pickable) .kc').forEach(c=>{const fc=c.closest('.fc');c.onclick=()=>{if(fc.dataset.boss)cardInfo('boss');else if(fc.dataset.m){const m=S.mons.find(x=>x.id==fc.dataset.m);if(m)cardInfo('mon',m.k)}else{const i=F.pl[[...fc.parentElement.children].indexOf(fc)];if(i!=null)cardInfo('ani',S.P[i].an)}}});
 }
 
+function shieldSVG(){return `<svg class="shield" viewBox="0 0 100 116"><defs><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#7a4a22"/><stop offset=".5" stop-color="#9a6332"/><stop offset="1" stop-color="#6a3e1a"/></linearGradient>
+<clipPath id="sc"><path d="M50 6 L90 16 Q91 70 50 110 Q9 70 10 16 Z"/></clipPath></defs>
+<g class="sh l"><path d="M50 6 L90 16 Q91 70 50 110 Q9 70 10 16 Z" fill="url(#sw)"/><g clip-path="url(#sc)" stroke="#4a2a10" stroke-width="1.2" opacity=".7"><line x1="30" y1="0" x2="30" y2="116"/><line x1="50" y1="0" x2="50" y2="116"/><line x1="70" y1="0" x2="70" y2="116"/></g>
+<path d="M50 6 L90 16 Q91 70 50 110 Q9 70 10 16 Z" fill="none" stroke="#a8b0b8" stroke-width="5"/><path d="M50 6 L90 16 Q91 70 50 110 Q9 70 10 16 Z" fill="none" stroke="#3a3f44" stroke-width="1"/>
+<circle cx="50" cy="50" r="17" fill="#8f979e" stroke="#3a3f44" stroke-width="1.5"/><circle cx="46" cy="46" r="6" fill="#c9d0d6" opacity=".55"/>
+${[[18,20],[82,20],[50,10],[24,62],[76,62],[50,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#c9d0d6" stroke="#3a3f44" stroke-width=".8"/>`).join('')}</g>
+<g class="cracks" stroke="#1a0c04" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline class="c1" points="50,50 42,40 46,30 38,18"/><polyline class="c1" points="50,50 62,58 60,72 70,84"/>
+<polyline class="c2" points="50,50 30,52 22,44 14,48"/><polyline class="c2" points="50,50 56,36 68,30 74,20"/>
+<polyline class="c3" points="50,50 48,70 40,82 50,100"/><polyline class="c3" points="50,50 70,46 82,52 88,44"/></g></svg>`}
 // ===== 대결 연출: 적의 힘 = 방어막, 우리 동물이 차례로 깎아 냄 =====
 function runDuel(F,dk){
  const box=$('#fightM');const R=F.res;const vw=Math.min(window.innerWidth,520);
@@ -464,13 +474,17 @@ function runDuel(F,dk){
  box.dataset.sig='';
  box.innerHTML=`<div class="fbox duel">
   <div class="fh"><span>⚔ 대결!</span><button class="hbtn" onclick="fightHelp()">? 대결 방법</button></div>
-  <div class="dbar e"><span>적의 방어막</span><div class="trk"><i></i></div><b>0</b></div>
   <div class="frow enemy">${en.map((e,ix)=>`<div class="fc"><div class="fcard dE" data-i="${ix}">${kc(e.k,cwE)}<div class="pw e">0</div><div class="fxhit"></div><div class="dmgpop"></div></div></div>`).join('')}</div>
+  <div class="dstage"><div class="shieldw"><div class="slab">적의 방패</div>${shieldSVG()}<div class="snum">0</div><div class="ssub">방어력</div></div>
+   <div class="vsx">VS</div><div class="swordw"><div class="slab">우리 공격</div><div class="plaque"><span>⚔</span><b class="pnum">0</b></div><div class="ssub">힘의 합</div></div></div>
   <div class="dmid"><div class="dmsg">힘을 모으는 중…</div></div>
   <div class="frow player">${pl.map((p,ix)=>`<div class="fc"><div class="fcard dP" data-i="${ix}">${kc('a_'+p.an,cwP)}<div class="pw p">0</div><div class="fxhit"></div><div class="dmgpop"></div></div></div>`).join('')}</div>
-  <div class="dbar p"><span>우리 공격력</span><div class="trk"><i></i></div><b>0</b></div>
   <div class="dres"></div></div>`;
- const eBar=box.querySelector('.dbar.e i'),eNum=box.querySelector('.dbar.e b'),pBar=box.querySelector('.dbar.p i'),pNum=box.querySelector('.dbar.p b');
+ const shW=box.querySelector('.shieldw'),eNum=box.querySelector('.snum'),pNum=box.querySelector('.pnum');
+ const crack=f=>{shW.classList.toggle('k1',f>.12);shW.classList.toggle('k2',f>.45);shW.classList.toggle('k3',f>.78)};
+ const fly=(fromEl,txt)=>{const fb=box.querySelector('.fbox').getBoundingClientRect(),a=fromEl.getBoundingClientRect(),b=shW.getBoundingClientRect();const t=document.createElement('div');t.className='flytok';t.innerHTML=`<span>⚔</span>${txt}`;box.querySelector('.fbox').appendChild(t);
+  const x0=a.left+a.width/2-fb.left,y0=a.top+a.height*.3-fb.top,x1=b.left+b.width/2-fb.left,y1=b.top+b.height*.45-fb.top;
+  t.animate([{transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-40}px) translate(-50%,-50%) scale(1.2) rotate(-20deg)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(1) rotate(10deg)`,opacity:1}],{duration:280,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'});setTimeout(()=>t.remove(),420)};
  const msg=t=>{const m=box.querySelector('.dmsg');m.innerHTML=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
  const qk=()=>{const b=box.querySelector('.fbox');b.classList.remove('qk');void b.offsetWidth;b.classList.add('qk')};
  const cardE=i=>box.querySelector(`.dE[data-i="${i}"]`),cardP=i=>box.querySelector(`.dP[data-i="${i}"]`);
@@ -480,28 +494,27 @@ function runDuel(F,dk){
  const steps=14;for(let s=1;s<=steps;s++)at(200+s*60,()=>{const f=s/steps;
   en.forEach((e,i)=>{cardE(i).querySelector('.pw').textContent=Math.round((R.mp[i]||0)*f)});
   pl.forEach((p,i)=>{cardP(i).querySelector('.pw').textContent=Math.round((R.pp[i]||0)*f)});
-  eNum.textContent=Math.round(R.mt*f);eBar.style.width=(100*f)+'%';pNum.textContent=Math.round(R.pt*f);pBar.style.width=Math.min(100,100*R.pt*f/Math.max(R.mt,R.pt,1))+'%';
+  eNum.textContent=Math.round(R.mt*f);pNum.textContent=Math.round(R.pt*f);
   if(s%2)sfx('tick',.7)});
- at(1250,()=>msg(`우리 <b>${R.pt}</b> 으로 적의 방어막 <b>${R.mt}</b> 을 깨뜨려라!`));
+ at(1250,()=>msg(`우리 힘 <b>${R.pt}</b> 으로 적의 방패 <b>${R.mt}</b> 를 깨뜨려라!`));
  // 2) 우리 공격
  let rem=R.mt;
  pl.forEach((p,i)=>{const t0=1600+i*700;const dmg=R.pp[i]||0;const tgt=i%nE;
-  at(t0,()=>{play(cardP(i),'lungeU');sfx('swing',.9)});
-  at(t0+260,()=>{rem-=dmg;const c=cardE(tgt);const crit=isCrit(i);play(c,'struck');pop(c,(crit?'치명타! ':'')+'-'+dmg,crit?'crit':'');sfx(crit?'crit':wKind(p));if(!crit&&dmg>=10)sfx('hitbig',.7);qk();if(crit){cardP(i).classList.add('critg');setTimeout(()=>cardP(i)&&cardP(i).classList.remove('critg'),700)}
-   eBar.style.width=Math.max(0,100*rem/Math.max(R.mt,1))+'%';eNum.textContent=Math.max(0,rem);if(rem<0)eNum.textContent='0';
-   box.querySelector('.dbar.e').classList.toggle('low',rem<=R.mt*.3)});
+  at(t0,()=>{play(cardP(i),'lungeU');sfx('swing',.9);fly(cardP(i),dmg)});
+  at(t0+280,()=>{rem-=dmg;play(shW,'shit');crack(1-Math.max(0,rem)/Math.max(R.mt,1));const c=cardE(tgt);const crit=isCrit(i);play(c,'struck');pop(c,(crit?'치명타! ':'')+'-'+dmg,crit?'crit':'');sfx(crit?'crit':wKind(p));if(!crit&&dmg>=10)sfx('hitbig',.7);qk();if(crit){cardP(i).classList.add('critg');setTimeout(()=>cardP(i)&&cardP(i).classList.remove('critg'),700)}
+   eNum.textContent=Math.max(0,rem);play(eNum,'nbump')});
  });
  const T1=1600+nP*700;
  const resHTML=(cls,title,sub)=>`<div class="fres ${cls} go"><div>${title} <small>${R.pt} : ${R.mt}</small></div><div class="fres2">${sub}</div></div>`;
  if(kind==='win'){
-  at(T1,()=>{box.querySelector('.dbar.e').classList.add('broken');msg('💥 <b>방어막 격파!</b>');sfx('shatter');qk();if(nP>=3)sfx('combo',.7);
+  at(T1,()=>{shW.classList.add('broken');msg('💥 <b>방패 격파!</b>');sfx('shatter');qk();if(nP>=3)sfx('combo',.7);
    en.forEach((e,i)=>at(250+i*160,()=>{const c=cardE(i);if(e.tier==='B'){play(c,'struck');pop(c,'목숨 -1','big')}else{pop(c,'처치!','big');play(c,'defeat')}sfx(eDie(e))}))});
   at(T1+1200,()=>{box.querySelector('.dres').innerHTML=resHTML('w','🎉 승리!',F.boss?'보스에게 큰 타격을 줬어요!':'적을 물리쳤어요! 보상 아이템 카드가 방에 떨어졌어요');sfx('fwin');setTimeout(()=>sfx('reward'),600)});
  }else if(kind==='tie'){
-  at(T1,()=>{msg('⚖ <b>막상막하!</b> 방어막이 딱 0에서 버텼어요');sfx('block')});
+  at(T1,()=>{play(shW,'shold');msg('⚖ <b>막상막하!</b> 방패가 딱 0에서 버텼어요');sfx('block')});
   at(T1+1000,()=>{box.querySelector('.dres').innerHTML=resHTML('t','⚖ 동점!','주사위를 모두 다시 굴려요');sfx('turn')});
  }else{
-  at(T1,()=>{msg(`🛡 적이 <b>${rem}</b> 남기고 버텨냈다! <b>반격!</b>`);sfx('block')});
+  at(T1,()=>{play(shW,'shold');msg(`🛡 방패가 <b>${rem}</b> 남기고 버텨냈다! <b>반격!</b>`);sfx('block')});
   en.forEach((e,i)=>{const t0=T1+300+i*650;
    at(t0,()=>{play(cardE(i),'lungeD');sfx('swing',.9)});
    at(t0+260,()=>{pl.forEach((p,k)=>{const c=cardP(k);play(c,'struck');if(i===0)pop(c,'-1 ♥','hurt')});sfx(eHit(e));if(i===0)setTimeout(()=>sfx('hurt'),90);qk()});

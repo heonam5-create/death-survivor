@@ -331,3 +331,35 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 #dthrow.d3 .tsum{z-index:2;bottom:12px}
 .dmgpop.crit{font-size:28px;color:#ffd84a;text-shadow:0 0 6px #ff6a00,0 3px 0 #000}
 .fcard.critg{filter:drop-shadow(0 0 12px #ffd84a) brightness(1.25)}
+
+/* 주사위 창: 게임 화면 비율에 맞게 작게 */
+#dthrow.d3 .tray3{width:min(84vw,360px);height:min(46vh,380px);border-width:9px;border-radius:20px}
+#dthrow.d3 .tlab{font-size:16px;top:8px}
+#dthrow.d3 .tbadge{font-size:19px;padding:0 9px}
+#dthrow.d3 .tsum{font-size:17px;bottom:8px}#dthrow.d3 .tsum b{font-size:30px}
+#dthrow{background:#000a}
+/* 대결: 나무 방패 토큰 + 힘 메달 */
+.duel .pw{background:radial-gradient(circle at 35% 30%,#c48a4a,#7a4a1e 70%);border:3px solid #3a220e;box-shadow:0 0 0 2px #d9b27a,0 4px 0 #0009;color:#fff;text-shadow:0 2px 0 #3a220e;border-radius:50%;width:44px;height:44px;min-width:0;font-size:21px}
+.duel .pw.e{background:radial-gradient(circle at 35% 30%,#b0554a,#6a1d16 70%);box-shadow:0 0 0 2px #e0a090,0 4px 0 #0009}
+.dstage{display:flex;align-items:center;justify-content:center;gap:16px;margin:2px 0 4px}
+.shieldw,.swordw{position:relative;display:flex;flex-direction:column;align-items:center;--cr:0}
+.slab{font-size:12.5px;font-weight:900;color:var(--gold);margin-bottom:2px}
+.ssub{font-size:11px;color:var(--dim)}
+.shield{width:96px;height:112px;filter:drop-shadow(0 6px 6px #000a);overflow:visible}
+.shieldw .snum{position:absolute;top:44px;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 4px #000,0 3px 0 #2a1608;pointer-events:none}
+.snum.nbump{animation:nbump .35s}@keyframes nbump{40%{transform:scale(1.35);color:#ffd36b}}
+.cracks polyline{stroke-dasharray:60;stroke-dashoffset:60;transition:stroke-dashoffset .3s}
+.shieldw.k1 .c1,.shieldw.k2 .c2,.shieldw.k3 .c3{stroke-dashoffset:0}
+.shieldw.shit{animation:shit .4s}@keyframes shit{0%,100%{transform:none}20%{transform:translate(-6px,2px) rotate(-6deg)}45%{transform:translate(5px,-2px) rotate(5deg)}70%{transform:translate(-3px,0) rotate(-2deg)}}
+.shieldw.shold{animation:shold .7s}@keyframes shold{30%{transform:scale(1.15);filter:drop-shadow(0 0 12px #9fd0ff)}}
+.shieldw.broken .sh{transition:transform .7s cubic-bezier(.3,1.2,.5,1),opacity .7s}
+.shieldw.broken .shield{animation:sbreak .8s forwards}
+@keyframes sbreak{0%{transform:scale(1)}25%{transform:scale(1.2) rotate(-4deg);filter:brightness(1.6) drop-shadow(0 0 14px #ffb04a)}100%{transform:scale(.5) translateY(30px) rotate(25deg);opacity:0}}
+.shieldw.broken .snum{animation:fadeo .5s forwards}@keyframes fadeo{to{opacity:0;transform:scale(1.6)}}
+.vsx{font-size:20px;font-weight:900;color:var(--gold);text-shadow:0 2px 0 #000}
+.plaque{width:96px;height:72px;border-radius:14px;background:linear-gradient(#8a5a2c,#5e3a18);border:3px solid #3a220e;box-shadow:inset 0 0 0 2px #c79a5e,0 6px 6px #000a;display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;margin-top:20px}
+.plaque span{font-size:22px}.plaque b{font-size:32px;text-shadow:0 3px 0 #2a1608}
+.flytok{position:absolute;left:0;top:0;z-index:20;background:radial-gradient(circle at 35% 30%,#ffe08a,#c48a1e 70%);border:3px solid #5a3a0e;border-radius:50%;min-width:46px;height:46px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#3a220e;box-shadow:0 4px 8px #000a;pointer-events:none}
+.flytok span{font-size:14px;margin-right:1px}
+.fbox.duel{position:relative}
+.duel .pw.p{background:radial-gradient(circle at 35% 30%,#c48a4a,#7a4a1e 70%)}
