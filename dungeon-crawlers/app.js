@@ -365,10 +365,10 @@ function fightHelp(){modal(`<h2>⚔ 전투는 이렇게 해요</h2>
 <p><b>① 우리 팀이 먼저 주사위를 굴려요.</b> 부적이 없으면 D4(1~4), 부적이 있으면 더 큰 주사위를 굴려요.</p>
 <p><b>② 적이 주사위를 굴려요.</b> 몬스터 카드에 적힌 주사위예요.</p>
 <p><b>③ 아이템을 쓸지 정해요.</b> '병 속의 번개'는 주사위를 하나 더 굴리고, '조작된 주사위'는 마음에 안 드는 주사위를 다시 굴려요.</p>
-<p><b>④ '공격!'을 누르면 대결!</b> 적의 힘은 <b>적의 방어막</b>이 돼요. 우리 동물들이 차례로 달려들어 각자의 힘만큼 방어막을 깎아요. 방어막을 0 아래로 깨뜨리면 승리! 못 깨면 적이 반격해서 싸운 동물 모두 목숨 1을 잃어요. 딱 0이면 동점이라 다시 굴려요.</p>
-<h3>힘 계산</h3>
-<p><b>적의 힘</b> = 기본 공격 × 싸우는 인원 + 지형 보너스 + 능력 + 주사위<br><b>우리 힘</b> = 각 동물의 (공격력 + 무기 + 주사위)를 모두 더한 값</p>
-<p>${chip('기본 2×1')} 몬스터 공격력 × 싸우는 동물 수 (여럿이 덤비면 적도 세져요)<br>${chip('지형 +5','t')} 몬스터가 좋아하는 지형(절벽·어둠·물·진흙)에서 싸우면 추가<br>${chip('능력 +5','a')} 카드에 적힌 특별 능력</p>
+<p><b>④ '공격!'을 누르면 대결!</b> 적 카드 아래에 <b>빨간 HP 게이지</b>가 생겨요. 우리 동물들이 차례로 달려들어 <b>공격 숫자만큼 HP를 깎아요.</b> HP를 0으로 만들고 공격이 남으면 승리! HP가 남으면 적이 반격해서 싸운 동물 모두 목숨 ♥ 1개를 잃어요. 딱 0에서 멈추면 동점이라 다시 굴려요.</p>
+<h3>숫자 계산</h3>
+<p><b>적 HP</b> = 몬스터 공격력 × 싸우는 동물 수 + 지형 보너스 + 특수 능력 + 적 주사위<br><b>우리 공격</b> = 각 동물의 (공격력 + 무기 + 주사위)를 모두 더한 값</p>
+<p>${chip('2 × 동물 1명')} 몬스터 공격력 × 싸우는 동물 수 (여럿이 덤비면 적 HP도 늘어요)<br>${chip('지형 보너스 +5','t')} 몬스터가 좋아하는 지형(절벽·어둠·물·진흙)에서 싸우면 HP 추가<br>${chip('특수 능력 +5','a')} 카드에 적힌 특별 능력</p>
 <div class="mrow"><button onclick="closeModal()">알겠어요</button></div>`)}
 let DUEL=null;
 function renderFight(){
@@ -392,19 +392,19 @@ function renderFight(){
  let guide='';
  if(st==='proll')guide=myIn.some(j=>!F.rolled[j])?'<b>① 우리 팀 차례!</b> 아래 <b>🎲 주사위 굴리기</b>를 누르세요':'<b>①</b> 친구가 주사위를 굴리는 중…';
  else if(st==='mwait'||st==='mroll'||!mDone)guide='<b>② 적의 차례!</b> 적이 주사위를 굴립니다…';
- else if(st==='items'){const d=T.pt-T.mt;guide=d>0?`<b>③ 지금 우리가 ${d}점 앞서요!</b> 이대로 <b>⚔ 공격!</b>을 누르면 이겨요`:d===0?`<b>③ 동점이에요!</b> 공격하면 주사위를 다시 굴려요`:`<b>③ ${-d}점이 모자라요.</b> `+(fl.noItem?'슬라임 때문에 아이템을 못 써요. 각오하고 공격!':'아이템으로 주사위를 더하거나 다시 굴려 보세요. 그냥 공격하면 져요')}
+ else if(st==='items'){const d=T.pt-T.mt;guide=d>0?`<b>③ 우리 공격이 적 HP보다 ${d} 많아요!</b> <b>⚔ 공격!</b>을 누르면 이겨요`:d===0?`<b>③ 공격과 적 HP가 똑같아요!</b> 공격하면 주사위를 다시 굴려요`:`<b>③ 공격이 ${-d} 부족해요.</b> `+(fl.noItem?'슬라임 때문에 아이템을 못 써요. 각오하고 공격!':'아이템으로 주사위를 더하거나 다시 굴려 보세요. 그냥 공격하면 져요')}
  h+=`<div class="fguide">${guide}</div>`;
  const ik='intro.'+F.id;if(!renderFight.intro||renderFight.intro.k!==ik)renderFight.intro={k:ik,t:Date.now()};const intro=Date.now()-renderFight.intro.t<900?' intro':'';
  h+=`<div class="frow enemy${intro}">`;
  const eCard=(id,k,dice,dk2,pt,isBoss)=>{const mp=fsel&&fsel.want==='mon'&&!isBoss;
   return `<div class="fc ${mp?'pickable':''}" data-m="${isBoss?'':id}" data-boss="${isBoss?1:''}"><div class="fcard">${kc(k,cwE)}</div>
-   <div class="fcalc">${chip('기본 '+(isBoss?BOSS.atk:MONS[S.mons.find(x=>x.id===id).k].atk)+'×'+T.cnt)}${pt.tb?chip('지형 +'+pt.tb,'t'):pt.adv?chip('지형 무효','n'):''}${pt.ab?chip('능력 +'+pt.ab,'a'):''}</div>
+   <div class="fcalc">${chip((isBoss?BOSS.atk:MONS[S.mons.find(x=>x.id===id).k].atk)+' × 동물 '+T.cnt+'명')}${pt.tb?chip('지형 보너스 +'+pt.tb,'t'):pt.adv?chip('지형 보너스 없음','n'):''}${pt.ab?chip('특수 능력 +'+pt.ab,'a'):''}</div>
    <div class="ftray">${dice.map((d,ix)=>dieEl(mDone?d:{s:d.s,v:null},dk2+'.'+ix,isBoss?'b':'m',isBoss?0:id,ix,pick&&fsel.any)).join('')}<span class="fsum">${mDone?'= '+pt.t:''}</span></div></div>`};
  enemies.forEach(e=>{const pt=T.parts.find(p=>p.id===e.id)||{};h+=eCard(e.id,'c_'+e.m.k,F.md[e.id]||[],key+'.m.'+e.id,pt,false)});
  if(F.boss){const pt=T.parts.find(p=>p.boss);h+=eCard(0,'whale',F.bd,key+'.b.0',pt,true)}
  h+=`</div>`;
  const showP=pDone&&!(throwing()&&throwing().side==='p');
- h+=`<div class="fscore"><div class="sc e"><i>적의 힘</i><b>${mDone?T.mt:'?'}</b></div><div class="vs2">VS</div><div class="sc p"><i>우리 힘</i><b>${showP?T.pt:'?'}</b></div></div>`;
+ h+=`<div class="fscore"><div class="sc e"><i>적 HP</i><b>${mDone?T.mt:'?'}</b></div><div class="vs2">VS</div><div class="sc p"><i>우리 공격</i><b>${showP?T.pt:'?'}</b></div></div>`;
  h+=`<div class="frow player${intro}">`;
  F.pl.forEach(j=>{const p=S.P[j];const pp=T.pp.find(x=>x.i===j)||{t:0};const wA=p.w.reduce((s,w)=>s+ITEMS[w.k].atk,0);
   h+=`<div class="fc"><div class="fcard">${kc('a_'+p.an,cwP)}${F.ready[j]&&st==='items'?'<div class="rdy">준비 완료</div>':''}</div>
@@ -467,69 +467,72 @@ ${[[18,20],[82,20],[50,10],[24,62],[76,62],[50,100]].map(([x,y])=>`<circle cx="$
 <polyline class="c1" points="50,50 42,40 46,30 38,18"/><polyline class="c1" points="50,50 62,58 60,72 70,84"/>
 <polyline class="c2" points="50,50 30,52 22,44 14,48"/><polyline class="c2" points="50,50 56,36 68,30 74,20"/>
 <polyline class="c3" points="50,50 48,70 40,82 50,100"/><polyline class="c3" points="50,50 70,46 82,52 88,44"/></g></svg>`}
-// ===== 대결 연출: 적의 힘 = 방어막, 우리 동물이 차례로 깎아 냄 =====
+// ===== 대결 연출: 적 HP 게이지를 우리 동물이 차례로 깎아 냄 =====
 function runDuel(F,dk){
+ // 하스스톤식: 적 카드마다 HP 게이지(= 적의 힘). 우리 카드가 차례로 달려들어 공격력만큼 HP를 깎는다.
  const box=$('#fightM');const R=F.res;const vw=Math.min(window.innerWidth,520);
- const en=F.mons.map(id=>S.mons.find(x=>x.id===id)).filter(Boolean).map(m=>({k:'c_'+m.k,tier:MONS[m.k].tier}));if(F.boss)en.push({k:'whale',tier:'B'});
+ const en=F.mons.map(id=>S.mons.find(x=>x.id===id)).filter(Boolean).map(m=>({k:'c_'+m.k,tier:MONS[m.k].tier,n:MONS[m.k].n}));if(F.boss)en.push({k:'whale',tier:'B',n:BOSS.n});
  const plIdx=F.pl.filter(i=>S.P[i]);const pl=plIdx.map(i=>S.P[i]);
  const wKind=p=>{const ks=p.w.map(w=>w.k);return ks.includes('boomstick')||ks.includes('cane')?'hitblunt':ks.some(k=>['pointy','sword','kunai'].includes(k))?'hitblade':'hitfist'};
  const isCrit=i=>(F.pd[plIdx[i]]||[]).some(d=>d.v===d.s&&d.s>=4);
  const eHit=e=>e.tier==='B'||e.tier==='H'?'hitbig':e.tier==='M'?'hitblade':'hitfist';
  const eDie=e=>e.tier==='B'?'crit':e.tier==='H'?'diebig':e.tier==='M'?'kill':'diesm';
  const nE=en.length,nP=Math.max(1,R.pp.length);
- const cwH=Math.floor((window.innerHeight-330)/2/KR);
- const cwE=Math.max(58,Math.min(128,cwH,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(58,Math.min(120,cwH,Math.floor((vw-28-(nP-1)*8)/nP)));
+ const cwH=Math.floor((window.innerHeight-300)/2/KR);
+ const cwE=Math.max(58,Math.min(126,cwH,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(58,Math.min(118,cwH,Math.floor((vw-28-(nP-1)*8)/nP)));
  const kind=R.tie?'tie':R.win?'win':'lose';const big=F.boss||en.some(e=>e.tier==='H');
+ const hp0=en.map((e,i)=>Math.max(0,R.mp[i]||0));const hp=hp0.slice();
+ const lifeBefore=pl.map(p=>kind==='lose'?p.hp+1:p.hp);
  DUEL={key:dk,timers:[]};const at=(ms,fn)=>DUEL.timers.push(setTimeout(()=>{if(DUEL&&DUEL.key===dk)fn()},ms));
  box.dataset.sig='';
  box.innerHTML=`<div class="fbox duel">
-  <div class="fh"><span>⚔ 대결!</span><button class="hbtn" onclick="fightHelp()">? 대결 방법</button></div>
-  <div class="frow enemy">${en.map((e,ix)=>`<div class="fc"><div class="fcard dE" data-i="${ix}">${kc(e.k,cwE)}<div class="pw e">0</div><div class="fxhit"></div><div class="dmgpop"></div></div></div>`).join('')}</div>
-  <div class="dstage"><div class="shieldw"><div class="slab">적의 방패</div>${shieldSVG()}<div class="snum">0</div><div class="ssub">방어력</div></div>
-   <div class="vsx">VS</div><div class="swordw"><div class="slab">우리 공격</div><div class="plaque"><span>⚔</span><b class="pnum">0</b></div><div class="ssub">힘의 합</div></div></div>
-  <div class="dmid"><div class="dmsg">힘을 모으는 중…</div></div>
-  <div class="frow player">${pl.map((p,ix)=>`<div class="fc"><div class="fcard dP" data-i="${ix}">${kc('a_'+p.an,cwP)}<div class="pw p">0</div><div class="fxhit"></div><div class="dmgpop"></div></div></div>`).join('')}</div>
+  <div class="fh"><span>⚔ 공격!</span><button class="hbtn" onclick="fightHelp()">? 전투 방법</button></div>
+  <div class="frow enemy">${en.map((e,ix)=>`<div class="fc"><div class="fcard dE" data-i="${ix}">${kc(e.k,cwE)}<div class="fxhit"></div><div class="dmgpop"></div></div>
+   <div class="hpw" data-i="${ix}"><div class="hpb"><i></i><u></u></div><b>HP <span>0</span></b></div></div>`).join('')}</div>
+  <div class="dmid"><div class="dmsg">공격 준비!</div></div>
+  <div class="frow player">${pl.map((p,ix)=>`<div class="fc"><div class="fcard dP" data-i="${ix}">${kc('a_'+p.an,cwP)}<div class="atk">⚔ <span>0</span></div><div class="fxhit"></div><div class="dmgpop"></div></div>
+   <div class="lifew" data-i="${ix}">${'<i>♥</i>'.repeat(Math.max(0,lifeBefore[ix]))}</div></div>`).join('')}</div>
   <div class="dres"></div></div>`;
- const shW=box.querySelector('.shieldw'),eNum=box.querySelector('.snum'),pNum=box.querySelector('.pnum');
- const crack=f=>{shW.classList.toggle('k1',f>.12);shW.classList.toggle('k2',f>.45);shW.classList.toggle('k3',f>.78)};
- const fly=(fromEl,txt)=>{const fb=box.querySelector('.fbox').getBoundingClientRect(),a=fromEl.getBoundingClientRect(),b=shW.getBoundingClientRect();const t=document.createElement('div');t.className='flytok';t.innerHTML=`<span>⚔</span>${txt}`;box.querySelector('.fbox').appendChild(t);
-  const x0=a.left+a.width/2-fb.left,y0=a.top+a.height*.3-fb.top,x1=b.left+b.width/2-fb.left,y1=b.top+b.height*.45-fb.top;
-  t.animate([{transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-40}px) translate(-50%,-50%) scale(1.2) rotate(-20deg)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(1) rotate(10deg)`,opacity:1}],{duration:280,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'});setTimeout(()=>t.remove(),420)};
  const msg=t=>{const m=box.querySelector('.dmsg');m.innerHTML=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
  const qk=()=>{const b=box.querySelector('.fbox');b.classList.remove('qk');void b.offsetWidth;b.classList.add('qk')};
  const cardE=i=>box.querySelector(`.dE[data-i="${i}"]`),cardP=i=>box.querySelector(`.dP[data-i="${i}"]`);
  const play=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
  const pop=(el,txt,cls='')=>{const d=el.querySelector('.dmgpop');d.textContent=txt;d.className='dmgpop '+cls;void d.offsetWidth;d.classList.add('go')};
- // 1) 힘 모으기 (숫자 올라가기)
- const steps=14;for(let s=1;s<=steps;s++)at(200+s*60,()=>{const f=s/steps;
-  en.forEach((e,i)=>{cardE(i).querySelector('.pw').textContent=Math.round((R.mp[i]||0)*f)});
-  pl.forEach((p,i)=>{cardP(i).querySelector('.pw').textContent=Math.round((R.pp[i]||0)*f)});
-  eNum.textContent=Math.round(R.mt*f);pNum.textContent=Math.round(R.pt*f);
+ const setHP=(i,v,anim)=>{const w=box.querySelector(`.hpw[data-i="${i}"]`);const pc=hp0[i]?Math.max(0,v)/hp0[i]*100:0;const bar=w.querySelector('i'),ghost=w.querySelector('u');
+  bar.style.width=pc+'%';if(!anim)ghost.style.width=pc+'%';else setTimeout(()=>ghost.style.width=pc+'%',350);w.querySelector('span').textContent=Math.max(0,v)+' / '+hp0[i];w.classList.toggle('low',pc<=30&&pc>0);w.classList.toggle('zero',v<=0)};
+ // 1) 준비: HP와 공격력 채우기
+ const steps=12;for(let s=1;s<=steps;s++)at(150+s*60,()=>{const f=s/steps;
+  en.forEach((e,i)=>setHP(i,Math.round(hp0[i]*f)));
+  pl.forEach((p,i)=>{cardP(i).querySelector('.atk span').textContent=Math.round((R.pp[i]||0)*f)});
   if(s%2)sfx('tick',.7)});
- at(1250,()=>msg(`우리 힘 <b>${R.pt}</b> 으로 적의 방패 <b>${R.mt}</b> 를 깨뜨려라!`));
- // 2) 우리 공격
- let rem=R.mt;
- pl.forEach((p,i)=>{const t0=1600+i*700;const dmg=R.pp[i]||0;const tgt=i%nE;
-  at(t0,()=>{play(cardP(i),'lungeU');sfx('swing',.9);fly(cardP(i),dmg)});
-  at(t0+280,()=>{rem-=dmg;play(shW,'shit');crack(1-Math.max(0,rem)/Math.max(R.mt,1));const c=cardE(tgt);const crit=isCrit(i);play(c,'struck');pop(c,(crit?'치명타! ':'')+'-'+dmg,crit?'crit':'');sfx(crit?'crit':wKind(p));if(!crit&&dmg>=10)sfx('hitbig',.7);qk();if(crit){cardP(i).classList.add('critg');setTimeout(()=>cardP(i)&&cardP(i).classList.remove('critg'),700)}
-   eNum.textContent=Math.max(0,rem);play(eNum,'nbump')});
+ at(1050,()=>msg(`적 HP <b>${R.mt}</b> · 우리 공격 <b>${R.pt}</b>`));
+ // 2) 우리 차례로 공격 → 공격력만큼 HP 감소
+ const order=pl.map((p,i)=>i);
+ order.forEach(i=>{const t0=1450+i*720;const dmg=R.pp[i]||0;
+  at(t0,()=>{play(cardP(i),'lungeU');sfx('swing',.9)});
+  at(t0+260,()=>{let left=dmg;let tgt=hp.findIndex(h=>h>0);if(tgt<0)tgt=nE-1;const first=tgt;
+   while(left>0){let k=hp.findIndex(h=>h>0);if(k<0)break;const take=Math.min(left,hp[k]);hp[k]-=take;left-=take;setHP(k,hp[k],true)}
+   const crit=isCrit(i);const c=cardE(first);play(c,'struck');pop(c,(crit?'치명타! ':'')+'-'+dmg,crit?'crit':'');
+   sfx(crit?'crit':wKind(pl[i]));if(!crit&&dmg>=10)sfx('hitbig',.7);qk();
+   if(crit){cardP(i).classList.add('critg');setTimeout(()=>cardP(i)&&cardP(i).classList.remove('critg'),700)}});
  });
- const T1=1600+nP*700;
- const resHTML=(cls,title,sub)=>`<div class="fres ${cls} go"><div>${title} <small>${R.pt} : ${R.mt}</small></div><div class="fres2">${sub}</div></div>`;
+ const T1=1450+nP*720;
+ const resHTML=(cls,title,sub)=>`<div class="fres ${cls} go"><div>${title}</div><div class="fres2">${sub}</div></div>`;
  if(kind==='win'){
-  at(T1,()=>{shW.classList.add('broken');msg('💥 <b>방패 격파!</b>');sfx('shatter');qk();if(nP>=3)sfx('combo',.7);
-   en.forEach((e,i)=>at(250+i*160,()=>{const c=cardE(i);if(e.tier==='B'){play(c,'struck');pop(c,'목숨 -1','big')}else{pop(c,'처치!','big');play(c,'defeat')}sfx(eDie(e))}))});
-  at(T1+1200,()=>{box.querySelector('.dres').innerHTML=resHTML('w','🎉 승리!',F.boss?'보스에게 큰 타격을 줬어요!':'적을 물리쳤어요! 보상 아이템 카드가 방에 떨어졌어요');sfx('fwin');setTimeout(()=>sfx('reward'),600)});
+  at(T1,()=>{msg('💥 <b>적 HP 0!</b> 쓰러뜨렸어요');sfx('shatter');qk();if(nP>=3)sfx('combo',.7);
+   en.forEach((e,i)=>at(220+i*160,()=>{const c=cardE(i);if(e.tier==='B'){play(c,'struck');pop(c,'목숨 -1','big')}else{pop(c,'처치!','big');play(c,'defeat')}sfx(eDie(e))}))});
+  at(T1+1200,()=>{box.querySelector('.dres').innerHTML=resHTML('w','🎉 승리!',F.boss?'보스의 목숨을 깎았어요!':'적을 쓰러뜨렸어요! 보상 아이템이 방에 떨어졌어요');sfx('fwin');setTimeout(()=>sfx('reward'),600)});
  }else if(kind==='tie'){
-  at(T1,()=>{play(shW,'shold');msg('⚖ <b>막상막하!</b> 방패가 딱 0에서 버텼어요');sfx('block')});
+  at(T1,()=>{msg('⚖ <b>공격과 적 HP가 똑같아요!</b> 다시 굴려요');sfx('block');en.forEach((e,i)=>setHP(i,hp0[i],true))});
   at(T1+1000,()=>{box.querySelector('.dres').innerHTML=resHTML('t','⚖ 동점!','주사위를 모두 다시 굴려요');sfx('turn')});
  }else{
-  at(T1,()=>{play(shW,'shold');msg(`🛡 방패가 <b>${rem}</b> 남기고 버텨냈다! <b>반격!</b>`);sfx('block')});
-  en.forEach((e,i)=>{const t0=T1+300+i*650;
+  const remain=hp.reduce((a,b)=>a+b,0);
+  at(T1,()=>{msg(`적 HP가 <b>${remain}</b> 남았어요… <b>적의 반격!</b>`);sfx('block')});
+  en.forEach((e,i)=>{const t0=T1+350+i*650;
    at(t0,()=>{play(cardE(i),'lungeD');sfx('swing',.9)});
-   at(t0+260,()=>{pl.forEach((p,k)=>{const c=cardP(k);play(c,'struck');if(i===0)pop(c,'-1 ♥','hurt')});sfx(eHit(e));if(i===0)setTimeout(()=>sfx('hurt'),90);qk()});
+   at(t0+260,()=>{pl.forEach((p,k)=>{const c=cardP(k);play(c,'struck');if(i===0){pop(c,'-1 ♥','hurt');const lw=box.querySelector(`.lifew[data-i="${k}"]`);const hs=lw.querySelectorAll('i:not(.lost)');if(hs.length)hs[hs.length-1].classList.add('lost')}});sfx(eHit(e));if(i===0)setTimeout(()=>sfx('hurt'),90);qk()});
   });
-  at(T1+nE*650+900,()=>{box.querySelector('.dres').innerHTML=resHTML('l','😵 패배…','싸운 동물 모두 목숨 1을 잃고 시작 방으로 돌아가요');sfx('flose')});
+  at(T1+nE*650+950,()=>{box.querySelector('.dres').innerHTML=resHTML('l','😵 패배…','싸운 동물 모두 목숨 ♥ 1개를 잃고 시작 방으로 돌아가요');sfx('flose')});
  }
 }
 
@@ -650,10 +653,10 @@ function summaryHTML(){return `<div class="sum">
 <div class="sumstep"><i>4</i><div><b>몬스터 소환</b> — 빈 소환 방에서 동전 앞면이면 몬스터가 나와요.</div></div>
 <div class="sumnote">⚔ 각 단계가 끝날 때마다, 동물과 적이 같은 방에 있으면 <b>전투</b>!</div>
 <div class="sumh">전투 계산</div>
-<div class="sumvs"><div class="e"><b>적의 힘</b>공격력 × 싸우는 인원<br>+ 유리한 지형 보너스<br>+ 능력 + 주사위</div><div class="p"><b>우리 힘</b>동물 공격력 + 무기<br>+ 부적 주사위<br>(부적 없으면 D4)</div></div>
-<div class="sumnote">우리 힘이 더 크면 <b>승리</b> → 적이 사라지고 보상 아이템! 지면 모두 <b>목숨 1</b>을 잃고 시작 방으로. 동점이면 다시 굴려요.</div>
+<div class="sumvs"><div class="e"><b>적 HP</b>공격력 × 싸우는 동물 수<br>+ 지형 보너스<br>+ 특수 능력 + 주사위</div><div class="p"><b>우리 공격</b>동물 공격력 + 무기<br>+ 부적 주사위<br>(부적 없으면 D4)</div></div>
+<div class="sumnote">우리 공격으로 적 HP를 0 아래로 깎으면 <b>승리</b> → 적이 사라지고 보상 아이템! 지면 모두 <b>목숨 1</b>을 잃고 시작 방으로. 동점이면 다시 굴려요.</div>
 <div class="sumh">알아 두면 좋은 것</div>
-<ul class="sumtip"><li>장비는 <b>무기 1 · 부적 1 · 1회용 아이템 3개</b>까지</li><li>같은 방에 모여 싸우면 힘이 합쳐져요</li><li>몬스터는 자기 지형(절벽·어둠·물·진흙)에서 더 세져요</li><li>탐험 카드의 <b style="color:#ff6b6b">!! 보스 경보 !!</b>가 나오면 보스 미터가 올라가요</li><li>카드를 누르면 자세한 한글 설명이 나와요</li></ul>
+<ul class="sumtip"><li>장비는 <b>무기 1 · 부적 1 · 1회용 아이템 3개</b>까지</li><li>같은 방에 모여 싸우면 공격이 합쳐져요</li><li>몬스터는 자기 지형(절벽·어둠·물·진흙)에서 더 세져요</li><li>탐험 카드의 <b style="color:#ff6b6b">!! 보스 경보 !!</b>가 나오면 보스 미터가 올라가요</li><li>카드를 누르면 자세한 한글 설명이 나와요</li></ul>
 <div class="mrow"><button class="glossbtn" onclick="glossModal()">📘 용어 사전 보기</button></div>
 </div>`}
 function summaryModal(onOk){modal(`<h2>📖 게임 방법 한눈에 보기</h2>${summaryHTML()}<div class="mrow"><button class="bG big" id="sumOk">알겠어요, 시작!</button></div>`);$('#sumOk').onclick=()=>{closeModal();onOk&&onOk()}}
@@ -662,7 +665,9 @@ function summaryModal(onOk){modal(`<h2>📖 게임 방법 한눈에 보기</h2>$
 const GLOSS=[['라운드','모두 한 번씩 이동 → 몬스터 이동 → 보스 이동 → 몬스터 소환까지가 한 바퀴예요.'],
 ['D4 · D6 · D10 · D20','숫자가 1~4, 1~6, 1~10, 1~20까지 나오는 주사위예요. 2D6은 D6 두 개, 3D6은 세 개를 굴려 더해요.'],
 ['목숨 ♥','0이 되면 쓰러져요. 쓰러진 동물의 물건은 그 방에 떨어져요.'],
-['공격력 ⚔','전투 때 주사위에 더하는 기본 힘이에요. 무기를 들면 올라가요.'],
+['공격력 ⚔','전투 때 주사위에 더하는 기본 공격 숫자예요. 무기를 들면 올라가요.'],
+['적 HP','전투에서 적 카드 아래 빨간 게이지예요. 몬스터 공격력 × 싸우는 동물 수 + 지형 보너스 + 특수 능력 + 적 주사위로 정해져요.'],
+['우리 공격','싸우는 동물들의 공격력 + 무기 + 주사위를 모두 더한 숫자. 이만큼 적 HP를 깎아요. HP를 0 아래로 만들면 승리!'],
 ['이동력','내 차례에 움직일 수 있는 칸 수예요. 모든 동물은 2칸이에요.'],
 ['탐험','아직 아무것도 없는 곳으로 가서 새 방 카드를 뒤집는 것이에요. 탐험하면 그 자리에서 멈춰요.'],
 ['지형','절벽 · 어둠(연기 방) · 물 · 진흙 방. 그 지형을 좋아하는 몬스터는 거기서 더 세져요(지형 보너스).'],
@@ -748,7 +753,7 @@ function rulesModal(){modal(`<h2>📖 게임 방법</h2>${summaryHTML()}<h3>📘
 <h3>2. 몬스터 이동</h3><p>떠돌이 몬스터는 D4 하나를 굴려, 지금 방의 그 숫자 방향으로 함께 움직여요. <b>추적형</b>은 각자 D4를 굴려 그 순서 번호의 동물을 쫓아가요. 몬스터는 시작 방·보스 방·아직 없는 방으로는 못 가요.</p>
 <h3>3. 보스 이동</h3><p>보스 미터 8단계부터 우주 고래가 매 라운드 방 하나를 부숴요.</p>
 <h3>4. 몬스터 소환</h3><p>소환 방에 아무도 없으면 동전을 던져 앞면이면 몬스터가 나와요.</p>
-<h3>전투 (각 단계가 끝날 때마다)</h3><p><b>적의 힘</b> = 공격력×싸우는 인원 + 유리한 지형 보너스 + 능력 + 주사위<br><b>우리 힘</b> = 동물 공격력 + 무기 + 부적 주사위 (기본 D4)<br>우리가 더 크면 승리, 적이 사라지고 보상 아이템이 떨어져요. 지면 모두 목숨 1을 잃고 시작 방으로! 동점이면 다시 굴려요.</p>
+<h3>전투 (각 단계가 끝날 때마다)</h3><p><b>적 HP</b> = 공격력×싸우는 동물 수 + 지형 보너스 + 특수 능력 + 주사위<br><b>우리 공격</b> = 동물 공격력 + 무기 + 부적 주사위 (기본 D4)<br>우리 공격이 적 HP보다 크면 승리, 적이 사라지고 보상 아이템이 떨어져요. 지면 모두 목숨 1을 잃고 시작 방으로! 동점이면 다시 굴려요.</p>
 <h3>보스 미터</h3><p>'!! 보스 경보 !!' 카드가 나오면 올라가요. 2·4·7단계 소환 방 추가, 3단계 중급, 5단계 상급 몬스터, 6단계 보스 방 등장, 8단계 보스가 움직여요.</p>
 <h3>장비</h3><p>무기 1개(쌍검 부적이면 2개), 부적 1개, 1회용 아이템 3개(강아지 4개, 무한 가방 6개)까지 들 수 있어요. 카드를 누르면 한글 설명이 나와요.</p>
 <p class="small">※ 인쇄용 자료에 보스 카드는 '우주 고래' 1장만 있어서 보스는 우주 고래 1마리로 진행해요. 추적형 몬스터의 이동 칸 수는 카드에 적혀 있지 않아 1칸으로 했어요.</p>

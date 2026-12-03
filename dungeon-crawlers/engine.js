@@ -267,7 +267,7 @@ function beginFight(id){
  S.fseq=(S.fseq||0)+1;
  const F={id:S.fseq,rr:0,room:id,pl:playersIn(id),mons:monsIn(id).map(m=>m.id),boss:S.boss.placed&&!S.boss.dead&&S.boss.room===id,pd:{},md:{},bd:null,ready:{},rolled:{},res:null,stage:'proll',deer:{}};
  F.pl.forEach(i=>F.pd[i]=pdice(S.P[i]).map(s=>({s,v:null})));
- F.mons.forEach(mid=>{const m=S.mons.find(x=>x.id===mid);let dz=MONS[m.k].dice.slice();if(m.k==='minotaur'&&m.charged)dz=[6,6,6];if(m.k==='mimic'&&S.meter>=6)dz=[10];F.md[mid]=dz.map(s=>({s,v:null}))});
+ F.mons.forEach(mid=>{const m=S.mons.find(x=>x.id===mid);let dz=MONS[m.k].dice.slice();if(m.k==='minotaur'&&m.charged){dz=[6,6,6];m.charged=0}if(m.k==='mimic'&&S.meter>=6)dz=[10];F.md[mid]=dz.map(s=>({s,v:null}))});
  if(F.boss)F.bd=BOSS.dice.map(s=>({s,v:null}));
  S.fight=F;fx({t:'fight',room:id});
  log(`⚔ 전투! ${rname(id)}에서 ${F.pl.map(pname).join(', ')} vs ${F.mons.map(m=>MONS[S.mons.find(x=>x.id===m).k].n).concat(F.boss?[BOSS.n]:[]).join(', ')}`);
@@ -339,7 +339,7 @@ function endFightSoon(){commit();setTimeout(()=>{if(S&&S.fight&&S.fight.res){S.f
 function duelMs(F,kind){const nP=F.pl.length,nE=F.mons.length+(F.boss?1:0);return 1600+nP*700+(kind==='lose'?nE*650+900:kind==='tie'?1000:1200)+2200}
 function resolveFight(){
  const F=S.fight;const T=fightTotals(F);
- if(T.pt===T.mt){log(`동점 (${T.pt} : ${T.mt})! 주사위를 모두 다시 굴린다`);
+ if(T.pt===T.mt){log(`동점 (우리 공격 ${T.pt} = 적 HP ${T.mt})! 주사위를 모두 다시 굴린다`);
   F.res={tie:true,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';S.busy=true;commit();
   setTimeout(()=>{if(S.fight!==F)return;S.busy=false;F.res=null;
   Object.values(F.pd).concat(Object.values(F.md)).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=null}));F.pl.forEach(j=>{F.pd[j]=F.pd[j].filter(d=>!d.x)});F.ready={};F.rolled={};F.rr++;F.stage='proll';commit()},duelMs(F,'tie'));return}
@@ -351,9 +351,9 @@ function resolveFight(){
   F.kill=F.mons.slice();
   if(F.boss){S.boss.hp--;loot+=F.pl.length;if(S.boss.hp<=0){S.boss.dead=true;log(`🐋 ${BOSS.n}을(를) 쓰러뜨렸다!`)}}
   for(let n=0;n<loot;n++){const it=drawItem();if(it)r.items.push(it)}
-  fx({t:'fwin'});if(loot)fx({t:'loot'});log(`승리! (${T.pt} : ${T.mt}) 적을 물리치고 아이템 ${loot}개가 방에 떨어졌다`);
+  fx({t:'fwin'});if(loot)fx({t:'loot'});log(`승리! (우리 공격 ${T.pt} vs 적 HP ${T.mt}) 적을 물리치고 아이템 ${loot}개가 방에 떨어졌다`);
  }else{
-  fx({t:'flose'});log(`패배… (${T.pt} : ${T.mt}) 모두 체력 1을 잃고 시작 방으로`);
+  fx({t:'flose'});log(`패배… (우리 공격 ${T.pt} vs 적 HP ${T.mt}) 모두 목숨 ♥ 1개를 잃고 시작 방으로`);
   F.pl.forEach(i=>{if(hurt(i))sendStart(i)});
  }
  F.pl.forEach(i=>{const p=S.P[i];if(p.alive&&p.an==='doggy'){const it=drawItem();if(it){giveItem(i,it);log(`강아지: ${iname(it)}을(를) 챙겼다`)}}});
@@ -371,6 +371,7 @@ async function goPhase(ph){
  if(ph==='round'){S.round++;S.P.forEach(p=>p.used={});S.ph='move';S.busy=false;fx({t:'phase',ph:'move'});log(`===== ${S.round}라운드 =====`);S.cur=firstAlive();beginTurn();commit();return}
 }
 async function monsterMove(){
+ S.mons.forEach(m=>{if(!playersIn(m.room).length)m.charged=0});
  const movers=S.mons.filter(m=>m.room&&!m.frozen&&!playersIn(m.room).length);
  const roam=movers.filter(m=>!MONS[m.k].ch);
  if(roam.length){const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'떠돌이 몬스터 이동 방향',fast:1});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(2700);
@@ -387,7 +388,7 @@ async function monsterMove(){
   const v=roll(4);const t=S.P.findIndex(p=>p.ord===v);fx({t:'throw',dice:[{s:4,v}],lbl:`${MONS[m.k].n}이(가) 쫓을 동물 번호`,quick:1});commit();await sleep(2050);
   if(t<0||!S.P[t].alive||S.P[t].an==='axolotl'){log(`${MONS[m.k].n} D4=${v}: 쫓을 대상이 없어 가만히 있다`);commit();await sleep(700);continue}
   const goal=S.P[t].room;const step=pathStep(m.room,goal);
-  if(step){m.room=step;fx({t:'mstep'});log(`${MONS[m.k].n} D4=${v}: ${pname(t)}을(를) 쫓아 이동`)}else log(`${MONS[m.k].n} D4=${v}: ${pname(t)}에게 갈 길이 없다`);
+  if(step){m.room=step;fx({t:'mstep'});log(`${MONS[m.k].n} D4=${v}: ${pname(t)}을(를) 쫓아 이동`)}else log(!monOk(goal)&&edges(goal).some(e=>e.to===m.room)?`${MONS[m.k].n} D4=${v}: ${pname(t)}이(가) 시작 방에 숨어 있어 문 앞에서 기다린다`:`${MONS[m.k].n} D4=${v}: ${pname(t)}에게 가는 길이 막혀 있다 (몬스터는 시작 방을 못 지나가요)`);
   commit();await sleep(700);
  }
  S.mons.forEach(m=>m.frozen=0);
