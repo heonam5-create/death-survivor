@@ -303,7 +303,7 @@ function fightAct(i,a){
  if(a.t!=='escape'&&F.stage!=='items')return;
  if(a.t==='ready'){if(!inF)return;F.ready[i]=1;if(F.pl.every(j=>F.ready[j]||!S.P[j].alive))resolveFight();return}
  if(a.t==='escape'){if(!inF||p.an!=='deer'||p.used.deer)return;p.used.deer=1;const v=roll(6);fx({t:'throw',dice:[{s:6,v}],lbl:'아기 사슴 도망 (5 이상 성공)',fast:1});
-  if(v>4){const opts=edges(F.room).filter(e=>e.to&&!enemyIn(e.to));if(opts.length){leaveFight(i,opts[rnd(opts.length)].to);log(`아기 사슴 D6=${v}: 도망쳤다!`)}else log(`아기 사슴 D6=${v}: 도망칠 곳이 없다`)}
+  if(v>4){const opts=edges(F.room).filter(e=>e.to&&!enemyIn(e.to));if(opts.length){fx({t:'evade'});leaveFight(i,opts[rnd(opts.length)].to);log(`아기 사슴 D6=${v}: 도망쳤다!`)}else log(`아기 사슴 D6=${v}: 도망칠 곳이 없다`)}
   else log(`아기 사슴 D6=${v}: 도망 실패`);return}
  if(a.t==='cane'){if(!inF||p.used.cane||!p.w.some(w=>w.k==='cane')||fl.noItem||fl.noExtra)return;const d=(F.pd[a.who]||[])[a.idx];if(!d||!F.pl.includes(a.who))return;p.used.cane=1;d.v=d.s;fx({t:'use',k:'cane'});log(`주사위 지팡이: ${pname(a.who)}의 주사위를 ${d.s}(으)로!`);return}
  if(a.t==='cuse'){
@@ -330,7 +330,7 @@ function enemyRoll(){
  setTimeout(()=>{if(S.fight!==F||F.res)return;const vals=[],dice=[];
   Object.values(F.md).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=roll(d.s);vals.push(d.v);dice.push({s:d.s,v:d.v})}));
   F.stage='mroll';fx({t:'throw',side:'m',dice,lbl:'적'});log(`🎲 적 주사위: ${vals.join(', ')}`);commit();
-  setTimeout(()=>{if(S.fight!==F||F.res)return;F.stage='items';commit()},2600)},2700);
+  setTimeout(()=>{if(S.fight!==F||F.res)return;F.stage='items';commit()},3900)},4000);
 }
 function leaveFight(i,to){const F=S.fight;S.P[i].room=to;F.pl=F.pl.filter(x=>x!==i);delete F.pd[i];delete F.ready[i];fx({t:'step'});
  if(!F.pl.length){F.res={win:null,quiet:1};endFightSoon()}else if(F.stage==='proll'&&F.pl.every(j=>F.rolled[j]))enemyRoll();else if(F.stage==='items'&&F.pl.every(j=>F.ready[j]))resolveFight()}
@@ -373,7 +373,7 @@ async function goPhase(ph){
 async function monsterMove(){
  const movers=S.mons.filter(m=>m.room&&!m.frozen&&!playersIn(m.room).length);
  const roam=movers.filter(m=>!MONS[m.k].ch);
- if(roam.length){const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'떠돌이 몬스터 이동 방향'});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(2300);
+ if(roam.length){const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'떠돌이 몬스터 이동 방향',fast:1});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(2700);
   for(const m of roam){
    const r=S.rooms[m.room];const dir=Object.keys(r.ex).find(k=>r.ex[k].includes(v));if(!dir)continue;
    let e=edges(m.room).find(e=>e.d===dir&&e.to&&monOk(e.to));if(!e)continue;
@@ -384,7 +384,7 @@ async function monsterMove(){
   }}
  const ch=movers.filter(m=>MONS[m.k].ch);
  for(const m of ch){
-  const v=roll(4);const t=S.P.findIndex(p=>p.ord===v);fx({t:'throw',dice:[{s:4,v}],lbl:`${MONS[m.k].n}이(가) 쫓을 동물 번호`,fast:1});commit();await sleep(1600);
+  const v=roll(4);const t=S.P.findIndex(p=>p.ord===v);fx({t:'throw',dice:[{s:4,v}],lbl:`${MONS[m.k].n}이(가) 쫓을 동물 번호`,quick:1});commit();await sleep(2050);
   if(t<0||!S.P[t].alive||S.P[t].an==='axolotl'){log(`${MONS[m.k].n} D4=${v}: 쫓을 대상이 없어 가만히 있다`);commit();await sleep(700);continue}
   const goal=S.P[t].room;const step=pathStep(m.room,goal);
   if(step){m.room=step;fx({t:'mstep'});log(`${MONS[m.k].n} D4=${v}: ${pname(t)}을(를) 쫓아 이동`)}else log(`${MONS[m.k].n} D4=${v}: ${pname(t)}에게 갈 길이 없다`);

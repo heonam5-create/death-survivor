@@ -7,5 +7,6 @@
 - 카드 틀: Mechanized Magic (Dumivid, CC0) / 카드 그림: HLDC 프린트앤플레이 PDF에서 방장 폰이 직접 잘라 씀
 - 효과음: 사용자가 첨부한 파일만 편집해서 사용 (Card Game SFX Lite, Cockatrice Cardsounds, Kenney RPG·UI, Loot and Inventory LITE, achievement-unlocked, reward-chest-open)
 - 타격음: punch.mp3 + SpritePilot Combat SFX (CC0)를 겹치고 다듬어 제작
-- 주사위 그림: 첨부한 픽셀 주사위 시트
+- 주사위: 큰 화면은 three.js + cannon-es 3D 물리 주사위 (D4·D6·D10·D20), 전투 화면 작은 주사위는 첨부한 픽셀 주사위 시트
+- 효과음 분류표: SOUND_ASSETS.md
 - 배경음: 던전 1~5 (설정에서 선택)

@@ -6,14 +6,38 @@ let MODE='solo',ME='host',PREFIX='hldc-kr-';
 const CS=120;
 
 // ---------- 소리 ----------
-const SND={};const SNAMES=["alert","boss","burn","chest","chips","click","coin","collapse","combo","dead","deal","dice","dice2","dland","draw","drop","dshake","err","fight","flip","flose","freeze","fwin","give","hit","hitbig","hurt","kill","loot","mstep","pickc","picko","pickw","place","reveal","shatter","shuffle","step","swing","tick","toggle","trap","turn","use","victory","warp"];
+// ===== 사운드 매니저: 우선순위 · 반복 방지 · 배경음 덕킹 · 모바일 압축 =====
+// [볼륨, 우선순위(0~3), 최소 간격ms, 변형 목록]
+const SFX={click:[.32,1,60],toggle:[.4,1,80],
+ step:[.55,1,90,['step1','step2']],mstep:[.6,1,110,['mstep1','mstep2']],place:[.55,1,80],discover:[.7,2,300],turn:[.45,1,300],phase:[.5,1,500],
+ draw:[.7,1,90],rare:[.85,2,300],legend:[1,3,500],give:[.6,1,120],drop:[.55,1,90],use:[.7,1,90],shuffle:[.6,1,500],deal:[.6,1,200],tick:[.28,0,45],
+ dshake:[.8,2,300],dthrow:[.8,2,200],dhit:[.8,1,30,['dhit1','dhit2','dhit3','dhit4','dhit5','dhit6']],dclack:[.75,1,30,['dclack1','dclack2','dclack3','dclack4']],dstop:[.6,1,80],
+ warp:[.75,2,200],freeze:[.75,2,200],page:[.6,1,150],evade:[.85,2,150],phasewall:[.7,2,200],boom:[1,3,200],
+ treasure:[1,3,600],trap:[.95,2,300],monster:[.95,2,400],boss:[1,3,800],alert:[.9,3,600],collapse:[1,3,500],coin:[.75,2,500],
+ fight:[.9,2,400],swing:[.8,1,60],hit:[1,2,40],hitfist:[1,2,40],hitblade:[1,2,40],hitblunt:[1,2,40],hitbig:[1,3,40],crit:[1,3,80],block:[.95,2,150],hurt:[1,2,80],
+ kill:[1,2,100],diesm:[.9,2,100],diebig:[1,3,100],shatter:[1,3,200],combo:[.8,2,500],ko:[1,3,300],
+ fwin:[.85,3,500],flose:[.85,3,500],reward:[.85,2,400],victory:[1,3,1000],defeat:[1,3,1000]};
 let VOL=+(localStorage.hl_vol??0.8),BGV=+(localStorage.hl_bgv??0.35),BGT=+(localStorage.hl_bgt??1),bgm=null;
 const BGM_NAMES=['','던전 1','던전 2','던전 3','던전 4','던전 5'];
-SNAMES.forEach(n=>{SND[n]=new Audio('snd/'+n+'.mp3');SND[n].preload='auto'});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('#fightM .fact')&&!b.classList.contains('mk'))sfx('click',.6)},true);
-function sfx(n,v=1){if(!VOL)return;const a=SND[n];if(!a)return;try{const c=a.cloneNode();c.volume=Math.min(1,VOL*v);c.play().catch(()=>{})}catch(e){}}
+let AC=null,MASTER=null;const BUF={},LAST={},LASTV={};let duckUntil=0;
+function sndFiles(){const f=new Set();for(const [k,v] of Object.entries(SFX))(v[3]||[k]).forEach(x=>f.add(x));return [...f]}
+function acInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.15;MASTER=AC.createGain();MASTER.connect(comp);comp.connect(AC.destination);
+ sndFiles().forEach(n=>fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>BUF[n]=buf).catch(()=>{}))}catch(e){AC=null}}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{acInit();if(AC&&AC.state==='suspended')AC.resume();if(bgm&&bgm.paused&&BGV>0&&BGT>0)bgm.play().catch(()=>{})},{passive:true}));
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('#fightM .fact')&&!b.classList.contains('mk'))sfx('click')},true);
+function sfx(n,v=1){
+ if(!VOL)return;const d=SFX[n]||[.8,1,60];const now=performance.now();
+ if(LAST[n]&&now-LAST[n]<d[2])return;LAST[n]=now;
+ let file=n;if(d[3]){const opts=d[3].filter(x=>x!==LASTV[n]);file=opts[Math.floor(Math.random()*opts.length)];LASTV[n]=file}
+ if(d[1]===0&&now<duckUntil)return;
+ let vol=d[0]*v*VOL;if(d[1]<=1&&now<duckUntil)vol*=.45;
+ const buf=BUF[file];
+ if(d[1]>=3){const dur=buf?buf.duration*1000:900;duckUntil=now+dur*.8;duckBgm(dur)}
+ if(AC&&buf){try{const src=AC.createBufferSource();src.buffer=buf;if(d[1]<=1)src.playbackRate.value=.94+Math.random()*.12;const g=AC.createGain();g.gain.value=Math.min(1.4,vol);src.connect(g);g.connect(MASTER);src.start()}catch(e){}return}
+ try{const a=new Audio('snd/'+file+'.mp3');a.volume=Math.min(1,vol);a.play().catch(()=>{})}catch(e){}
+}
+let duckT=null;function duckBgm(ms){if(!bgm||bgm.paused)return;bgm.volume=BGV*.35;clearTimeout(duckT);duckT=setTimeout(()=>{if(bgm)bgm.volume=BGV},ms)}
 function startBgm(){const src='snd/bgm'+BGT+'.mp3';if(!bgm||!bgm.src.endsWith(src)){if(bgm)bgm.pause();bgm=new Audio(src);bgm.loop=true}bgm.volume=BGV;if(BGV>0&&BGT>0)bgm.play().catch(()=>{});else bgm.pause()}
-document.addEventListener('pointerdown',()=>{if(bgm&&bgm.paused&&BGV>0)bgm.play().catch(()=>{})},{passive:true});
 
 // ---------- 카드 그림 (PDF에서 잘라내기) ----------
 const ART={},ARTBLOB={};let artReady=false;
@@ -261,21 +285,46 @@ function dieEl(d,key,side,who,idx,pick){
  return `<span class="dz done ${d.x?'x':''} ${pick?'pickable':''}" data-s="${side}" data-w="${who}" data-x="${idx}"><span class="dsp" style="${dspStyle(d.v,d.s,vr,k)}"></span>${pip?'':`<span class="dnum">${d.v}</span>`}<i>D${d.s}</i></span>`;
 }
 // ===== 큰 화면 주사위 던지기 =====
-let THROW=null;const THQ=[];
+let THROW=null,D3FAIL=false;const THQ=[];
+// ===== 3D 물리 주사위 던지기 (실패하면 2D로) =====
 function showDiceThrow(e){
- if(THROW&&THROW.side===e.side&&e.side&&Date.now()-THROW.start<500){addThrowDice(e);return}
+ if(THROW&&THROW.collecting&&e.side&&THROW.side===e.side){THROW.dice.push(...e.dice);return}
  if(THROW){THQ.push(e);return}
+ if(D3FAIL||!Dice3D.canGL())return showDiceThrow2D(e);
+ const quick=!!e.quick,fast=quick||!!e.fast;
+ const ov=document.createElement('div');ov.id='dthrow';ov.className=(e.side==='m'?'em':e.side==='p'?'pl':'nt')+' d3';
+ ov.innerHTML=`<div class="tray3"><div class="tcv"></div><div class="tlab">🎲 ${esc(e.lbl||'주사위')}${e.side==='p'?' 주사위':e.side==='m'?'의 주사위':''}</div><div class="tmarks"></div><div class="tsum"></div><div class="thint">${e.side==='p'?'손에서 주사위를 던집니다!':''}</div></div>`;
+ document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+ const T=THROW={side:e.side,dice:e.dice.slice(),collecting:true,ov,fast,quick};
+ sfx('dshake');
+ setTimeout(()=>{T.collecting=false;sfx('dthrow');
+  const box=ov.querySelector('.tcv');
+  Dice3D.throwDice(box,T.dice,{side:e.side==='m'?'m':e.side==='p'?'p':'n',cap:quick?1100:fast?1500:2400,
+   onHit:h=>{const v=Math.min(1,Math.max(.2,h.v/13));sfx(h.kind==='die'?'dclack':'dhit',v)}})
+  .then(r=>{T.res=r;sfx('dstop');const mk=ov.querySelector('.tmarks');
+   mk.innerHTML=r.marks.map((m,i)=>`<div class="tbadge" style="left:${m.x}px;top:${m.y}px;animation-delay:${i*70}ms">${m.v}</div>`).join('');
+   const sum=T.dice.reduce((a,b)=>a+b.v,0);const ts=ov.querySelector('.tsum');ts.innerHTML=T.dice.length>1?`합계 <b>${sum}</b>`:`<b>${sum}</b>`;ts.classList.add('on');ov.querySelector('.thint').textContent='';
+   T.timer=setTimeout(endThrow,quick?500:fast?750:1250)})
+  .catch(()=>{D3FAIL=true;ov.remove();THROW=null;showDiceThrow2D(e)});
+ },e.side==='p'?380:220);
+}
+function endThrow(){const T=THROW;if(!T)return;if(T.res)T.res.dispose();T.ov.classList.remove('on');setTimeout(()=>T.ov.remove(),280);THROW=null;if(THQ.length)setTimeout(()=>showDiceThrow(THQ.shift()),300)}
+let THROW2=null;const throwing=()=>THROW||THROW2;
+
+function showDiceThrow2D(e){
+ if(THROW2&&THROW2.side===e.side&&e.side&&Date.now()-THROW2.start<500){addThrowDice2D(e);return}
+ if(THROW2){THQ.push(e);return}
  const fast=!!e.fast;const ov=document.createElement('div');ov.id='dthrow';ov.className=(e.side==='m'?'em':e.side==='p'?'pl':'nt');
  ov.innerHTML=`<div class="tray"><div class="tlab">🎲 ${esc(e.lbl||'주사위')}${e.side==='p'?' 주사위':e.side==='m'?'의 주사위':''}</div><div class="tfield"></div><div class="tsum"></div></div>`;
  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
- THROW={side:e.side,start:Date.now(),ov,dice:[],fast,landed:0};
- if(e.side==='p')sfx('dshake');setTimeout(()=>sfx(e.dice.length>1?'dice2':'dice'),e.side==='p'?380:60);
- addThrowDice(e);
+ THROW2={side:e.side,start:Date.now(),ov,dice:[],fast,landed:0};
+ if(e.side==='p')sfx('dshake');setTimeout(()=>sfx('dthrow'),e.side==='p'?380:60);
+ addThrowDice2D(e);
  const life=(fast?1500:2300);
- THROW.timer=setTimeout(endThrow,life);
+ THROW2.timer=setTimeout(endThrow2D,life);
 }
-function addThrowDice(e){
- const T=THROW;const field=T.ov.querySelector('.tfield');const K=T.fast?2:2.5,SZ=48*K;
+function addThrowDice2D(e){
+ const T=THROW2;const field=T.ov.querySelector('.tfield');const K=T.fast?2:2.5,SZ=48*K;
  e.dice.forEach(d=>{
   const i=T.dice.length;T.dice.push(d);const n=T.dice.length;
   const el=document.createElement('div');el.className='tdie';el.style.width=el.style.height=SZ+'px';
@@ -297,13 +346,13 @@ function addThrowDice(e){
    {transform:`translate(${ex-SZ/2}px,${ey}px) rotate(${r1}deg) scale(1)`}],{duration:dur,easing:'cubic-bezier(.25,.7,.35,1)',fill:'forwards'});
   const sp=el.querySelector('.tsp'),num=el.querySelector('.tnum');
   const iv=setInterval(()=>{const v=1+Math.floor(Math.random()*d.s);sp.style.backgroundPosition=dspPos(pip?Math.min(6,v):1,d.s,Math.floor(Math.random()*4),K);if(num)num.textContent=v},75);
-  setTimeout(()=>sfx('dland',.8),dur*.45);
-  setTimeout(()=>{clearInterval(iv);sp.style.backgroundPosition=dspPos(d.v,d.s,vr,K);if(num)num.textContent=d.v;el.classList.add('landed');sfx('dland');
+  setTimeout(()=>sfx('dhit',.6),dur*.45);
+  setTimeout(()=>{clearInterval(iv);sp.style.backgroundPosition=dspPos(d.v,d.s,vr,K);if(num)num.textContent=d.v;el.classList.add('landed');sfx('dstop');
    T.landed++;if(T.landed===T.dice.length){const sum=T.dice.reduce((a,b)=>a+b.v,0);T.ov.querySelector('.tsum').innerHTML=T.dice.length>1?`합계 <b>${sum}</b>`:`<b>${sum}</b>`;T.ov.querySelector('.tsum').classList.add('on')}},dur);
  });
- clearTimeout(T.timer);T.timer=setTimeout(endThrow,(T.fast?1500:2300));
+ clearTimeout(T.timer);T.timer=setTimeout(endThrow2D,(T.fast?1500:2300));
 }
-function endThrow(){const T=THROW;if(!T)return;T.ov.classList.remove('on');setTimeout(()=>T.ov.remove(),300);THROW=null;if(THQ.length)setTimeout(()=>showDiceThrow(THQ.shift()),320)}
+function endThrow2D(){const T=THROW2;if(!T)return;T.ov.classList.remove('on');setTimeout(()=>T.ov.remove(),300);THROW2=null;if(THQ.length)setTimeout(()=>showDiceThrow(THQ.shift()),320)}
 
 function chip(t,c=''){return `<span class="chp ${c}">${t}</span>`}
 function fightHelp(){modal(`<h2>⚔ 전투는 이렇게 해요</h2>
@@ -329,7 +378,7 @@ function renderFight(){
  const enemies=F.mons.map(id=>({id,m:S.mons.find(x=>x.id===id)})).filter(e=>e.m);
  const nE=enemies.length+(F.boss?1:0),nP=F.pl.length;
  const cwE=Math.max(64,Math.min(132,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(64,Math.min(124,Math.floor((vw-28-(nP-1)*8)/nP)));
- const pDone=F.pl.every(j=>F.rolled[j]);const mDone=['mroll','items','res'].includes(st)&&!THROW;
+ const pDone=F.pl.every(j=>F.rolled[j]);const mDone=['mroll','items','res'].includes(st)&&!throwing();
  let h=`<div class="fbox"><div class="fh"><span>⚔ 전투! <small>${esc(ROOMK[r.kind].n)}${r.terr?` · ${TERR_KO[r.terr]} 지형`:''}</small></span><button id="fHelp" class="hbtn">? 전투 방법</button></div>`;
  const myIn=F.pl.filter(j=>mine(j)&&S.P[j].alive);
  let guide='';
@@ -346,13 +395,13 @@ function renderFight(){
  enemies.forEach(e=>{const pt=T.parts.find(p=>p.id===e.id)||{};h+=eCard(e.id,'c_'+e.m.k,F.md[e.id]||[],key+'.m.'+e.id,pt,false)});
  if(F.boss){const pt=T.parts.find(p=>p.boss);h+=eCard(0,'whale',F.bd,key+'.b.0',pt,true)}
  h+=`</div>`;
- const showP=pDone&&!(THROW&&THROW.side==='p');
+ const showP=pDone&&!(throwing()&&throwing().side==='p');
  h+=`<div class="fscore"><div class="sc e"><i>적의 힘</i><b>${mDone?T.mt:'?'}</b></div><div class="vs2">VS</div><div class="sc p"><i>우리 힘</i><b>${showP?T.pt:'?'}</b></div></div>`;
  h+=`<div class="frow player${intro}">`;
  F.pl.forEach(j=>{const p=S.P[j];const pp=T.pp.find(x=>x.i===j)||{t:0};const wA=p.w.reduce((s,w)=>s+ITEMS[w.k].atk,0);
   h+=`<div class="fc"><div class="fcard">${kc('a_'+p.an,cwP)}${F.ready[j]&&st==='items'?'<div class="rdy">준비 완료</div>':''}</div>
    <div class="fcalc">${chip('공격력 '+ANIMALS[p.an].atk)}${wA?chip('무기 +'+wA,'a'):''}</div>
-   <div class="ftray">${(F.pd[j]||[]).map((d,ix2)=>dieEl(showP||F.rolled[j]&&!THROW?d:{s:d.s,v:null},key+'.p.'+j+'.'+ix2,'p',j,ix2,pick&&(fsel.any||fsel.own))).join('')}<span class="fsum">${showP?'= '+pp.t:''}</span></div></div>`});
+   <div class="ftray">${(F.pd[j]||[]).map((d,ix2)=>dieEl(showP||F.rolled[j]&&!throwing()?d:{s:d.s,v:null},key+'.p.'+j+'.'+ix2,'p',j,ix2,pick&&(fsel.any||fsel.own))).join('')}<span class="fsum">${showP?'= '+pp.t:''}</span></div></div>`});
  h+=`</div>`;
  if(F.res&&F.res.quiet)h+=`<div class="fres w">전투 끝!</div>`;
  else{
@@ -379,7 +428,7 @@ function renderFight(){
  }
  h+='</div>';
  const sig=JSON.stringify([key,st,F.pd,F.md,F.bd,F.ready,F.rolled,F.pl,F.mons,fsel&&fsel.msg,pDone,mDone,showP,!!intro,S.P.map(p=>[p.items.length,p.hp,p.used])]);
- if(THROW||intro)setTimeout(()=>{if(S&&S.fight===F){renderFight()}},THROW?400:950);
+ if(throwing()||intro)setTimeout(()=>{if(S&&S.fight===F){renderFight()}},throwing()?400:950);
  if(box.dataset.sig===sig)return;box.dataset.sig=sig;
  const sc=box.scrollTop;box.innerHTML=h;box.scrollTop=sc;
  $('#fHelp').onclick=fightHelp;
@@ -404,7 +453,11 @@ function renderFight(){
 function runDuel(F,dk){
  const box=$('#fightM');const R=F.res;const vw=Math.min(window.innerWidth,520);
  const en=F.mons.map(id=>S.mons.find(x=>x.id===id)).filter(Boolean).map(m=>({k:'c_'+m.k,tier:MONS[m.k].tier}));if(F.boss)en.push({k:'whale',tier:'B'});
- const pl=F.pl.filter(i=>R.pp&&true).map(i=>S.P[i]);
+ const plIdx=F.pl.filter(i=>S.P[i]);const pl=plIdx.map(i=>S.P[i]);
+ const wKind=p=>{const ks=p.w.map(w=>w.k);return ks.includes('boomstick')||ks.includes('cane')?'hitblunt':ks.some(k=>['pointy','sword','kunai'].includes(k))?'hitblade':'hitfist'};
+ const isCrit=i=>(F.pd[plIdx[i]]||[]).some(d=>d.v===d.s&&d.s>=4);
+ const eHit=e=>e.tier==='B'||e.tier==='H'?'hitbig':e.tier==='M'?'hitblade':'hitfist';
+ const eDie=e=>e.tier==='B'?'crit':e.tier==='H'?'diebig':e.tier==='M'?'kill':'diesm';
  const nE=en.length,nP=Math.max(1,R.pp.length);
  const cwE=Math.max(64,Math.min(128,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(64,Math.min(120,Math.floor((vw-28-(nP-1)*8)/nP)));
  const kind=R.tie?'tie':R.win?'win':'lose';const big=F.boss||en.some(e=>e.tier==='H');
@@ -435,24 +488,24 @@ function runDuel(F,dk){
  let rem=R.mt;
  pl.forEach((p,i)=>{const t0=1600+i*700;const dmg=R.pp[i]||0;const tgt=i%nE;
   at(t0,()=>{play(cardP(i),'lungeU');sfx('swing',.9)});
-  at(t0+260,()=>{rem-=dmg;const c=cardE(tgt);play(c,'struck');pop(c,'-'+dmg);sfx(big?'hitbig':'hit');qk();
+  at(t0+260,()=>{rem-=dmg;const c=cardE(tgt);const crit=isCrit(i);play(c,'struck');pop(c,(crit?'치명타! ':'')+'-'+dmg,crit?'crit':'');sfx(crit?'crit':wKind(p));if(!crit&&dmg>=10)sfx('hitbig',.7);qk();if(crit){cardP(i).classList.add('critg');setTimeout(()=>cardP(i)&&cardP(i).classList.remove('critg'),700)}
    eBar.style.width=Math.max(0,100*rem/Math.max(R.mt,1))+'%';eNum.textContent=Math.max(0,rem);if(rem<0)eNum.textContent='0';
    box.querySelector('.dbar.e').classList.toggle('low',rem<=R.mt*.3)});
  });
  const T1=1600+nP*700;
  const resHTML=(cls,title,sub)=>`<div class="fres ${cls} go"><div>${title} <small>${R.pt} : ${R.mt}</small></div><div class="fres2">${sub}</div></div>`;
  if(kind==='win'){
-  at(T1,()=>{box.querySelector('.dbar.e').classList.add('broken');msg('💥 <b>방어막 격파!</b>');sfx('shatter');qk();
-   en.forEach((e,i)=>at(250+i*160,()=>{const c=cardE(i);if(e.tier==='B'){play(c,'struck');pop(c,'목숨 -1','big')}else{pop(c,'처치!','big');play(c,'defeat')}sfx(e.tier==='B'?'hitbig':'kill',.9)}))});
-  at(T1+1200,()=>{box.querySelector('.dres').innerHTML=resHTML('w','🎉 승리!',F.boss?'보스에게 큰 타격을 줬어요!':'적을 물리쳤어요! 보상 아이템 카드가 방에 떨어졌어요');sfx('fwin');setTimeout(()=>sfx('loot'),500)});
+  at(T1,()=>{box.querySelector('.dbar.e').classList.add('broken');msg('💥 <b>방어막 격파!</b>');sfx('shatter');qk();if(nP>=3)sfx('combo',.7);
+   en.forEach((e,i)=>at(250+i*160,()=>{const c=cardE(i);if(e.tier==='B'){play(c,'struck');pop(c,'목숨 -1','big')}else{pop(c,'처치!','big');play(c,'defeat')}sfx(eDie(e))}))});
+  at(T1+1200,()=>{box.querySelector('.dres').innerHTML=resHTML('w','🎉 승리!',F.boss?'보스에게 큰 타격을 줬어요!':'적을 물리쳤어요! 보상 아이템 카드가 방에 떨어졌어요');sfx('fwin');setTimeout(()=>sfx('reward'),600)});
  }else if(kind==='tie'){
-  at(T1,()=>{msg('⚖ <b>막상막하!</b> 방어막이 딱 0에서 버텼어요');sfx('shatter',.5)});
-  at(T1+1000,()=>{box.querySelector('.dres').innerHTML=resHTML('t','⚖ 동점!','주사위를 모두 다시 굴려요');sfx('dshake')});
+  at(T1,()=>{msg('⚖ <b>막상막하!</b> 방어막이 딱 0에서 버텼어요');sfx('block')});
+  at(T1+1000,()=>{box.querySelector('.dres').innerHTML=resHTML('t','⚖ 동점!','주사위를 모두 다시 굴려요');sfx('turn')});
  }else{
-  at(T1,()=>{msg(`🛡 적이 <b>${rem}</b> 남기고 버텨냈다! <b>반격!</b>`);sfx('err',.7)});
+  at(T1,()=>{msg(`🛡 적이 <b>${rem}</b> 남기고 버텨냈다! <b>반격!</b>`);sfx('block')});
   en.forEach((e,i)=>{const t0=T1+300+i*650;
    at(t0,()=>{play(cardE(i),'lungeD');sfx('swing',.9)});
-   at(t0+260,()=>{pl.forEach((p,k)=>{const c=cardP(k);play(c,'struck');if(i===0)pop(c,'-1 ♥','hurt')});sfx('hurt');qk()});
+   at(t0+260,()=>{pl.forEach((p,k)=>{const c=cardP(k);play(c,'struck');if(i===0)pop(c,'-1 ♥','hurt')});sfx(eHit(e));if(i===0)setTimeout(()=>sfx('hurt'),90);qk()});
   });
   at(T1+nE*650+900,()=>{box.querySelector('.dres').innerHTML=resHTML('l','😵 패배…','싸운 동물 모두 목숨 1을 잃고 시작 방으로 돌아가요');sfx('flose')});
  }
@@ -461,32 +514,37 @@ function runDuel(F,dk){
 // ---------- 효과 연출 ----------
 function popCard(img,txt,ms=1500){const p=$('#pop');p.innerHTML=`<div class="pc2">${img&&ART[img]?kc(img,img==='meter'?230:210):''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
 function banner(t,sub,ms){const b=$('#phaseBan');b.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),ms||(sub?2200:1300))}
+const ITEM_TIER={sword:'r',cane:'r',kunai:'r',charm:'r',supercharm:'r',boombottle:'r',boomstick:'l',ultracharm:'l',dual:'l',bag:'l',omega:'l',teamwarp:'l',motherlode:'l'};
+const USE_SND={warp:'warp',omega:'warp',allywarp:'warp',teamwarp:'warp',trekker:'warp',phaser:'phasewall',freeze:'freeze',foresight:'page',binoculars:'page',mushroom:'boom',pacifier:'evade',cane:'use',lightning:'use',boombottle:'use',motherlode:'use',loaded:'use',radio:'use'};
+const PHASE_TX={mmove:['② 몬스터 이동','떠돌이는 주사위 방향으로, 추적형은 동물을 쫓아와요'],bmove:['③ 보스 이동','우주 고래가 방 하나를 부숴요'],spawn:['④ 몬스터 소환','빈 소환 방에서 동전을 던져요'],move:[null,'① 이동 단계: 순서대로 한 명씩 움직여요']};
 function playFx(){
  if(!S)return;const list=S.fx.filter(e=>e.n>lastFx);if(!list.length)return;lastFx=Math.max(...list.map(e=>e.n));
  if(list.length>8)list.splice(0,list.length-8);
+ const hasChest=list.some(e=>e.t==='chest'),hasMon=list.some(e=>e.t==='mon');
  list.forEach((e,k)=>(k?(f=>setTimeout(f,k*120)):(f=>f()))(()=>{
   switch(e.t){
   case 'step':sfx('step');break;case 'mstep':sfx('mstep');break;
-  case 'explore':sfx('flip');setTimeout(()=>sfx('place',.8),250);popCard(e.img,'',1300);{const [x,y]=e.cell.split(',').map(Number);view.x=x*CS+CS/2;view.y=y*CS+CS/2;applyView()}break;
+  case 'explore':if(!hasChest&&!hasMon)sfx('discover');else sfx('place');popCard(e.img,'',1300);{const [x,y]=e.cell.split(',').map(Number);view.x=x*CS+CS/2;view.y=y*CS+CS/2;applyView()}break;
   case 'tile':sfx('place');break;
-  case 'mon':sfx('reveal');setTimeout(()=>sfx('place'),180);{const m=S.mons.find(x=>x.id===e.id);if(m)popCard('c_'+m.k,MONS[m.k].n+' 등장!',1500)}break;
-  case 'meter':sfx('alert');popCard('meter','보스 미터 '+e.lv+'단계!',1800);break;
-  case 'boss':sfx('boss');popCard('whale','보스 등장: 우주 고래!',2400);if(S.boss.room)centerOn(S.boss.room);break;
+  case 'chest':setTimeout(()=>sfx('treasure'),250);break;
+  case 'trap':sfx('trap');break;
+  case 'mon':setTimeout(()=>sfx('monster'),200);{const m=S.mons.find(x=>x.id===e.id);if(m)popCard('c_'+m.k,MONS[m.k].n+' 등장!',1500)}break;
+  case 'meter':sfx('alert');popCard('meter','보스 미터 '+e.lv+'단계! 위험해져요',1900);break;
+  case 'boss':sfx('boss');popCard('whale','보스 등장: 우주 고래!',2600);if(S.boss.room)centerOn(S.boss.room);break;
   case 'throw':showDiceThrow(e);break;
-  case 'dice':sfx(e.vals&&e.vals.length>1?'dice2':'dice');if(e.lbl&&e.vals)banner(`${e.lbl}: ${e.vals.join(', ')}`);break;
-  case 'orderroll':sfx('dice2');banner('주사위로 순서를 정했어요');break;
-  case 'coin':sfx('coin');popCard(null,e.h?'동전: 앞면! 몬스터 소환':'동전: 뒷면',1300);break;
-  case 'fight':sfx('fight',1);banner('⚔ 전투 시작!','',900);break;
-  case 'fwin':case 'flose':break;case 'loot':break;case 'chest':sfx('chest');break;case 'trap':sfx('trap');break;
-  case 'win':sfx('victory');break;case 'lose':sfx('flose');break;
-  case 'hurt':sfx('hurt',.8);break;case 'dead':sfx('dead');break;
-  case 'collapse':sfx('collapse');setTimeout(()=>sfx('burn',.6),300);banner(e.boss?'🐋 우주 고래가 방을 부쉈다!':'방이 무너졌다!');break;
-  case 'pick':sfx('draw');setTimeout(()=>sfx('place',.7),160);break;case 'drop':sfx('drop');break;case 'give':sfx('give');break;
-  case 'use':sfx(e.k==='freeze'?'freeze':['warp','omega','allywarp','teamwarp','trekker','phaser'].includes(e.k)?'warp':'use');popCard('c_'+e.k,ITEMS[e.k]?ITEMS[e.k].n:'',1100);break;
-  case 'freeze':sfx('freeze');break;case 'err':sfx('err');break;
-  case 'turn':sfx('turn',.8);{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
-  case 'deal':sfx('shuffle');break;case 'shuffle':sfx('shuffle');break;case 'tie':sfx('dice2');banner('동점! 다시 굴려요');break;
-  case 'phase':sfx('deal',.7);banner({mmove:'② 몬스터 이동',bmove:'③ 보스 이동',spawn:'④ 몬스터 소환',move:S.round+'라운드 시작'}[e.ph]||'',{mmove:'떠돌이는 주사위 방향으로, 추적형은 동물을 쫓아와요',bmove:'우주 고래가 방 하나를 부숴요',spawn:'빈 소환 방에서 동전을 던져요',move:'① 이동 단계: 순서대로 한 명씩 움직여요'}[e.ph]);break;
+  case 'orderroll':sfx('dshake');banner('주사위로 순서를 정했어요');break;
+  case 'coin':sfx('coin');setTimeout(()=>popCard(null,e.h?'동전: 앞면! 몬스터 소환':'동전: 뒷면 — 휴',1300),700);break;
+  case 'fight':sfx('fight');banner('⚔ 전투 시작!','',900);break;
+  case 'win':sfx('victory');break;case 'lose':sfx('defeat');break;
+  case 'hurt':if(S.ph!=='fight')sfx('hurt');break;case 'dead':sfx('ko');break;
+  case 'collapse':sfx('collapse');banner(e.boss?'🐋 우주 고래가 방을 부쉈다!':'방이 무너졌다!');break;
+  case 'pick':{const t=ITEM_TIER[e.k];sfx(t==='l'?'legend':t==='r'?'rare':'draw');if(t)popCard('c_'+e.k,(t==='l'?'✨ 전설 아이템! ':'💎 희귀 아이템! ')+ITEMS[e.k].n,1500)}break;
+  case 'drop':sfx('drop');break;case 'give':sfx('give');break;
+  case 'use':sfx(USE_SND[e.k]||'use');setTimeout(()=>sfx('use',.6),80);popCard('c_'+e.k,ITEMS[e.k]?ITEMS[e.k].n:'',1100);break;
+  case 'freeze':sfx('freeze');break;case 'err':sfx('toggle');break;case 'evade':setTimeout(()=>sfx('evade'),1800);break;
+  case 'turn':sfx('turn');{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
+  case 'deal':sfx('shuffle');setTimeout(()=>sfx('deal'),900);break;case 'shuffle':sfx('shuffle');break;
+  case 'phase':{sfx('phase');const t=PHASE_TX[e.ph]||['',''];banner(t[0]||S.round+'라운드 시작',t[1])}break;
   }}));
 }
 
@@ -666,6 +724,7 @@ function rulesModal(){modal(`<h2>📖 게임 방법</h2>${summaryHTML()}<h3>📘
 
 // ---------- 시작 ----------
 (async function boot(){
+ setTimeout(()=>{if(Dice3D.canGL())Dice3D.load().catch(()=>{})},1200);
  await loadCachedArt();renderArtBox();
  const q=new URLSearchParams(location.search).get('room');
  if(q){$('#codeIn').value=q;doJoin(q)}
