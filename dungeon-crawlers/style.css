@@ -499,3 +499,22 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 #mguide .mgt .mgok{background:var(--gold);color:#2a1604;border:0;border-radius:8px;font-size:12px;font-weight:900;padding:4px 12px;flex-shrink:0}
 #mguide .mgi{margin-top:3px}
 #mguide .dv{min-width:26px}
+/* 작은 닫기 버튼 */
+.xcl{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#000b;color:#fff;border:1.5px solid #c99a4a;font-size:12px;line-height:1;padding:0;z-index:20;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#pop .pc2{position:relative;pointer-events:auto}
+#pop .pc2 .xcl{top:-6px;right:-6px}
+#phaseBan.on{pointer-events:auto}
+#phaseBan .xcl{top:-10px;right:-10px}
+#coinOv .cbox{position:relative}
+#coinOv .xcl,#dthrow .xcl{pointer-events:auto}
+/* 전투 주사위: 점수판 자리에 작게 (카드 안 가림) */
+#dthrow.fdock{inset:auto;position:fixed;background:none!important;transform:none}
+#dthrow.fdock.d3 .tray3,#dthrow.fdock .tray{border-width:4px;border-radius:12px;box-shadow:0 6px 18px #000c}
+#dthrow.fdock .tlab{font-size:11.5px;top:3px}
+#dthrow.fdock .thint{display:none}
+#dthrow.fdock .tsum{transform:scale(.6)}
+#fightM .fscore.roll{min-height:104px}
+/* 전투 대기 안내 */
+#fwait{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:9;background:#7a1d12ee;color:#fff;border:2px solid #ffb35a;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:900;white-space:nowrap;animation:fwp 1s infinite alternate;pointer-events:none}
+@keyframes fwp{to{transform:translateX(-50%) scale(1.05)}}
+#dthrow.fdock .tbadge{font-size:14px;padding:0 7px}
