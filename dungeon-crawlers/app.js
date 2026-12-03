@@ -17,7 +17,7 @@ document.addEventListener('pointerdown',()=>{if(bgm&&bgm.paused&&BGV>0)bgm.play(
 const ART={},ARTBLOB={};let artReady=false;
 function setArt(id,blob){ARTBLOB[id]=blob;if(ART[id])URL.revokeObjectURL(ART[id]);ART[id]=URL.createObjectURL(blob)}
 const A=id=>ART[id]?`url(${ART[id]})`:'none';
-const DBN='hldc_art_v1';
+const DBN='hldc_art_v2';
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbAll(){const db=await idb();return new Promise(res=>{const out={};const st=db.transaction('a').objectStore('a');const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};rq.onerror=()=>res(out)})}
 async function idbPut(map){const db=await idb();return new Promise(res=>{const tx=db.transaction('a','readwrite');const st=tx.objectStore('a');for(const[k,v]of Object.entries(map))st.put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()})}
@@ -36,11 +36,13 @@ async function importPdf(file,onp){
   const ids=byPage[pn];const sc=Math.max(...ids.map(id=>MANIFEST.art[id][5]/MANIFEST.art[id][3]))*1.15;
   const page=await doc.getPage(pn);const vp=page.getViewport({scale:sc});
   const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
-  await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  const nt=ids.some(id=>MANIFEST.art[id][6]);const CP=CanvasRenderingContext2D.prototype,oF=CP.fillText,oS=CP.strokeText;
+  if(nt){CP.fillText=function(){};CP.strokeText=function(){}}
+  try{await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}finally{CP.fillText=oF;CP.strokeText=oS}
   for(const id of ids){const [,x,y,w,h,ow]=MANIFEST.art[id];const oh=Math.round(ow*h/w);
    const c2=document.createElement('canvas');c2.width=ow;c2.height=oh;const g=c2.getContext('2d');g.imageSmoothingQuality='high';
    g.drawImage(cv,x*sc,y*sc,w*sc,h*sc,0,0,ow,oh);
-   const b=await new Promise(r=>c2.toBlob(r,'image/jpeg',.84));store[id]=b;setArt(id,b);done++;onp&&onp(done/tot)}
+   const b=await new Promise(r=>c2.toBlob(r,'image/jpeg',.88));store[id]=b;setArt(id,b);done++;onp&&onp(done/tot)}
   page.cleanup();cv.width=cv.height=0;await sleep(0);
  }
  await idbPut(store);artReady=true;doc.destroy();
@@ -49,7 +51,7 @@ function renderArtBox(){
  const box=$('#artBox');
  if(artReady){box.innerHTML=`<b style="color:var(--grn)">✔ 카드 자료 준비 완료</b><div class="small">이 폰에 저장돼 있어요. 방을 만들면 친구에게 자동으로 전달돼요.</div><button id="artRe" style="min-height:32px;font-size:12px;margin-top:6px">PDF 다시 불러오기</button>`;$('#artRe').onclick=()=>$('#pdfIn').click();
   $('#tcover').style.backgroundImage=A('cover');$('#tcover').classList.add('img');$('#bgl').style.backgroundImage=A('cover');$('#bgl').classList.add('on')}
- else box.innerHTML=`<b>처음 한 번만: 카드 자료 불러오기</b><div class="small">받은 <b>HLDC_Print_and_Play.pdf</b> 파일을 선택하면 카드·타일 그림을 잘라 이 폰에 저장해요. (친구는 링크만 누르면 방장에게서 그림을 받아요)</div><button class="bY" id="artGo" style="margin-top:6px;width:100%">PDF 선택</button><div class="prog" id="artProg" style="display:none"><i></i></div>`,$('#artGo').onclick=()=>$('#pdfIn').click();
+ else box.innerHTML=`<b>처음 한 번만: 카드 자료 불러오기</b><div class="small">받은 <b>HLDC_Print_and_Play.pdf</b> 파일을 선택하면 카드·타일 그림을 잘라 이 폰에 저장해요. (친구는 링크만 누르면 방장에게서 그림을 받아요)<br><b style="color:var(--gold)">※ 카드가 고화질 한글 카드로 바뀌어서, 전에 불러왔더라도 한 번 더 불러와 주세요.</b></div><button class="bY" id="artGo" style="margin-top:6px;width:100%">PDF 선택</button><div class="prog" id="artProg" style="display:none"><i></i></div>`,$('#artGo').onclick=()=>$('#pdfIn').click();
 }
 $('#pdfIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const box=$('#artBox');box.innerHTML=`<b>카드 그림을 자르는 중…</b><div class="prog"><i id="apI"></i></div><div class="small">1분 정도 걸릴 수 있어요. 화면을 끄지 마세요.</div>`;
  try{await idbClear();await importPdf(f,p=>{$('#apI').style.width=Math.round(p*100)+'%'});sfx('shuffle');toast('카드 자료 준비 완료!')}catch(err){toast('불러오기 실패: '+(err.message||err),4000)}
@@ -62,7 +64,8 @@ function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 function cardImg(k){return 'c_'+k}
-function itemHtml(it,extra=''){return `<div class="cd" data-it="${it.id}" style="background-image:${A(cardImg(it.k))}" ${extra}>${ART[cardImg(it.k)]?'':esc(ITEMS[it.k].n)}</div>`}
+function itemHtml(it,w=58){return kc(cardImg(it.k),w,{attr:`data-it="${it.id}"`})}
+function bigW(){return Math.min(270,Math.round(window.innerWidth*.64))}
 function tokenStyle(kind,k){
  if(kind==='p')return `background-image:${A('a_'+k)};background-size:230%;background-position:50% 20%`;
  if(kind==='boss')return `background-image:${A('whale')};background-size:210%;background-position:45% 40%`;
@@ -75,7 +78,7 @@ function cardInfo(kind,k,actions=''){
  else if(kind==='ani'){const a=ANIMALS[k];img='a_'+k;name=a.n;txt=`<b>${a.type}</b> · 목숨 ${a.hp} · 공격력 ${a.atk} · 이동 ${a.mv}<br><b>${esc(a.ab)}</b>: ${esc(a.tx)}`}
  else if(kind==='boss'){img='whale';name=BOSS.n;txt=`<b>보스</b> · 목숨 ${BOSS.hp} · 공격력 ${BOSS.atk} · 이동 0 · 주사위 D6<br>${esc(BOSS.tx)}${S&&S.diff?'<br><i>(순한맛: 인원 1명마다 +5)</i>':''}`}
  else if(kind==='room'){const r=S.rooms[k];img=S.cells[r.x+','+r.y].tile;name=ROOMK[r.kind].n;txt=(r.terr?`지형: <b>${TERR_KO[r.terr]}</b><br>`:'')+(ROOMK[r.kind].tx||'')+(r.kind==='collapse'?`<br>지나간 횟수: ${r.cross}/3`:'')+(r.dead?'<br><b style="color:var(--red)">부서져서 지나갈 수 없다</b>':'')}
- modal(`${ART[img]?`<img class="bigcard" src="${ART[img]}">`:''}<h2>${esc(name)}</h2><p>${txt}</p>${actions}<div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
+ modal(`${img.startsWith('t_')?(ART[img]?`<img class="bigcard" src="${ART[img]}">`:''):`<div class="bigk">${kc(img,bigW())}</div>`}<h2>${esc(name)}</h2><p>${txt}</p>${actions}<div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
 }
 
 // ---------- 내 자리 ----------
@@ -143,7 +146,7 @@ function renderBoard(){
  // 아이템 더미 · 표시
  $$('#world .ip,#world .mk').forEach(e=>e.remove());
  for(const id in S.rooms){const r=S.rooms[id];if(!r.items.length||r.dead)continue;const [cx,cy]=roomCenter(id);const d=document.createElement('div');d.className='ip';d.style.left=cx+22+'px';d.style.top=cy+14+'px';d.style.backgroundImage=A('b_item');d.innerHTML=`<b>${r.items.length}</b>`;
-  d.onclick=e=>{e.stopPropagation();modal(`<h2>${esc(ROOMK[r.kind].n)}에 있는 아이템</h2><div class="choice">${r.items.map(it=>itemHtml(it)).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);$$('#mbox .cd').forEach(c=>c.onclick=()=>{const it=r.items.find(x=>x.id==c.dataset.it);if(it)cardInfo('item',it.k)})};W.appendChild(d)}
+  d.onclick=e=>{e.stopPropagation();modal(`<h2>${esc(ROOMK[r.kind].n)}에 있는 아이템</h2><div class="choice">${r.items.map(it=>itemHtml(it,92)).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);$$('#mbox [data-it]').forEach(c=>c.onclick=()=>{const it=r.items.find(x=>x.id==c.dataset.it);if(it)cardInfo('item',it.k)})};W.appendChild(d)}
  // 이동 표시
  const me=myTurnSeat();
  if(tsel&&tsel.want==='room'){tsel.cand.forEach(id=>mark(roomCenter(id),'sel','여기',()=>tselPick({to:id})))}
@@ -177,15 +180,15 @@ function renderTop(){
  $$('#pstrip .pc').forEach(e=>e.onclick=()=>{focus=+e.dataset.i;centerOn(S.P[focus].room);renderPanel()});
 }
 function meterModal(){
- modal(`${ART.meter?`<img class="bigcard" src="${ART.meter}">`:''}<h2>보스 미터: ${S.meter}단계</h2>${METER_KO.slice(1).map((t,k)=>`<div style="${k+1===S.meter?'color:var(--gold);font-weight:900':k+1<S.meter?'opacity:.5':''}">${t}</div>`).join('')}<p class="small">탐험 카드의 '!! 보스 경보 !!'가 나오면 1단계씩 올라가요.</p><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
+ modal(`<div class="bigk">${kc('meter',bigW())}</div><h2>보스 미터: ${S.meter}단계</h2><p class="small">탐험 카드의 '!! 보스 경보 !!'가 나오면 1단계씩 올라가요.</p><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
 }
 function renderPanel(){
  const P=$('#panel');
  const me=myTurnSeat();
  let i=me>=0?me:(mine(focus)?focus:S.P.findIndex((p,j)=>mine(j)));if(i<0)i=focus;
  const p=S.P[i];const r=S.rooms[p.room];const a=ANIMALS[p.an];
- let h=`<div class="ph"><div class="ac" id="pAc" style="background-image:${A('a_'+p.an)}"></div><div class="st"><b>${p.ord}. ${esc(a.n)}</b> ${mine(i)?'<span class="small">(내 동물)</span>':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> 목숨 ${p.hp} · 공격력 ${patk(p)} · 주사위 ${pdice(p).map(d=>'D'+d).join('+')}<br>📍 ${esc(ROOMK[r.kind].n)}${r.terr?` (${TERR_KO[r.terr]})`:''}${S.ph==='move'&&S.cur===i?` · 남은 이동 <b style="color:var(--gold)">${p.mv}</b>${p.phase?' · 벽 통과 중':''}`:''}${p.stuck?' · 갇힘':''}</div></div>`;
- h+=`<div class="lbl">장비 (무기 ${p.w.length}/${wslots(p)} · 부적 · 아이템 ${p.items.length}/${cap(p)})</div><div class="cards" id="pCards">${p.w.map(x=>itemHtml(x)).join('')}${p.ch?itemHtml(p.ch):''}${p.items.map(x=>itemHtml(x)).join('')}${itemCount(p)?'':'<div class="cd ph0"></div><span class="small">아직 장비가 없어요</span>'}</div>`;
+ let h=`<div class="ph">${kc('a_'+p.an,58,{mini:1,attr:'id="pAc"'})}<div class="st"><b>${p.ord}. ${esc(a.n)}</b> ${mine(i)?'<span class="small">(내 동물)</span>':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> 목숨 ${p.hp} · 공격력 ${patk(p)} · 주사위 ${pdice(p).map(d=>'D'+d).join('+')}<br>📍 ${esc(ROOMK[r.kind].n)}${r.terr?` (${TERR_KO[r.terr]})`:''}${S.ph==='move'&&S.cur===i?` · 남은 이동 <b style="color:var(--gold)">${p.mv}</b>${p.phase?' · 벽 통과 중':''}`:''}${p.stuck?' · 갇힘':''}</div></div>`;
+ h+=`<div class="lbl">장비 (무기 ${p.w.length}/${wslots(p)} · 부적 · 아이템 ${p.items.length}/${cap(p)})</div><div class="cards" id="pCards">${p.w.map(x=>itemHtml(x)).join('')}${p.ch?itemHtml(p.ch):''}${p.items.map(x=>itemHtml(x)).join('')}${itemCount(p)?'':'<span class="small">아직 장비가 없어요</span>'}</div>`;
  if(r.items.length)h+=`<div class="lbl">이 방의 아이템 (눌러서 줍기)</div><div class="cards" id="rCards">${r.items.map(x=>itemHtml(x)).join('')}</div>`;
  if(tsel)h+=`<div class="acts"><button class="bY" style="flex:3">${esc(tsel.msg)}</button><button id="tsX">취소</button></div>`;
  else if(me===i&&!S.busy){
@@ -197,8 +200,8 @@ function renderPanel(){
  P.innerHTML=h;
  $('#pAc').onclick=()=>cardInfo('ani',p.an);
  const myT=me===i&&!S.busy&&!tsel;
- $$('#pCards .cd[data-it]').forEach(c=>c.onclick=()=>itemMenu(i,+c.dataset.it,myT));
- $$('#rCards .cd').forEach(c=>c.onclick=()=>{const it=r.items.find(x=>x.id==c.dataset.it);if(!it)return;
+ $$('#pCards [data-it]').forEach(c=>c.onclick=()=>itemMenu(i,+c.dataset.it,myT));
+ $$('#rCards [data-it]').forEach(c=>c.onclick=()=>{const it=r.items.find(x=>x.id==c.dataset.it);if(!it)return;
   const can=myT&&!enemyIn(p.room);cardInfo('item',it.k,can?`<div class="mrow"><button class="bG" id="mPick">줍기</button></div>`:'');if(can)$('#mPick').onclick=()=>{closeModal();send({t:'pick',seat:i,id:it.id})}});
  if($('#tsX'))$('#tsX').onclick=()=>{tsel=null;render()};
  if($('#aEnd'))$('#aEnd').onclick=()=>{sfx('turn');send({t:'end',seat:i})};
@@ -231,12 +234,12 @@ function startUse(i,it){
 }
 function foreModal(){
  if(foreModal.open===S.pend.cards.length+S.pend.dir)return;foreModal.open=S.pend.cards.length+S.pend.dir;
- modal(`<h2>예지력: 놓을 방을 고르세요</h2><div class="choice">${S.pend.cards.map((c,k)=>`<div class="cd" data-k="${k}" style="width:90px;background-image:${A(c.img)}">${ART[c.img]?'':esc(ROOMK[c.k].n)}</div>`).join('')}</div>`);
+ modal(`<h2>예지력: 놓을 방을 고르세요</h2><div class="choice">${S.pend.cards.map((c,k)=>kc(c.img,100,{attr:`data-k="${k}"`})).join('')}</div>`);
  $$('#mbox [data-k]').forEach(c=>c.onclick=()=>{closeModal();foreModal.open=0;send({t:'forepick',seat:S.pend.i,k:+c.dataset.k})});
 }
 function overModal(){
  const w=S.over==='win';
- modal(`${w&&ART.whale?`<img class="bigcard" src="${ART.whale}" style="filter:grayscale(.6)">`:''}<h2>${w?'🎉 승리! 우주 고래를 물리쳤다!':'패배… 모두 쓰러졌어요'}</h2><p>${S.round}라운드 동안 방 ${Object.keys(S.cells).length}개를 탐험했어요.</p><div class="mrow"><button class="bG" onclick="location.href=location.pathname">처음 화면으로</button><button onclick="closeModal()">보드 보기</button></div>`);
+ modal(`${w?`<div class="bigk">${kc('whale',bigW())}</div>`:''}<h2>${w?'🎉 승리! 우주 고래를 물리쳤다!':'패배… 모두 쓰러졌어요'}</h2><p>${S.round}라운드 동안 방 ${Object.keys(S.cells).length}개를 탐험했어요.</p><div class="mrow"><button class="bG" onclick="location.href=location.pathname">처음 화면으로</button><button onclick="closeModal()">보드 보기</button></div>`);
 }
 
 // ---------- 전투 화면 ----------
@@ -250,12 +253,12 @@ function renderFight(){
  const pick=fsel&&fsel.want==='die';
  let h=`<div class="fbox"><div class="fh">⚔ 전투! · ${esc(ROOMK[r.kind].n)}${r.terr?` (${TERR_KO[r.terr]})`:''}</div>`;
  h+=`<div class="side"><h4><span>적의 힘</span><b>${T.mt}</b></h4>`;
- T.parts.forEach(pt=>{if(pt.boss){h+=`<div class="fu" data-boss="1"><div class="cd" style="background-image:${A('whale')}"></div><div class="ln"><b>${BOSS.n}</b> (목숨 ${S.boss.hp})<br>공격 ${BOSS.atk}×${T.cnt} + 능력 ${pt.ab} + <span class="dice">${F.bd.map((d,k)=>dieHtml(d,'b',0,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`;return}
+ T.parts.forEach(pt=>{if(pt.boss){h+=`<div class="fu" data-boss="1">${kc('whale',60,{mini:1})}<div class="ln"><b>${BOSS.n}</b> (목숨 ${S.boss.hp})<br>공격 ${BOSS.atk}×${T.cnt} + 능력 ${pt.ab} + <span class="dice">${F.bd.map((d,k)=>dieHtml(d,'b',0,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`;return}
   const M=MONS[pt.k];const mp=fsel&&fsel.want==='mon';
-  h+=`<div class="fu ${mp?'pickable':''}" data-m="${pt.id}"><div class="cd" style="background-image:${A('c_'+pt.k)}"></div><div class="ln"><b>${M.n}</b><br>공격 ${M.atk}×${T.cnt}${pt.tb?` + 지형 ${pt.tb}`:pt.adv?' + 지형 0 (무효)':''}${pt.ab?` + 능력 ${pt.ab}`:''} + <span class="dice">${(F.md[pt.id]||[]).map((d,k)=>dieHtml(d,'m',pt.id,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`});
+  h+=`<div class="fu ${mp?'pickable':''}" data-m="${pt.id}">${kc('c_'+pt.k,60,{mini:1})}<div class="ln"><b>${M.n}</b><br>공격 ${M.atk}×${T.cnt}${pt.tb?` + 지형 ${pt.tb}`:pt.adv?' + 지형 0 (무효)':''}${pt.ab?` + 능력 ${pt.ab}`:''} + <span class="dice">${(F.md[pt.id]||[]).map((d,k)=>dieHtml(d,'m',pt.id,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`});
  h+=`</div><div class="vs">VS</div><div class="side pl"><h4><span>우리 팀의 힘</span><b>${T.pt}</b></h4>`;
  T.pp.forEach(pp=>{const p=S.P[pp.i];const ok=F.ready[pp.i];
-  h+=`<div class="fu"><div class="ani2" style="background-image:${A('a_'+p.an)}"></div><div class="ln"><b>${esc(pname(pp.i))}</b> ${ok?'✅':''}<br>공격력 ${pp.a} + <span class="dice">${(F.pd[pp.i]||[]).map((d,k)=>dieHtml(d,'p',pp.i,k,pick&&(fsel.any||fsel.own))).join('')}</span> = <b>${pp.t}</b></div></div>`});
+  h+=`<div class="fu">${kc('a_'+p.an,56,{mini:1})}<div class="ln"><b>${esc(pname(pp.i))}</b> ${ok?'✅':''}<br>공격력 ${pp.a} + <span class="dice">${(F.pd[pp.i]||[]).map((d,k)=>dieHtml(d,'p',pp.i,k,pick&&(fsel.any||fsel.own))).join('')}</span> = <b>${pp.t}</b></div></div>`});
  h+=`</div>`;
  if(F.res){h+=F.res.quiet?`<div class="fres w">전투 끝!</div>`:`<div class="fres ${F.res.win?'w':'l'}">${F.res.win?'승리!':'패배…'} ${F.res.pt} : ${F.res.mt}</div>`}
  else{
@@ -291,11 +294,11 @@ function renderFight(){
   if(f.act==='cane'){if(d.dataset.s!=='p')return;send({t:'cane',seat:f.seat,who:+d.dataset.w,idx:+d.dataset.x})}
   else send({t:'cuse',seat:f.seat,id:f.id,side:d.dataset.s,who:+d.dataset.w,idx:+d.dataset.x})});
  $$('#fightM .fu.pickable').forEach(e=>e.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';send({t:'cuse',seat:f.seat,id:f.id,m:+e.dataset.m})});
- $$('#fightM .fu .cd').forEach(c=>{const fu=c.parentElement;if(fu.classList.contains('pickable'))return;c.onclick=()=>{if(fu.dataset.boss)cardInfo('boss');else if(fu.dataset.m){const m=S.mons.find(x=>x.id==fu.dataset.m);if(m)cardInfo('mon',m.k)}}});
+ $$('#fightM .fu .kc').forEach(c=>{const fu=c.parentElement;if(fu.classList.contains('pickable'))return;c.onclick=()=>{if(fu.dataset.boss)cardInfo('boss');else if(fu.dataset.m){const m=S.mons.find(x=>x.id==fu.dataset.m);if(m)cardInfo('mon',m.k)}}});
 }
 
 // ---------- 효과 연출 ----------
-function popCard(img,txt,ms=1500){const p=$('#pop');p.innerHTML=`<div class="pc2">${img&&ART[img]?`<img src="${ART[img]}">`:''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
+function popCard(img,txt,ms=1500){const p=$('#pop');p.innerHTML=`<div class="pc2">${img&&ART[img]?kc(img,img==='meter'?230:210):''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
 function banner(t){const b=$('#phaseBan');b.textContent=t;b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),1300)}
 function playFx(){
  if(!S)return;const list=S.fx.filter(e=>e.n>lastFx);if(!list.length)return;lastFx=Math.max(...list.map(e=>e.n));
@@ -396,8 +399,8 @@ function kakaoShare(){
 function copyText(t){const ok=()=>toast('링크를 복사했어요! 카톡 대화창에 붙여넣으세요.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast(t,6000)}a.remove()}}
 
 // ---------- 대기실 ----------
-const AKEYS=Object.keys(ANIMALS);
-function renderLobby(){
+const AKEYS=Object.keys(ANIMALS);let AW=80;
+function renderLobby(){AW=Math.floor((Math.min(window.innerWidth,520)-24-20-26)/4);
  const host=MODE!=='client';
  $('#lCode').textContent=MODE==='solo'?'혼자 하기':netCode;
  $('#lInvite').innerHTML=MODE==='host'?`<div class="row"><button class="bK" id="lKakao">카카오톡으로 초대 보내기</button><button id="lCopy">링크 복사</button></div><p class="small">친구는 링크만 누르면 바로 들어와요. 빈 자리는 방장이 대신 조작해요. 들어온 친구 ${conns.size}명</p>`:MODE==='client'?`<p class="small">방장이 게임을 시작하면 바로 시작돼요. 원하는 자리를 고르세요.</p>${artReady?'':'<p class="small">카드 그림을 받는 중…</p>'}`:`<p class="small">한 폰으로 여러 동물을 번갈아 조작해요. 혼자 해도 되고, 친구와 폰을 넘겨 가며 해도 돼요.</p>`;
@@ -411,7 +414,7 @@ function renderLobby(){
   const canPick=meS;
   return `<div class="seat ${s.own===ME||(!s.own&&MODE!=='client')||s.own==='host'&&MODE!=='client'?'me':''}"><h3><span>${i+1}번 자리 · ${esc(ANIMALS[s.an].n)}</span><span class="small">${who}</span></h3>
   ${MODE==='client'&&!s.own?`<button class="bG" data-claim="${i}" style="width:100%;margin-bottom:6px">이 자리로 할래요</button>`:''}
-  <div class="anis">${AKEYS.map(k=>{const tk=LOBBY.seats.some((x,j)=>j!==i&&x.an===k);return `<button class="ani ${s.an===k?'sel':''} ${tk?'taken':''}" data-seat="${i}" data-an="${k}" ${canPick&&!tk?'':'disabled'}>${ART['a_'+k]?`<img src="${ART['a_'+k]}">`:''}<span class="nm">${esc(ANIMALS[k].n)}</span></button>`}).join('')}</div>
+  <div class="anis">${AKEYS.map(k=>{const tk=LOBBY.seats.some((x,j)=>j!==i&&x.an===k);return `<button class="ani ${s.an===k?'sel':''} ${tk?'taken':''}" data-seat="${i}" data-an="${k}" ${canPick&&!tk?'':'disabled'}>${kc('a_'+k,AW,{mini:1})}</button>`}).join('')}</div>
   <p class="small" style="margin:5px 0 0">${esc(ANIMALS[s.an].ab)}: ${esc(ANIMALS[s.an].tx)}</p></div>`}).join('');
  $$('[data-claim]').forEach(b=>b.onclick=()=>hostConn&&hostConn.send({t:'claim',i:+b.dataset.claim}));
  $$('.ani[data-an]').forEach(b=>b.onclick=()=>{const i=+b.dataset.seat,an=b.dataset.an;sfx('click');if(MODE==='client')hostConn.send({t:'pickani',i,an});else{LOBBY.seats[i].an=an;pushLobby();renderLobby()}});
