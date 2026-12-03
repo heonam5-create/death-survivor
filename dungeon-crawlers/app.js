@@ -144,6 +144,7 @@ function centerOn(id){if(!S||!S.rooms[id])return;const [x,y]=roomCenter(id);view
  vp.addEventListener('wheel',e=>{e.preventDefault();view.z=Math.max(.35,Math.min(2.2,view.z*(e.deltaY<0?1.1:.9)));applyView()},{passive:false});
  function pd(){const v=[...pts.values()];return v.length===2?Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]):0}
 })();
+$('#vp').addEventListener('click',e=>{if(!S||e.target.closest('.mk,.tk,.tile,.ip,button,#mguide'))return;const [x,y]=worldXY(e);tapCell(Math.floor(x/CS)+','+Math.floor(y/CS),e)});
 $('#zIn').onclick=()=>{view.z=Math.min(2.2,view.z*1.25);applyView()};
 $('#zOut').onclick=()=>{view.z=Math.max(.35,view.z/1.25);applyView()};
 $('#zMe').onclick=()=>{const i=S.ph==='move'?S.cur:focus;centerOn(S.P[i].room)};
@@ -153,7 +154,7 @@ function renderBoard(){
  const W=$('#world');
  for(const key in S.cells){const c=S.cells[key];let el=tileEls[key];
   if(!el){el=document.createElement('div');el.className='tile newt';el.style.left=c.x*CS+'px';el.style.top=c.y*CS+'px';el.style.setProperty('--r',c.rot);el.style.transform=`rotate(${c.rot*90}deg)`;
-   el.onclick=()=>{if(tsel)return;cardInfo('room',c.rooms[0])};if(c.rooms.length>1)el.innerHTML='<svg class="swall" viewBox="0 0 120 120"><line x1="112" y1="8" x2="8" y2="112"/><line class="in" x1="112" y1="8" x2="8" y2="112"/></svg>';W.appendChild(el);tileEls[key]=el;setTimeout(()=>el.classList.remove('newt'),700)}
+   el.onclick=ev=>{ev.stopPropagation();if(tapCell(key,ev))return;if(tsel)return;cardInfo('room',c.rooms[0])};if(c.rooms.length>1)el.innerHTML='<svg class="swall" viewBox="0 0 120 120"><line x1="112" y1="8" x2="8" y2="112"/><line class="in" x1="112" y1="8" x2="8" y2="112"/></svg>';W.appendChild(el);tileEls[key]=el;setTimeout(()=>el.classList.remove('newt'),700)}
   el.style.backgroundImage=A(c.tile);el.classList.toggle('dead',c.rooms.every(id=>S.rooms[id].dead));}
  for(const key in tileEls)if(!S.cells[key]){tileEls[key].remove();delete tileEls[key]}
  // 말 배치
@@ -175,24 +176,41 @@ function renderBoard(){
    el.classList.toggle('frz',o.kind==='m'&&!!o.m.frozen);
    const pickable=tsel&&((tsel.want==='mon'&&o.kind==='m'&&tsel.cand.includes(o.m.id)));
    el.classList.toggle('pick',!!pickable);
-   el.onclick=e=>{e.stopPropagation();if(pickable){tselPick({m:o.m.id});return}if(o.kind==='p')cardInfo('ani',o.k);else if(o.kind==='boss')cardInfo('boss');else cardInfo('mon',o.k)};
+   el.onclick=e=>{e.stopPropagation();if(pickable){tselPick({m:o.m.id});return}if(tapRoom(room))return;if(o.kind==='p')cardInfo('ani',o.k);else if(o.kind==='boss')cardInfo('boss');else cardInfo('mon',o.k)};
   })}
  for(const k in tokEls)if(!seen.has(k)){tokEls[k].remove();delete tokEls[k]}
  // 아이템 더미 · 표시
- $$('#world .ip,#world .mk').forEach(e=>e.remove());
+ $$('#world .ip').forEach(e=>e.remove());const MK=[];
  for(const id in S.rooms){const r=S.rooms[id];if(!r.items.length||r.dead)continue;const [cx,cy]=roomCenter(id);const d=document.createElement('div');d.className='ip';d.style.left=cx+22+'px';d.style.top=cy+14+'px';d.style.backgroundImage=A('b_item');d.innerHTML=`<b>${r.items.length}</b>`;
   d.onclick=e=>{e.stopPropagation();modal(`<h2>${esc(ROOMK[r.kind].n)}에 있는 아이템</h2><div class="choice">${r.items.map(it=>itemHtml(it,92)).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);$$('#mbox [data-it]').forEach(c=>c.onclick=()=>{const it=r.items.find(x=>x.id==c.dataset.it);if(it)cardInfo('item',it.k)})};W.appendChild(d)}
  // 이동 표시
  const me=myTurnSeat();
- if(tsel&&tsel.want==='room'){tsel.cand.forEach(id=>mark(roomCenter(id),'sel','여기',()=>tselPick({to:id})))}
- else if(tsel&&tsel.want==='dir'){const p=S.P[tsel.seat];edges(p.room).filter(e=>e.free).forEach(e=>mark([e.x*CS+CS/2,e.y*CS+CS/2],'sel','여기에 놓기',()=>tselPick({d:e.d})))}
+ if(tsel&&tsel.want==='room'){tsel.cand.forEach(id=>mark(roomCenter(id),'sel','여기',()=>tselPick({to:id}),id))}
+ else if(tsel&&tsel.want==='dir'){const p=S.P[tsel.seat];edges(p.room).filter(e=>e.free).forEach(e=>mark([e.x*CS+CS/2,e.y*CS+CS/2],'sel','여기에 놓기',()=>tselPick({d:e.d}),null,e.x+','+e.y))}
  else if(me>=0&&!S.pend&&!S.busy){const p=S.P[me];const locked=enemyIn(p.room)&&!p.phase;
   if(!locked&&(p.mv>0||p.phase))edges(p.room).forEach(e=>{
-   if(e.to)mark(roomCenter(e.to),'go',p.phase?'통과':'이동',()=>{sfx('click');send({t:'go',seat:me,d:e.d,to:e.to})});
-   else if(e.free&&p.mv>0&&!p.phase&&S.deck.expl.length)mark([e.x*CS+CS/2,e.y*CS+CS/2],'ex','탐험',()=>{sfx('click');send({t:'go',seat:me,d:e.d})});
+   if(e.to)mark(roomCenter(e.to),'go',p.phase?'통과':'이동',()=>{sfx('click');send({t:'go',seat:me,d:e.d,to:e.to})},e.to);
+   else if(e.free&&p.mv>0&&!p.phase&&S.deck.expl.length)mark([e.x*CS+CS/2,e.y*CS+CS/2],'ex','탐험',()=>{sfx('click');send({t:'go',seat:me,d:e.d})},null,e.x+','+e.y);
   })}
- function mark([x,y],cls,txt,fn){const b=document.createElement('button');b.className='mk '+cls;b.style.left=x+'px';b.style.top=y+'px';b.textContent=txt;b.onclick=e=>{e.stopPropagation();fn()};W.appendChild(b)}
+ function mark([x,y],cls,txt,fn,room,cell){MK.push({x,y,cls,txt,fn,room,cell})}
+ // 이동 가능한 방·칸: 표시를 눌러도, 그 방 타일이나 그 방의 말을 눌러도 이동
+ TAP={rooms:{},cells:{}};MK.forEach(m=>{if(m.room)TAP.rooms[m.room]=m.fn;if(m.cell)TAP.cells[m.cell]=m.fn});
+ // 표시가 그대로면 다시 만들지 않음 (누르는 도중에 버튼이 사라지는 문제 방지)
+ const sig=MK.map(m=>[m.x,m.y,m.cls,m.txt].join(',')).join('|');
+ if(sig!==renderBoard.sig){renderBoard.sig=sig;$$('#world .mk').forEach(e=>e.remove());
+  MK.forEach(m=>{const b=document.createElement('button');b.className='mk '+m.cls;b.style.left=m.x+'px';b.style.top=m.y+'px';b.textContent=m.txt;b.dataset.k=m.room||m.cell||'';W.appendChild(b)})}
+ $$('#world .mk').forEach((b,k)=>{const m=MK[k];if(m)b.onclick=e=>{e.stopPropagation();m.fn()}});
 }
+let TAP={rooms:{},cells:{}};
+function tapRoom(id){const f=TAP.rooms[id];if(f){f();return true}return false}
+function tapCell(key,ev){
+ const c=S.cells[key];if(c){const hit=c.rooms.filter(id=>TAP.rooms[id]);
+  if(hit.length===1){TAP.rooms[hit[0]]();return true}
+  if(hit.length>1&&ev){const w=worldXY(ev);hit.sort((a,b)=>{const [ax,ay]=roomCenter(a),[bx,by]=roomCenter(b);return Math.hypot(ax-w[0],ay-w[1])-Math.hypot(bx-w[0],by-w[1])});TAP.rooms[hit[0]]();return true}
+  return false}
+ const f=TAP.cells[key];if(f){f();return true}return false;
+}
+function worldXY(ev){const vp=$('#vp');const r=vp.getBoundingClientRect();return [(ev.clientX-r.left-(vp.clientWidth/2-view.x*view.z))/view.z,(ev.clientY-r.top-(vp.clientHeight/2-view.y*view.z))/view.z]}
 function tselPick(v){const t=tsel;tsel=null;if(!t)return;
  if(t.item==='omega'&&v.m!=null&&!t.m){const cand=Object.keys(S.rooms).filter(id=>monOk(id));tsel={...t,m:v.m,want:'room',cand,msg:'옮길 방을 고르세요'};render();return}
  const a={t:t.act||'use',seat:t.seat,id:t.id,...v};if(t.m)a.m=t.m;send(a);render()}
@@ -381,8 +399,7 @@ function fightHelp(){modal(`<h2>⚔ 전투는 이렇게 해요</h2>
 <div class="mrow"><button onclick="closeModal()">알겠어요</button></div>`)}
 let DUEL=null;
 function msgOpen(){
- const pop=$('#pop');if(pop&&pop.innerHTML.trim())return true;
- if(banner.block&&$('#phaseBan').classList.contains('on'))return true;
+ const pop=$('#pop');if(pop&&pop.innerHTML.trim())return true;if(MQ.length)return true;
  const g=$('#mguide');if(g&&g.classList.contains('on'))return true;
  if(THROW&&THROW.ov.classList.contains('dock'))return true;if(THROW2&&THROW2.ov.classList.contains('dock'))return true;
  return !!$('#coinOv');
@@ -560,10 +577,29 @@ function runDuel(F,dk){
 }
 
 // ---------- 효과 연출 ----------
-function popCard(img,txt,ms=1500){ms+=2000;const p=$('#pop');p.innerHTML=`<div class="pc2"><button class="xcl" onclick="closePop()">✕</button>${img&&ART[img]?kc(img,img==='meter'?230:210):''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
-function closePop(){clearTimeout(popCard.t);$('#pop').innerHTML='';fightGate()}
-function closeBan(){clearTimeout(banner.t);$('#phaseBan').classList.remove('on');fightGate()}
-function banner(t,sub,ms,noBlock){banner.block=!noBlock;const b=$('#phaseBan');b.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'')+'<button class="xcl" onclick="closeBan()">✕</button>';b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),(ms||(sub?2200:1300))+2000)}
+// ===== 메시지 줄 세우기: 한 번에 하나씩, 안내창·주사위 창과 안 겹치는 자리에 =====
+const MQ=[];let MQcur=null;
+function popCard(img,txt,ms=1500){MQ.push({img,txt,ms:ms+2000});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
+function banner(t,sub,ms,noBlock){if(noBlock)return;MQ.push({img:null,txt:t,sub,ms:(ms||(sub?2200:1300))+2000,ban:1});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
+function popZone(){
+ const vp=$('#vp').getBoundingClientRect();let top=vp.top+6,bot=vp.bottom-6;
+ const g=$('#mguide');if(g&&g.classList.contains('on')){const r=g.getBoundingClientRect();top=Math.max(top,r.bottom+6)}
+ ['#dthrow.dock .tray3','#dthrow.dock .tray','#coinOv .cbox'].forEach(q=>{const e=document.querySelector(q);if(e){const r=e.getBoundingClientRect();if(r.height)bot=Math.min(bot,r.top-6)}});
+ const fw=$('#fwait');if(fw){const r=fw.getBoundingClientRect();bot=Math.min(bot,r.top-4)}
+ return {top,bot,cx:vp.left+vp.width/2};
+}
+function mqNext(){
+ const m=MQ.shift();const p=$('#pop');if(!m){MQcur=null;p.innerHTML='';fightGate();return}
+ MQcur=m;const z=popZone();const avail=Math.max(90,z.bot-z.top);
+ let html;
+ if(m.img&&ART[m.img]){const w=Math.round(Math.max(70,Math.min(m.img==='meter'?200:170,(avail-(m.txt?44:8))/KR)));html=kc(m.img,w)}else html='';
+ p.innerHTML=`<div class="pc2${m.ban?' ban':''}"><button class="xcl" onclick="closePop()">✕</button>${html}${m.txt?`<div class="t">${esc(m.txt)}${m.sub?`<small>${esc(m.sub)}</small>`:''}</div>`:''}</div>`;
+ const h=p.firstChild.getBoundingClientRect().height;
+ p.style.left=z.cx+'px';p.style.top=Math.round(z.top+Math.max(0,(avail-h)/2))+'px';
+ clearTimeout(popCard.t);popCard.t=setTimeout(closePop,m.ms);
+}
+function closePop(){clearTimeout(popCard.t);$('#pop').innerHTML='';MQcur=null;if(MQ.length)setTimeout(mqNext,250);else fightGate()}
+function closeBan(){closePop()}
 const ITEM_TIER={sword:'r',cane:'r',kunai:'r',charm:'r',supercharm:'r',boombottle:'r',boomstick:'l',ultracharm:'l',dual:'l',bag:'l',omega:'l',teamwarp:'l',motherlode:'l'};
 const USE_SND={warp:'warp',omega:'warp',allywarp:'warp',teamwarp:'warp',trekker:'warp',phaser:'phasewall',freeze:'freeze',foresight:'page',binoculars:'page',mushroom:'boom',pacifier:'evade',cane:'use',lightning:'use',boombottle:'use',motherlode:'use',loaded:'use',radio:'use'};
 const PHASE_TX={mmove:['② 몬스터 이동','떠돌이는 주사위 방향으로, 추적형은 동물을 쫓아와요'],bmove:['③ 보스 이동','우주 고래가 방 하나를 부숴요'],spawn:['④ 몬스터 소환','빈 소환 방에서 동전을 던져요'],move:[null,'① 이동 단계: 순서대로 한 명씩 움직여요']};
