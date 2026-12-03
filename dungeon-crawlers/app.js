@@ -195,7 +195,12 @@ function renderPanel(){
  else if(me===i&&!S.busy){
   const kunai=p.w.some(w=>w.k==='kunai')&&!p.used.kunai;
   h+=`<div class="acts">${kunai?'<button id="aKunai">쿠나이 사슬</button>':''}<button class="bR" id="aEnd">차례 끝내기</button></div>`;
-  if(!p.mv&&!p.phase)h+=`<div class="small">이동력을 다 썼어요. 아이템을 쓰거나 줍고 차례를 끝내세요.</div>`;
+  let tip;const locked=enemyIn(p.room)&&!p.phase;
+  if(S.pend)tip='🔮 예지력: 놓을 방 카드를 고르세요.';
+  else if(locked)tip='⚔ <b>몬스터와 같은 방이에요!</b> 더 못 움직여요. 이동 단계가 끝나면 전투가 시작돼요. 동료가 이 방으로 오면 함께 싸울 수 있어요. 준비되면 <b>차례 끝내기</b>.';
+  else if(p.mv>0||p.phase)tip=`👉 지도의 <b class="tg">이동</b>을 누르면 옆 방으로 가요 (이동력 1 사용). <b class="ty">탐험</b>을 누르면 새 방 카드를 뒤집고 그 자리에서 멈춰요.${r.items.length&&!enemyIn(p.room)?' 💎 이 방에 아이템이 있어요. 아래 카드를 눌러 주우세요.':''}`;
+  else tip=`✅ 이동을 다 했어요.${r.items.length&&!enemyIn(p.room)?' 💎 이 방의 아이템을 주울 수 있어요.':''} 장비 카드를 눌러 아이템을 쓰거나 동료에게 줄 수 있어요. 다 했으면 <b>차례 끝내기</b>.`;
+  h+=`<div class="tipbox">${tip}</div>`;
  }else if(S.ph==='move')h+=`<div class="wait">⏳ ${esc(pname(S.cur))}의 차례를 기다리는 중…</div>`;
  else if(S.ph!=='fight'&&!S.over)h+=`<div class="wait">⏳ ${({mmove:'몬스터가 움직이는 중…',bmove:'보스가 움직이는 중…',spawn:'몬스터 소환 중…'})[S.ph]||'진행 중…'}</div>`;
  P.innerHTML=h;
@@ -243,64 +248,138 @@ function overModal(){
  modal(`${w?`<div class="bigk">${kc('whale',bigW())}</div>`:''}<h2>${w?'🎉 승리! 우주 고래를 물리쳤다!':'패배… 모두 쓰러졌어요'}</h2><p>${S.round}라운드 동안 방 ${Object.keys(S.cells).length}개를 탐험했어요.</p><div class="mrow"><button class="bG" onclick="location.href=location.pathname">처음 화면으로</button><button onclick="closeModal()">보드 보기</button></div>`);
 }
 
-// ---------- 전투 화면 ----------
-let fsel=null;
-function dieHtml(d,side,who,idx,pick){return `<span class="die ${d.x?'x':''} ${pick?'pickable':''} rolling" data-s="${side}" data-w="${who}" data-x="${idx}">${d.v}<i>D${d.s}</i></span>`}
+// ---------- 전투 화면 (하스스톤식 카드 대결) ----------
+let fsel=null;const DSEEN=new Map();const ROLL_MS=1000;
+setInterval(()=>{document.querySelectorAll('.dz.rolling b').forEach(b=>b.textContent=1+Math.floor(Math.random()*(+b.dataset.s||6)))},70);
+function dieEl(d,key,side,who,idx,pick){
+ if(d.v==null)return `<span class="dz idle"><b>?</b><i>D${d.s}</i></span>`;
+ const k=key+'.'+d.v;const now=Date.now();if(!DSEEN.has(k))DSEEN.set(k,now);const el=now-DSEEN.get(k);
+ const rolling=el<ROLL_MS;if(rolling)renderFight.need=Math.min(renderFight.need||9e9,ROLL_MS-el);
+ return `<span class="dz ${rolling?'rolling':'done'} ${d.x?'x':''} ${pick&&!rolling?'pickable':''}" style="animation-delay:-${Math.min(el,ROLL_MS)}ms" data-s="${side}" data-w="${who}" data-x="${idx}"><b data-s="${d.s}">${rolling?'?':d.v}</b><i>D${d.s}</i></span>`;
+}
+function diceDone(arrs,key){return arrs.every(({arr,k})=>arr.every((d,ix)=>d.v!=null&&DSEEN.has(k+'.'+ix+'.'+d.v)&&Date.now()-DSEEN.get(k+'.'+ix+'.'+d.v)>=ROLL_MS))}
+function chip(t,c=''){return `<span class="chp ${c}">${t}</span>`}
+function fightHelp(){modal(`<h2>⚔ 전투는 이렇게 해요</h2>
+<p><b>① 우리 팀이 먼저 주사위를 굴려요.</b> 부적이 없으면 D4(1~4), 부적이 있으면 더 큰 주사위를 굴려요.</p>
+<p><b>② 적이 주사위를 굴려요.</b> 몬스터 카드에 적힌 주사위예요.</p>
+<p><b>③ 아이템을 쓸지 정해요.</b> '병 속의 번개'는 주사위를 하나 더 굴리고, '조작된 주사위'는 마음에 안 드는 주사위를 다시 굴려요.</p>
+<p><b>④ '공격!'을 누르면 카드가 서로 부딪쳐요.</b> 합계가 더 큰 쪽이 이겨요.</p>
+<h3>힘 계산</h3>
+<p><b>적의 힘</b> = 기본 공격 × 싸우는 인원 + 지형 보너스 + 능력 + 주사위<br><b>우리 힘</b> = 각 동물의 (공격력 + 무기) + 주사위를 모두 더한 값</p>
+<p>${chip('기본 2×1')} 몬스터 공격력 × 싸우는 동물 수 (여럿이 덤비면 적도 세져요)<br>${chip('지형 +5','t')} 몬스터가 좋아하는 지형(절벽·어둠·물·진흙)에서 싸우면 추가<br>${chip('능력 +5','a')} 카드에 적힌 특별 능력</p>
+<p>이기면 적이 사라지고 보상 아이템이 방에 떨어져요. 지면 싸운 동물 모두 목숨 1을 잃고 시작 방으로 돌아가요. 동점이면 다시 굴려요.</p>
+<div class="mrow"><button onclick="closeModal()">알겠어요</button></div>`)}
 function renderFight(){
- const box=$('#fightM');const F=S.fight;
- if(!F||S.ph!=='fight'){box.classList.remove('on');fsel=null;return}
- box.classList.add('on');
- const T=fightTotals(F);const fl=fightFlags(F);const r=S.rooms[F.room];
+ const box=$('#fightM');const F=S&&S.fight;
+ if(!F||S.ph!=='fight'){box.classList.remove('on');box.dataset.sig='';fsel=null;return}
+ box.classList.add('on');renderFight.need=0;
+ const T=fightTotals(F);const fl=fightFlags(F);const r=S.rooms[F.room];const st=F.stage;
+ const vw=Math.min(window.innerWidth,520);const key=F.id+'.'+F.rr;
  const pick=fsel&&fsel.want==='die';
- let h=`<div class="fbox"><div class="fh">⚔ 전투! · ${esc(ROOMK[r.kind].n)}${r.terr?` (${TERR_KO[r.terr]})`:''}</div>`;
- h+=`<div class="side"><h4><span>적의 힘</span><b>${T.mt}</b></h4>`;
- T.parts.forEach(pt=>{if(pt.boss){h+=`<div class="fu" data-boss="1">${kc('whale',60,{mini:1})}<div class="ln"><b>${BOSS.n}</b> (목숨 ${S.boss.hp})<br>공격 ${BOSS.atk}×${T.cnt} + 능력 ${pt.ab} + <span class="dice">${F.bd.map((d,k)=>dieHtml(d,'b',0,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`;return}
-  const M=MONS[pt.k];const mp=fsel&&fsel.want==='mon';
-  h+=`<div class="fu ${mp?'pickable':''}" data-m="${pt.id}">${kc('c_'+pt.k,60,{mini:1})}<div class="ln"><b>${M.n}</b><br>공격 ${M.atk}×${T.cnt}${pt.tb?` + 지형 ${pt.tb}`:pt.adv?' + 지형 0 (무효)':''}${pt.ab?` + 능력 ${pt.ab}`:''} + <span class="dice">${(F.md[pt.id]||[]).map((d,k)=>dieHtml(d,'m',pt.id,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`});
- h+=`</div><div class="vs">VS</div><div class="side pl"><h4><span>우리 팀의 힘</span><b>${T.pt}</b></h4>`;
- T.pp.forEach(pp=>{const p=S.P[pp.i];const ok=F.ready[pp.i];
-  h+=`<div class="fu">${kc('a_'+p.an,56,{mini:1})}<div class="ln"><b>${esc(pname(pp.i))}</b> ${ok?'✅':''}<br>공격력 ${pp.a} + <span class="dice">${(F.pd[pp.i]||[]).map((d,k)=>dieHtml(d,'p',pp.i,k,pick&&(fsel.any||fsel.own))).join('')}</span> = <b>${pp.t}</b></div></div>`});
+ const enemies=F.mons.map(id=>({id,m:S.mons.find(x=>x.id===id)})).filter(e=>e.m);
+ const nE=enemies.length+(F.boss?1:0),nP=F.pl.length;
+ const cwE=Math.max(64,Math.min(132,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(64,Math.min(124,Math.floor((vw-28-(nP-1)*8)/nP)));
+ const pDone=F.pl.every(j=>F.rolled[j])&&diceDone(F.pl.map(j=>({arr:F.pd[j],k:key+'.p.'+j})));
+ const mDone=['mroll','items','res'].includes(st)&&diceDone(enemies.map(e=>({arr:F.md[e.id],k:key+'.m.'+e.id})).concat(F.boss?[{arr:F.bd,k:key+'.b.0'}]:[]));
+ // 결과 연출 시간
+ let resEl=-1;if(F.res&&!F.res.quiet){const rk='res.'+key;if(!DSEEN.has(rk)){DSEEN.set(rk,Date.now());playAttackSfx(F)}resEl=Date.now()-DSEEN.get(rk)}
+ const anim=(name,delay)=>resEl<0?'':`style="animation:${name} .55s ease ${delay-resEl}ms both"`;
+ let h=`<div class="fbox"><div class="fh"><span>⚔ 전투! <small>${esc(ROOMK[r.kind].n)}${r.terr?` · ${TERR_KO[r.terr]} 지형`:''}</small></span><button id="fHelp" class="hbtn">? 전투 방법</button></div>`;
+ // 안내
+ const myIn=F.pl.filter(j=>mine(j)&&S.P[j].alive);
+ let guide='';
+ if(st==='proll')guide=myIn.some(j=>!F.rolled[j])?'<b>① 우리 팀 차례!</b> 아래 <b>🎲 주사위 굴리기</b>를 누르세요':'<b>①</b> 친구가 주사위를 굴리는 중…';
+ else if(st==='mwait'||st==='mroll'||!mDone&&st==='items')guide='<b>② 적의 차례!</b> 적이 주사위를 굴립니다…';
+ else if(st==='items'){const d=T.pt-T.mt;guide=d>0?`<b>③ 지금 우리가 ${d}점 앞서요!</b> 이대로 <b>⚔ 공격!</b>을 누르면 이겨요`:d===0?`<b>③ 동점이에요!</b> 공격하면 주사위를 다시 굴려요`:`<b>③ ${-d}점이 모자라요.</b> `+(fl.noItem?'슬라임 때문에 아이템을 못 써요. 각오하고 공격!':'아이템으로 주사위를 더하거나 다시 굴려 보세요. 그냥 공격하면 져요')}
+ else if(st==='res')guide=F.res.quiet?'전투가 끝났어요':'<b>④ 공격!</b> 카드가 서로 부딪칩니다';
+ h+=`<div class="fguide">${guide}</div>`;
+ // 적 줄
+ const ik='intro.'+F.id;if(!DSEEN.has(ik))DSEEN.set(ik,Date.now());const intro=Date.now()-DSEEN.get(ik)<900?' intro':'';
+ h+=`<div class="frow enemy${intro}">`;
+ const win=F.res&&F.res.win;
+ const eCard=(id,k,dice,dk,pt,idx,isBoss)=>{
+  const cls=resEl<0?'':win?'':'';const mp=fsel&&fsel.want==='mon'&&!isBoss;
+  const lunge=resEl>=0&&!win?anim('lungeDown',300+idx*380):'';
+  const hitA=resEl>=0&&win?`<div class="fxhit" ${anim('hitFlash',550+idx*120)}></div><div class="dmgpop" ${anim('dmgPop',600+idx*120)}>${isBoss?'💥 목숨 -1':'💥 처치!'}</div>`:'';
+  const gone=resEl>=0&&win?`style="animation:shake .5s ease ${550+idx*120-resEl}ms both${isBoss?'':`,defeat .7s ease ${1450+idx*120-resEl}ms both`}"`:'';
+  return `<div class="fc ${mp?'pickable':''}" data-m="${isBoss?'':id}" data-boss="${isBoss?1:''}"><div class="fcard" ${lunge||gone}>${kc(k,cwE)}${hitA}</div>
+   <div class="fcalc">${pt.base!=null?chip('기본 '+(isBoss?BOSS.atk:MONS[S.mons.find(x=>x.id===id).k].atk)+'×'+T.cnt):''}${pt.tb?chip('지형 +'+pt.tb,'t'):pt.adv?chip('지형 무효','n'):''}${pt.ab?chip('능력 +'+pt.ab,'a'):''}</div>
+   <div class="ftray">${dice.map((d,ix)=>dieEl(d,dk+'.'+ix,isBoss?'b':'m',isBoss?0:id,ix,pick&&fsel.any)).join('')}<span class="fsum">${mDone?'= '+pt.t:''}</span></div></div>`};
+ enemies.forEach((e,ix)=>{const pt=T.parts.find(p=>p.id===e.id)||{};h+=eCard(e.id,'c_'+e.m.k,F.md[e.id]||[],key+'.m.'+e.id,pt,ix,false)});
+ if(F.boss){const pt=T.parts.find(p=>p.boss);h+=eCard(0,'whale',F.bd,key+'.b.0',pt,enemies.length,true)}
  h+=`</div>`;
- if(F.res){h+=F.res.quiet?`<div class="fres w">전투 끝!</div>`:`<div class="fres ${F.res.win?'w':'l'}">${F.res.win?'승리!':'패배…'} ${F.res.pt} : ${F.res.mt}</div>`}
- else{
-  if(fl.noItem)h+=`<p class="small" style="text-align:center">🟢 슬라임이 있어 아이템을 쓸 수 없어요</p>`;
-  if(fl.noExtra)h+=`<p class="small" style="text-align:center">🐐 비명 염소: 주사위 추가·다시 굴리기 금지</p>`;
-  if(fsel)h+=`<div class="fact"><button class="bY">${esc(fsel.msg)}</button><button id="fsX">취소</button></div>`;
-  else{
-   const mySeats=F.pl.filter(j=>mine(j)&&S.P[j].alive);
-   mySeats.forEach(j=>{const p=S.P[j];const btn=[];
-    if(!fl.noItem)p.items.forEach(it=>{const d=ITEMS[it.k];if(!d.fight||d.fight==='radio')return;if(fl.noExtra&&(d.fight==='add'||d.fight==='mother'||d.fight==='reroll'))return;if(d.fight==='mother'&&p.hp<=1)return;if(d.fight==='kill'&&!F.mons.length)return;btn.push(`<button data-fu="${j}:${it.id}">${esc(d.n)}</button>`)});
-    if(!fl.noItem&&!fl.noExtra&&p.w.some(w=>w.k==='cane')&&!p.used.cane)btn.push(`<button data-cane="${j}">주사위 지팡이</button>`);
-    if(p.an==='deer'&&!p.used.deer)btn.push(`<button data-esc="${j}">사슴: 도망치기 (D6)</button>`);
-    h+=`<div class="lbl">${esc(pname(j))}의 행동</div><div class="fact">${btn.join('')}<button class="bG" data-rd="${j}" ${F.ready[j]?'disabled':''}>${F.ready[j]?'준비 완료':'이대로 싸운다!'}</button></div>`});
-   S.P.forEach((p,j)=>{if(!mine(j)||!p.alive||F.pl.includes(j))return;const rd=p.items.find(x=>x.k==='radio');if(rd)h+=`<div class="fact"><button class="bY" data-radio="${j}:${rd.id}">${esc(ANIMALS[p.an].n)}: 무전기로 합류</button></div>`});
-   if(!mySeats.length)h+=`<p class="wait" style="text-align:center">⏳ 싸우는 동물들이 준비하는 중…</p>`;
+ // 점수판
+ const showM=mDone,showP=pDone;
+ h+=`<div class="fscore"><div class="sc e"><i>적의 힘</i><b>${showM?T.mt:'?'}</b></div><div class="vs2">VS</div><div class="sc p"><i>우리 힘</i><b>${showP?T.pt:'?'}</b></div></div>`;
+ // 우리 줄
+ h+=`<div class="frow player${intro}">`;
+ F.pl.forEach((j,ix)=>{const p=S.P[j];const pp=T.pp.find(x=>x.i===j)||{a:patk(p),t:0};
+  const lunge=resEl>=0&&win?anim('lungeUp',300+ix*380):'';
+  const hitA=resEl>=0&&!win?`<div class="fxhit" ${anim('hitFlash',550+ix*120)}></div><div class="dmgpop" ${anim('dmgPop',600+ix*120)}>-1 ♥</div>`:'';
+  const shake=resEl>=0&&!win?anim('shake',550+ix*120):'';
+  const wA=p.w.reduce((s,w)=>s+ITEMS[w.k].atk,0);
+  h+=`<div class="fc"><div class="fcard" ${lunge||shake}>${kc('a_'+p.an,cwP)}${hitA}${F.ready[j]&&st==='items'?'<div class="rdy">준비 완료</div>':''}</div>
+   <div class="fcalc">${chip('공격력 '+ANIMALS[p.an].atk)}${wA?chip('무기 +'+wA,'a'):''}</div>
+   <div class="ftray">${(F.pd[j]||[]).map((d,ix2)=>dieEl(d,key+'.p.'+j+'.'+ix2,'p',j,ix2,pick&&(fsel.any||fsel.own))).join('')}<span class="fsum">${showP?'= '+pp.t:''}</span></div></div>`});
+ h+=`</div>`;
+ // 결과 / 행동
+ if(F.res){
+  if(F.res.quiet)h+=`<div class="fres w">전투 끝!</div>`;
+  else h+=`<div class="fres ${F.res.win?'w':'l'}" ${anim('popIn',1700)}>${F.res.win?'🎉 승리!':'😵 패배…'} <small>${F.res.pt} : ${F.res.mt}</small><div class="fres2">${F.res.win?'적을 물리쳤어요! 보상 아이템이 방에 떨어졌어요':'싸운 동물 모두 목숨 1을 잃고 시작 방으로 돌아가요'}</div></div>`;
+ }else{
+  if(fl.noItem)h+=`<p class="fwarn">🟢 슬라임이 있어서 아이템을 쓸 수 없어요</p>`;
+  if(fl.noExtra)h+=`<p class="fwarn">🐐 비명 염소: 주사위를 더 굴리거나 다시 굴릴 수 없어요</p>`;
+  if(fsel)h+=`<div class="fact"><button class="bY" style="flex:3">${esc(fsel.msg)}</button><button id="fsX">취소</button></div>`;
+  else if(st==='proll'){
+   const todo=myIn.filter(j=>!F.rolled[j]);
+   if(todo.length)h+=`<div class="fact"><button class="bG big rollbtn" id="fRoll">🎲 주사위 굴리기${todo.length>1?` (${todo.length}명)`:''}</button></div>`;
+   myIn.forEach(j=>{const p=S.P[j];if(p.an==='deer'&&!p.used.deer)h+=`<div class="fact"><button data-esc="${j}">🦌 아기 사슴: 도망치기 (D6, 5 이상 성공)</button></div>`});
+  }else if(st==='items'&&mDone){
+   myIn.forEach(j=>{const p=S.P[j];const btn=[];
+    if(!fl.noItem)p.items.forEach(it=>{const d=ITEMS[it.k];if(!d.fight||d.fight==='radio')return;if(fl.noExtra&&['add','mother','reroll'].includes(d.fight))return;if(d.fight==='mother'&&p.hp<=1)return;if(d.fight==='kill'&&!F.mons.length)return;
+     const tip={add:`+D${d.die}`,mother:'목숨-1, +D20',reroll:'다시 굴리기',kill:'즉시 처치',flee:'도망'}[d.fight]||'';btn.push(`<button data-fu="${j}:${it.id}">${esc(d.n)} <small>(${tip})</small></button>`)});
+    if(!fl.noItem&&!fl.noExtra&&p.w.some(w=>w.k==='cane')&&!p.used.cane)btn.push(`<button data-cane="${j}">주사위 지팡이 <small>(최고 숫자로)</small></button>`);
+    if(p.an==='deer'&&!p.used.deer)btn.push(`<button data-esc="${j}">🦌 도망치기 <small>(D6)</small></button>`);
+    if(btn.length)h+=`<div class="lbl">${esc(ANIMALS[p.an].n)}가 쓸 수 있는 것</div><div class="fact">${btn.join('')}</div>`});
+   const notReady=myIn.filter(j=>!F.ready[j]);
+   if(notReady.length)h+=`<div class="fact"><button class="bR big atkbtn" id="fAtk">⚔ 공격!</button></div>`;
+   else h+=`<p class="wait" style="text-align:center">⏳ 친구가 공격 준비하는 중…</p>`;
   }
+  if(st==='items'&&mDone)S.P.forEach((p,j)=>{if(!mine(j)||!p.alive||F.pl.includes(j))return;const rd=p.items.find(x=>x.k==='radio');if(rd)h+=`<div class="fact"><button class="bY" data-radio="${j}:${rd.id}">📻 ${esc(ANIMALS[p.an].n)}: 무전기로 전투에 합류</button></div>`});
+  if(!myIn.length&&st!=='res')h+=`<p class="wait" style="text-align:center">⏳ 싸우는 동물들이 진행하는 중…</p>`;
  }
  h+='</div>';
- const sig=JSON.stringify([F.pd,F.md,F.bd,F.ready,F.res,F.pl,F.mons,fsel&&fsel.msg,S.P.map(p=>[p.items.length,p.hp,p.used])]);
- if(box.dataset.sig===sig)return;const fresh=!box.dataset.sig||box.dataset.room!==F.room;box.dataset.sig=sig;box.dataset.room=F.room;
- box.innerHTML=h;if(!fresh)$$('#fightM .die').forEach(d=>d.classList.remove('rolling'));
- if(F.res&&!F.res.quiet)$$(F.res.win?'#fightM .side:not(.pl) .fu':'#fightM .side.pl .fu').forEach(e=>e.classList.add('hit'));
- $$('[data-rd]').forEach(b=>b.onclick=()=>{sfx('click');send({t:'ready',seat:+b.dataset.rd})});
+ const sig=JSON.stringify([key,st,F.pd,F.md,F.bd,F.ready,F.rolled,F.res,F.pl,F.mons,fsel&&fsel.msg,pDone,mDone,resEl>=0,S.P.map(p=>[p.items.length,p.hp,p.used])]);
+ if(renderFight.need)setTimeout(()=>{box.dataset.sig='';renderFight();sfx('place',.5)},renderFight.need+20);
+ if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+ const sc=box.scrollTop;box.innerHTML=h;box.scrollTop=sc;
+ $('#fHelp').onclick=fightHelp;
+ if($('#fRoll'))$('#fRoll').onclick=()=>{sfx('dice2');myIn.filter(j=>!F.rolled[j]).forEach(j=>send({t:'roll',seat:j}))};
+ if($('#fAtk'))$('#fAtk').onclick=()=>{sfx('fight');myIn.filter(j=>!F.ready[j]).forEach(j=>send({t:'ready',seat:j}))};
  $$('[data-esc]').forEach(b=>b.onclick=()=>send({t:'escape',seat:+b.dataset.esc}));
  $$('[data-radio]').forEach(b=>b.onclick=()=>{const [j,id]=b.dataset.radio.split(':').map(Number);send({t:'cuse',seat:j,id})});
  $$('[data-cane]').forEach(b=>b.onclick=()=>{fsel={seat:+b.dataset.cane,act:'cane',want:'die',own:1,msg:'최고 숫자로 바꿀 우리 팀 주사위를 누르세요'};box.dataset.sig='';renderFight()});
  $$('[data-fu]').forEach(b=>b.onclick=()=>{const [j,id]=b.dataset.fu.split(':').map(Number);const it=S.P[j].items.find(x=>x.id===id);const d=ITEMS[it.k];
   if(d.fight==='reroll'){fsel={seat:j,id,act:'cuse',want:'die',any:1,msg:'다시 굴릴 주사위를 누르세요'};box.dataset.sig='';renderFight();return}
-  if(d.fight==='kill'){fsel={seat:j,id,act:'cuse',want:'mon',msg:'날려버릴 몬스터를 누르세요'};box.dataset.sig='';renderFight();return}
+  if(d.fight==='kill'){fsel={seat:j,id,act:'cuse',want:'mon',msg:'날려버릴 몬스터 카드를 누르세요'};box.dataset.sig='';renderFight();return}
   sfx('use');send({t:'cuse',seat:j,id})});
  if($('#fsX'))$('#fsX').onclick=()=>{fsel=null;box.dataset.sig='';renderFight()};
- $$('#fightM .die.pickable').forEach(d=>d.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';
+ $$('#fightM .dz.pickable').forEach(d=>d.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';
   if(f.act==='cane'){if(d.dataset.s!=='p')return;send({t:'cane',seat:f.seat,who:+d.dataset.w,idx:+d.dataset.x})}
   else send({t:'cuse',seat:f.seat,id:f.id,side:d.dataset.s,who:+d.dataset.w,idx:+d.dataset.x})});
- $$('#fightM .fu.pickable').forEach(e=>e.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';send({t:'cuse',seat:f.seat,id:f.id,m:+e.dataset.m})});
- $$('#fightM .fu .kc').forEach(c=>{const fu=c.parentElement;if(fu.classList.contains('pickable'))return;c.onclick=()=>{if(fu.dataset.boss)cardInfo('boss');else if(fu.dataset.m){const m=S.mons.find(x=>x.id==fu.dataset.m);if(m)cardInfo('mon',m.k)}}});
+ $$('#fightM .fc.pickable').forEach(e=>e.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';send({t:'cuse',seat:f.seat,id:f.id,m:+e.dataset.m})});
+ $$('#fightM .fc:not(.pickable) .kc').forEach(c=>{const fc=c.closest('.fc');c.onclick=()=>{if(fc.dataset.boss)cardInfo('boss');else if(fc.dataset.m){const m=S.mons.find(x=>x.id==fc.dataset.m);if(m)cardInfo('mon',m.k)}else{const i=F.pl[[...fc.parentElement.children].indexOf(fc)];if(i!=null)cardInfo('ani',S.P[i].an)}}});
+}
+function playAttackSfx(F){
+ const n=F.res.win?F.pl.length:F.mons.length+(F.boss?1:0);
+ for(let k=0;k<Math.min(n,4);k++){setTimeout(()=>sfx('fight',.7),300+k*380);setTimeout(()=>sfx('hit'),560+k*380)}
+ setTimeout(()=>sfx(F.res.win?'fwin':'flose'),1700);
+ if(F.res.win)setTimeout(()=>sfx('dead',.6),1500);else setTimeout(()=>sfx('hurt'),600);
 }
 
 // ---------- 효과 연출 ----------
 function popCard(img,txt,ms=1500){const p=$('#pop');p.innerHTML=`<div class="pc2">${img&&ART[img]?kc(img,img==='meter'?230:210):''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
-function banner(t){const b=$('#phaseBan');b.textContent=t;b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),1300)}
+function banner(t,sub,ms){const b=$('#phaseBan');b.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),ms||(sub?2200:1300))}
 function playFx(){
  if(!S)return;const list=S.fx.filter(e=>e.n>lastFx);if(!list.length)return;lastFx=Math.max(...list.map(e=>e.n));
  if(list.length>8)list.splice(0,list.length-8);
@@ -315,7 +394,7 @@ function playFx(){
   case 'dice':sfx(e.vals&&e.vals.length>1?'dice2':'dice');if(e.lbl&&e.vals)banner(`${e.lbl}: ${e.vals.join(', ')}`);break;
   case 'orderroll':sfx('dice2');banner('주사위로 순서를 정했어요');break;
   case 'coin':sfx('coin');popCard(null,e.h?'동전: 앞면! 몬스터 소환':'동전: 뒷면',1300);break;
-  case 'fight':sfx('fight');break;
+  case 'fight':sfx('fight');banner('⚔ 전투 시작!','',900);break;
   case 'fwin':sfx('hit');setTimeout(()=>sfx('fwin'),220);break;case 'flose':sfx('hurt');setTimeout(()=>sfx('flose'),200);break;case 'loot':sfx('loot');break;case 'chest':sfx('chest');break;case 'trap':sfx('trap');break;
   case 'win':sfx('victory');break;case 'lose':sfx('flose');break;
   case 'hurt':sfx('hurt',.8);break;case 'dead':sfx('dead');break;
@@ -325,7 +404,7 @@ function playFx(){
   case 'freeze':sfx('freeze');break;case 'err':sfx('err');break;
   case 'turn':sfx('turn',.8);{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
   case 'deal':sfx('shuffle');break;case 'shuffle':sfx('shuffle');break;case 'tie':sfx('dice2');banner('동점! 다시 굴려요');break;
-  case 'phase':sfx('deal',.7);banner({mmove:'몬스터 이동',bmove:'보스 이동',spawn:'몬스터 소환',move:S.round+'라운드 시작'}[e.ph]||'');break;
+  case 'phase':sfx('deal',.7);banner({mmove:'② 몬스터 이동',bmove:'③ 보스 이동',spawn:'④ 몬스터 소환',move:S.round+'라운드 시작'}[e.ph]||'',{mmove:'떠돌이는 주사위 방향으로, 추적형은 동물을 쫓아와요',bmove:'우주 고래가 방 하나를 부숴요',spawn:'빈 소환 방에서 동전을 던져요',move:'① 이동 단계: 순서대로 한 명씩 움직여요'}[e.ph]);break;
   }},k*120));
 }
 
@@ -413,8 +492,29 @@ function summaryHTML(){return `<div class="sum">
 <div class="sumnote">우리 힘이 더 크면 <b>승리</b> → 적이 사라지고 보상 아이템! 지면 모두 <b>목숨 1</b>을 잃고 시작 방으로. 동점이면 다시 굴려요.</div>
 <div class="sumh">알아 두면 좋은 것</div>
 <ul class="sumtip"><li>장비는 <b>무기 1 · 부적 1 · 1회용 아이템 3개</b>까지</li><li>같은 방에 모여 싸우면 힘이 합쳐져요</li><li>몬스터는 자기 지형(절벽·어둠·물·진흙)에서 더 세져요</li><li>탐험 카드의 <b style="color:#ff6b6b">!! 보스 경보 !!</b>가 나오면 보스 미터가 올라가요</li><li>카드를 누르면 자세한 한글 설명이 나와요</li></ul>
+<div class="mrow"><button class="glossbtn" onclick="glossModal()">📘 용어 사전 보기</button></div>
 </div>`}
 function summaryModal(onOk){modal(`<h2>📖 게임 방법 한눈에 보기</h2>${summaryHTML()}<div class="mrow"><button class="bG big" id="sumOk">알겠어요, 시작!</button></div>`);$('#sumOk').onclick=()=>{closeModal();onOk&&onOk()}}
+
+
+const GLOSS=[['라운드','모두 한 번씩 이동 → 몬스터 이동 → 보스 이동 → 몬스터 소환까지가 한 바퀴예요.'],
+['D4 · D6 · D10 · D20','숫자가 1~4, 1~6, 1~10, 1~20까지 나오는 주사위예요. 2D6은 D6 두 개, 3D6은 세 개를 굴려 더해요.'],
+['목숨 ♥','0이 되면 쓰러져요. 쓰러진 동물의 물건은 그 방에 떨어져요.'],
+['공격력 ⚔','전투 때 주사위에 더하는 기본 힘이에요. 무기를 들면 올라가요.'],
+['이동력','내 차례에 움직일 수 있는 칸 수예요. 모든 동물은 2칸이에요.'],
+['탐험','아직 아무것도 없는 곳으로 가서 새 방 카드를 뒤집는 것이에요. 탐험하면 그 자리에서 멈춰요.'],
+['지형','절벽 · 어둠(연기 방) · 물 · 진흙 방. 그 지형을 좋아하는 몬스터는 거기서 더 세져요(지형 보너스).'],
+['떠돌이 몬스터','몬스터 이동 때 D4 하나를 굴려, 방에 적힌 그 숫자 쪽으로 다 같이 움직여요.'],
+['추적형 몬스터','각자 D4를 굴려 나온 순서 번호의 동물을 1칸씩 쫓아와요. (아홀로틀은 안 쫓아와요)'],
+['시작 방','몬스터가 들어올 수 없는 안전한 곳이에요. 전투에서 지면 여기로 돌아와요.'],
+['소환 방','붉은 구멍이 있는 방. 아무도 없으면 동전을 던져 앞면일 때 몬스터가 나와요.'],
+['보스 미터','탐험 카드에서 "!! 보스 경보 !!"가 나오면 1칸 올라가요. 6칸에 보스 방이 생기고, 8칸부터 보스가 방을 부숴요.'],
+['무기 · 부적','무기는 공격력을 올려 주고, 부적은 굴리는 주사위를 바꿔 줘요(기본 D4 → D6, D10…).'],
+['1회용 아이템','한 번 쓰면 없어지는 아이템. 전투용(번개·조작된 주사위 등)과 이동용(워프·쌍안경 등)이 있어요. 3개까지 들 수 있어요.'],
+['갇힘','슬라임 함정 방에 들어가면 다음 차례에 움직일 수 없어요.'],
+['전투에 묶임','몬스터와 같은 방에 들어가면 더 못 움직이고, 단계가 끝나면 전투해요. 동료가 같은 방에 오면 함께 싸워요.']];
+function glossHTML(){return `<div class="gloss">${GLOSS.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('')}</div>`}
+function glossModal(){modal(`<h2>📘 용어 사전</h2>${glossHTML()}<div class="mrow"><button onclick="closeModal()">닫기</button></div>`)}
 
 // ---------- 대기실 ----------
 const AKEYS=Object.keys(ANIMALS);let AW=80;
@@ -455,7 +555,7 @@ $('#bHost').onclick=async()=>{if(!artReady){toast('먼저 카드 자료(PDF)를 
 $('#bJoin').onclick=()=>doJoin($('#codeIn').value.trim());
 async function doJoin(code){if(code.length<5){toast('방 코드 5글자를 넣어 주세요');return}toast('방에 들어가는 중…');const ok=await joinRoom(code);if(!ok){toast('입장하지 못했어요. 방 코드를 확인해 주세요.',4000);return}startBgm()}
 $('#bRules').onclick=rulesModal;$('#gMenu').onclick=menuModal;
-$('#gLog').onclick=()=>modal(`<h2>게임 기록</h2><div class="loglist">${S.log.slice().reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
+$('#gGl').onclick=glossModal;$('#gLog').onclick=()=>modal(`<h2>게임 기록</h2><div class="loglist">${S.log.slice().reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
 $('#bSnd').onclick=sndModal;
 function sndModal(){modal(`<h2>소리 설정</h2>
 <h3>배경음</h3><div class="bgms">${BGM_NAMES.map((n,k)=>`<button data-bg="${k}" class="${k===BGT?'bY':''}">${k?n:'끄기'}</button>`).join('')}</div>
@@ -470,7 +570,7 @@ function menuModal(){modal(`<h2>메뉴</h2><div class="mrow" style="flex-directi
  if($('#mInv'))$('#mInv').onclick=kakaoShare;$('#mRules').onclick=rulesModal;$('#mSnd').onclick=sndModal;$('#mQuit').onclick=()=>{if(confirmQuit())location.href=location.pathname};
  $$('[data-cl]').forEach(b=>b.onclick=()=>{hostConn.send({t:'claim',i:+b.dataset.cl});closeModal()})}
 function confirmQuit(){return MODE==='client'||window.confirm('게임을 그만둘까요? (혼자 하기는 이어하기로 다시 불러올 수 있어요)')}
-function rulesModal(){modal(`<h2>게임 방법</h2>
+function rulesModal(){modal(`<h2>📖 게임 방법</h2>${summaryHTML()}<h3>📘 용어 사전</h3>${glossHTML()}<h3>자세한 규칙</h3>
 <p>귀여운 동물이 되어 지하 던전을 탐험하고, 아이템을 모아 <b>보스(우주 고래)</b>를 물리치면 모두 승리! 모든 동물이 쓰러지면 패배예요.</p>
 <h3>1. 이동 단계 (순서대로 한 명씩)</h3><p>이동력만큼 옆 방으로 움직여요. <b>탐험</b>을 누르면 새 방 카드를 뒤집어 놓고, 그 자리에서 멈춰요. 몬스터가 있는 방에 들어가면 전투에 묶여요. 아이템 줍기·내려놓기·동료에게 주기·아이템 사용도 이때 해요.</p>
 <h3>2. 몬스터 이동</h3><p>떠돌이 몬스터는 D4 하나를 굴려, 지금 방의 그 숫자 방향으로 함께 움직여요. <b>추적형</b>은 각자 D4를 굴려 그 순서 번호의 동물을 쫓아가요. 몬스터는 시작 방·보스 방·아직 없는 방으로는 못 가요.</p>
@@ -490,6 +590,6 @@ function rulesModal(){modal(`<h2>게임 방법</h2>
  else{try{const sv=JSON.parse(localStorage.hl_save||'null');if(sv&&sv.S&&!sv.S.over&&Date.now()-sv.at<3*864e5&&sv.S.seats.every(s=>s.own==='host'||!s.own)){
   const b=document.createElement('button');b.className='big';b.textContent='이어서 하기 ('+sv.S.round+'라운드)';$('.tbox').insertBefore(b,$('#bSolo'));
   b.onclick=()=>{if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}MODE='solo';S=sv.S;S.busy=false;LOBBY=sv.LOBBY;show('game');lastFx=S.fxn;view={x:CS/2,y:CS/2,z:.9};applyView();startBgm();
-   if(S.ph==='fight'&&!S.fight)S.ph='move';if(S.fight&&S.fight.res){S.fight=null;nextFight()}else if(['mmove','bmove','spawn'].includes(S.ph))goPhase(S.ph);commit();centerOn(S.P[S.cur].room)}}}catch(e){}}
+   if(S.ph==='fight'&&!S.fight)S.ph='move';if(S.fight&&['mwait','mroll'].includes(S.fight.stage))enemyRoll();if(S.fight&&S.fight.res){S.fight=null;nextFight()}else if(['mmove','bmove','spawn'].includes(S.ph))goPhase(S.ph);commit();centerOn(S.P[S.cur].room)}}}catch(e){}}
 })();
 window.__hl={get S(){return S},apply,send,importPdf,get artReady(){return artReady},ART,commit,fightTotals,edges};

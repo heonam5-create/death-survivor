@@ -264,11 +264,12 @@ function nextFight(){
 }
 function beginFight(id){
  S.ph='fight';
- const F={room:id,pl:playersIn(id),mons:monsIn(id).map(m=>m.id),boss:S.boss.placed&&!S.boss.dead&&S.boss.room===id,pd:{},md:{},bd:null,ready:{},res:null,stage:'items',deer:{}};
- F.pl.forEach(i=>F.pd[i]=pdice(S.P[i]).map(s=>({s,v:roll(s)})));
- F.mons.forEach(mid=>{const m=S.mons.find(x=>x.id===mid);let dz=MONS[m.k].dice.slice();if(m.k==='minotaur'&&m.charged)dz=[6,6,6];if(m.k==='mimic'&&S.meter>=6)dz=[10];F.md[mid]=dz.map(s=>({s,v:roll(s)}))});
- if(F.boss)F.bd=BOSS.dice.map(s=>({s,v:roll(s)}));
- S.fight=F;fx({t:'fight',room:id});fx({t:'dice',s:6,vals:[]});
+ S.fseq=(S.fseq||0)+1;
+ const F={id:S.fseq,rr:0,room:id,pl:playersIn(id),mons:monsIn(id).map(m=>m.id),boss:S.boss.placed&&!S.boss.dead&&S.boss.room===id,pd:{},md:{},bd:null,ready:{},rolled:{},res:null,stage:'proll',deer:{}};
+ F.pl.forEach(i=>F.pd[i]=pdice(S.P[i]).map(s=>({s,v:null})));
+ F.mons.forEach(mid=>{const m=S.mons.find(x=>x.id===mid);let dz=MONS[m.k].dice.slice();if(m.k==='minotaur'&&m.charged)dz=[6,6,6];if(m.k==='mimic'&&S.meter>=6)dz=[10];F.md[mid]=dz.map(s=>({s,v:null}))});
+ if(F.boss)F.bd=BOSS.dice.map(s=>({s,v:null}));
+ S.fight=F;fx({t:'fight',room:id});
  log(`⚔ 전투! ${rname(id)}에서 ${F.pl.map(pname).join(', ')} vs ${F.mons.map(m=>MONS[S.mons.find(x=>x.id===m).k].n).concat(F.boss?[BOSS.n]:[]).join(', ')}`);
  commit();
 }
@@ -288,15 +289,18 @@ function fightTotals(F){
   if(m.k==='ninja'&&enemies>1)ab+=5;
   if(m.k==='rat')ab+=5*pl.filter(i=>S.P[i].items.length>=3).length;
   if(m.k==='mimic')ab+=pl.reduce((s,i)=>s+itemCount(S.P[i]),0);
-  const dv=(F.md[id]||[]).reduce((s,d)=>s+d.v,0);const t=base+tb+ab+dv;mt+=t;
+  const dv=(F.md[id]||[]).reduce((s,d)=>s+(d.v||0),0);const t=base+tb+ab+dv;mt+=t;
   parts.push({id,k:m.k,base,tb,ab,dv,t,adv});});
- if(F.boss){const base=BOSS.atk*cnt,ab=(S.diff?5:10)*cnt+S.boss.destroyed;const dv=F.bd.reduce((s,d)=>s+d.v,0);const t=base+ab+dv;mt+=t;parts.push({boss:1,base,tb:0,ab,dv,t})}
+ if(F.boss){const base=BOSS.atk*cnt,ab=(S.diff?5:10)*cnt+S.boss.destroyed;const dv=F.bd.reduce((s,d)=>s+(d.v||0),0);const t=base+ab+dv;mt+=t;parts.push({boss:1,base,tb:0,ab,dv,t})}
  let pt=0;const pp=[];
- pl.forEach(i=>{const p=S.P[i];const a=patk(p);const dv=(F.pd[i]||[]).reduce((s,d)=>s+d.v,0);pt+=a+dv;pp.push({i,a,dv,t:a+dv})});
+ pl.forEach(i=>{const p=S.P[i];const a=patk(p);const dv=(F.pd[i]||[]).reduce((s,d)=>s+(d.v||0),0);pt+=a+dv;pp.push({i,a,dv,t:a+dv})});
  return {pt,mt,parts,pp,cnt};
 }
 function fightAct(i,a){
  const F=S.fight;if(!F||F.res)return;const inF=F.pl.includes(i);const p=S.P[i];const fl=fightFlags(F);
+ if(a.t==='roll'){if(!inF||F.stage!=='proll'||F.rolled[i])return;F.rolled[i]=1;const vals=F.pd[i].map(d=>(d.v=roll(d.s)));fx({t:'dice',s:F.pd[i][0].s,vals,side:'p'});
+  log(`🎲 ${pname(i)} 주사위: ${vals.join('+')}`);if(F.pl.every(j=>F.rolled[j]||!S.P[j].alive))enemyRoll();return}
+ if(a.t!=='escape'&&F.stage!=='items')return;
  if(a.t==='ready'){if(!inF)return;F.ready[i]=1;if(F.pl.every(j=>F.ready[j]||!S.P[j].alive))resolveFight();return}
  if(a.t==='escape'){if(!inF||p.an!=='deer'||p.used.deer)return;p.used.deer=1;const v=roll(6);fx({t:'dice',s:6,vals:[v]});
   if(v>4){const opts=edges(F.room).filter(e=>e.to&&!enemyIn(e.to));if(opts.length){leaveFight(i,opts[rnd(opts.length)].to);log(`아기 사슴 D6=${v}: 도망쳤다!`)}else log(`아기 사슴 D6=${v}: 도망칠 곳이 없다`)}
@@ -304,7 +308,7 @@ function fightAct(i,a){
  if(a.t==='cane'){if(!inF||p.used.cane||!p.w.some(w=>w.k==='cane')||fl.noItem||fl.noExtra)return;const d=(F.pd[a.who]||[])[a.idx];if(!d||!F.pl.includes(a.who))return;p.used.cane=1;d.v=d.s;fx({t:'use',k:'cane'});log(`주사위 지팡이: ${pname(a.who)}의 주사위를 ${d.s}(으)로!`);return}
  if(a.t==='cuse'){
   const it=p.items.find(x=>x.id===a.id);if(!it)return;const d=ITEMS[it.k];if(!d.fight)return;
-  if(d.fight==='radio'){if(inF||!p.alive)return;takeItem(i,it.id);F.pl.push(i);F.pd[i]=pdice(p).map(s=>({s,v:roll(s)}));fx({t:'use',k:it.k});log(`${pname(i)}: 무전기로 전투에 합류!`);return}
+  if(d.fight==='radio'){if(inF||!p.alive)return;takeItem(i,it.id);F.pl.push(i);F.rolled[i]=1;F.pd[i]=pdice(p).map(s=>({s,v:roll(s)}));fx({t:'use',k:it.k});log(`${pname(i)}: 무전기로 전투에 합류!`);return}
   if(!inF)return;
   if(fl.noItem){log('슬라임 앞에서는 아이템을 쓸 수 없다!');fx({t:'err'});return}
   if(d.fight==='add'||d.fight==='mother'){if(fl.noExtra){log('비명 염소 앞에서는 주사위를 더 굴릴 수 없다!');fx({t:'err'});return}
@@ -321,14 +325,21 @@ function fightAct(i,a){
    const to=opts.length?opts[rnd(opts.length)].to:'0,0';leaveFight(i,to);log(`${pname(i)}: 쪽쪽이로 전투를 피해 ${rname(to)}(으)로!`);return}
  }
 }
+function enemyRoll(){
+ const F=S.fight;F.stage='mwait';commit();
+ setTimeout(()=>{if(S.fight!==F||F.res)return;const vals=[];
+  Object.values(F.md).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=roll(d.s);vals.push(d.v)}));
+  F.stage='mroll';fx({t:'dice',s:6,vals,side:'m'});log(`🎲 적 주사위: ${vals.join(', ')}`);commit();
+  setTimeout(()=>{if(S.fight!==F||F.res)return;F.stage='items';commit()},1500)},1300);
+}
 function leaveFight(i,to){const F=S.fight;S.P[i].room=to;F.pl=F.pl.filter(x=>x!==i);delete F.pd[i];delete F.ready[i];fx({t:'step'});
- if(!F.pl.length){F.res={win:null,quiet:1};endFightSoon()}else if(F.pl.every(j=>F.ready[j]))resolveFight()}
+ if(!F.pl.length){F.res={win:null,quiet:1};endFightSoon()}else if(F.stage==='proll'&&F.pl.every(j=>F.rolled[j]))enemyRoll();else if(F.stage==='items'&&F.pl.every(j=>F.ready[j]))resolveFight()}
 function endFightSoon(){commit();setTimeout(()=>{if(S&&S.fight&&S.fight.res){S.fight=null;nextFight()}},1600)}
 function resolveFight(){
  const F=S.fight;const T=fightTotals(F);
  if(T.pt===T.mt){log(`동점 (${T.pt} : ${T.mt})! 주사위를 모두 다시 굴린다`);fx({t:'tie'});
-  Object.values(F.pd).concat(Object.values(F.md)).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>d.v=roll(d.s)));F.ready={};fx({t:'dice',s:6,vals:[]});return}
- const win=T.pt>T.mt;F.res={win,pt:T.pt,mt:T.mt};
+  Object.values(F.pd).concat(Object.values(F.md)).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=null}));F.pl.forEach(j=>{F.pd[j]=F.pd[j].filter(d=>!d.x)});F.ready={};F.rolled={};F.rr++;F.stage='proll';return}
+ const win=T.pt>T.mt;F.res={win,pt:T.pt,mt:T.mt};F.stage='res';
  const r=S.rooms[F.room];
  if(win){
   let loot=0;
@@ -343,7 +354,7 @@ function resolveFight(){
  }
  F.pl.forEach(i=>{const p=S.P[i];if(p.alive&&p.an==='doggy'){const it=drawItem();if(it){giveItem(i,it);log(`강아지: ${iname(it)}을(를) 챙겼다`)}}});
  S.busy=true;commit();
- setTimeout(()=>{S.busy=false;if(F.kill)S.mons=S.mons.filter(m=>!F.kill.includes(m.id));S.fight=null;if(checkOver()){commit();return}nextFight()},2600);
+ setTimeout(()=>{S.busy=false;if(F.kill)S.mons=S.mons.filter(m=>!F.kill.includes(m.id));S.fight=null;if(checkOver()){commit();return}nextFight()},4600);
 }
 
 // ---------- 몬스터 · 보스 · 소환 ----------

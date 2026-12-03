@@ -199,3 +199,61 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 .sumtip{margin:4px 0;padding-left:18px}.sumtip li{margin:2px 0}
 .bgms{display:flex;gap:5px;flex-wrap:wrap}.bgms button{flex:1;min-width:28%;font-size:13px}
 .rng{width:100%;letter-spacing:0;padding:0;accent-color:#ffcf4a}
+/* ===== 전투 (카드 대결) ===== */
+#fightM{background:radial-gradient(ellipse at 50% 45%,#3b2a1c 0%,#140d08 75%)}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:20px}
+.fh small{font-size:13px;color:var(--dim);font-weight:normal}
+.hbtn{min-height:32px;padding:4px 10px;font-size:12.5px}
+.fguide{background:#000a;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.45;text-align:center;margin-bottom:8px}
+.fguide b{color:var(--gold)}
+.frow{display:flex;justify-content:center;gap:8px;align-items:flex-start}
+.frow.enemy{margin-bottom:2px}
+.fc{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;padding:3px}
+.fc.pickable{outline:3px solid var(--gold);animation:pulse 1s infinite;cursor:pointer}
+.fcard{position:relative;will-change:transform}
+.frow.intro .fcard{animation:dealIn .6s cubic-bezier(.2,1.3,.5,1) both}
+.frow.enemy.intro .fc:nth-child(2) .fcard{animation-delay:.08s}.frow.enemy.intro .fc:nth-child(3) .fcard{animation-delay:.16s}
+.frow.player.intro .fcard{animation-name:dealInUp;animation-delay:.2s}
+.fcalc{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:140px}
+.chp{background:#2b3440;border:1px solid #4d5d70;border-radius:8px;padding:1px 6px;font-size:11px;white-space:nowrap}
+.chp.t{background:#4a3a12;border-color:#a8862c}.chp.a{background:#4a1e3a;border-color:#a04c86}.chp.n{opacity:.6;text-decoration:line-through}
+.ftray{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:44px}
+.fsum{font-size:17px;font-weight:900;color:#fff;min-width:10px}
+.dz{position:relative;width:38px;height:38px;border-radius:9px;background:linear-gradient(145deg,#fff,#dcdcdc);color:#1a1a1a;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #8d8d8d,0 5px 8px #0008;font-weight:900;font-size:19px}
+.dz i{position:absolute;bottom:-14px;left:0;right:0;font-size:9.5px;color:var(--dim);font-style:normal;text-align:center;font-weight:normal}
+.dz.idle{background:#ffffff22;color:#fff8;box-shadow:none;border:2px dashed #fff5}
+.dz.x{background:linear-gradient(145deg,#fff6c8,#e8c55a)}
+.dz.rolling{animation:tumble 1s cubic-bezier(.3,.6,.4,1) both}
+.dz.done{animation:land .25s ease}
+.dz.pickable{outline:3px solid var(--gold);cursor:pointer;animation:pulse 1s infinite}
+@keyframes tumble{0%{transform:translate(0,-60px) rotate(0) scale(.6);opacity:0}15%{opacity:1}35%{transform:translate(-14px,-20px) rotate(260deg) scale(1.15)}55%{transform:translate(10px,-34px) rotate(520deg)}75%{transform:translate(-4px,-6px) rotate(700deg) scale(1.05)}100%{transform:translate(0,0) rotate(720deg) scale(1)}}
+@keyframes land{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.fscore{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+.sc{min-width:96px;border-radius:14px;padding:4px 10px;text-align:center;box-shadow:0 3px 0 #0008}
+.sc i{display:block;font-style:normal;font-size:11.5px;opacity:.85}.sc b{font-size:30px;line-height:1.1}
+.sc.e{background:linear-gradient(#a8352b,#6b1712)}.sc.p{background:linear-gradient(#3f8a2a,#1f5214)}
+.vs2{font-size:22px;font-weight:900;color:var(--gold);text-shadow:0 2px 0 #000}
+.fxhit{position:absolute;inset:0;border-radius:10px;background:radial-gradient(circle,#fff 0%,#ff3b2f 45%,transparent 75%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.dmgpop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:24px;font-weight:900;color:#fff;text-shadow:0 0 4px #c00,0 3px 0 #000;white-space:nowrap;opacity:0;pointer-events:none;z-index:3}
+.rdy{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--grn);color:#082;font-size:11px;font-weight:900;color:#0a2a05;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.fwarn{text-align:center;font-size:12.5px;color:#ffd0a0;margin:4px 0}
+.fres small{font-size:18px;opacity:.9}.fres2{font-size:13px;font-weight:normal;margin-top:3px}
+.rollbtn{font-size:19px;animation:pulse 1.2s infinite}.atkbtn{font-size:20px;animation:pulse 1.2s infinite}
+.fact small{font-size:11px;opacity:.85}
+@keyframes dealIn{0%{transform:translateY(-120px) rotateY(90deg) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+@keyframes dealInUp{0%{transform:translateY(120px) rotateY(90deg) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lungeUp{0%{transform:none}40%{transform:translateY(-95px) scale(1.12) rotate(-3deg)}55%{transform:translateY(-80px) scale(1.1)}100%{transform:none}}
+@keyframes lungeDown{0%{transform:none}40%{transform:translateY(95px) scale(1.12) rotate(3deg)}55%{transform:translateY(80px) scale(1.1)}100%{transform:none}}
+@keyframes hitFlash{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}
+@keyframes dmgPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.3)}40%{opacity:1;transform:translate(-50%,-70%) scale(1.35)}100%{opacity:1;transform:translate(-50%,-90%) scale(1)}}
+@keyframes shake{0%,100%{transform:none}15%{transform:translateX(-10px) rotate(-4deg)}35%{transform:translateX(10px) rotate(4deg)}55%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
+@keyframes defeat{0%{transform:none;filter:none;opacity:1}100%{transform:translateY(26px) rotate(9deg) scale(.88);filter:grayscale(1) brightness(.5);opacity:.35}}
+@keyframes popIn{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+
+.tipbox{background:#1d2a16;border:1px solid #4f7d3a;border-radius:10px;padding:6px 9px;font-size:12.5px;line-height:1.5;margin-top:6px}
+.tipbox .tg{background:#4f8a2e;padding:0 5px;border-radius:5px}.tipbox .ty{background:#b8861c;color:#1c1204;padding:0 5px;border-radius:5px}
+#phaseBan small{display:block;font-size:13px;color:#fff;font-weight:normal;margin-top:4px;white-space:normal}
+#phaseBan{white-space:normal;max-width:86vw;text-align:center}
+.gloss{display:flex;flex-direction:column;gap:6px}.gloss div{background:#0004;border-radius:10px;padding:6px 9px}
+.gloss b{display:block;color:var(--gold);font-size:14px}.gloss span{font-size:13px}
+.glossbtn{width:100%}
