@@ -381,9 +381,9 @@ async function monsterMove(){
  const ch=movers.filter(m=>MONS[m.k].ch);
  const held=S.mons.filter(m=>m.room&&playersIn(m.room).length).length,frz=S.mons.filter(m=>m.room&&m.frozen&&!playersIn(m.room).length).length;
  // 이번 몬스터 차례 요약 안내
- fx({t:'mplan',roam:roam.map(m=>m.k),chase:ch.map(m=>m.k),held,frz,np:S.P.length});commit();if(roam.length||ch.length)await sleep(2200);
+ fx({t:'mplan',roam:roam.map(m=>m.k),chase:ch.map(m=>m.k),held,frz,np:S.P.length});if(roam.length||ch.length)fx({t:'mmsg'});commit();if(roam.length||ch.length)await sleep(1500);
  const gap=n=>n>4?750:1150;
- if(roam.length){const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'떠돌이 몬스터 이동 방향',hint:`나온 숫자가 적힌 출구로 떠돌이 몬스터 ${roam.length}마리가 모두 한 칸 움직여요`,fast:1});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(4700);
+ if(roam.length){const v=roll(4);log(`떠돌이 몬스터 이동 방향: ${v}번 출구`);commit();await sleep(300);
   for(const m of roam){
    const from=m.room;const r=S.rooms[m.room];const dir=Object.keys(r.ex).find(k=>r.ex[k].includes(v));
    let why='';const e=dir&&edges(m.room).find(e=>e.d===dir&&e.to&&monOk(e.to));
@@ -399,13 +399,13 @@ async function monsterMove(){
   }}
  for(const m of ch){
   const v=roll(4);const t=S.P.findIndex(p=>p.ord===v);
-  fx({t:'throw',dice:[{s:4,v}],lbl:`${MONS[m.k].n} 추적 주사위`,hint:`나온 숫자 = 쫓아갈 동물 번호 (1~${S.P.length}번)`,quick:1});commit();await sleep(4050);
+  
   const from=m.room;let why='',tn=t>=0?pname(t):null;
   if(t<0)why=`${v}번 동물이 없어요`;else if(!S.P[t].alive)why=`${v}번 동물은 쓰러졌어요`;else if(S.P[t].an==='axolotl')why='아홀로틀은 쫓지 않아요';
-  if(why){log(`${MONS[m.k].n} D4=${v}: 쫓을 대상이 없어 가만히 있다 (${why})`)}
+  if(why){log(`${MONS[m.k].n}(쫓을 번호 ${v}): 쫓을 대상이 없어 가만히 있다 (${why})`)}
   else{const goal=S.P[t].room;const step=pathStep(m.room,goal);
-   if(step){m.room=step;fx({t:'mstep'});log(`${MONS[m.k].n} D4=${v}: ${tn}을(를) 쫓아 ${rname(step)}(으)로`)}
-   else{why=!monOk(goal)&&edges(goal).some(e=>e.to===m.room)?`${tn}이(가) 시작 방에 숨어 있어 문 앞에서 기다려요`:`${tn}에게 가는 길이 막혀 있어요 (몬스터는 시작 방을 못 지나가요)`;log(`${MONS[m.k].n} D4=${v}: ${why}`)}}
+   if(step){m.room=step;fx({t:'mstep'});log(`${MONS[m.k].n}(쫓을 번호 ${v}): ${tn}을(를) 쫓아 ${rname(step)}(으)로`)}
+   else{why=!monOk(goal)&&edges(goal).some(e=>e.to===m.room)?`${tn}이(가) 시작 방에 숨어 있어 문 앞에서 기다려요`:`${tn}에게 가는 길이 막혀 있어요 (몬스터는 시작 방을 못 지나가요)`;log(`${MONS[m.k].n}(쫓을 번호 ${v}): ${why}`)}}
   fx({t:'mmv',id:m.id,k:m.k,mode:'chase',v,tn,from,to:m.room!==from?m.room:null,why,hit:playersIn(m.room).length>0});
   commit();await sleep(gap(ch.length));
  }

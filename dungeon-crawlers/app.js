@@ -618,6 +618,7 @@ function playFx(){
   case 'mon':setTimeout(()=>sfx('monster'),200);{const m=S.mons.find(x=>x.id===e.id);if(m){const rm=e.room||m.room;if(rm&&S.rooms[rm]){centerOn(rm);roomPulse(rm,'spawn')}popCard('c_'+m.k,MONS[m.k].n+' 등장!'+(rm&&S.rooms[rm]?'  📍 '+rname(rm):''),e.spawn?1400:1600);if(e.spawn)mgAdd(`🪙 앞면! <b>${esc(MONS[m.k].n)}</b> 소환 → 📍 ${esc(rname(rm))}`)}}break;
   case 'mplan':mgPlan(e);break;
   case 'mmv':mgMove(e);break;
+  case 'mmsg':banner('👾 몬스터가 움직일 차례예요');break;
   case 'meter':sfx('alert');if(S.ph!=='setup')popCard('meter','보스 미터 '+e.lv+'단계! 위험해져요',1900,1);break;
   case 'setupsum':popCard('meter',e.ba?`준비 카드 4장 중 보스 경보 ${e.ba}장! → 보스 미터 ${e.lv}단계에서 시작`:'준비 완료! 보스 미터 1단계에서 시작',2600,1);break;
   case 'boss':sfx('boss');popCard('whale','보스 등장: 우주 고래!',2600,1);if(S.boss.room)centerOn(S.boss.room);break;
@@ -652,8 +653,8 @@ function mgPlan(e){
  if(!e.roam.length&&!e.chase.length)return;
  const nm=ks=>{const c={};ks.forEach(k=>c[MONS[k].n]=(c[MONS[k].n]||0)+1);return Object.entries(c).map(([n,v])=>v>1?n+'×'+v:n).join(', ')};
  let b='';
- if(e.roam.length)b+=`<div class="mgi"><b>🎲 떠돌이 ${e.roam.length}마리</b> <small>${esc(nm(e.roam))}</small><br>주사위 1개를 굴려요. 방마다 출구에 1~4 숫자가 있어요. <b>나온 숫자가 적힌 출구</b>로 다 같이 한 칸 움직여요. 그 출구가 없으면 제자리!</div>`;
- if(e.chase.length)b+=`<div class="mgi"><b>🎯 추적형 ${e.chase.length}마리</b> <small>${esc(nm(e.chase))}</small><br>각자 주사위를 굴려요. <b>나온 숫자 = 쫓아갈 동물 번호</b>(1~${e.np}번). 그 동물 쪽으로 한 칸 다가와요.</div>`;
+ if(e.roam.length)b+=`<div class="mgi"><b>👣 떠돌이 ${e.roam.length}마리</b> <small>${esc(nm(e.roam))}</small><br>방 출구마다 1~4 번호가 있어요. 매번 무작위로 정해진 <b>번호의 출구</b>로 다 같이 한 칸 움직여요. 그 출구가 없으면 제자리!</div>`;
+ if(e.chase.length)b+=`<div class="mgi"><b>🎯 추적형 ${e.chase.length}마리</b> <small>${esc(nm(e.chase))}</small><br>각자 무작위로 <b>쫓아갈 동물 번호</b>(1~4)를 정해요. 그 번호의 동물 쪽으로 한 칸 다가와요. 없는 번호면 쉬어요.</div>`;
  if(e.held)b+=`<div class="mgi">⚔ 동물과 같은 방에 있는 몬스터 ${e.held}마리는 움직이지 않아요</div>`;
  if(e.frz)b+=`<div class="mgi">❄ 얼어붙은 몬스터 ${e.frz}마리는 이번엔 쉬어요</div>`;
  if(!e.roam.length&&!e.chase.length)b+='<div class="mgi">이번엔 움직일 몬스터가 없어요</div>';
@@ -662,14 +663,14 @@ function mgPlan(e){
 }
 function mgMove(e){
  const n=MONS[e.k]?MONS[e.k].n:'몬스터';const ic=e.mode==='chase'?'🎯':'🎲';
- let line=`<span class="dv">${ic}${e.v}</span> <b>${esc(n)}</b> `;
+ let line=`${e.mode==='chase'?'🎯':'👣'} <b>${esc(n)}</b> `;
  if(e.mode==='chase'&&e.tn&&!(!e.to&&/없어요|쓰러졌|아홀로틀/.test(e.why||'')))line+=`<small>${esc(e.tn)} 쫓기</small> `;
  if(e.to){line+=`→ 📍${esc(rname(e.to))}`;if(e.charge)line+=' <b style="color:#ff9b6b">돌진!</b>';if(e.hit)line+=' <b style="color:#ff6b6b">⚔ 동물과 만남!</b>'}
  else line+=`제자리 <small>(${esc(e.why||'')})</small>`;
  mgAdd(line);
  const tgt=e.to||e.from;if(tgt&&S.rooms[tgt])centerOn(tgt);
- if(e.to&&S.rooms[e.from]&&S.rooms[e.to])mArrow(e.from,e.to,ic+e.v);
- else if(e.from&&S.rooms[e.from])roomPulse(e.from,'stay',ic+e.v+' 제자리');
+ if(e.to&&S.rooms[e.from]&&S.rooms[e.to])mArrow(e.from,e.to,n);
+ else if(e.from&&S.rooms[e.from])roomPulse(e.from,'stay',n+' 제자리');
 }
 function mArrow(a,b,lab){
  const [x1,y1]=roomCenter(a),[x2,y2]=roomCenter(b);const L=Math.hypot(x2-x1,y2-y1),ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
