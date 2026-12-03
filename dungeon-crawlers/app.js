@@ -222,9 +222,10 @@ function renderPanel(){
  const me=myTurnSeat();
  let i=me>=0?me:(mine(focus)?focus:S.P.findIndex((p,j)=>mine(j)));if(i<0)i=focus;
  const p=S.P[i];const r=S.rooms[p.room];const a=ANIMALS[p.an];
- let h=`<div class="ph">${kc('a_'+p.an,58,{mini:1,attr:'id="pAc"'})}<div class="st"><b>${p.ord}. ${esc(a.n)}</b> ${mine(i)?'<span class="small">(내 동물)</span>':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> 목숨 ${p.hp} · 공격력 ${patk(p)} · 주사위 ${pdice(p).map(d=>'D'+d).join('+')}<br>📍 ${esc(rname(p.room))}${r.terr?` (${TERR_KO[r.terr]})`:''}${(()=>{const o=otherHalf(p.room);return o&&enemyIn(o)?'<br><span style="color:#ffcf6b">🧱 대각선 벽 너머에 몬스터가 있어요 (벽에 막혀 싸우지 않아요)</span>':''})()}${S.ph==='move'&&S.cur===i?` · 남은 이동 <b style="color:var(--gold)">${p.mv}</b>${p.phase?' · 벽 통과 중':''}`:''}${p.stuck?' · 갇힘':''}</div></div>`;
- h+=`<div class="lbl">장비 (무기 ${p.w.length}/${wslots(p)} · 부적 · 아이템 ${p.items.length}/${cap(p)})</div><div class="cards" id="pCards">${p.w.map(x=>itemHtml(x)).join('')}${p.ch?itemHtml(p.ch):''}${p.items.map(x=>itemHtml(x)).join('')}${itemCount(p)?'':'<span class="small">아직 장비가 없어요</span>'}</div>`;
- if(r.items.length)h+=`<div class="lbl">이 방의 아이템 (눌러서 줍기)</div><div class="cards" id="rCards">${r.items.map(x=>itemHtml(x)).join('')}</div>`;
+ let h=`<div class="ph">${kc('a_'+p.an,40,{mini:1,attr:'id="pAc"'})}<div class="st"><b>${p.ord}. ${esc(a.n)}</b> ${mine(i)?'<span class="small">(내 동물)</span>':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> 목숨 ${p.hp} · 공격력 ${patk(p)} · 주사위 ${pdice(p).map(d=>'D'+d).join('+')}<br>📍 ${esc(rname(p.room))}${r.terr?` (${TERR_KO[r.terr]})`:''}${(()=>{const o=otherHalf(p.room);return o&&enemyIn(o)?'<br><span style="color:#ffcf6b">🧱 대각선 벽 너머에 몬스터가 있어요 (벽에 막혀 싸우지 않아요)</span>':''})()}${S.ph==='move'&&S.cur===i?` · 남은 이동 <b style="color:var(--gold)">${p.mv}</b>${p.phase?' · 벽 통과 중':''}`:''}${p.stuck?' · 갇힘':''}</div></div>`;
+ h+=`<div class="crow"><div class="cg"><div class="lbl">장비 (무기 ${p.w.length}/${wslots(p)} · 아이템 ${p.items.length}/${cap(p)})</div><div class="cards" id="pCards">${p.w.map(x=>itemHtml(x,42)).join('')}${p.ch?itemHtml(p.ch,42):''}${p.items.map(x=>itemHtml(x,42)).join('')}${itemCount(p)?'':'<span class="small">아직 장비가 없어요</span>'}</div></div>`;
+ if(r.items.length)h+=`<div class="cg rg"><div class="lbl">💎 이 방 아이템 (눌러서 줍기)</div><div class="cards" id="rCards">${r.items.map(x=>itemHtml(x,42)).join('')}</div></div>`;
+ h+='</div>';
  if(tsel)h+=`<div class="acts"><button class="bY" style="flex:3">${esc(tsel.msg)}</button><button id="tsX">취소</button></div>`;
  else if(me===i&&!S.busy){
   const kunai=p.w.some(w=>w.k==='kunai')&&!p.used.kunai;
@@ -301,7 +302,7 @@ function showDiceThrow(e){
  if(THROW){THQ.push(e);return}
  if(D3FAIL||!Dice3D.canGL())return showDiceThrow2D(e);
  const quick=!!e.quick,fast=quick||!!e.fast;
- const ov=document.createElement('div');ov.id='dthrow';ov.className=(e.side==='m'?'em':e.side==='p'?'pl':'nt')+' d3';
+ const ov=document.createElement('div');ov.id='dthrow';ov.className=(e.side==='m'?'em':e.side==='p'?'pl':'nt')+' d3'+(S&&S.ph!=='fight'?' dock':'');
  ov.innerHTML=`<div class="tray3"><div class="tcv"></div><div class="tlab">🎲 ${esc(e.lbl||'주사위')}${e.side==='p'?' 주사위':e.side==='m'?'의 주사위':''}</div><div class="tmarks"></div><div class="tsum"></div><div class="thint">${e.hint?esc(e.hint):e.side==='p'?'손에서 주사위를 던집니다!':''}</div></div>`;
  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
  const T=THROW={side:e.side,dice:e.dice.slice(),collecting:true,ov,fast,quick};
@@ -322,7 +323,7 @@ let THROW2=null;const throwing=()=>THROW||THROW2;
 function showDiceThrow2D(e){
  if(THROW2&&THROW2.side===e.side&&e.side&&Date.now()-THROW2.start<500){addThrowDice2D(e);return}
  if(THROW2){THQ.push(e);return}
- const fast=!!e.fast;const ov=document.createElement('div');ov.id='dthrow';ov.className=(e.side==='m'?'em':e.side==='p'?'pl':'nt');
+ const fast=!!e.fast;const ov=document.createElement('div');ov.id='dthrow';ov.className=(e.side==='m'?'em':e.side==='p'?'pl':'nt')+(S&&S.ph!=='fight'?' dock':'');
  ov.innerHTML=`<div class="tray"><div class="tlab">🎲 ${esc(e.lbl||'주사위')}${e.side==='p'?' 주사위':e.side==='m'?'의 주사위':''}</div><div class="tfield"></div><div class="tsum"></div>${e.hint?`<div class="thint">${esc(e.hint)}</div>`:''}</div>`;
  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
  THROW2={side:e.side,start:Date.now(),ov,dice:[],fast,landed:0};
@@ -573,16 +574,19 @@ function playFx(){
   case 'freeze':sfx('freeze');break;case 'err':sfx('toggle');break;case 'evade':setTimeout(()=>sfx('evade'),1800);break;
   case 'turn':if(!hasPhase)sfx('turn');{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
   case 'deal':sfx('shuffle');setTimeout(()=>sfx('deal'),900);break;case 'shuffle':sfx('shuffle');break;
-  case 'phase':{sfx('phase');const t=PHASE_TX[e.ph]||['',''];banner(t[0]||S.round+'라운드 시작',t[1]);
-   if(e.ph==='move')mgHide();else if(e.ph==='spawn'){const n=Object.values(S.rooms).filter(r=>r.kind==='spawn'&&!r.dead).length;mgShow('🕳 몬스터 소환',n?`소환 방 <b>${n}곳</b>에서 동전을 던져요.<br>앞면 = 몬스터 1마리 등장 · 뒷면 = 아무 일 없음<br><small>소환 방 안에 동물이 있으면 동전을 안 던져요</small>`:'아직 소환 방이 없어서 몬스터가 안 나와요')}}break;
+  case 'phase':{sfx('phase');
+   if(e.ph==='move')mgShow(`🏁 ${S.round}라운드 · ① 이동 단계`,'순서대로 한 명씩 움직여요. 한 차례에 이동력 2 · 탐험하면 그 자리에서 멈춰요.');
+   else if(e.ph==='mmove')mgShow('② 몬스터 이동','떠돌이는 주사위 숫자 출구로, 추적형은 동물을 쫓아와요');
+   else if(e.ph==='bmove')mgShow('③ 보스 이동','🐋 우주 고래가 방 하나를 부숴요. 부술 때마다 보스 공격력 +1');
+   else if(e.ph==='spawn'){const n=Object.values(S.rooms).filter(r=>r.kind==='spawn'&&!r.dead).length;mgShow('④ 몬스터 소환',n?`소환 방 <b>${n}곳</b>에서 동전을 던져요.<br>앞면 = 몬스터 1마리 등장 · 뒷면 = 아무 일 없음<br><small>소환 방 안에 동물이 있으면 동전을 안 던져요</small>`:'아직 소환 방이 없어서 몬스터가 안 나와요')}}break;
   }}));
 }
 
 
 // ===== 몬스터 차례 안내판 · 이동 화살표 · 동전 =====
 function mgEl(){let d=$('#mguide');if(!d){d=document.createElement('div');d.id='mguide';$('#vp').appendChild(d)}return d}
-function mgShow(title,body){const d=mgEl();d.classList.remove('log');d.innerHTML=`<div class="mgt">${title}<button onclick="mgHide()">✕</button></div><div class="mgb">${body}</div><div class="mgl"></div>`;d.classList.add('on')}
-function mgAdd(html){const d=mgEl();if(!d.classList.contains('on'))return;d.classList.add('log');const l=d.querySelector('.mgl');const r=document.createElement('div');r.className='mgr';r.innerHTML=html;l.appendChild(r);while(l.children.length>3)l.firstChild.remove();l.scrollTop=1e4}
+function mgShow(title,body){const d=mgEl();d.classList.remove('log');d.innerHTML=`<div class="mgt"><span>${title}</span><button class="mgok" onclick="mgHide()">확인</button></div><div class="mgb">${body}</div><div class="mgl"></div>`;d.classList.add('on')}
+function mgAdd(html){const d=mgEl();if(!d.querySelector('.mgl'))return;d.classList.add('on','log');const l=d.querySelector('.mgl');const r=document.createElement('div');r.className='mgr';r.innerHTML=html;l.appendChild(r);while(l.children.length>3)l.firstChild.remove();l.scrollTop=1e4}
 function mgHide(){const d=$('#mguide');if(d)d.classList.remove('on')}
 function mgPlan(e){
  const nm=ks=>{const c={};ks.forEach(k=>c[MONS[k].n]=(c[MONS[k].n]||0)+1);return Object.entries(c).map(([n,v])=>v>1?n+'×'+v:n).join(', ')};
@@ -593,7 +597,7 @@ function mgPlan(e){
  if(e.frz)b+=`<div class="mgi">❄ 얼어붙은 몬스터 ${e.frz}마리는 이번엔 쉬어요</div>`;
  if(!e.roam.length&&!e.chase.length)b+='<div class="mgi">이번엔 움직일 몬스터가 없어요</div>';
  b+='<div class="mgi"><small>몬스터는 탐험한 방으로만 다니고, 시작 방엔 못 들어와요</small></div>';
- mgShow('👾 몬스터 이동',b);
+ mgShow('② 몬스터 이동',b);
 }
 function mgMove(e){
  const n=MONS[e.k]?MONS[e.k].n:'몬스터';const ic=e.mode==='chase'?'🎯':'🎲';
@@ -617,24 +621,23 @@ function roomPulse(id,cls,lab){
 function coinToss(e){
  if(e.room&&S.rooms[e.room]){centerOn(e.room);roomPulse(e.room,'coinr')}
  const old=$('#coinOv');if(old)old.remove();
- const ov=document.createElement('div');ov.id='coinOv';
- ov.innerHTML=`<div class="cbox"><div class="clab">🪙 소환 방 동전 던지기${e.room&&S.rooms[e.room]?` <small>📍${esc(rname(e.room))}</small>`:''}</div>
-  <div class="cstage"><div class="cshadow"></div><div class="coin"><div class="cf f"><span>앞</span><small>몬스터 등장</small></div><div class="cf b"><span>뒤</span><small>휴~ 무사</small></div></div></div>
-  <div class="cres">앞면 = 몬스터 1마리 등장 · 뒷면 = 아무 일 없음</div></div>`;
+ const ov=document.createElement('div');ov.id='coinOv';ov.className='dock';
+ ov.innerHTML=`<div class="cbox"><div class="clab">🪙 동전 던지기${e.room&&S.rooms[e.room]?` <small>📍${esc(rname(e.room))}</small>`:''}</div>
+  <div class="cstage"><div class="cshadow"></div><div class="coin"><div class="cf f"><span>앞</span><small>몬스터</small></div><div class="cf b"><span>뒤</span><small>무사</small></div></div></div>
+  <div class="cres">앞면 = 몬스터 등장 · 뒷면 = 무사</div></div>`;
  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
- const coin=ov.querySelector('.coin'),sh=ov.querySelector('.cshadow');
- const F=e.h?2160:2340,D=3500;
- const k=(y,x,yy,s=1)=>({transform:`translateY(${y}px) rotateX(${x}deg) rotateY(${yy}deg) scale(${s})`});
+ const coin=ov.querySelector('.coin');
+ const F=e.h?2160:2340,D=2600;
+ const k=(x,yy,s=1)=>({transform:`rotateX(${x}deg) rotateY(${yy}deg) scale(${s})`});
+ // 제자리에서 빙글빙글 2초 → 점점 느려지며 기울어 쓰러짐 → 결과 면
  coin.animate([
-  {offset:0,...k(30,0,0,.75)},{offset:.12,...k(-170,900,0,1.05),easing:'ease-in'},{offset:.24,...k(0,1800,0)},
-  {offset:.27,...k(-16,1800,120)},{offset:.30,...k(0,1800,320)},{offset:.50,...k(0,1800,1120)},{offset:.65,...k(0,1800,1640)},
-  {offset:.76,...k(0,1806,1940)},{offset:.84,...k(0,1820,F-50)},{offset:.91,...k(0,1866,F)},{offset:.95,...k(-5,1850,F)},{offset:1,...k(0,1858,F)}
+  {offset:0,...k(0,0,.9)},{offset:.08,...k(0,260,1)},{offset:.35,...k(0,1000)},{offset:.6,...k(4,1600)},
+  {offset:.76,...k(10,1960)},{offset:.82,...k(22,F-40)},{offset:.9,...k(68,F)},{offset:.95,...k(52,F)},{offset:1,...k(58,F)}
  ],{duration:D,fill:'forwards',easing:'linear'});
- sh.animate([{offset:0,transform:'scale(.9)',opacity:.6},{offset:.12,transform:'scale(.45)',opacity:.25},{offset:.24,transform:'scale(1)',opacity:.7},{offset:.84,transform:'scale(.8)',opacity:.7},{offset:1,transform:'scale(1.15)',opacity:.75}],{duration:D,fill:'forwards'});
- sfx('coin');setTimeout(()=>sfx('dstop',.8),D*.24);setTimeout(()=>sfx('drollq',.35),D*.32);setTimeout(()=>sfx('coin',.9),D*.91);
- setTimeout(()=>{const r=ov.querySelector('.cres');r.innerHTML=e.h?'<b class="h">앞면!</b> 몬스터가 나타나요':'<b class="t">뒷면</b> 휴~ 아무 일도 없어요';r.classList.add('go');if(!e.h)sfx('turn',.7);
-  mgAdd(e.h?'🪙 <b>앞면</b>':`🪙 뒷면 — ${e.room&&S.rooms[e.room]?esc(rname(e.room))+'에서 ':''}아무 일 없음`)},D+80);
- setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),300)},D+850);
+ sfx('coin');setTimeout(()=>sfx('drollq',.35),D*.1);setTimeout(()=>sfx('coin',.9),D*.9);
+ setTimeout(()=>{const r=ov.querySelector('.cres');r.innerHTML=e.h?'<b class="h">앞면!</b> 몬스터 등장':'<b class="t">뒷면</b> 휴~ 무사';r.classList.add('go');if(!e.h)sfx('turn',.7);
+  mgAdd(e.h?'🪙 <b>앞면</b>':`🪙 뒷면 — ${e.room&&S.rooms[e.room]?esc(rname(e.room))+'에서 ':''}아무 일 없음`)},D+60);
+ setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),300)},D+1000);
 }
 
 // ---------- 저장 ----------

@@ -457,3 +457,45 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 #mguide.log .mgl{margin-top:2px;border-top:0;padding-top:0}
 #mguide.log{max-height:none}
 .rpulse.spawn:before{animation-iteration-count:4}
+/* 내 동물 패널: 한 화면에 */
+#panel{padding:5px 8px max(6px,env(safe-area-inset-bottom));max-height:50vh}
+.ph{gap:7px}
+.ph .st{font-size:12px;line-height:1.35}
+.ph .st b{font-size:13.5px}
+.crow{display:flex;gap:8px;align-items:flex-start}
+.crow .cg{min-width:0}
+.crow .cg:first-child{flex:1 1 auto}
+.crow .rg{flex:0 1 auto;max-width:48%;border-left:1px dashed var(--line);padding-left:7px}
+.crow .lbl{font-size:10.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .cards{gap:4px;padding:3px 0}
+#panel .tipbox{font-size:11.5px;line-height:1.4;padding:4px 8px;margin-top:4px}
+#panel .acts{margin-top:4px}
+#panel .acts button{padding-top:9px;padding-bottom:9px}
+/* 지도 안 가리는 작은 주사위 창 (전투 외) */
+#dthrow.dock{inset:auto;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);background:none!important}
+#dthrow.dock.d3 .tray3{width:min(64vw,250px);height:168px;border-width:6px;border-radius:14px;box-shadow:0 8px 24px #000c}
+#dthrow.dock .tray{width:min(64vw,250px);height:168px;border-radius:14px}
+#dthrow.dock .tlab{font-size:12.5px;top:5px}
+#dthrow.dock .thint{font-size:10.5px;bottom:4px;padding:0 6px;line-height:1.3}
+#dthrow.dock .tsum{transform:scale(.7)}
+/* 작은 동전 창 */
+#coinOv.dock{inset:auto;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);background:none}
+#coinOv.dock .cbox{width:min(60vw,220px);padding:6px 6px 8px;border-width:4px;border-radius:14px}
+#coinOv.dock .clab{font-size:12.5px}
+#coinOv.dock .clab small{font-size:10.5px}
+#coinOv.dock .cstage{height:112px;perspective:500px}
+#coinOv.dock .coin{top:56px;width:72px;height:72px;margin:-36px 0 0 -36px}
+#coinOv.dock .cf{border-width:4px}
+#coinOv.dock .cf span{font-size:28px}
+#coinOv.dock .cf small{font-size:9px}
+#coinOv.dock .cshadow{top:88px;width:70px;height:12px;margin-left:-35px;opacity:.45}
+#coinOv.dock .cres{font-size:11px;min-height:18px}
+#coinOv.dock .cres.go{font-size:13px}
+#coinOv.dock .cres b.h,#coinOv.dock .cres b.t{font-size:15px}
+/* 안내창: 지도 아래쪽에 작게, 확인 버튼으로 닫기 */
+#mguide{top:auto;bottom:8px;left:8px;right:62px;font-size:11.5px;line-height:1.4;padding:6px 8px;max-height:42%;transform:translateY(140%);background:#140b06e0;border-width:1.5px}
+#mguide.on{transform:none}
+#mguide .mgt{font-size:13px;gap:6px}
+#mguide .mgt .mgok{background:var(--gold);color:#2a1604;border:0;border-radius:8px;font-size:12px;font-weight:900;padding:4px 12px;flex-shrink:0}
+#mguide .mgi{margin-top:3px}
+#mguide .dv{min-width:26px}

@@ -433,7 +433,7 @@ async function spawnPhase(){
  if(!sp.length){log('소환 방이 없다');return}
  for(const r of sp){
   if(playersIn(r.id).length){log('소환 방에 동물이 있어 아무 일도 없다');continue}
-  const h=Math.random()<0.5;fx({t:'coin',h,room:r.id});commit();await sleep(4300);
+  const h=Math.random()<0.5;fx({t:'coin',h,room:r.id});commit();await sleep(3500);
   if(h){const m=drawMon();if(m){m.room=r.id;fx({t:'mon',id:m.id,room:r.id,spawn:1});log(`동전 앞면! ${MONS[m.k].n}이(가) ${rname(r.id)}에 소환됐다`);commit();await sleep(2400)}else{log('앞면! 하지만 몬스터 더미가 비었다');commit();await sleep(600)}}
   else{log('동전 뒷면. 아무 일도 없다');commit();await sleep(700)}
  }
