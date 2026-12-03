@@ -400,10 +400,10 @@ function fightHelp(){modal(`<h2>⚔ 전투는 이렇게 해요</h2>
 <p><b>① 우리 팀이 먼저 주사위를 굴려요.</b> 부적이 없으면 D4(1~4), 부적이 있으면 더 큰 주사위를 굴려요.</p>
 <p><b>② 적이 주사위를 굴려요.</b> 몬스터 카드에 적힌 주사위예요.</p>
 <p><b>③ 아이템을 쓸지 정해요.</b> '병 속의 번개'는 주사위를 하나 더 굴리고, '조작된 주사위'는 마음에 안 드는 주사위를 다시 굴려요.</p>
-<p><b>④ '공격!'을 누르면 대결!</b> 적 카드 아래에 <b>빨간 HP 게이지</b>가 생겨요. 우리 동물들이 차례로 달려들어 <b>공격 숫자만큼 HP를 깎아요.</b> HP를 0으로 만들고 공격이 남으면 승리! HP가 남으면 적이 반격해서 싸운 동물 모두 목숨 ♥ 1개를 잃어요. 딱 0에서 멈추면 동점이라 다시 굴려요.</p>
+<p><b>④ '공격!'을 누르면 대결!</b> 적 카드 아래에 <b>빨간 HP 게이지</b>가 생겨요. 우리 동물들이 차례로 달려들어 <b>공격 숫자만큼 HP를 깎아요.</b> HP를 0으로 만들고 공격이 남으면 승리! HP가 남으면 적이 반격해서 싸운 동물 모두 목숨 ♥ 1개를 잃어요. 딱 0에서 멈추면 ${S&&S.nr?'동점이지만 새 규칙에선 우리 승리!':'동점이라 다시 굴려요.'}</p>
 <h3>숫자 계산</h3>
-<p><b>적 HP</b> = 몬스터 공격력 × 싸우는 동물 수 + 지형 보너스 + 특수 능력 + 적 주사위<br><b>우리 공격</b> = 각 동물의 (공격력 + 무기 + 주사위)를 모두 더한 값</p>
-<p>${chip('2 × 동물 1명')} 몬스터 공격력 × 싸우는 동물 수 (여럿이 덤비면 적 HP도 늘어요)<br>${chip('지형 보너스 +5','t')} 몬스터가 좋아하는 지형(절벽·어둠·물·진흙)에서 싸우면 HP 추가<br>${chip('특수 능력 +5','a')} 카드에 적힌 특별 능력</p>
+<p><b>적 HP</b> = ${S&&S.nr?'몬스터 공격력 + 추가 동물 1마리당 공격력의 절반':'몬스터 공격력 × 싸우는 동물 수'} + 지형 보너스 + 특수 능력 + 적 주사위<br><b>우리 공격</b> = 각 동물의 (공격력 + 무기 + 주사위)를 모두 더한 값</p>
+<p>${S&&S.nr?`${chip('공격 2 + 추가 1명×절반')} 함께 싸우는 동물이 늘어도 몬스터 공격력의 절반씩만 늘어요 (모여 싸우면 유리해요)`:`${chip('2 × 동물 1명')} 몬스터 공격력 × 싸우는 동물 수 (여럿이 덤비면 적 HP도 늘어요)`}<br>${chip('지형 보너스 +5','t')} 몬스터가 좋아하는 지형(절벽·어둠·물·진흙)에서 싸우면 HP 추가<br>${chip('특수 능력 +5','a')} 카드에 적힌 특별 능력</p>
 <div class="mrow"><button onclick="closeModal()">알겠어요</button></div>`)}
 let DUEL=null;
 function msgOpen(){
@@ -440,13 +440,13 @@ function renderFight(){
  let guide='';
  if(st==='proll')guide=myIn.some(j=>!F.rolled[j])?'<b>① 우리 팀 차례!</b> 아래 <b>🎲 주사위 굴리기</b>를 누르세요':'<b>①</b> 친구가 주사위를 굴리는 중…';
  else if(st==='mwait'||st==='mroll'||!mDone)guide='<b>② 적의 차례!</b> 적이 주사위를 굴립니다…';
- else if(st==='items'){const d=T.pt-T.mt;guide=d>0?`<b>③ 우리 공격이 적 HP보다 ${d} 많아요!</b> <b>⚔ 공격!</b>을 누르면 이겨요`:d===0?`<b>③ 공격과 적 HP가 똑같아요!</b> 공격하면 주사위를 다시 굴려요`:`<b>③ 공격이 ${-d} 부족해요.</b> `+(fl.noItem?'슬라임 때문에 아이템을 못 써요. 각오하고 공격!':'아이템으로 주사위를 더하거나 다시 굴려 보세요. 그냥 공격하면 져요')}
+ else if(st==='items'){const d=T.pt-T.mt;guide=d>0?`<b>③ 우리 공격이 적 HP보다 ${d} 많아요!</b> <b>⚔ 공격!</b>을 누르면 이겨요`:d===0?(S.nr?`<b>③ 공격과 적 HP가 똑같아요!</b> 새 규칙에선 동점이면 우리 승리! <b>⚔ 공격!</b>`:`<b>③ 공격과 적 HP가 똑같아요!</b> 공격하면 주사위를 다시 굴려요`):`<b>③ 공격이 ${-d} 부족해요.</b> `+(fl.noItem?'슬라임 때문에 아이템을 못 써요. 각오하고 공격!':'아이템으로 주사위를 더하거나 다시 굴려 보세요. 그냥 공격하면 져요')}
  h+=`<div class="fguide">${guide}</div>`;
  const ik='intro.'+F.id;if(!renderFight.intro||renderFight.intro.k!==ik)renderFight.intro={k:ik,t:Date.now()};const intro=Date.now()-renderFight.intro.t<900?' intro':'';
  h+=`<div class="frow enemy${intro}">`;
  const eCard=(id,k,dice,dk2,pt,isBoss)=>{const mp=fsel&&fsel.want==='mon'&&!isBoss;
   return `<div class="fc ${mp?'pickable':''}" data-m="${isBoss?'':id}" data-boss="${isBoss?1:''}"><div class="fcard">${kc(k,cwE)}</div>
-   <div class="fcalc">${chip((isBoss?BOSS.atk:MONS[S.mons.find(x=>x.id===id).k].atk)+' × 동물 '+T.cnt+'명')}${pt.tb?chip('지형 보너스 +'+pt.tb,'t'):pt.adv?chip('지형 보너스 없음','n'):''}${pt.ab?chip('특수 능력 +'+pt.ab,'a'):''}</div>
+   <div class="fcalc">${chip(isBoss||!S.nr?(isBoss?BOSS.atk:MONS[S.mons.find(x=>x.id===id).k].atk)+' × 동물 '+T.cnt+'명':(()=>{const k=MONS[S.mons.find(x=>x.id===id).k].atk;return '공격 '+k+(T.cnt>1?' + 추가 '+(T.cnt-1)+'명×절반':'')})())}${pt.tb?chip('지형 보너스 +'+pt.tb,'t'):pt.adv?chip('지형 보너스 없음','n'):''}${pt.ab?chip('특수 능력 +'+pt.ab,'a'):''}</div>
    <div class="ftray">${dice.map((d,ix)=>dieEl(mDone?d:{s:d.s,v:null},dk2+'.'+ix,isBoss?'b':'m',isBoss?0:id,ix,pick&&fsel.any)).join('')}<span class="fsum">${mDone?'= '+pt.t:''}</span></div></div>`};
  enemies.forEach(e=>{const pt=T.parts.find(p=>p.id===e.id)||{};h+=eCard(e.id,'c_'+e.m.k,F.md[e.id]||[],key+'.m.'+e.id,pt,false)});
  if(F.boss){const pt=T.parts.find(p=>p.boss);h+=eCard(0,'whale',F.bd,key+'.b.0',pt,true)}
@@ -797,8 +797,8 @@ function summaryHTML(){const NR=S?S.nr:(LOBBY.nr!==0);return `<div class="sum">
 <div class="sumstep"><i>4</i><div><b>몬스터 소환</b> — ${NR?`소환 방마다 <b>소환 게이지</b>가 차고, 다 차면 1마리 (동물 1마리면 3라운드, 2마리 이상이면 2라운드마다)`:'빈 소환 방에서 동전 앞면이면 몬스터가 나와요.'}</div></div>${NR?`<div class="sumh">⭐ 새 규칙</div><ul class="sumtip"><li>한 방에 몬스터는 <b>최대 3마리</b>. 소환 방에 3마리가 차면 1마리가 밖으로 나와 쫓아와요</li><li>몬스터 <b>3마리 처치마다 레벨업</b> → 공격력 +1 또는 목숨 +1 (목숨 최대 3)</li><li>쓰러지면 <b>2라운드 뒤 시작 방에서 부활</b> (목숨 1) — 대신 보스 미터 +1</li><li>모두 동시에 쓰러지면 패배!</li></ul>`:''}
 <div class="sumnote">⚔ 각 단계가 끝날 때마다, 동물과 적이 같은 방에 있으면 <b>전투</b>!</div>
 <div class="sumh">전투 계산</div>
-<div class="sumvs"><div class="e"><b>적 HP</b>공격력 × 싸우는 동물 수<br>+ 지형 보너스<br>+ 특수 능력 + 주사위</div><div class="p"><b>우리 공격</b>동물 공격력 + 무기<br>+ 부적 주사위<br>(부적 없으면 D4)</div></div>
-<div class="sumnote">우리 공격으로 적 HP를 0 아래로 깎으면 <b>승리</b> → 적이 사라지고 보상 아이템! 지면 모두 <b>목숨 1</b>을 잃고 시작 방으로. 동점이면 다시 굴려요.</div>
+<div class="sumvs"><div class="e"><b>적 HP</b>${NR?'공격력 + 추가 동물 1마리당 공격력의 절반':'공격력 × 싸우는 동물 수'}<br>+ 지형 보너스<br>+ 특수 능력 + 주사위</div><div class="p"><b>우리 공격</b>동물 공격력 + 무기<br>+ 부적 주사위<br>(부적 없으면 D4)</div></div>
+<div class="sumnote">우리 공격으로 적 HP를 0 아래로 깎으면 <b>승리</b> → 적이 사라지고 보상 아이템! 지면 모두 <b>목숨 1</b>을 잃고 시작 방으로. ${NR?'<b>동점이면 우리 승리!</b>':'동점이면 다시 굴려요.'}</div>
 <div class="sumh">알아 두면 좋은 것</div>
 <ul class="sumtip"><li>장비는 <b>무기 1 · 부적 1 · 1회용 아이템 3개</b>까지</li><li>같은 방에 모여 싸우면 공격이 합쳐져요</li><li>몬스터는 자기 지형(절벽·어둠·물·진흙)에서 더 세져요</li><li>탐험 카드의 <b style="color:#ff6b6b">!! 보스 경보 !!</b>가 나오면 보스 미터가 올라가요</li><li>카드를 누르면 자세한 한글 설명이 나와요</li></ul>
 <div class="mrow"><button class="glossbtn" onclick="glossModal()">📘 용어 사전 보기</button></div>
@@ -810,7 +810,7 @@ const GLOSS=[['라운드','모두 한 번씩 이동 → 몬스터 이동 → 보
 ['D4 · D6 · D10 · D20','숫자가 1~4, 1~6, 1~10, 1~20까지 나오는 주사위예요. 2D6은 D6 두 개, 3D6은 세 개를 굴려 더해요.'],
 ['목숨 ♥','0이 되면 쓰러져요. 쓰러진 동물의 물건은 그 방에 떨어져요.'],
 ['공격력 ⚔','전투 때 주사위에 더하는 기본 공격 숫자예요. 무기를 들면 올라가요.'],
-['적 HP','전투에서 적 카드 아래 빨간 게이지예요. 몬스터 공격력 × 싸우는 동물 수 + 지형 보너스 + 특수 능력 + 적 주사위로 정해져요.'],
+['적 HP','전투에서 적 카드 아래 빨간 게이지예요. 몬스터 공격력 × 싸우는 동물 수(새 규칙: 추가 동물 1마리당 공격력의 절반만 더해요) + 지형 보너스 + 특수 능력 + 적 주사위로 정해져요.'],
 ['우리 공격','싸우는 동물들의 공격력 + 무기 + 주사위를 모두 더한 숫자. 이만큼 적 HP를 깎아요. HP를 0 아래로 만들면 승리!'],
 ['이동력','내 차례에 움직일 수 있는 칸 수예요. 모든 동물은 2칸이에요.'],
 ['탐험','아직 아무것도 없는 곳으로 가서 새 방 카드를 뒤집는 것이에요. 탐험하면 그 자리에서 멈춰요.'],

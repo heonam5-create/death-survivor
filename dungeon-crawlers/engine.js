@@ -302,7 +302,7 @@ function fightTotals(F){
  const enemies=F.mons.length+(F.boss?1:0);
  const parts=[];let mt=0;
  F.mons.forEach(id=>{const m=S.mons.find(x=>x.id===id);if(!m)return;const M=MONS[m.k];
-  let base=M.atk*cnt,tb=0,ab=0;
+  let base=S.nr?M.atk+Math.floor(M.atk*(cnt-1)/2):M.atk*cnt,tb=0,ab=0; // 새 규칙: 추가 동물은 공격력의 절반만 더함
   const adv=r.terr&&M.ty.includes(r.terr);if(adv&&!(M.tier!=='H'&&nul.includes(r.terr)))tb=M.tb;
   if(m.k==='ninja'&&enemies>1)ab+=5;
   if(m.k==='rat')ab+=5*pl.filter(i=>S.P[i].items.length>=3).length;
@@ -357,11 +357,11 @@ function endFightSoon(){commit();setTimeout(()=>{if(S&&S.fight&&S.fight.res){S.f
 function duelMs(F,kind){const nP=F.pl.length,nE=F.mons.length+(F.boss?1:0);return 1600+nP*700+(kind==='lose'?nE*650+900:kind==='tie'?1000:1200)+2200}
 function resolveFight(){
  const F=S.fight;const T=fightTotals(F);
- if(T.pt===T.mt){log(`동점 (우리 공격 ${T.pt} = 적 HP ${T.mt})! 주사위를 모두 다시 굴린다`);
+ if(T.pt===T.mt&&!S.nr){log(`동점 (우리 공격 ${T.pt} = 적 HP ${T.mt})! 주사위를 모두 다시 굴린다`);
   F.res={tie:true,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';S.busy=true;commit();
   setTimeout(()=>{if(S.fight!==F)return;S.busy=false;F.res=null;
   Object.values(F.pd).concat(Object.values(F.md)).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=null}));F.pl.forEach(j=>{F.pd[j]=F.pd[j].filter(d=>!d.x)});F.ready={};F.rolled={};F.rr++;F.stage='proll';commit()},duelMs(F,'tie'));return}
- const win=T.pt>T.mt;F.res={win,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';
+ const win=T.pt>T.mt||(S.nr&&T.pt===T.mt); // 새 규칙: 동점이면 우리 승리F.res={win,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';
  const r=S.rooms[F.room];
  if(win){
   let loot=0;
