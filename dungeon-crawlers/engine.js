@@ -178,6 +178,7 @@ async function setupGame(){
   fx({t:'explore',img:card.img,cell:S.rooms[id].x+','+S.rooms[id].y});log(`준비: ${ROOMK[card.k].n}${card.m?' · '+MOD_KO[card.m]:''}`);
   applyExplore(card,id);commit();await sleep(1100);
  }
+ {const ba=S.log.filter(l=>l.startsWith('준비:')&&l.includes('보스 경보')).length;fx({t:'setupsum',ba,lv:S.meter});if(ba)log(`준비 카드 4장 중 보스 경보 ${ba}장 → 보스 미터 ${S.meter}단계에서 시작`)}
  // 3. 아이템
  S.P.forEach((p,i)=>{const n=p.an==='panda'?2:1;for(let k=0;k<n;k++){const it=drawItem();if(it){giveItem(i,it);log(`${pname(i)}: ${iname(it)} 획득`)}}});
  fx({t:'deal'});

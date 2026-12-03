@@ -579,8 +579,9 @@ function runDuel(F,dk){
 // ---------- 효과 연출 ----------
 // ===== 메시지 줄 세우기: 한 번에 하나씩, 안내창·주사위 창과 안 겹치는 자리에 =====
 const MQ=[];let MQcur=null;
-function popCard(img,txt,ms=1500){const same=m=>m&&m.img==img&&m.txt==txt;if(same(MQcur)||MQ.some(same))return;MQ.push({img,txt,ms:ms+2000});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
-function banner(t,sub,ms,noBlock){if(noBlock)return;const same=m=>m&&m.txt==t&&m.ban;if(same(MQcur)||MQ.some(same))return;MQ.push({img:null,txt:t,sub,ms:(ms||(sub?2200:1300))+2000,ban:1});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
+function mqTrim(){while(MQ.length>6){const k=MQ.findIndex(m=>!m.imp);if(k<0)break;MQ.splice(k,1)}}
+function popCard(img,txt,ms=1500,imp){const same=m=>m&&m.img==img&&m.txt==txt;if(same(MQcur)||MQ.some(same))return;MQ.push({img,txt,ms:ms+2000,imp:!!imp});mqTrim();if(!MQcur)mqNext()}
+function banner(t,sub,ms,noBlock){if(noBlock)return;const same=m=>m&&m.txt==t&&m.ban;if(same(MQcur)||MQ.some(same))return;MQ.push({img:null,txt:t,sub,ms:(ms||(sub?2200:1300))+2000,ban:1});mqTrim();if(!MQcur)mqNext()}
 function popZone(){
  const vp=$('#vp').getBoundingClientRect();let top=vp.top+6,bot=vp.bottom-6;
  const g=$('#mguide');if(g&&g.classList.contains('on')){const r=g.getBoundingClientRect();top=Math.max(top,r.bottom+6)}
@@ -610,15 +611,16 @@ function playFx(){
  list.forEach((e,k)=>(k?(f=>setTimeout(f,k*120)):(f=>f()))(()=>{
   switch(e.t){
   case 'step':sfx('step');break;case 'mstep':sfx('mstep');break;
-  case 'explore':if(!hasChest&&!hasMon)sfx('discover');else sfx('place');popCard(e.img,'',1300);{const [x,y]=e.cell.split(',').map(Number);view.x=x*CS+CS/2;view.y=y*CS+CS/2;applyView()}break;
+  case 'explore':if(!hasChest&&!hasMon)sfx('discover');else sfx('place');if(S.ph!=='setup')popCard(e.img,'',1300);{const [x,y]=e.cell.split(',').map(Number);view.x=x*CS+CS/2;view.y=y*CS+CS/2;applyView()}break;
   case 'tile':sfx('place');break;
   case 'chest':setTimeout(()=>sfx('treasure'),250);break;
   case 'trap':sfx('trap');break;
   case 'mon':setTimeout(()=>sfx('monster'),200);{const m=S.mons.find(x=>x.id===e.id);if(m){const rm=e.room||m.room;if(rm&&S.rooms[rm]){centerOn(rm);roomPulse(rm,'spawn')}popCard('c_'+m.k,MONS[m.k].n+' 등장!'+(rm&&S.rooms[rm]?'  📍 '+rname(rm):''),e.spawn?1400:1600);if(e.spawn)mgAdd(`🪙 앞면! <b>${esc(MONS[m.k].n)}</b> 소환 → 📍 ${esc(rname(rm))}`)}}break;
   case 'mplan':mgPlan(e);break;
   case 'mmv':mgMove(e);break;
-  case 'meter':sfx('alert');popCard('meter','보스 미터 '+e.lv+'단계! 위험해져요',1900);break;
-  case 'boss':sfx('boss');popCard('whale','보스 등장: 우주 고래!',2600);if(S.boss.room)centerOn(S.boss.room);break;
+  case 'meter':sfx('alert');if(S.ph!=='setup')popCard('meter','보스 미터 '+e.lv+'단계! 위험해져요',1900,1);break;
+  case 'setupsum':popCard('meter',e.ba?`준비 카드 4장 중 보스 경보 ${e.ba}장! → 보스 미터 ${e.lv}단계에서 시작`:'준비 완료! 보스 미터 1단계에서 시작',2600,1);break;
+  case 'boss':sfx('boss');popCard('whale','보스 등장: 우주 고래!',2600,1);if(S.boss.room)centerOn(S.boss.room);break;
   case 'throw':showDiceThrow(e);break;
   case 'orderroll':sfx('dshake');banner('주사위로 순서를 정했어요');break;
   case 'coin':coinToss(e);break;
