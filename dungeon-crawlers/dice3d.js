@@ -120,98 +120,106 @@ const Dice3D=(()=>{
   return values.map(v=>mat(T,polyTex(v,theme,'d'+sides)));
  }
  // ---------- 던지기 ----------
+ // 깔끔한 펠트 테이블
+ function feltTex(theme){
+  const key='felt'+theme;if(TEX[key])return TEX[key];const n=512;const c=mkCanvas(n),g=c.getContext('2d');
+  const col=theme==='m'?['#5a1c18','#3a0f0c']:theme==='n'?['#2e2a4a','#1a1730']:['#1f5a36','#103a22'];
+  const gr=g.createRadialGradient(n/2,n/2,n*.05,n/2,n/2,n*.72);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);g.fillStyle=gr;g.fillRect(0,0,n,n);
+  const im=g.getImageData(0,0,n,n),d=im.data;for(let k=0;k<d.length;k+=4){const r=(Math.random()-.5)*14;d[k]+=r;d[k+1]+=r;d[k+2]+=r}g.putImageData(im,0,0);
+  return TEX[key]=c;
+ }
+ // 숫자 면 (일반 정육면체에 숫자)
+ function numTex(v,theme){
+  const key='n'+v+theme;if(TEX[key])return TEX[key];const t=THEMES[theme];const n=256;
+  const c=mkCanvas(n),g=c.getContext('2d');baseFace(g,n,t);const hc=mkCanvas(n),hg=hc.getContext('2d');hg.fillStyle='#fff';hg.fillRect(0,0,n,n);
+  [g,hg].forEach((cx,k)=>{cx.font=`900 ${String(v).length>1?118:140}px "Jua","Apple SD Gothic Neo",Arial,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+   if(k===0){cx.fillStyle=shade(t.ink,.25);cx.fillText(v,n/2+3,n/2+8);cx.fillStyle=t.ink;cx.fillText(v,n/2,n/2+5)}else{cx.fillStyle='#000';cx.fillText(v,n/2,n/2+5)}
+   if(v===6||v===9){cx.fillRect(n*.36,n*.82,n*.28,n*.04)}});
+  return TEX[key]={c,n:normalFromHeight(hc,5)};
+ }
+ let R=null;// 렌더러는 하나만 만들어 계속 재사용 (휴대폰 부담 줄이기)
+ function getR(){
+  const T=L.THREE;if(R)return R;
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+  const scene=new T.Scene();
+  scene.add(new T.HemisphereLight(0xfff4e6,0x1a1208,.7));
+  const key=new T.DirectionalLight(0xfff0dc,2.2);key.position.set(-3.5,10,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+  const sc=key.shadow.camera;sc.left=-8;sc.right=8;sc.top=8;sc.bottom=-8;sc.near=1;sc.far=30;key.shadow.radius=5;key.shadow.bias=-.0006;scene.add(key);
+  const fill=new T.PointLight(0xffc89a,10,25,1.6);fill.position.set(4,5,-3);scene.add(fill);
+  const floorMat=new T.MeshStandardMaterial({roughness:.95,metalness:0});
+  const floor=new T.Mesh(new T.PlaneGeometry(40,40),floorMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const cam=new T.PerspectiveCamera(36,1,.1,100);
+  const geo=new L.RoundedBoxGeometry(1,1,1,5,.15);
+  return R={renderer,scene,cam,floor,floorMat,geo};
+ }
+ const D6V=[1,6,2,5,3,4];// 면 순서: +x,-x,+y,-y,+z,-z (마주보는 면 합 7)
+ const NRM=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ function faceValues(d){
+  if(d.s===6)return D6V.slice();
+  if(d.s===4){const o=[1,2,3,4].filter(x=>x!==d.v);return [d.v,o[0],o[1],o[2],o[0],o[1]]}
+  const pool=[];for(let k=1;k<=d.s;k++)if(k!==d.v)pool.push(k);for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
+  return [d.v,...pool.slice(0,5)];
+ }
+ const ease3=t=>1-Math.pow(1-t,3),smooth=t=>t*t*(3-2*t);
  function throwDice(box,dice,opt){
   return load().then(()=>new Promise(resolve=>{
-   const T=L.THREE,C=L.CANNON;const theme=opt.side||'n';
-   const W=box.clientWidth,H=box.clientHeight;
-   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-   renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-   box.appendChild(renderer.domElement);
-   const scene=new T.Scene();
-   const cam=new T.PerspectiveCamera(38,W/H,.1,100);cam.position.set(0,11.2,4.9);cam.lookAt(0,0,.4);cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
-   // 보이는 바닥 크기
-   const vis=(()=>{const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),pts=[];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y])=>{ray.setFromCamera(new T.Vector2(x,y),cam);const p=new T.Vector3();ray.ray.intersectPlane(pl,p);pts.push(p)});
-    return {xMin:Math.max(pts[2].x,pts[0].x),xMax:Math.min(pts[3].x,pts[1].x),zMin:pts[2].z,zMax:pts[0].z}})();
-   const mX=.75,hw=Math.min(-vis.xMin,vis.xMax)-mX,zTop=vis.zMin+mX,zBot=vis.zMax-mX;
-   // 테이블
-   const tt=new T.CanvasTexture(tableTex(theme==='m'?'m':'p'));tt.colorSpace=T.SRGBColorSpace;tt.anisotropy=4;
-   const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({map:tt,roughness:.85,metalness:0}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-   tt.wrapS=tt.wrapT=T.RepeatWrapping;tt.repeat.set(2.2,2.2);
-   // 조명
-   scene.add(new T.HemisphereLight(0xfff1dc,0x2a1608,.55));
-   const key=new T.DirectionalLight(0xffe2b8,2.1);key.position.set(-4,14,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
-   const sc=key.shadow.camera;sc.left=-12;sc.right=12;sc.top=12;sc.bottom=-12;sc.near=1;sc.far=40;key.shadow.radius=4;key.shadow.bias=-.0008;scene.add(key);
-   const rim=new T.PointLight(0xffa860,18,30,1.6);rim.position.set(5,6,-4);scene.add(rim);
-   // 물리
-   const world=new C.World({gravity:new C.Vec3(0,-34,0)});world.allowSleep=true;world.solver.iterations=14;world.broadphase=new C.NaiveBroadphase();
-   const mDie=new C.Material('die'),mFloor=new C.Material('floor'),mWall=new C.Material('wall');
-   world.addContactMaterial(new C.ContactMaterial(mDie,mFloor,{friction:.34,restitution:.4}));
-   world.addContactMaterial(new C.ContactMaterial(mDie,mWall,{friction:.1,restitution:.6}));
-   world.addContactMaterial(new C.ContactMaterial(mDie,mDie,{friction:.18,restitution:.5}));
-   const fb=new C.Body({mass:0,material:mFloor,shape:new C.Plane()});fb.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(fb);fb.kind='floor';
-   const wall=(x,z,ry)=>{const b=new C.Body({mass:0,material:mWall,shape:new C.Plane()});b.position.set(x,0,z);b.quaternion.setFromEuler(0,ry,0);b.kind='wall';world.addBody(b)};
-   wall(-hw,0,Math.PI/2);wall(hw,0,-Math.PI/2);wall(0,zTop,0);wall(0,zBot,Math.PI);
-   const top=new C.Body({mass:0,material:mWall,shape:new C.Plane()});top.position.set(0,9,0);top.quaternion.setFromEuler(Math.PI/2,0,0);world.addBody(top);top.kind='wall';
-   const n=dice.length;const scale=n>5?.8:n>3?.95:1.12;
+   const T=L.THREE;const theme=opt.side||'n';const {renderer,scene,cam,floorMat,geo}=getR();
+   const W=box.clientWidth,H=box.clientHeight;renderer.setSize(W,H);box.appendChild(renderer.domElement);
+   const ft=new T.CanvasTexture(feltTex(theme));ft.colorSpace=T.SRGBColorSpace;floorMat.map=ft;floorMat.needsUpdate=true;
+   cam.aspect=W/H;cam.position.set(0,10.5,4.6);cam.lookAt(0,0,-.7);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+   const n=dice.length;const per=n>4?Math.ceil(n/2):n;const rows=n>4?2:1;
+   const portrait=H>W;const sz=n<=2?1.55:n<=4?1.3:1.05;const gap=sz*1.45;
+   const DUR=opt.dur||2000;
    const items=dice.map((d,i)=>{
-    const sides=[4,6,10,20].includes(d.s)?d.s:6;const shp=shapeOf(sides);
-    const body=new C.Body({mass:1,material:mDie,linearDamping:.1,angularDamping:.1,allowSleep:true,sleepSpeedLimit:.2,sleepTimeLimit:.25});
-    // 크기 맞추기
-    if(sides===6)body.addShape(new C.Box(new C.Vec3(.5*scale,.5*scale,.5*scale)));
-    else body.addShape(new C.ConvexPolyhedron({vertices:shp.verts.map(v=>new C.Vec3(v.x*scale,v.y*scale,v.z*scale)),faces:shp.polys}));
-    const from=theme==='m'?-1:1;const spread=(i-(n-1)/2)*Math.min(1.25,(2*hw-1)/Math.max(1,n));
-    body.position.set(spread+(Math.random()-.5)*.6,2.2+Math.random()*1.6,from>0?zBot-.3:zTop+.3);
-    body.velocity.set((Math.random()-.5)*5-spread*.6,3+Math.random()*3,-from*(13+Math.random()*5));
-    body.angularVelocity.set((Math.random()-.5)*34,(Math.random()-.5)*22,(Math.random()-.5)*34);
-    body.quaternion.setFromEuler(Math.random()*6,Math.random()*6,Math.random()*6);
-    body.kind='die';body.idx=i;world.addBody(body);
-    return {d,sides,shp,body,frames:[]};
+    const r=Math.floor(i/per),c=i%per,cnt=r===rows-1?n-per*(rows-1):per;
+    const tx=(c-(cnt-1)/2)*gap,tz=rows>1?(r-.5)*gap*1.05:0;
+    const vals=faceValues(d);const pip=d.s===6||d.s===4;
+    const mats=vals.map(v=>mat(T,pip?d6Tex(v,theme):numTex(v,theme)));
+    const mesh=new T.Mesh(geo,mats);mesh.scale.setScalar(sz);mesh.castShadow=true;scene.add(mesh);
+    // 마지막 자세: 결과 면(0번)이 위를 향하도록 + 무작위 회전
+    const fi=vals.indexOf(d.v);const nn=new T.Vector3(...NRM[fi]);
+    const qF=new T.Quaternion().setFromUnitVectors(nn,new T.Vector3(0,1,0));qF.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),(Math.random()-.5)*.9));
+    const axis=new T.Vector3(Math.random()-.5,(Math.random()-.5)*.4,Math.random()-.5).normalize();
+    const turns=(5+Math.random()*3)*Math.PI*2*(Math.random()<.5?-1:1);
+    const q0=new T.Quaternion().setFromEuler(new T.Euler(Math.random()*6,Math.random()*6,Math.random()*6));
+    const from=theme==='m'?-1:1;
+    const sx=tx+(Math.random()-.5)*3,sz0=from*(5.5+Math.random());
+    const delay=i*70+Math.random()*60;
+    // 튀는 높이와 시간 (점점 낮고 짧게)
+    const B=[[2.6,.34],[1.15,.24],[.45,.16],[.14,.1]];
+    return {mesh,tx,tz,axis,turns,q0,qF,sx,sz0,delay,B,d,sz,vals};
    });
-   // 시뮬레이션 미리 계산 (충돌 기록)
-   const hits=[];let step=0;
-   items.forEach(it=>it.body.addEventListener('collide',e=>{const v=Math.abs(e.contact.getImpactVelocityAlongNormal());if(v<1.2)return;const other=e.body.kind;if(other==='die'&&e.body.idx<it.body.idx)return;hits.push({f:step,v,kind:other==='die'?'die':other==='wall'?'wall':'floor'})}));
-   let calm=0;const MAXF=420;
-   for(step=0;step<MAXF;step++){world.step(1/60);
-    items.forEach(it=>{const p=it.body.position,q=it.body.quaternion;it.frames.push([p.x,p.y,p.z,q.x,q.y,q.z,q.w])});
-    const still=items.every(it=>it.body.sleepState===C.Body.SLEEPING||(it.body.velocity.length()<.05&&it.body.angularVelocity.length()<.05));
-    if(step>60&&still){if(++calm>8)break}else calm=0;
-    if(step===200)items.forEach(it=>{it.body.linearDamping=.45;it.body.angularDamping=.45});
-   }
-   const frames=items[0].frames.length;
-   // 윗면 찾기 → 그 면에 실제 결과 숫자 배정
-   items.forEach(it=>{const f=it.frames[frames-1];const q=new T.Quaternion(f[3],f[4],f[5],f[6]);
-    let best=-1,bv=-9;it.shp.faces.forEach((fc,k)=>{const y=fc.n.clone().applyQuaternion(q).y*(it.sides===4?-1:1);if(y>bv){bv=y;best=k}});
-    const nf=it.shp.faces.length;const lab=[];for(let k=1;k<=nf;k++)lab.push(k);
-    // 기본 배치 후 결과가 위로 오도록 교환
-    let vals=lab.slice();if(it.sides===6)vals=[1,6,2,5,3,4];
-    const want=Math.max(1,Math.min(nf,it.d.v));const cur=vals.indexOf(want);[vals[cur],vals[best]]=[vals[best],vals[cur]];
-    if(it.sides===6){const opp=[1,0,3,2,5,4];const o=opp[best];const j=vals.indexOf(7-want);if(j!==o&&j>=0){[vals[j],vals[o]]=[vals[o],vals[j]]}}
-    it.vals=vals;it.top=best;
-    const mats=materials(it.sides,theme,vals,it.shp);
-    const mesh=new T.Mesh(it.shp.geo,mats);mesh.scale.setScalar(scale);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);it.mesh=mesh;
-   });
-   // 재생
-   const cap=opt.cap||2500,speed=Math.max(1,frames/(cap/1000*60));
-   const playMs=frames/60/speed*1000;let t0=null,lastF=-1,lastSnd=0,done=false;
-   const hitIdx={i:0};hits.sort((a,b)=>a.f-b.f);
-   const apply=f=>items.forEach(it=>{const a=it.frames[Math.min(f,frames-1)];it.mesh.position.set(a[0],a[1],a[2]);it.mesh.quaternion.set(a[3],a[4],a[5],a[6])});
-   apply(0);renderer.render(scene,cam);
-   const loop=ts=>{if(done)return;if(t0==null)t0=ts;const el=ts-t0;const f=Math.min(frames-1,Math.floor(el/1000*60*speed));
-    if(f!==lastF){apply(f);
-     while(hitIdx.i<hits.length&&hits[hitIdx.i].f<=f){const h=hits[hitIdx.i++];const now=performance.now();if(now-lastSnd>45){lastSnd=now;opt.onHit&&opt.onHit(h)}}
-     lastF=f;renderer.render(scene,cam)}
-    if(f>=frames-1){finish();return}
-    requestAnimationFrame(loop)};
-   requestAnimationFrame(loop);
-   function finish(){if(done)return;done=true;
-    // 결과 표시 위치 (화면 좌표)
-    const marks=items.map(it=>{const p=it.mesh.position.clone();p.y+=.9*scale;p.project(cam);return {x:(p.x*.5+.5)*W,y:(-p.y*.5+.5)*H,v:it.d.v,top:it.vals[it.top],pos:it.mesh.position.toArray().map(a=>+a.toFixed(2)),vis:[hw,zTop,zBot].map(a=>+a.toFixed(2))}});
+   const qS=new T.Quaternion(),qA=new T.Quaternion();let t0=null,done=false,lastBounce=items.map(()=>-1);
+   const pose=(it,el)=>{
+    const t=Math.max(0,Math.min(1,(el-it.delay)/DUR));
+    // 이동: 던져서 가운데 자리로 (마지막엔 살짝 미끄러짐)
+    const mv=ease3(Math.min(1,t/.62));const slide=t>.62?ease3((t-.62)/.38):0;
+    const x=it.sx+(it.tx-it.sx)*mv+(1-slide)*(t>.62?(it.tx-it.sx)*.04:0);
+    const z=it.sz0+(it.tz-it.sz0)*mv;
+    // 튀기기
+    let y=it.sz*.5,acc=0,tot=it.B.reduce((a,b)=>a+b[1],0),bi=-1;const u=Math.min(1,t/.78)*tot;
+    for(let k=0;k<it.B.length;k++){const [h,d]=it.B[k];if(u<acc+d){const p=(u-acc)/d;y+=h*4*p*(1-p)*(k===0?1:1);bi=k;break}acc+=d}
+    // 회전: 빠르게 돌다가 감속, 끝에 결과 면으로
+    const ang=it.turns*ease3(t);qA.setFromAxisAngle(it.axis,ang);qS.copy(qA).multiply(it.q0);
+    const s=smooth(Math.max(0,Math.min(1,(t-.58)/.42)));qS.slerp(it.qF,s);
+    it.mesh.position.set(x,y,z);it.mesh.quaternion.copy(qS);
+    return {t,bi};
+   };
+   items.forEach(it=>pose(it,0));renderer.render(scene,cam);
+   const loop=ts=>{if(done)return;if(t0==null)t0=ts;const el=ts-t0;let all=true;
+    items.forEach((it,k)=>{const r=pose(it,el);if(r.t<1)all=false;if(r.bi>lastBounce[k]){if(r.bi>0&&opt.onHit)opt.onHit({kind:'floor',v:14/(r.bi+1)});lastBounce[k]=r.bi}});
     renderer.render(scene,cam);
-    resolve({marks,dispose:()=>{items.forEach(it=>{it.mesh.material.forEach(m=>{m.map&&m.map.dispose();m.normalMap&&m.normalMap.dispose();m.dispose()})});tt.dispose();renderer.dispose();renderer.domElement.remove()}});
+    if(all){finish();return}requestAnimationFrame(loop)};
+   requestAnimationFrame(loop);
+   function finish(){if(done)return;done=true;items.forEach(it=>pose(it,DUR+it.delay+1));renderer.render(scene,cam);
+    const marks=items.map(it=>{const p=it.mesh.position.clone();p.y+=it.sz*.95;p.project(cam);let best=0,bv=-9;NRM.forEach((a,k)=>{const y=new T.Vector3(...a).applyQuaternion(it.mesh.quaternion).y;if(y>bv){bv=y;best=k}});return {x:(p.x*.5+.5)*W,y:(-p.y*.5+.5)*H,v:it.d.v,top:it.vals[best]}});
+    resolve({marks,dispose:()=>{items.forEach(it=>{scene.remove(it.mesh);it.mesh.material.forEach(m=>{m.map&&m.map.dispose();m.normalMap&&m.normalMap.dispose();m.dispose()})});ft.dispose();renderer.domElement.remove()}});
    }
-   setTimeout(finish,playMs+1500);// 안전장치
+   setTimeout(finish,DUR+800);
   }));
  }
- return {load,canGL,throwDice,_shapeOf:shapeOf};
+ function warm(){return load().then(()=>{getR()})}
+ return {load,canGL,throwDice,warm,_shapeOf:shapeOf};
 })();

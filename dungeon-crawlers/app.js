@@ -11,7 +11,7 @@ const CS=120;
 const SFX={click:[.32,1,60],toggle:[.4,1,80],
  step:[.55,1,90,['step1','step2']],mstep:[.6,1,110,['mstep1','mstep2']],place:[.55,1,80],discover:[.7,2,300],turn:[.45,1,300],phase:[.5,1,500],
  draw:[.7,1,90],rare:[.85,2,300],legend:[1,3,500],give:[.6,1,120],drop:[.55,1,90],use:[.7,1,90],shuffle:[.6,1,500],deal:[.6,1,200],tick:[.28,0,45],
- dshake:[.8,2,300],dthrow:[.8,2,200],dhit:[.8,1,30,['dhit1','dhit2','dhit3','dhit4','dhit5','dhit6']],dclack:[.75,1,30,['dclack1','dclack2','dclack3','dclack4']],dstop:[.6,1,80],
+ dshake:[.8,2,300],dthrow:[.8,2,200],droll:[.9,2,300],drollq:[.85,2,200],dhit:[.8,1,30,['dhit1','dhit2','dhit3','dhit4','dhit5','dhit6']],dclack:[.75,1,30,['dclack1','dclack2','dclack3','dclack4']],dstop:[.6,1,80],
  warp:[.75,2,200],freeze:[.75,2,200],page:[.6,1,150],evade:[.85,2,150],phasewall:[.7,2,200],boom:[1,3,200],
  treasure:[1,3,600],trap:[.95,2,300],monster:[.95,2,400],boss:[1,3,800],alert:[.9,3,600],collapse:[1,3,500],coin:[.75,2,500],
  fight:[.9,2,400],swing:[.8,1,60],hit:[1,2,40],hitfist:[1,2,40],hitblade:[1,2,40],hitblunt:[1,2,40],hitbig:[1,3,40],crit:[1,3,80],block:[.95,2,150],hurt:[1,2,80],
@@ -296,17 +296,16 @@ function showDiceThrow(e){
  ov.innerHTML=`<div class="tray3"><div class="tcv"></div><div class="tlab">🎲 ${esc(e.lbl||'주사위')}${e.side==='p'?' 주사위':e.side==='m'?'의 주사위':''}</div><div class="tmarks"></div><div class="tsum"></div><div class="thint">${e.side==='p'?'손에서 주사위를 던집니다!':''}</div></div>`;
  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
  const T=THROW={side:e.side,dice:e.dice.slice(),collecting:true,ov,fast,quick};
- sfx('dshake');
- setTimeout(()=>{T.collecting=false;sfx('dthrow');
+ sfx('dshake',.7);
+ setTimeout(()=>{T.collecting=false;sfx(quick||fast?'drollq':'droll');
   const box=ov.querySelector('.tcv');
-  Dice3D.throwDice(box,T.dice,{side:e.side==='m'?'m':e.side==='p'?'p':'n',cap:quick?1100:fast?1500:2400,
-   onHit:h=>{const v=Math.min(1,Math.max(.2,h.v/13));sfx(h.kind==='die'?'dclack':'dhit',v)}})
-  .then(r=>{T.res=r;sfx('dstop');const mk=ov.querySelector('.tmarks');
+  Dice3D.throwDice(box,T.dice,{side:e.side==='m'?'m':e.side==='p'?'p':'n',dur:quick?1100:fast?1400:2000})
+  .then(r=>{T.res=r;sfx('dstop');r.marks.forEach(m=>{if(m.top!==m.v)console.error('DICE MISMATCH',m.v,m.top)});window.__lastMarks=r.marks;const mk=ov.querySelector('.tmarks');
    mk.innerHTML=r.marks.map((m,i)=>`<div class="tbadge" style="left:${m.x}px;top:${m.y}px;animation-delay:${i*70}ms">${m.v}</div>`).join('');
    const sum=T.dice.reduce((a,b)=>a+b.v,0);const ts=ov.querySelector('.tsum');ts.innerHTML=T.dice.length>1?`합계 <b>${sum}</b>`:`<b>${sum}</b>`;ts.classList.add('on');ov.querySelector('.thint').textContent='';
-   T.timer=setTimeout(endThrow,quick?500:fast?750:1250)})
+   T.timer=setTimeout(endThrow,quick?600:fast?850:1300)})
   .catch(()=>{D3FAIL=true;ov.remove();THROW=null;showDiceThrow2D(e)});
- },e.side==='p'?380:220);
+ },e.side==='p'?320:200);
 }
 function endThrow(){const T=THROW;if(!T)return;if(T.res)T.res.dispose();T.ov.classList.remove('on');setTimeout(()=>T.ov.remove(),280);THROW=null;if(THQ.length)setTimeout(()=>showDiceThrow(THQ.shift()),300)}
 let THROW2=null;const throwing=()=>THROW||THROW2;
@@ -613,7 +612,7 @@ let tO=null;function toastOnce(t){let d=$('#tOnce');if(!d){d=document.createElem
 function shareLink(){return location.origin+location.pathname+'?room='+netCode}
 function kakaoShare(){
  const link=shareLink();
- try{if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){Kakao.Share.sendDefault({objectType:'text',text:`🐾 해피 리틀 던전 크롤러 한글판\n같이 던전 탐험해요! 방 코드 ${netCode}\n링크를 누르면 바로 입장해요.`,link:{mobileWebUrl:link,webUrl:link},buttonTitle:'바로 입장하기'});return}}catch(e){}
+ try{if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){Kakao.Share.sendDefault({objectType:'feed',content:{title:'해피 리틀 던전 크롤러 — 같이 던전 탐험해요!',description:`방 코드 ${netCode} · 링크를 누르면 바로 입장해요`,imageUrl:location.origin+location.pathname+'og.jpg?v=1',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:link,webUrl:link}},buttons:[{title:'바로 입장하기',link:{mobileWebUrl:link,webUrl:link}}]});return}}catch(e){}
  if(navigator.share)navigator.share({title:'던전 크롤러 초대',text:`던전 협동 보드게임 같이 해요! 방 코드 ${netCode}`,url:link}).catch(()=>copyText(link));else copyText(link);
 }
 function copyText(t){const ok=()=>toast('링크를 복사했어요! 카톡 대화창에 붙여넣으세요.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast(t,6000)}a.remove()}}
@@ -724,7 +723,7 @@ function rulesModal(){modal(`<h2>📖 게임 방법</h2>${summaryHTML()}<h3>📘
 
 // ---------- 시작 ----------
 (async function boot(){
- setTimeout(()=>{if(Dice3D.canGL())Dice3D.load().catch(()=>{})},1200);
+ setTimeout(()=>{if(Dice3D.canGL())Dice3D.warm().catch(()=>{})},1200);
  await loadCachedArt();renderArtBox();
  const q=new URLSearchParams(location.search).get('room');
  if(q){$('#codeIn').value=q;doJoin(q)}
