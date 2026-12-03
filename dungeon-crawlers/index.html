@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>해피 리틀 던전 크롤러 한글판 — 온라인 협동</title>
+<meta name="description" content="링크를 누르면 바로 입장하는 귀여운 동물 던전 협동 보드게임">
+<meta property="og:title" content="해피 리틀 던전 크롤러 한글판 — 같이 던전 탐험해요!">
+<meta property="og:description" content="링크를 누르면 바로 입장하는 온라인 협동 보드게임">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2a1d14">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=1">
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" crossorigin="anonymous" async onload="try{if(!Kakao.isInitialized())Kakao.init('a97dadf128745c5659e2a49f44317a85')}catch(e){}"></script>
+<script src="lib/peerjs.min.js"></script>
+</head>
+<body>
+<div id="bgl"></div>
+
+<!-- 타이틀 -->
+<section id="title" class="scr on">
+ <div class="tcover" id="tcover"><div class="tlogo">HAPPY LITTLE<br><b>DUNGEON CRAWLERS</b><span>한글판 · 온라인 협동</span></div></div>
+ <div class="tbox">
+  <div id="artBox" class="artbox"></div>
+  <button class="big bG" id="bSolo">혼자 / 같은 폰으로 하기</button>
+  <button class="big bK" id="bHost">온라인 방 만들기 (카톡 초대)</button>
+  <div class="row"><input id="codeIn" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin">입장</button></div>
+  <div class="row"><button id="bRules">게임 방법</button><button id="bSnd">소리 설정</button></div>
+ </div>
+ <input type="file" id="pdfIn" accept="application/pdf,.pdf" hidden>
+</section>
+
+<!-- 대기실 -->
+<section id="lobby" class="scr">
+ <div class="lhead"><button id="lBack">←</button><h2>대기실</h2><span id="lCode"></span></div>
+ <div id="lInvite"></div>
+ <div class="lopt" id="lOpt"></div>
+ <div id="seats"></div>
+ <div id="lFoot"></div>
+</section>
+
+<!-- 게임 -->
+<section id="game" class="scr">
+ <div id="topbar">
+  <div id="tInfo"></div>
+  <div id="meterMini"></div>
+  <div class="tbtn"><button id="gLog">기록</button><button id="gMenu">☰</button></div>
+ </div>
+ <div id="pstrip"></div>
+ <div id="vp"><div id="world"></div>
+  <div id="zoom"><button id="zIn">＋</button><button id="zOut">－</button><button id="zMe">◎</button></div>
+  <div id="phaseBan"></div>
+ </div>
+ <div id="ticker"></div>
+ <div id="panel"></div>
+</section>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="fightM"></div>
+<div id="pop"></div>
+
+<script src="data.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

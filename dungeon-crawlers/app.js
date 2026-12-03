@@ -1,0 +1,465 @@
+// ===== 화면 · 네트워크 =====
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let MODE='solo',ME='host',PREFIX='hldc-kr-';
+const CS=120;
+
+// ---------- 소리 ----------
+const SND={};const SNAMES=['draw','place','flip','reveal','shuffle','dice','dice2','step','mstep','coin','win','lose','err','turn','pick','alert','burn','freeze','shine','deal','victory','click','discard','land'];
+let VOL=+(localStorage.hl_vol??0.8),BGV=+(localStorage.hl_bgv??0.35),bgm=null;
+SNAMES.forEach(n=>{SND[n]=new Audio('snd/'+n+'.mp3');SND[n].preload='auto'});
+function sfx(n,v=1){if(!VOL)return;const a=SND[n];if(!a)return;try{const c=a.cloneNode();c.volume=Math.min(1,VOL*v);c.play().catch(()=>{})}catch(e){}}
+function startBgm(){if(!bgm){bgm=new Audio('snd/bgm.mp3');bgm.loop=true}bgm.volume=BGV;if(BGV>0)bgm.play().catch(()=>{});else bgm.pause()}
+document.addEventListener('pointerdown',()=>{if(bgm&&bgm.paused&&BGV>0)bgm.play().catch(()=>{})},{passive:true});
+
+// ---------- 카드 그림 (PDF에서 잘라내기) ----------
+const ART={},ARTBLOB={};let artReady=false;
+function setArt(id,blob){ARTBLOB[id]=blob;if(ART[id])URL.revokeObjectURL(ART[id]);ART[id]=URL.createObjectURL(blob)}
+const A=id=>ART[id]?`url(${ART[id]})`:'none';
+const DBN='hldc_art_v1';
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbAll(){const db=await idb();return new Promise(res=>{const out={};const st=db.transaction('a').objectStore('a');const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};rq.onerror=()=>res(out)})}
+async function idbPut(map){const db=await idb();return new Promise(res=>{const tx=db.transaction('a','readwrite');const st=tx.objectStore('a');for(const[k,v]of Object.entries(map))st.put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()})}
+async function idbClear(){try{const db=await idb();db.transaction('a','readwrite').objectStore('a').clear()}catch(e){}}
+async function loadCachedArt(){try{const all=await idbAll();const need=Object.keys(MANIFEST.art);let n=0;for(const id of need)if(all[id]){setArt(id,all[id]);n++}if(n>=need.length){artReady=true;return true}}catch(e){}return false}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function importPdf(file,onp){
+ if(!window.pdfjsLib)await loadScript('lib/pdf.min.js');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+ const data=new Uint8Array(await file.arrayBuffer());
+ const doc=await pdfjsLib.getDocument({data}).promise;
+ if(doc.numPages<69)throw new Error('페이지 수가 달라요. HLDC_Print_and_Play PDF가 맞는지 확인해 주세요.');
+ const byPage={};for(const[id,v]of Object.entries(MANIFEST.art))(byPage[v[0]]=byPage[v[0]]||[]).push(id);
+ const pages=Object.keys(byPage).map(Number);const store={};let done=0;const tot=Object.keys(MANIFEST.art).length;
+ for(const pn of pages){
+  const ids=byPage[pn];const sc=Math.max(...ids.map(id=>MANIFEST.art[id][5]/MANIFEST.art[id][3]))*1.15;
+  const page=await doc.getPage(pn);const vp=page.getViewport({scale:sc});
+  const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+  await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  for(const id of ids){const [,x,y,w,h,ow]=MANIFEST.art[id];const oh=Math.round(ow*h/w);
+   const c2=document.createElement('canvas');c2.width=ow;c2.height=oh;const g=c2.getContext('2d');g.imageSmoothingQuality='high';
+   g.drawImage(cv,x*sc,y*sc,w*sc,h*sc,0,0,ow,oh);
+   const b=await new Promise(r=>c2.toBlob(r,'image/jpeg',.84));store[id]=b;setArt(id,b);done++;onp&&onp(done/tot)}
+  page.cleanup();cv.width=cv.height=0;await sleep(0);
+ }
+ await idbPut(store);artReady=true;doc.destroy();
+}
+function renderArtBox(){
+ const box=$('#artBox');
+ if(artReady){box.innerHTML=`<b style="color:var(--grn)">✔ 카드 자료 준비 완료</b><div class="small">이 폰에 저장돼 있어요. 방을 만들면 친구에게 자동으로 전달돼요.</div><button id="artRe" style="min-height:32px;font-size:12px;margin-top:6px">PDF 다시 불러오기</button>`;$('#artRe').onclick=()=>$('#pdfIn').click();
+  $('#tcover').style.backgroundImage=A('cover');$('#tcover').classList.add('img');$('#bgl').style.backgroundImage=A('cover');$('#bgl').classList.add('on')}
+ else box.innerHTML=`<b>처음 한 번만: 카드 자료 불러오기</b><div class="small">받은 <b>HLDC_Print_and_Play.pdf</b> 파일을 선택하면 카드·타일 그림을 잘라 이 폰에 저장해요. (친구는 링크만 누르면 방장에게서 그림을 받아요)</div><button class="bY" id="artGo" style="margin-top:6px;width:100%">PDF 선택</button><div class="prog" id="artProg" style="display:none"><i></i></div>`,$('#artGo').onclick=()=>$('#pdfIn').click();
+}
+$('#pdfIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const box=$('#artBox');box.innerHTML=`<b>카드 그림을 자르는 중…</b><div class="prog"><i id="apI"></i></div><div class="small">1분 정도 걸릴 수 있어요. 화면을 끄지 마세요.</div>`;
+ try{await idbClear();await importPdf(f,p=>{$('#apI').style.width=Math.round(p*100)+'%'});sfx('shuffle');toast('카드 자료 준비 완료!')}catch(err){toast('불러오기 실패: '+(err.message||err),4000)}
+ renderArtBox();e.target.value=''};
+
+// ---------- 공통 UI ----------
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+function cardImg(k){return 'c_'+k}
+function itemHtml(it,extra=''){return `<div class="cd" data-it="${it.id}" style="background-image:${A(cardImg(it.k))}" ${extra}>${ART[cardImg(it.k)]?'':esc(ITEMS[it.k].n)}</div>`}
+function tokenStyle(kind,k){
+ if(kind==='p')return `background-image:${A('a_'+k)};background-size:230%;background-position:50% 20%`;
+ if(kind==='boss')return `background-image:${A('whale')};background-size:210%;background-position:45% 40%`;
+ return `background-image:${A('c_'+k)};background-size:250%;background-position:50% 21%`;
+}
+function cardInfo(kind,k,actions=''){
+ let img,name,txt;
+ if(kind==='item'){img=cardImg(k);name=ITEMS[k].n;const d=ITEMS[k];txt=`<b>${d.c==='w'?'무기':d.c==='c'?'부적':'1회용 아이템'}</b> — ${esc(d.tx)}`}
+ else if(kind==='mon'){const M=MONS[k];img='c_'+k;name=M.n;txt=`<b>${M.tier==='L'?'하급':M.tier==='M'?'중급':'상급'} 몬스터</b> · 공격력 ${M.atk} · 주사위 ${M.dice.map(d=>'D'+d).join('+')}<br>유리한 지형: ${M.ty.map(t=>TERR_KO[t]).join('/')||'없음'}${M.tb?` (+${M.tb})`:''}<br>보상: 아이템 ${M.loot[0]}${M.loot[1]!==M.loot[0]?` (유리한 지형이면 ${M.loot[1]})`:''}${M.tx?'<br>'+esc(M.tx):''}`}
+ else if(kind==='ani'){const a=ANIMALS[k];img='a_'+k;name=a.n;txt=`<b>${a.type}</b> · 목숨 ${a.hp} · 공격력 ${a.atk} · 이동 ${a.mv}<br><b>${esc(a.ab)}</b>: ${esc(a.tx)}`}
+ else if(kind==='boss'){img='whale';name=BOSS.n;txt=`<b>보스</b> · 목숨 ${BOSS.hp} · 공격력 ${BOSS.atk} · 이동 0 · 주사위 D6<br>${esc(BOSS.tx)}${S&&S.diff?'<br><i>(순한맛: 인원 1명마다 +5)</i>':''}`}
+ else if(kind==='room'){const r=S.rooms[k];img=S.cells[r.x+','+r.y].tile;name=ROOMK[r.kind].n;txt=(r.terr?`지형: <b>${TERR_KO[r.terr]}</b><br>`:'')+(ROOMK[r.kind].tx||'')+(r.kind==='collapse'?`<br>지나간 횟수: ${r.cross}/3`:'')+(r.dead?'<br><b style="color:var(--red)">부서져서 지나갈 수 없다</b>':'')}
+ modal(`${ART[img]?`<img class="bigcard" src="${ART[img]}">`:''}<h2>${esc(name)}</h2><p>${txt}</p>${actions}<div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
+}
+
+// ---------- 내 자리 ----------
+function mine(i){if(!S||!S.seats[i])return false;const o=S.seats[i].own;if(MODE==='client')return o===ME;return o==='host'||!o||!conns.has(o)}
+function myTurnSeat(){return S&&S.ph==='move'&&mine(S.cur)?S.cur:-1}
+let focus=0;
+function send(a){
+ if(MODE==='client'){if(hostConn&&hostConn.open)try{hostConn.send({t:'act',a})}catch(e){}return}
+ apply(a.seat,a);
+}
+
+// ---------- 보드 ----------
+let view={x:0,y:0,z:1},tsel=null,lastFx=0;const tileEls={},tokEls={};
+function roomCenter(id){
+ const r=S.rooms[id];const c=S.cells[r.x+','+r.y];let ox=0,oy=0;
+ if(r.halves>1){let v=r.h===0?[-.2,-.2]:[.2,.2];for(let k=0;k<c.rot;k++)v=[-v[1],v[0]];ox=v[0]*CS;oy=v[1]*CS}
+ return [r.x*CS+CS/2+ox,r.y*CS+CS/2+oy];
+}
+function applyView(){const vp=$('#vp');$('#world').style.transform=`translate(${vp.clientWidth/2-view.x*view.z}px,${vp.clientHeight/2-view.y*view.z}px) scale(${view.z})`}
+function centerOn(id){if(!S||!S.rooms[id])return;const [x,y]=roomCenter(id);view.x=x;view.y=y;applyView()}
+(function pan(){
+ const vp=$('#vp');const pts=new Map();let st=null,moved=0;
+ vp.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);st={x:view.x,y:view.y,z:view.z,pts:new Map(pts),d:pd()};moved=0});
+ vp.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===1){const [a]=[...pts.values()];const [b]=[...st.pts.values()];const dx=a[0]-b[0],dy=a[1]-b[1];if(Math.abs(dx)+Math.abs(dy)>6)moved=1;if(moved){$('#world').classList.add('drag');view.x=st.x-dx/view.z;view.y=st.y-dy/view.z;applyView()}}
+  else if(pts.size===2&&st.d){moved=1;$('#world').classList.add('drag');view.z=Math.max(.35,Math.min(2.2,st.z*pd()/st.d));applyView()}});
+ const up=e=>{pts.delete(e.pointerId);if(!pts.size){$('#world').classList.remove('drag')}st=pts.size?{x:view.x,y:view.y,z:view.z,pts:new Map(pts),d:pd()}:null};
+ vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+ vp.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=0}},true);
+ vp.addEventListener('wheel',e=>{e.preventDefault();view.z=Math.max(.35,Math.min(2.2,view.z*(e.deltaY<0?1.1:.9)));applyView()},{passive:false});
+ function pd(){const v=[...pts.values()];return v.length===2?Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]):0}
+})();
+$('#zIn').onclick=()=>{view.z=Math.min(2.2,view.z*1.25);applyView()};
+$('#zOut').onclick=()=>{view.z=Math.max(.35,view.z/1.25);applyView()};
+$('#zMe').onclick=()=>{const i=S.ph==='move'?S.cur:focus;centerOn(S.P[i].room)};
+window.addEventListener('resize',()=>{if(S)applyView()});
+
+function renderBoard(){
+ const W=$('#world');
+ for(const key in S.cells){const c=S.cells[key];let el=tileEls[key];
+  if(!el){el=document.createElement('div');el.className='tile newt';el.style.left=c.x*CS+'px';el.style.top=c.y*CS+'px';el.style.setProperty('--r',c.rot);el.style.transform=`rotate(${c.rot*90}deg)`;
+   el.onclick=()=>{if(tsel)return;cardInfo('room',c.rooms[0])};W.appendChild(el);tileEls[key]=el;setTimeout(()=>el.classList.remove('newt'),700)}
+  el.style.backgroundImage=A(c.tile);el.classList.toggle('dead',c.rooms.every(id=>S.rooms[id].dead));}
+ for(const key in tileEls)if(!S.cells[key]){tileEls[key].remove();delete tileEls[key]}
+ // 말 배치
+ const groups={};const add=(room,o)=>{(groups[room]=groups[room]||[]).push(o)};
+ S.P.forEach((p,i)=>{if(p.alive)add(p.room,{key:'p'+i,kind:'p',k:p.an,i})});
+ S.mons.forEach(m=>{if(m.room)add(m.room,{key:'m'+m.id,kind:'m',k:m.k,m})});
+ if(S.boss.placed&&!S.boss.dead)add(S.boss.room,{key:'boss',kind:'boss'});
+ const seen=new Set();
+ for(const room in groups){const g=groups[room];const [cx,cy]=roomCenter(room);const n=g.length;
+  g.forEach((o,j)=>{seen.add(o.key);let el=tokEls[o.key];const sz=o.kind==='boss'?52:o.kind==='m'?36:40;
+   if(!el){el=document.createElement('div');el.className='tk '+o.kind;el.style.left=cx-sz/2+'px';el.style.top=cy-sz/2+'px';W.appendChild(el);tokEls[o.key]=el}
+   el.setAttribute('style',tokenStyle(o.kind,o.k)+`;left:${el.style.left};top:${el.style.top}`);
+   const ang=n>1?(j/n)*Math.PI*2-Math.PI/2:0,rad=n>1?Math.min(34,14+n*5):0;
+   requestAnimationFrame(()=>{el.style.left=(cx+Math.cos(ang)*rad-sz/2)+'px';el.style.top=(cy+Math.sin(ang)*rad-sz/2)+'px'});
+   el.innerHTML=o.kind==='p'?`<span class="o">${S.P[o.i].ord}</span>`:'';
+   el.classList.toggle('cur',o.kind==='p'&&S.ph==='move'&&S.cur===o.i);
+   el.classList.toggle('frz',o.kind==='m'&&!!o.m.frozen);
+   const pickable=tsel&&((tsel.want==='mon'&&o.kind==='m'&&tsel.cand.includes(o.m.id)));
+   el.classList.toggle('pick',!!pickable);
+   el.onclick=e=>{e.stopPropagation();if(pickable){tselPick({m:o.m.id});return}if(o.kind==='p')cardInfo('ani',o.k);else if(o.kind==='boss')cardInfo('boss');else cardInfo('mon',o.k)};
+  })}
+ for(const k in tokEls)if(!seen.has(k)){tokEls[k].remove();delete tokEls[k]}
+ // 아이템 더미 · 표시
+ $$('#world .ip,#world .mk').forEach(e=>e.remove());
+ for(const id in S.rooms){const r=S.rooms[id];if(!r.items.length||r.dead)continue;const [cx,cy]=roomCenter(id);const d=document.createElement('div');d.className='ip';d.style.left=cx+22+'px';d.style.top=cy+14+'px';d.style.backgroundImage=A('b_item');d.innerHTML=`<b>${r.items.length}</b>`;
+  d.onclick=e=>{e.stopPropagation();modal(`<h2>${esc(ROOMK[r.kind].n)}에 있는 아이템</h2><div class="choice">${r.items.map(it=>itemHtml(it)).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);$$('#mbox .cd').forEach(c=>c.onclick=()=>{const it=r.items.find(x=>x.id==c.dataset.it);if(it)cardInfo('item',it.k)})};W.appendChild(d)}
+ // 이동 표시
+ const me=myTurnSeat();
+ if(tsel&&tsel.want==='room'){tsel.cand.forEach(id=>mark(roomCenter(id),'sel','여기',()=>tselPick({to:id})))}
+ else if(tsel&&tsel.want==='dir'){const p=S.P[tsel.seat];edges(p.room).filter(e=>e.free).forEach(e=>mark([e.x*CS+CS/2,e.y*CS+CS/2],'sel','여기에 놓기',()=>tselPick({d:e.d})))}
+ else if(me>=0&&!S.pend&&!S.busy){const p=S.P[me];const locked=enemyIn(p.room)&&!p.phase;
+  if(!locked&&(p.mv>0||p.phase))edges(p.room).forEach(e=>{
+   if(e.to)mark(roomCenter(e.to),'go',p.phase?'통과':'이동',()=>{sfx('click');send({t:'go',seat:me,d:e.d,to:e.to})});
+   else if(e.free&&p.mv>0&&!p.phase&&S.deck.expl.length)mark([e.x*CS+CS/2,e.y*CS+CS/2],'ex','탐험',()=>{sfx('click');send({t:'go',seat:me,d:e.d})});
+  })}
+ function mark([x,y],cls,txt,fn){const b=document.createElement('button');b.className='mk '+cls;b.style.left=x+'px';b.style.top=y+'px';b.textContent=txt;b.onclick=e=>{e.stopPropagation();fn()};W.appendChild(b)}
+}
+function tselPick(v){const t=tsel;tsel=null;if(!t)return;
+ if(t.item==='omega'&&v.m!=null&&!t.m){const cand=Object.keys(S.rooms).filter(id=>monOk(id));tsel={...t,m:v.m,want:'room',cand,msg:'옮길 방을 고르세요'};render();return}
+ const a={t:t.act||'use',seat:t.seat,id:t.id,...v};if(t.m)a.m=t.m;send(a);render()}
+
+// ---------- 패널 ----------
+function render(){
+ if(!S)return;
+ if(S.ph==='setup'&&!Object.keys(S.cells).length){return}
+ show('game');
+ renderTop();renderBoard();renderPanel();renderFight();playFx();
+ const last=S.log[S.log.length-1]||'';$('#ticker').textContent=last;
+ if(S.pend&&S.pend.t==='fore'&&mine(S.pend.i))foreModal();
+ if(S.over&&!render.overShown){render.overShown=1;setTimeout(overModal,1800)}
+}
+function renderTop(){
+ const ph={move:'이동',mmove:'몬스터 이동',bmove:'보스 이동',spawn:'몬스터 소환',fight:'전투',over:'끝',setup:'준비'}[S.ph]||S.ph;
+ $('#tInfo').innerHTML=`<b>${S.round}라운드</b> · ${ph} 단계${S.ph==='move'?` · ${esc(pname(S.cur))}`:''}<br><span class="small">탐험 ${S.deck.expl.length} · 아이템 ${S.deck.item.length} · 몬스터 ${S.deck.mon.length}${S.boss.placed?` · 🐋 ${S.boss.dead?'처치':'등장'}`:''}</span>`;
+ const mm=$('#meterMini');mm.style.backgroundImage=A('meter');mm.innerHTML=`<b>${S.meter}</b>`;mm.onclick=meterModal;
+ $('#pstrip').innerHTML=orderList().map(i=>{const p=S.P[i];return `<div class="pc ${S.ph==='move'&&S.cur===i?'cur':''} ${p.alive?'':'dead'}" data-i="${i}"><div class="tk p" style="position:relative;${tokenStyle('p',p.an)}"></div><span>${p.ord}. ${esc(ANIMALS[p.an].n)}${mine(i)?' (나)':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> ⚔${patk(p)} 🎲${pdice(p).map(d=>'D'+d).join('+')}</span></div>`}).join('');
+ $$('#pstrip .pc').forEach(e=>e.onclick=()=>{focus=+e.dataset.i;centerOn(S.P[focus].room);renderPanel()});
+}
+function meterModal(){
+ modal(`${ART.meter?`<img class="bigcard" src="${ART.meter}">`:''}<h2>보스 미터: ${S.meter}단계</h2>${METER_KO.slice(1).map((t,k)=>`<div style="${k+1===S.meter?'color:var(--gold);font-weight:900':k+1<S.meter?'opacity:.5':''}">${t}</div>`).join('')}<p class="small">탐험 카드의 '!! 보스 경보 !!'가 나오면 1단계씩 올라가요.</p><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
+}
+function renderPanel(){
+ const P=$('#panel');
+ const me=myTurnSeat();
+ let i=me>=0?me:(mine(focus)?focus:S.P.findIndex((p,j)=>mine(j)));if(i<0)i=focus;
+ const p=S.P[i];const r=S.rooms[p.room];const a=ANIMALS[p.an];
+ let h=`<div class="ph"><div class="ac" id="pAc" style="background-image:${A('a_'+p.an)}"></div><div class="st"><b>${p.ord}. ${esc(a.n)}</b> ${mine(i)?'<span class="small">(내 동물)</span>':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> 목숨 ${p.hp} · 공격력 ${patk(p)} · 주사위 ${pdice(p).map(d=>'D'+d).join('+')}<br>📍 ${esc(ROOMK[r.kind].n)}${r.terr?` (${TERR_KO[r.terr]})`:''}${S.ph==='move'&&S.cur===i?` · 남은 이동 <b style="color:var(--gold)">${p.mv}</b>${p.phase?' · 벽 통과 중':''}`:''}${p.stuck?' · 갇힘':''}</div></div>`;
+ h+=`<div class="lbl">장비 (무기 ${p.w.length}/${wslots(p)} · 부적 · 아이템 ${p.items.length}/${cap(p)})</div><div class="cards" id="pCards">${p.w.map(x=>itemHtml(x)).join('')}${p.ch?itemHtml(p.ch):''}${p.items.map(x=>itemHtml(x)).join('')}${itemCount(p)?'':'<div class="cd ph0"></div><span class="small">아직 장비가 없어요</span>'}</div>`;
+ if(r.items.length)h+=`<div class="lbl">이 방의 아이템 (눌러서 줍기)</div><div class="cards" id="rCards">${r.items.map(x=>itemHtml(x)).join('')}</div>`;
+ if(tsel)h+=`<div class="acts"><button class="bY" style="flex:3">${esc(tsel.msg)}</button><button id="tsX">취소</button></div>`;
+ else if(me===i&&!S.busy){
+  const kunai=p.w.some(w=>w.k==='kunai')&&!p.used.kunai;
+  h+=`<div class="acts">${kunai?'<button id="aKunai">쿠나이 사슬</button>':''}<button class="bR" id="aEnd">차례 끝내기</button></div>`;
+  if(!p.mv&&!p.phase)h+=`<div class="small">이동력을 다 썼어요. 아이템을 쓰거나 줍고 차례를 끝내세요.</div>`;
+ }else if(S.ph==='move')h+=`<div class="wait">⏳ ${esc(pname(S.cur))}의 차례를 기다리는 중…</div>`;
+ else if(S.ph!=='fight'&&!S.over)h+=`<div class="wait">⏳ ${({mmove:'몬스터가 움직이는 중…',bmove:'보스가 움직이는 중…',spawn:'몬스터 소환 중…'})[S.ph]||'진행 중…'}</div>`;
+ P.innerHTML=h;
+ $('#pAc').onclick=()=>cardInfo('ani',p.an);
+ const myT=me===i&&!S.busy&&!tsel;
+ $$('#pCards .cd[data-it]').forEach(c=>c.onclick=()=>itemMenu(i,+c.dataset.it,myT));
+ $$('#rCards .cd').forEach(c=>c.onclick=()=>{const it=r.items.find(x=>x.id==c.dataset.it);if(!it)return;
+  const can=myT&&!enemyIn(p.room);cardInfo('item',it.k,can?`<div class="mrow"><button class="bG" id="mPick">줍기</button></div>`:'');if(can)$('#mPick').onclick=()=>{closeModal();send({t:'pick',seat:i,id:it.id})}});
+ if($('#tsX'))$('#tsX').onclick=()=>{tsel=null;render()};
+ if($('#aEnd'))$('#aEnd').onclick=()=>{sfx('turn');send({t:'end',seat:i})};
+ if($('#aKunai'))$('#aKunai').onclick=()=>{const cand=S.mons.filter(m=>!MONS[m.k].nomove&&edges(p.room).some(e=>e.to===m.room)).map(m=>m.id);if(!cand.length){toast('옆 방에 끌어올 적이 없어요');return}tsel={seat:i,act:'kunai',want:'mon',cand,msg:'끌어올 몬스터를 누르세요'};render()};
+}
+function itemMenu(i,id,myT){
+ const p=S.P[i];const it=hasItem(i,id);if(!it)return;const d=ITEMS[it.k];let acts='';
+ const allies=S.P.map((q,j)=>j).filter(j=>j!==i&&S.P[j].alive);
+ if(myT){
+  if(d.field)acts+=`<button class="bG" id="mUse">사용하기</button>`;
+  acts+=`<button id="mDrop">이 방에 내려놓기</button>`;
+  const near=allies.filter(j=>S.P[j].room===p.room&&!enemyIn(p.room));const bag=p.ch&&p.ch.k==='bag'&&!p.used.bag?allies:[];
+  const tg=[...new Set(near.concat(bag))];
+  tg.forEach(j=>acts+=`<button data-give="${j}">${esc(ANIMALS[S.P[j].an].n)}에게 주기${near.includes(j)?'':' (가방 전송)'}</button>`);
+ }
+ cardInfo('item',it.k,acts?`<div class="mrow">${acts}</div>`:(d.fight&&mine(i)?'<p class="small">전투 중에 쓸 수 있어요.</p>':''));
+ if($('#mDrop'))$('#mDrop').onclick=()=>{closeModal();send({t:'drop',seat:i,id})};
+ $$('[data-give]').forEach(b=>b.onclick=()=>{closeModal();send({t:'give',seat:i,id,to:+b.dataset.give})});
+ if($('#mUse'))$('#mUse').onclick=()=>{closeModal();startUse(i,it)};
+}
+function startUse(i,it){
+ const p=S.P[i];const f=ITEMS[it.k].field;const base={seat:i,id:it.id,item:it.k};
+ const movable=S.mons.filter(m=>m.room&&!MONS[m.k].nomove).map(m=>m.id);
+ if(f==='warp'||f==='omega'||f==='freeze'){const cand=f==='freeze'?S.mons.filter(m=>m.room).map(m=>m.id):movable;if(!cand.length){toast('대상 몬스터가 없어요');return}tsel={...base,want:'mon',cand,msg:'대상 몬스터를 누르세요'};render();return}
+ if(f==='allywarp'){const al=S.P.map((q,j)=>j).filter(j=>j!==i&&S.P[j].alive);if(!al.length){toast('데려올 동료가 없어요');return}
+  modal(`<h2>누구를 데려올까요?</h2><div class="mrow">${al.map(j=>`<button data-a="${j}">${esc(pname(j))}</button>`).join('')}</div>`);$$('[data-a]').forEach(b=>b.onclick=()=>{closeModal();send({t:'use',seat:i,id:it.id,to:+b.dataset.a})});return}
+ if(f==='trekker'){const r=S.rooms[p.room];if(!r.terr){toast('지형 방(절벽·어둠·물·진흙)에서만 쓸 수 있어요');return}const cand=Object.values(S.rooms).filter(x=>x.terr===r.terr&&x.id!==r.id&&!x.dead).map(x=>x.id);if(!cand.length){toast('같은 지형의 다른 방이 없어요');return}tsel={...base,want:'room',cand,msg:'같은 지형의 방을 고르세요'};render();return}
+ if(f==='binoculars'){if(!edges(p.room).some(e=>e.free)){toast('내 방 옆에 빈 자리가 없어요');return}if(!S.deck.expl.length){toast('탐험 카드가 없어요');return}tsel={...base,want:'dir',cand:[],msg:'새 방을 놓을 자리를 고르세요'};render();return}
+ send({t:'use',seat:i,id:it.id});
+}
+function foreModal(){
+ if(foreModal.open===S.pend.cards.length+S.pend.dir)return;foreModal.open=S.pend.cards.length+S.pend.dir;
+ modal(`<h2>예지력: 놓을 방을 고르세요</h2><div class="choice">${S.pend.cards.map((c,k)=>`<div class="cd" data-k="${k}" style="width:90px;background-image:${A(c.img)}">${ART[c.img]?'':esc(ROOMK[c.k].n)}</div>`).join('')}</div>`);
+ $$('#mbox [data-k]').forEach(c=>c.onclick=()=>{closeModal();foreModal.open=0;send({t:'forepick',seat:S.pend.i,k:+c.dataset.k})});
+}
+function overModal(){
+ const w=S.over==='win';
+ modal(`${w&&ART.whale?`<img class="bigcard" src="${ART.whale}" style="filter:grayscale(.6)">`:''}<h2>${w?'🎉 승리! 우주 고래를 물리쳤다!':'패배… 모두 쓰러졌어요'}</h2><p>${S.round}라운드 동안 방 ${Object.keys(S.cells).length}개를 탐험했어요.</p><div class="mrow"><button class="bG" onclick="location.href=location.pathname">처음 화면으로</button><button onclick="closeModal()">보드 보기</button></div>`);
+}
+
+// ---------- 전투 화면 ----------
+let fsel=null;
+function dieHtml(d,side,who,idx,pick){return `<span class="die ${d.x?'x':''} ${pick?'pickable':''} rolling" data-s="${side}" data-w="${who}" data-x="${idx}">${d.v}<i>D${d.s}</i></span>`}
+function renderFight(){
+ const box=$('#fightM');const F=S.fight;
+ if(!F||S.ph!=='fight'){box.classList.remove('on');fsel=null;return}
+ box.classList.add('on');
+ const T=fightTotals(F);const fl=fightFlags(F);const r=S.rooms[F.room];
+ const pick=fsel&&fsel.want==='die';
+ let h=`<div class="fbox"><div class="fh">⚔ 전투! · ${esc(ROOMK[r.kind].n)}${r.terr?` (${TERR_KO[r.terr]})`:''}</div>`;
+ h+=`<div class="side"><h4><span>적의 힘</span><b>${T.mt}</b></h4>`;
+ T.parts.forEach(pt=>{if(pt.boss){h+=`<div class="fu" data-boss="1"><div class="cd" style="background-image:${A('whale')}"></div><div class="ln"><b>${BOSS.n}</b> (목숨 ${S.boss.hp})<br>공격 ${BOSS.atk}×${T.cnt} + 능력 ${pt.ab} + <span class="dice">${F.bd.map((d,k)=>dieHtml(d,'b',0,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`;return}
+  const M=MONS[pt.k];const mp=fsel&&fsel.want==='mon';
+  h+=`<div class="fu ${mp?'pickable':''}" data-m="${pt.id}"><div class="cd" style="background-image:${A('c_'+pt.k)}"></div><div class="ln"><b>${M.n}</b><br>공격 ${M.atk}×${T.cnt}${pt.tb?` + 지형 ${pt.tb}`:pt.adv?' + 지형 0 (무효)':''}${pt.ab?` + 능력 ${pt.ab}`:''} + <span class="dice">${(F.md[pt.id]||[]).map((d,k)=>dieHtml(d,'m',pt.id,k,pick&&fsel.any)).join('')}</span> = <b>${pt.t}</b></div></div>`});
+ h+=`</div><div class="vs">VS</div><div class="side pl"><h4><span>우리 팀의 힘</span><b>${T.pt}</b></h4>`;
+ T.pp.forEach(pp=>{const p=S.P[pp.i];const ok=F.ready[pp.i];
+  h+=`<div class="fu"><div class="ani2" style="background-image:${A('a_'+p.an)}"></div><div class="ln"><b>${esc(pname(pp.i))}</b> ${ok?'✅':''}<br>공격력 ${pp.a} + <span class="dice">${(F.pd[pp.i]||[]).map((d,k)=>dieHtml(d,'p',pp.i,k,pick&&(fsel.any||fsel.own))).join('')}</span> = <b>${pp.t}</b></div></div>`});
+ h+=`</div>`;
+ if(F.res){h+=F.res.quiet?`<div class="fres w">전투 끝!</div>`:`<div class="fres ${F.res.win?'w':'l'}">${F.res.win?'승리!':'패배…'} ${F.res.pt} : ${F.res.mt}</div>`}
+ else{
+  if(fl.noItem)h+=`<p class="small" style="text-align:center">🟢 슬라임이 있어 아이템을 쓸 수 없어요</p>`;
+  if(fl.noExtra)h+=`<p class="small" style="text-align:center">🐐 비명 염소: 주사위 추가·다시 굴리기 금지</p>`;
+  if(fsel)h+=`<div class="fact"><button class="bY">${esc(fsel.msg)}</button><button id="fsX">취소</button></div>`;
+  else{
+   const mySeats=F.pl.filter(j=>mine(j)&&S.P[j].alive);
+   mySeats.forEach(j=>{const p=S.P[j];const btn=[];
+    if(!fl.noItem)p.items.forEach(it=>{const d=ITEMS[it.k];if(!d.fight||d.fight==='radio')return;if(fl.noExtra&&(d.fight==='add'||d.fight==='mother'||d.fight==='reroll'))return;if(d.fight==='mother'&&p.hp<=1)return;if(d.fight==='kill'&&!F.mons.length)return;btn.push(`<button data-fu="${j}:${it.id}">${esc(d.n)}</button>`)});
+    if(!fl.noItem&&!fl.noExtra&&p.w.some(w=>w.k==='cane')&&!p.used.cane)btn.push(`<button data-cane="${j}">주사위 지팡이</button>`);
+    if(p.an==='deer'&&!p.used.deer)btn.push(`<button data-esc="${j}">사슴: 도망치기 (D6)</button>`);
+    h+=`<div class="lbl">${esc(pname(j))}의 행동</div><div class="fact">${btn.join('')}<button class="bG" data-rd="${j}" ${F.ready[j]?'disabled':''}>${F.ready[j]?'준비 완료':'이대로 싸운다!'}</button></div>`});
+   S.P.forEach((p,j)=>{if(!mine(j)||!p.alive||F.pl.includes(j))return;const rd=p.items.find(x=>x.k==='radio');if(rd)h+=`<div class="fact"><button class="bY" data-radio="${j}:${rd.id}">${esc(ANIMALS[p.an].n)}: 무전기로 합류</button></div>`});
+   if(!mySeats.length)h+=`<p class="wait" style="text-align:center">⏳ 싸우는 동물들이 준비하는 중…</p>`;
+  }
+ }
+ h+='</div>';
+ const sig=JSON.stringify([F.pd,F.md,F.bd,F.ready,F.res,F.pl,F.mons,fsel&&fsel.msg,S.P.map(p=>[p.items.length,p.hp,p.used])]);
+ if(box.dataset.sig===sig)return;const fresh=!box.dataset.sig||box.dataset.room!==F.room;box.dataset.sig=sig;box.dataset.room=F.room;
+ box.innerHTML=h;if(!fresh)$$('#fightM .die').forEach(d=>d.classList.remove('rolling'));
+ if(F.res&&!F.res.quiet)$$(F.res.win?'#fightM .side:not(.pl) .fu':'#fightM .side.pl .fu').forEach(e=>e.classList.add('hit'));
+ $$('[data-rd]').forEach(b=>b.onclick=()=>{sfx('click');send({t:'ready',seat:+b.dataset.rd})});
+ $$('[data-esc]').forEach(b=>b.onclick=()=>send({t:'escape',seat:+b.dataset.esc}));
+ $$('[data-radio]').forEach(b=>b.onclick=()=>{const [j,id]=b.dataset.radio.split(':').map(Number);send({t:'cuse',seat:j,id})});
+ $$('[data-cane]').forEach(b=>b.onclick=()=>{fsel={seat:+b.dataset.cane,act:'cane',want:'die',own:1,msg:'최고 숫자로 바꿀 우리 팀 주사위를 누르세요'};box.dataset.sig='';renderFight()});
+ $$('[data-fu]').forEach(b=>b.onclick=()=>{const [j,id]=b.dataset.fu.split(':').map(Number);const it=S.P[j].items.find(x=>x.id===id);const d=ITEMS[it.k];
+  if(d.fight==='reroll'){fsel={seat:j,id,act:'cuse',want:'die',any:1,msg:'다시 굴릴 주사위를 누르세요'};box.dataset.sig='';renderFight();return}
+  if(d.fight==='kill'){fsel={seat:j,id,act:'cuse',want:'mon',msg:'날려버릴 몬스터를 누르세요'};box.dataset.sig='';renderFight();return}
+  sfx('shine');send({t:'cuse',seat:j,id})});
+ if($('#fsX'))$('#fsX').onclick=()=>{fsel=null;box.dataset.sig='';renderFight()};
+ $$('#fightM .die.pickable').forEach(d=>d.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';
+  if(f.act==='cane'){if(d.dataset.s!=='p')return;send({t:'cane',seat:f.seat,who:+d.dataset.w,idx:+d.dataset.x})}
+  else send({t:'cuse',seat:f.seat,id:f.id,side:d.dataset.s,who:+d.dataset.w,idx:+d.dataset.x})});
+ $$('#fightM .fu.pickable').forEach(e=>e.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';send({t:'cuse',seat:f.seat,id:f.id,m:+e.dataset.m})});
+ $$('#fightM .fu .cd').forEach(c=>{const fu=c.parentElement;if(fu.classList.contains('pickable'))return;c.onclick=()=>{if(fu.dataset.boss)cardInfo('boss');else if(fu.dataset.m){const m=S.mons.find(x=>x.id==fu.dataset.m);if(m)cardInfo('mon',m.k)}}});
+}
+
+// ---------- 효과 연출 ----------
+function popCard(img,txt,ms=1500){const p=$('#pop');p.innerHTML=`<div class="pc2">${img&&ART[img]?`<img src="${ART[img]}">`:''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
+function banner(t){const b=$('#phaseBan');b.textContent=t;b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),1300)}
+function playFx(){
+ if(!S)return;const list=S.fx.filter(e=>e.n>lastFx);if(!list.length)return;lastFx=Math.max(...list.map(e=>e.n));
+ if(list.length>8)list.splice(0,list.length-8);
+ list.forEach((e,k)=>setTimeout(()=>{
+  switch(e.t){
+  case 'step':sfx('step');break;case 'mstep':sfx('mstep');break;
+  case 'explore':sfx('flip');popCard(e.img,'',1300);{const [x,y]=e.cell.split(',').map(Number);view.x=x*CS+CS/2;view.y=y*CS+CS/2;applyView()}break;
+  case 'tile':sfx('place');break;
+  case 'mon':sfx('reveal');{const m=S.mons.find(x=>x.id===e.id);if(m)popCard('c_'+m.k,MONS[m.k].n+' 등장!',1500)}break;
+  case 'meter':sfx('alert');popCard('meter','보스 미터 '+e.lv+'단계!',1800);break;
+  case 'boss':sfx('victory',.7);popCard('whale','보스 등장: 우주 고래!',2400);if(S.boss.room)centerOn(S.boss.room);break;
+  case 'dice':sfx(e.vals&&e.vals.length>1?'dice2':'dice');if(e.lbl&&e.vals)banner(`${e.lbl}: ${e.vals.join(', ')}`);break;
+  case 'orderroll':sfx('dice2');banner('주사위로 순서를 정했어요');break;
+  case 'coin':sfx('coin');popCard(null,e.h?'동전: 앞면! 몬스터 소환':'동전: 뒷면',1300);break;
+  case 'fight':sfx('deal');break;
+  case 'fwin':sfx('win');break;case 'flose':sfx('lose');break;
+  case 'win':sfx('victory');break;case 'lose':sfx('lose');break;
+  case 'hurt':sfx('err',.7);break;case 'dead':sfx('burn');break;
+  case 'collapse':sfx('burn');banner(e.boss?'🐋 우주 고래가 방을 부쉈다!':'방이 무너졌다!');break;
+  case 'pick':sfx('pick');break;case 'drop':sfx('discard');break;
+  case 'use':sfx(e.k==='freeze'?'freeze':'shine');popCard('c_'+e.k,ITEMS[e.k]?ITEMS[e.k].n:'',1100);break;
+  case 'freeze':sfx('freeze');break;case 'err':sfx('err');break;
+  case 'turn':sfx('turn',.6);{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
+  case 'deal':sfx('shuffle');break;case 'tie':sfx('dice2');banner('동점! 다시 굴려요');break;
+  case 'phase':sfx('click');banner({mmove:'몬스터 이동',bmove:'보스 이동',spawn:'몬스터 소환',move:S.round+'라운드 시작'}[e.ph]||'');break;
+  }},k*120));
+}
+
+// ---------- 저장 ----------
+function commit(){
+ render();
+ if(MODE==='host'&&S)sendAll({t:'st',s:S});
+ if(MODE!=='client'&&S)try{localStorage.hl_save=JSON.stringify({S,LOBBY,at:Date.now()})}catch(e){}
+}
+
+// ---------- 네트워크 ----------
+const OPTS={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+const makeCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[rnd(32)]).join('');
+let peer=null,conns=new Map(),hostConn=null,netCode='',LOBBY={n:2,seats:[{an:'kitty',own:'host'},{an:'panda',own:''}],diff:0},artRecv=0,artTotal=0;
+function sendAll(m){conns.forEach(c=>{if(c.open)try{c.send(m)}catch(e){}})}
+async function sendArt(c){const ids=Object.keys(ARTBLOB);try{c.send({t:'arthead',n:ids.length})}catch(e){return}
+ for(const id of ids){if(!c.open)return;try{const ab=await ARTBLOB[id].arrayBuffer();c.send({t:'art',id,b:ab})}catch(e){}await sleep(12)}}
+function hostOpen(){
+ return new Promise(res=>{
+  netCode=makeCode();MODE='host';ME='host';
+  peer=new window.Peer(PREFIX+netCode,OPTS);let ok=false;
+  peer.on('open',()=>{ok=true;res(true)});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}hostOpen().then(res)}else if(e.type!=='peer-unavailable'){toast('연결 오류: '+e.type);if(!ok)res(false)}});
+  peer.on('connection',c=>{
+   c.on('open',()=>{conns.set(c.peer,c);c.send({t:'lobby',l:LOBBY,code:netCode});if(S)c.send({t:'st',s:S});if(artReady)sendArt(c);renderLobby();toast('친구가 들어왔어요!')});
+   c.on('data',m=>hostMsg(c.peer,m));
+   c.on('close',()=>{conns.delete(c.peer);LOBBY.seats.forEach(s=>{if(s.own===c.peer)s.own=''});if(S){S.seats.forEach(s=>{if(s.own===c.peer)s.own=''});log('친구 연결이 끊겨 방장이 대신 조작합니다');commit()}pushLobby();renderLobby()});
+   c.on('error',()=>{});
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  setTimeout(()=>{if(!ok)res(false)},15000);
+ });
+}
+function hostMsg(pid,m){
+ if(!m||typeof m!=='object')return;
+ if(m.t==='claim'){const j=m.i;
+  if(!S){const s=LOBBY.seats[j];if(s&&!s.own){LOBBY.seats.forEach(x=>{if(x.own===pid)x.own=''});s.own=pid}pushLobby();renderLobby()}
+  else{const s=S.seats[j];if(s&&!s.own){S.seats.forEach(x=>{if(x.own===pid)x.own=''});s.own=pid;log(`${pname(j)} 자리에 친구가 들어왔다`);commit()}}return}
+ if(m.t==='pickani'&&!S){const s=LOBBY.seats[m.i];if(s&&s.own===pid&&ANIMALS[m.an]&&!LOBBY.seats.some(x=>x!==s&&x.an===m.an)){s.an=m.an;pushLobby();renderLobby()}return}
+ if(m.t==='act'&&S){const a=m.a;if(!a||typeof a!=='object')return;const seat=a.seat;if(S.seats[seat]&&S.seats[seat].own===pid)apply(seat,a)}
+}
+function pushLobby(){sendAll({t:'lobby',l:LOBBY,code:netCode})}
+function joinRoom(code){
+ return new Promise(res=>{
+  netCode=code.toUpperCase();MODE='client';
+  peer=new window.Peer(OPTS);let ok=false;
+  peer.on('open',id=>{ME=id;hostConn=peer.connect(PREFIX+netCode,{reliable:true});
+   hostConn.on('open',()=>{ok=true;res(true)});
+   hostConn.on('data',clientMsg);
+   hostConn.on('close',()=>toast('방장과 연결이 끊겼어요',4000));
+   hostConn.on('error',()=>{if(!ok)res(false)});
+  });
+  peer.on('error',e=>{toast(e.type==='peer-unavailable'?'방을 찾을 수 없어요. 방장이 방을 열어 두었는지 확인하세요.':'연결 오류: '+e.type,4000);if(!ok)res(false)});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  setTimeout(()=>{if(!ok)res(false)},15000);
+ });
+}
+function clientMsg(m){
+ if(!m||typeof m!=='object')return;
+ if(m.t==='lobby'){LOBBY=m.l;netCode=m.code||netCode;if(!S){show('lobby');renderLobby()}return}
+ if(m.t==='arthead'){artTotal=m.n;artRecv=0;return}
+ if(m.t==='art'){try{setArt(m.id,new Blob([m.b],{type:'image/jpeg'}));artRecv++;if(artRecv%15===0)toastOnce(`카드 그림 받는 중… ${Math.round(100*artRecv/artTotal)}%`);if(artRecv>=artTotal){artReady=true;toastOnce('카드 그림 도착!');idbPut(ARTBLOB).catch(()=>{});if(S){Object.keys(tileEls).forEach(k=>{tileEls[k].remove();delete tileEls[k]});Object.keys(tokEls).forEach(k=>{tokEls[k].remove();delete tokEls[k]});$('#fightM').dataset.sig='';render()}else renderLobby()}}catch(e){}return}
+ if(m.t==='st'){const first=!S;S=m.s;if(first){lastFx=Math.max(0,S.fxn-2);setTimeout(()=>{const i=S.P.findIndex((p,j)=>mine(j));centerOn(S.P[i>=0?i:S.cur].room)},300)}render();return}
+}
+let tO=null;function toastOnce(t){let d=$('#tOnce');if(!d){d=document.createElement('div');d.id='tOnce';d.className='toast';document.body.appendChild(d)}d.textContent=t;clearTimeout(tO);tO=setTimeout(()=>d.remove(),1500)}
+function shareLink(){return location.origin+location.pathname+'?room='+netCode}
+function kakaoShare(){
+ const link=shareLink();
+ try{if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){Kakao.Share.sendDefault({objectType:'text',text:`🐾 해피 리틀 던전 크롤러 한글판\n같이 던전 탐험해요! 방 코드 ${netCode}\n링크를 누르면 바로 입장해요.`,link:{mobileWebUrl:link,webUrl:link},buttonTitle:'바로 입장하기'});return}}catch(e){}
+ if(navigator.share)navigator.share({title:'던전 크롤러 초대',text:`던전 협동 보드게임 같이 해요! 방 코드 ${netCode}`,url:link}).catch(()=>copyText(link));else copyText(link);
+}
+function copyText(t){const ok=()=>toast('링크를 복사했어요! 카톡 대화창에 붙여넣으세요.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast(t,6000)}a.remove()}}
+
+// ---------- 대기실 ----------
+const AKEYS=Object.keys(ANIMALS);
+function renderLobby(){
+ const host=MODE!=='client';
+ $('#lCode').textContent=MODE==='solo'?'혼자 하기':netCode;
+ $('#lInvite').innerHTML=MODE==='host'?`<div class="row"><button class="bK" id="lKakao">카카오톡으로 초대 보내기</button><button id="lCopy">링크 복사</button></div><p class="small">친구는 링크만 누르면 바로 들어와요. 빈 자리는 방장이 대신 조작해요. 들어온 친구 ${conns.size}명</p>`:MODE==='client'?`<p class="small">방장이 게임을 시작하면 바로 시작돼요. 원하는 자리를 고르세요.</p>${artReady?'':'<p class="small">카드 그림을 받는 중…</p>'}`:`<p class="small">한 폰으로 여러 동물을 번갈아 조작해요. 혼자 해도 되고, 친구와 폰을 넘겨 가며 해도 돼요.</p>`;
+ if($('#lKakao')){$('#lKakao').onclick=kakaoShare;$('#lCopy').onclick=()=>copyText(shareLink())}
+ $('#lOpt').innerHTML=host?`<span>인원</span><button id="nM">－</button><b style="font-size:20px">${LOBBY.n}</b><button id="nP">＋</button><span style="margin-left:8px">난이도</span><select id="dSel"><option value="0">원작 그대로</option><option value="1">순한맛 (보스 능력 절반)</option></select>`:`<span>인원 ${LOBBY.n}명 · ${LOBBY.diff?'순한맛':'원작 그대로'}</span>`;
+ if(host){$('#dSel').value=LOBBY.diff;$('#dSel').onchange=e=>{LOBBY.diff=+e.target.value;pushLobby()};
+  $('#nM').onclick=()=>{if(LOBBY.n>1){LOBBY.n--;LOBBY.seats.length=LOBBY.n;pushLobby();renderLobby()}};
+  $('#nP').onclick=()=>{if(LOBBY.n<4){LOBBY.n++;const free=AKEYS.find(k=>!LOBBY.seats.some(s=>s.an===k));LOBBY.seats.push({an:free,own:''});pushLobby();renderLobby()}}}
+ $('#seats').innerHTML=LOBBY.seats.map((s,i)=>{
+  const meS=MODE==='client'?s.own===ME:(s.own==='host'||!s.own);const who=s.own==='host'?'방장':s.own?(s.own===ME?'나':'친구'):'비어 있음 (방장이 조작)';
+  const canPick=meS;
+  return `<div class="seat ${s.own===ME||(!s.own&&MODE!=='client')||s.own==='host'&&MODE!=='client'?'me':''}"><h3><span>${i+1}번 자리 · ${esc(ANIMALS[s.an].n)}</span><span class="small">${who}</span></h3>
+  ${MODE==='client'&&!s.own?`<button class="bG" data-claim="${i}" style="width:100%;margin-bottom:6px">이 자리로 할래요</button>`:''}
+  <div class="anis">${AKEYS.map(k=>{const tk=LOBBY.seats.some((x,j)=>j!==i&&x.an===k);return `<button class="ani ${s.an===k?'sel':''} ${tk?'taken':''}" data-seat="${i}" data-an="${k}" ${canPick&&!tk?'':'disabled'}>${ART['a_'+k]?`<img src="${ART['a_'+k]}">`:''}<span class="nm">${esc(ANIMALS[k].n)}</span></button>`}).join('')}</div>
+  <p class="small" style="margin:5px 0 0">${esc(ANIMALS[s.an].ab)}: ${esc(ANIMALS[s.an].tx)}</p></div>`}).join('');
+ $$('[data-claim]').forEach(b=>b.onclick=()=>hostConn&&hostConn.send({t:'claim',i:+b.dataset.claim}));
+ $$('.ani[data-an]').forEach(b=>b.onclick=()=>{const i=+b.dataset.seat,an=b.dataset.an;sfx('click');if(MODE==='client')hostConn.send({t:'pickani',i,an});else{LOBBY.seats[i].an=an;pushLobby();renderLobby()}});
+ $('#lFoot').innerHTML=host?`<button class="big bG" id="lStart">게임 시작!</button>`:`<div class="wait">⏳ 방장이 시작하기를 기다리는 중…</div>`;
+ if($('#lStart'))$('#lStart').onclick=hostStart;
+}
+$('#lBack').onclick=()=>{if(peer)try{peer.destroy()}catch(e){}location.href=location.pathname};
+async function hostStart(){
+ if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}
+ render.overShown=0;newGame(LOBBY.seats.map(s=>({an:s.an,own:s.own})),LOBBY.diff);
+ show('game');view={x:CS/2,y:CS/2,z:window.innerWidth<500?.8:1};applyView();startBgm();
+ await setupGame();
+}
+
+// ---------- 타이틀 ----------
+$('#bSolo').onclick=()=>{if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}MODE='solo';LOBBY={n:1,seats:[{an:'kitty',own:'host'}],diff:0};sfx('click');show('lobby');renderLobby();startBgm()};
+$('#bHost').onclick=async()=>{if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}sfx('click');toast('방을 여는 중…');const ok=await hostOpen();if(!ok){toast('방을 열지 못했어요. 인터넷 연결을 확인해 주세요.');return}LOBBY={n:2,seats:[{an:'kitty',own:'host'},{an:'panda',own:''}],diff:0};show('lobby');renderLobby();startBgm()};
+$('#bJoin').onclick=()=>doJoin($('#codeIn').value.trim());
+async function doJoin(code){if(code.length<5){toast('방 코드 5글자를 넣어 주세요');return}toast('방에 들어가는 중…');const ok=await joinRoom(code);if(!ok){toast('입장하지 못했어요. 방 코드를 확인해 주세요.',4000);return}startBgm()}
+$('#bRules').onclick=rulesModal;$('#gMenu').onclick=menuModal;
+$('#gLog').onclick=()=>modal(`<h2>게임 기록</h2><div class="loglist">${S.log.slice().reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
+$('#bSnd').onclick=sndModal;
+function sndModal(){modal(`<h2>소리 설정</h2><p>효과음 <input type="range" id="vS" min="0" max="1" step="0.05" value="${VOL}" style="letter-spacing:0"></p><p>배경음 <input type="range" id="vB" min="0" max="1" step="0.05" value="${BGV}" style="letter-spacing:0"></p><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
+ $('#vS').oninput=e=>{VOL=+e.target.value;localStorage.hl_vol=VOL};$('#vS').onchange=()=>sfx('dice');$('#vB').oninput=e=>{BGV=+e.target.value;localStorage.hl_bgv=BGV;startBgm()}}
+function menuModal(){modal(`<h2>메뉴</h2><div class="mrow" style="flex-direction:column">${MODE==='host'?'<button class="bK" id="mInv">친구 초대 (카톡)</button>':''}${MODE==='client'?S.seats.map((s,i)=>!s.own?`<button data-cl="${i}">${esc(pname(i))} 자리 맡기</button>`:'').join(''):''}<button id="mRules">게임 방법</button><button id="mSnd">소리 설정</button><button class="bR" id="mQuit">처음 화면으로</button><button onclick="closeModal()">닫기</button></div>`);
+ if($('#mInv'))$('#mInv').onclick=kakaoShare;$('#mRules').onclick=rulesModal;$('#mSnd').onclick=sndModal;$('#mQuit').onclick=()=>{if(confirmQuit())location.href=location.pathname};
+ $$('[data-cl]').forEach(b=>b.onclick=()=>{hostConn.send({t:'claim',i:+b.dataset.cl});closeModal()})}
+function confirmQuit(){return MODE==='client'||window.confirm('게임을 그만둘까요? (혼자 하기는 이어하기로 다시 불러올 수 있어요)')}
+function rulesModal(){modal(`<h2>게임 방법</h2>
+<p>귀여운 동물이 되어 지하 던전을 탐험하고, 아이템을 모아 <b>보스(우주 고래)</b>를 물리치면 모두 승리! 모든 동물이 쓰러지면 패배예요.</p>
+<h3>1. 이동 단계 (순서대로 한 명씩)</h3><p>이동력만큼 옆 방으로 움직여요. <b>탐험</b>을 누르면 새 방 카드를 뒤집어 놓고, 그 자리에서 멈춰요. 몬스터가 있는 방에 들어가면 전투에 묶여요. 아이템 줍기·내려놓기·동료에게 주기·아이템 사용도 이때 해요.</p>
+<h3>2. 몬스터 이동</h3><p>떠돌이 몬스터는 D4 하나를 굴려, 지금 방의 그 숫자 방향으로 함께 움직여요. <b>추적형</b>은 각자 D4를 굴려 그 순서 번호의 동물을 쫓아가요. 몬스터는 시작 방·보스 방·아직 없는 방으로는 못 가요.</p>
+<h3>3. 보스 이동</h3><p>보스 미터 8단계부터 우주 고래가 매 라운드 방 하나를 부숴요.</p>
+<h3>4. 몬스터 소환</h3><p>소환 방에 아무도 없으면 동전을 던져 앞면이면 몬스터가 나와요.</p>
+<h3>전투 (각 단계가 끝날 때마다)</h3><p><b>적의 힘</b> = 공격력×싸우는 인원 + 유리한 지형 보너스 + 능력 + 주사위<br><b>우리 힘</b> = 동물 공격력 + 무기 + 부적 주사위 (기본 D4)<br>우리가 더 크면 승리, 적이 사라지고 보상 아이템이 떨어져요. 지면 모두 목숨 1을 잃고 시작 방으로! 동점이면 다시 굴려요.</p>
+<h3>보스 미터</h3><p>'!! 보스 경보 !!' 카드가 나오면 올라가요. 2·4·7단계 소환 방 추가, 3단계 중급, 5단계 상급 몬스터, 6단계 보스 방 등장, 8단계 보스가 움직여요.</p>
+<h3>장비</h3><p>무기 1개(쌍검 부적이면 2개), 부적 1개, 1회용 아이템 3개(강아지 4개, 무한 가방 6개)까지 들 수 있어요. 카드를 누르면 한글 설명이 나와요.</p>
+<p class="small">※ 인쇄용 자료에 보스 카드는 '우주 고래' 1장만 있어서 보스는 우주 고래 1마리로 진행해요. 추적형 몬스터의 이동 칸 수는 카드에 적혀 있지 않아 1칸으로 했어요.</p>
+<div class="mrow"><button onclick="closeModal()">닫기</button></div>`)}
+
+// ---------- 시작 ----------
+(async function boot(){
+ await loadCachedArt();renderArtBox();
+ const q=new URLSearchParams(location.search).get('room');
+ if(q){$('#codeIn').value=q;doJoin(q)}
+ else{try{const sv=JSON.parse(localStorage.hl_save||'null');if(sv&&sv.S&&!sv.S.over&&Date.now()-sv.at<3*864e5&&sv.S.seats.every(s=>s.own==='host'||!s.own)){
+  const b=document.createElement('button');b.className='big';b.textContent='이어서 하기 ('+sv.S.round+'라운드)';$('.tbox').insertBefore(b,$('#bSolo'));
+  b.onclick=()=>{if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}MODE='solo';S=sv.S;S.busy=false;LOBBY=sv.LOBBY;show('game');lastFx=S.fxn;view={x:CS/2,y:CS/2,z:.9};applyView();startBgm();
+   if(S.ph==='fight'&&!S.fight)S.ph='move';if(S.fight&&S.fight.res){S.fight=null;nextFight()}else if(['mmove','bmove','spawn'].includes(S.ph))goPhase(S.ph);commit();centerOn(S.P[S.cur].room)}}}catch(e){}}
+})();
+window.__hl={get S(){return S},apply,send,importPdf,get artReady(){return artReady},ART,commit,fightTotals,edges};
