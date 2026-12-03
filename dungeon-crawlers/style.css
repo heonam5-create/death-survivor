@@ -257,3 +257,18 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 .gloss{display:flex;flex-direction:column;gap:6px}.gloss div{background:#0004;border-radius:10px;padding:6px 9px}
 .gloss b{display:block;color:var(--gold);font-size:14px}.gloss span{font-size:13px}
 .glossbtn{width:100%}
+
+/* 주사위 (첨부 주사위 그림) */
+.dz{width:52px;height:52px;background:none!important;box-shadow:none!important;border:0!important;border-radius:0}
+.dz .dsp{position:absolute;inset:0;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 3px 2px #000a)}
+.dz em{display:none}
+.dz .dnum{position:absolute;left:0;right:0;top:9px;text-align:center;font-size:15px;font-weight:900;color:#111;line-height:1;letter-spacing:-1px;font-style:normal}
+.dz .dq{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:15px;font-weight:900;color:#333}
+.dz.idle{opacity:.45}
+.dz i{bottom:-10px}
+.dz.x .dsp{filter:drop-shadow(0 0 4px #ffcf4a) drop-shadow(0 0 2px #ffcf4a)}
+.dz.pickable{outline:none!important}.dz.pickable .dsp{filter:drop-shadow(0 0 5px #ffcf4a) drop-shadow(0 0 3px #fff)}
+@keyframes tumble{0%{transform:translateY(-70px) rotate(-25deg) scale(.7);opacity:0}12%{opacity:1}35%{transform:translateY(0) rotate(12deg) scale(1.1)}50%{transform:translateY(-26px) rotate(-8deg)}68%{transform:translateY(0) rotate(5deg) scale(1.03)}82%{transform:translateY(-8px) rotate(-2deg)}100%{transform:translateY(0) rotate(0) scale(1)}}
+@keyframes land{0%{transform:scale(1.3)}100%{transform:scale(1)}}
+.fbox.qk{animation:quake .32s}
+@keyframes quake{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
