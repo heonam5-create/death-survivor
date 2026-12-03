@@ -410,3 +410,50 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 .tile .swall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tile .swall line{stroke:#1b0f08;stroke-width:7;stroke-linecap:round;opacity:.85}
 .tile .swall line.in{stroke:#f3d9a0;stroke-width:2.2;stroke-dasharray:6 5;opacity:.95}
+
+/* ===== 몬스터 차례 안내판 ===== */
+#mguide{position:absolute;left:8px;right:8px;top:8px;z-index:8;background:#140b06e8;border:2px solid #c99a4a;border-radius:14px;box-shadow:0 6px 18px #000a;color:#f3e6cc;font-size:13px;line-height:1.45;padding:8px 10px;max-height:46%;overflow:auto;transform:translateY(-130%);transition:transform .35s;pointer-events:auto}
+#mguide.on{transform:none}
+#mguide .mgt{font-weight:900;color:var(--gold);font-size:15px;display:flex;justify-content:space-between;align-items:center}
+#mguide .mgt button{background:none;border:0;color:#c9b38c;font-size:15px;padding:0 4px}
+#mguide .mgi{margin-top:5px}
+#mguide .mgi small,#mguide .mgr small{color:#c7b08a}
+#mguide .mgl{margin-top:6px;border-top:1px dashed #6b4a28;padding-top:4px}
+#mguide .mgr{padding:2px 0;animation:mgin .35s}
+@keyframes mgin{from{opacity:0;transform:translateX(-10px)}}
+#mguide .dv{display:inline-block;min-width:30px;text-align:center;background:#f6ecd6;color:#2a160a;border-radius:6px;font-weight:900;padding:0 4px}
+/* 몬스터 이동 화살표 */
+.marrow{position:absolute;height:0;transform-origin:0 0;z-index:6;pointer-events:none}
+.marrow i{position:absolute;left:14px;right:16px;top:-3px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#ff5a3c 0 10px,#ffb35a 10px 16px);box-shadow:0 0 8px #ff5a3c;animation:marr 2.6s forwards}
+.marrow i:after{content:'';position:absolute;right:-12px;top:-7px;border-left:14px solid #ff5a3c;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.marrow b{position:absolute;left:50%;top:0;background:#fff3d6;color:#5a1d05;border:2px solid #ff5a3c;border-radius:10px;padding:1px 6px;font-size:13px;font-weight:900;white-space:nowrap;animation:marr 2.6s forwards}
+@keyframes marr{0%{opacity:0;clip-path:inset(0 100% 0 0)}20%{opacity:1;clip-path:inset(0 0 0 0)}80%{opacity:1}100%{opacity:0}}
+.rpulse{position:absolute;width:0;height:0;z-index:6;pointer-events:none}
+.rpulse:before{content:'';position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;border:4px solid #ffcf5a;animation:rp 1.3s 2 ease-out}
+.rpulse.spawn:before{border-color:#ff4a4a}
+.rpulse.coinr:before{border-color:#ffd76a;animation-iteration-count:3}
+.rpulse b{position:absolute;left:0;top:-58px;transform:translateX(-50%);background:#000c;color:#ffe1a0;border-radius:8px;padding:1px 6px;font-size:12px;white-space:nowrap}
+@keyframes rp{from{transform:scale(.4);opacity:1}to{transform:scale(1.25);opacity:0}}
+/* 동전 던지기 */
+#coinOv{position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#coinOv.on{opacity:1}
+#coinOv .cbox{width:min(84vw,340px);background:radial-gradient(#2e5a35,#173a1e);border:5px solid #6b4423;border-radius:18px;box-shadow:0 10px 30px #000c,inset 0 0 30px #0008;padding:12px 10px 14px;text-align:center}
+#coinOv .clab{color:#ffe7b0;font-weight:900;font-size:16px}
+#coinOv .clab small{display:block;font-size:12px;color:#d9e8c8;font-weight:700}
+#coinOv .cstage{position:relative;height:250px;perspective:700px}
+#coinOv .coin{position:absolute;left:50%;top:120px;width:110px;height:110px;margin:-55px 0 0 -55px;transform-style:preserve-3d}
+#coinOv .cf{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border:6px solid #a8741c;box-shadow:inset 0 0 0 4px #ffe08a,inset 0 -8px 14px #0004}
+#coinOv .cf span{font-size:44px;font-weight:900;line-height:1}
+#coinOv .cf small{font-size:11px;font-weight:800;margin-top:2px}
+#coinOv .cf.f{background:radial-gradient(circle at 35% 30%,#fff2b0,#f2b73a 55%,#c4841c);color:#7a1d0a;transform:translateZ(3px)}
+#coinOv .cf.b{background:radial-gradient(circle at 35% 30%,#f4f4f4,#c7c9cc 55%,#8d9095);border-color:#6f7277;color:#2d3a52;transform:rotateY(180deg) translateZ(3px)}
+#coinOv .cshadow{position:absolute;left:50%;top:190px;width:110px;height:22px;margin-left:-55px;border-radius:50%;background:#000;filter:blur(6px);opacity:.6}
+#coinOv .cres{color:#e9f3dc;font-size:13px;min-height:24px}
+#coinOv .cres.go{font-size:16px;animation:mgin .3s}
+#coinOv .cres b.h{color:#ff7a5a;font-size:20px}
+#coinOv .cres b.t{color:#bfe3ff;font-size:20px}
+#mguide{font-size:12.5px;padding:7px 9px}
+#mguide.log .mgb{display:none}
+#mguide.log .mgl{margin-top:2px;border-top:0;padding-top:0}
+#mguide.log{max-height:none}
+.rpulse.spawn:before{animation-iteration-count:4}
