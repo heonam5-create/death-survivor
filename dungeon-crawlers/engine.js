@@ -217,7 +217,7 @@ function apply(seat,a){
  case 'give':{const j=a.to;const q=S.P[j];if(!q||!q.alive||j===i)return;const it=hasItem(i,a.id);if(!it)return;
   const near=q.room===p.room&&!enemyIn(p.room);const bag=p.ch&&p.ch.k==='bag'&&!p.used.bag;
   if(!near&&!bag)return;if(!near)p.used.bag=1;
-  takeItem(i,a.id);giveItem(j,it);fx({t:'pick',k:it.k});log(`${pname(i)} → ${pname(j)}: ${iname(it)} ${near?'건네줌':'(무한 가방으로 전송)'}`);break}
+  takeItem(i,a.id);giveItem(j,it);fx({t:'give',k:it.k});log(`${pname(i)} → ${pname(j)}: ${iname(it)} ${near?'건네줌':'(무한 가방으로 전송)'}`);break}
  case 'kunai':{if(p.used.kunai||!p.w.some(w=>w.k==='kunai'))return;const m=S.mons.find(m=>m.id===a.m);if(!m||MONS[m.k].nomove)return;
   if(!edges(p.room).some(e=>e.to===m.room))return;m.room=p.room;p.used.kunai=1;p.mv=0;fx({t:'mstep'});log(`${pname(i)}: 쿠나이 사슬로 ${MONS[m.k].n}을(를) 끌어왔다!`);break}
  case 'use':useField(i,a);break;
@@ -230,7 +230,7 @@ function useField(i,a){
  const p=S.P[i];const it=p.items.find(x=>x.id===a.id);if(!it)return;const d=ITEMS[it.k];if(!d.field)return;
  const done=()=>{takeItem(i,it.id);fx({t:'use',k:it.k});};
  switch(d.field){
- case 'warp':{const m=S.mons.find(m=>m.id===a.m);if(!m||MONS[m.k].nomove)return;done();const v=roll(4);fx({t:'dice',vals:[v],s:4});
+ case 'warp':{const m=S.mons.find(m=>m.id===a.m);if(!m||MONS[m.k].nomove)return;done();const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'워프오매틱 방향',fast:1});
   const dir=Object.keys(S.rooms[m.room].ex).find(k=>S.rooms[m.room].ex[k].includes(v));const e=dir&&edges(m.room).find(e=>e.d===dir&&e.to&&monOk(e.to));
   if(e){m.room=e.to;fx({t:'mstep'});log(`워프오매틱 D4=${v}: ${MONS[m.k].n}이(가) ${rname(e.to)}(으)로 이동`)}else log(`워프오매틱 D4=${v}: 그쪽으로는 못 간다`);break}
  case 'omega':{const m=S.mons.find(m=>m.id===a.m);if(!m||MONS[m.k].nomove||!monOk(a.to))return;done();m.room=a.to;fx({t:'mstep'});log(`오메가 워프: ${MONS[m.k].n} → ${rname(a.to)}`);break}
@@ -298,11 +298,11 @@ function fightTotals(F){
 }
 function fightAct(i,a){
  const F=S.fight;if(!F||F.res)return;const inF=F.pl.includes(i);const p=S.P[i];const fl=fightFlags(F);
- if(a.t==='roll'){if(!inF||F.stage!=='proll'||F.rolled[i])return;F.rolled[i]=1;const vals=F.pd[i].map(d=>(d.v=roll(d.s)));fx({t:'dice',s:F.pd[i][0].s,vals,side:'p'});
+ if(a.t==='roll'){if(!inF||F.stage!=='proll'||F.rolled[i])return;F.rolled[i]=1;const vals=F.pd[i].map(d=>(d.v=roll(d.s)));fx({t:'throw',side:'p',dice:F.pd[i].map(d=>({s:d.s,v:d.v})),lbl:ANIMALS[S.P[i].an].n});
   log(`🎲 ${pname(i)} 주사위: ${vals.join('+')}`);if(F.pl.every(j=>F.rolled[j]||!S.P[j].alive))enemyRoll();return}
  if(a.t!=='escape'&&F.stage!=='items')return;
  if(a.t==='ready'){if(!inF)return;F.ready[i]=1;if(F.pl.every(j=>F.ready[j]||!S.P[j].alive))resolveFight();return}
- if(a.t==='escape'){if(!inF||p.an!=='deer'||p.used.deer)return;p.used.deer=1;const v=roll(6);fx({t:'dice',s:6,vals:[v]});
+ if(a.t==='escape'){if(!inF||p.an!=='deer'||p.used.deer)return;p.used.deer=1;const v=roll(6);fx({t:'throw',dice:[{s:6,v}],lbl:'아기 사슴 도망 (5 이상 성공)',fast:1});
   if(v>4){const opts=edges(F.room).filter(e=>e.to&&!enemyIn(e.to));if(opts.length){leaveFight(i,opts[rnd(opts.length)].to);log(`아기 사슴 D6=${v}: 도망쳤다!`)}else log(`아기 사슴 D6=${v}: 도망칠 곳이 없다`)}
   else log(`아기 사슴 D6=${v}: 도망 실패`);return}
  if(a.t==='cane'){if(!inF||p.used.cane||!p.w.some(w=>w.k==='cane')||fl.noItem||fl.noExtra)return;const d=(F.pd[a.who]||[])[a.idx];if(!d||!F.pl.includes(a.who))return;p.used.cane=1;d.v=d.s;fx({t:'use',k:'cane'});log(`주사위 지팡이: ${pname(a.who)}의 주사위를 ${d.s}(으)로!`);return}
@@ -313,9 +313,9 @@ function fightAct(i,a){
   if(fl.noItem){log('슬라임 앞에서는 아이템을 쓸 수 없다!');fx({t:'err'});return}
   if(d.fight==='add'||d.fight==='mother'){if(fl.noExtra){log('비명 염소 앞에서는 주사위를 더 굴릴 수 없다!');fx({t:'err'});return}
    if(d.fight==='mother'){if(p.hp<=1)return;takeItem(i,it.id);hurt(i)}else takeItem(i,it.id);
-   const v=roll(d.die);F.pd[i].push({s:d.die,v,x:1});fx({t:'dice',s:d.die,vals:[v]});log(`${pname(i)}: ${d.n}! D${d.die}=${v}`);return}
+   const v=roll(d.die);F.pd[i].push({s:d.die,v,x:1});fx({t:'throw',side:'p',dice:[{s:d.die,v}],lbl:d.n,fast:1});log(`${pname(i)}: ${d.n}! D${d.die}=${v}`);return}
   if(d.fight==='reroll'){if(fl.noExtra){log('비명 염소 앞에서는 다시 굴릴 수 없다!');fx({t:'err'});return}
-   const arr=a.side==='p'?F.pd[a.who]:a.side==='m'?F.md[a.who]:F.bd;const dd=arr&&arr[a.idx];if(!dd)return;takeItem(i,it.id);dd.v=roll(dd.s);fx({t:'dice',s:dd.s,vals:[dd.v]});log(`조작된 주사위: 다시 굴려 ${dd.v}!`);return}
+   const arr=a.side==='p'?F.pd[a.who]:a.side==='m'?F.md[a.who]:F.bd;const dd=arr&&arr[a.idx];if(!dd)return;takeItem(i,it.id);dd.v=roll(dd.s);fx({t:'throw',dice:[{s:dd.s,v:dd.v}],lbl:'다시 굴리기',fast:1});log(`조작된 주사위: 다시 굴려 ${dd.v}!`);return}
   if(d.fight==='kill'){const mid=a.m;const j=F.mons.indexOf(mid);if(j<0)return;takeItem(i,it.id);fx({t:'use',k:'mushroom'});
    const m=S.mons.find(x=>x.id===mid);F.mons.splice(j,1);delete F.md[mid];S.mons=S.mons.filter(x=>x.id!==mid);fx({t:'burn'});log(`버섯 폭탄! ${MONS[m.k].n}을(를) 날려버렸다 (보상 없음)`);
    if(hurt(i)===false){F.pl=F.pl.filter(x=>x!==i)}
@@ -327,19 +327,23 @@ function fightAct(i,a){
 }
 function enemyRoll(){
  const F=S.fight;F.stage='mwait';commit();
- setTimeout(()=>{if(S.fight!==F||F.res)return;const vals=[];
-  Object.values(F.md).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=roll(d.s);vals.push(d.v)}));
-  F.stage='mroll';fx({t:'dice',s:6,vals,side:'m'});log(`🎲 적 주사위: ${vals.join(', ')}`);commit();
-  setTimeout(()=>{if(S.fight!==F||F.res)return;F.stage='items';commit()},1500)},1300);
+ setTimeout(()=>{if(S.fight!==F||F.res)return;const vals=[],dice=[];
+  Object.values(F.md).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=roll(d.s);vals.push(d.v);dice.push({s:d.s,v:d.v})}));
+  F.stage='mroll';fx({t:'throw',side:'m',dice,lbl:'적'});log(`🎲 적 주사위: ${vals.join(', ')}`);commit();
+  setTimeout(()=>{if(S.fight!==F||F.res)return;F.stage='items';commit()},2600)},2700);
 }
 function leaveFight(i,to){const F=S.fight;S.P[i].room=to;F.pl=F.pl.filter(x=>x!==i);delete F.pd[i];delete F.ready[i];fx({t:'step'});
  if(!F.pl.length){F.res={win:null,quiet:1};endFightSoon()}else if(F.stage==='proll'&&F.pl.every(j=>F.rolled[j]))enemyRoll();else if(F.stage==='items'&&F.pl.every(j=>F.ready[j]))resolveFight()}
 function endFightSoon(){commit();setTimeout(()=>{if(S&&S.fight&&S.fight.res){S.fight=null;nextFight()}},1600)}
+// 대결 연출 시간 (화면 연출과 같은 계산)
+function duelMs(F,kind){const nP=F.pl.length,nE=F.mons.length+(F.boss?1:0);return 1600+nP*700+(kind==='lose'?nE*650+900:kind==='tie'?1000:1200)+2200}
 function resolveFight(){
  const F=S.fight;const T=fightTotals(F);
- if(T.pt===T.mt){log(`동점 (${T.pt} : ${T.mt})! 주사위를 모두 다시 굴린다`);fx({t:'tie'});
-  Object.values(F.pd).concat(Object.values(F.md)).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=null}));F.pl.forEach(j=>{F.pd[j]=F.pd[j].filter(d=>!d.x)});F.ready={};F.rolled={};F.rr++;F.stage='proll';return}
- const win=T.pt>T.mt;F.res={win,pt:T.pt,mt:T.mt};F.stage='res';
+ if(T.pt===T.mt){log(`동점 (${T.pt} : ${T.mt})! 주사위를 모두 다시 굴린다`);
+  F.res={tie:true,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';S.busy=true;commit();
+  setTimeout(()=>{if(S.fight!==F)return;S.busy=false;F.res=null;
+  Object.values(F.pd).concat(Object.values(F.md)).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=null}));F.pl.forEach(j=>{F.pd[j]=F.pd[j].filter(d=>!d.x)});F.ready={};F.rolled={};F.rr++;F.stage='proll';commit()},duelMs(F,'tie'));return}
+ const win=T.pt>T.mt;F.res={win,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';
  const r=S.rooms[F.room];
  if(win){
   let loot=0;
@@ -354,7 +358,7 @@ function resolveFight(){
  }
  F.pl.forEach(i=>{const p=S.P[i];if(p.alive&&p.an==='doggy'){const it=drawItem();if(it){giveItem(i,it);log(`강아지: ${iname(it)}을(를) 챙겼다`)}}});
  S.busy=true;commit();
- setTimeout(()=>{S.busy=false;if(F.kill)S.mons=S.mons.filter(m=>!F.kill.includes(m.id));S.fight=null;if(checkOver()){commit();return}nextFight()},4600);
+ setTimeout(()=>{S.busy=false;if(F.kill)S.mons=S.mons.filter(m=>!F.kill.includes(m.id));S.fight=null;if(checkOver()){commit();return}nextFight()},duelMs(F,win?'win':'lose'));
 }
 
 // ---------- 몬스터 · 보스 · 소환 ----------
@@ -369,7 +373,7 @@ async function goPhase(ph){
 async function monsterMove(){
  const movers=S.mons.filter(m=>m.room&&!m.frozen&&!playersIn(m.room).length);
  const roam=movers.filter(m=>!MONS[m.k].ch);
- if(roam.length){const v=roll(4);fx({t:'dice',s:4,vals:[v],lbl:'떠돌이 몬스터 이동'});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(1000);
+ if(roam.length){const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'떠돌이 몬스터 이동 방향'});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(2300);
   for(const m of roam){
    const r=S.rooms[m.room];const dir=Object.keys(r.ex).find(k=>r.ex[k].includes(v));if(!dir)continue;
    let e=edges(m.room).find(e=>e.d===dir&&e.to&&monOk(e.to));if(!e)continue;
@@ -380,7 +384,7 @@ async function monsterMove(){
   }}
  const ch=movers.filter(m=>MONS[m.k].ch);
  for(const m of ch){
-  const v=roll(4);const t=S.P.findIndex(p=>p.ord===v);fx({t:'dice',s:4,vals:[v],lbl:`${MONS[m.k].n} 추적`});
+  const v=roll(4);const t=S.P.findIndex(p=>p.ord===v);fx({t:'throw',dice:[{s:4,v}],lbl:`${MONS[m.k].n}이(가) 쫓을 동물 번호`,fast:1});commit();await sleep(1600);
   if(t<0||!S.P[t].alive||S.P[t].an==='axolotl'){log(`${MONS[m.k].n} D4=${v}: 쫓을 대상이 없어 가만히 있다`);commit();await sleep(700);continue}
   const goal=S.P[t].room;const step=pathStep(m.room,goal);
   if(step){m.room=step;fx({t:'mstep'});log(`${MONS[m.k].n} D4=${v}: ${pname(t)}을(를) 쫓아 이동`)}else log(`${MONS[m.k].n} D4=${v}: ${pname(t)}에게 갈 길이 없다`);
