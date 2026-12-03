@@ -38,8 +38,16 @@ function otherHalf(id){const r=S.rooms[id];if(!r||r.halves<2)return null;return 
 function rname(id){const r=S.rooms[id];return r?ROOMK[r.kind].n+(r.halves>1?`(${halfName(r)})`:''):'?'}
 
 // ---------- 방/타일 ----------
+function repairRooms(){
+ if(!S||!S.rooms)return;let fixed=0;
+ for(const id of Object.keys(S.rooms)){const r=S.rooms[id];const c=S.cells[r.x+','+r.y];if(c&&c.rooms.includes(id))continue;
+  const to=c?c.rooms[0]:'0,0';S.mons.forEach(m=>{if(m.room===id)m.room=to});S.P.forEach(p=>{if(p.room===id)p.room=to});
+  if(S.rooms[to])S.rooms[to].items.push(...r.items);if(S.boss&&S.boss.room===id)S.boss.room=to;delete S.rooms[id];fixed++}
+ if(fixed)log(`숨어 있던 겹친 방 ${fixed}개를 정리했어요`);return fixed;
+}
 function cellRooms(x,y){const c=S.cells[x+','+y];return c?c.rooms:null}
 function placeTile(x,y,kind,fromDir,tileId){
+ if(S.cells[x+','+y])return null; // 이미 방이 있는 칸엔 절대 겹쳐 놓지 않음
  // fromDir: 새 칸에서 원래 방 쪽 방향 (없으면 null)
  const opts=ROOMK[kind].tiles;tileId=tileId||opts[rnd(opts.length)];
  const base=TILES[tileId];let best=[],bs=-99;
@@ -367,6 +375,7 @@ function resolveFight(){
 
 // ---------- 몬스터 · 보스 · 소환 ----------
 async function goPhase(ph){
+ repairRooms();
  if(checkOver()){commit();return}
  S.busy=true;
  if(ph==='mmove'){S.ph='mmove';fx({t:'phase',ph});log('— 몬스터 이동 단계 —');commit();await sleep(900);await monsterMove();S.busy=false;startFights('bmove');return}

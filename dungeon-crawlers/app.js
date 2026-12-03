@@ -898,7 +898,7 @@ function rulesModal(){modal(`<h2>📖 게임 방법</h2>${summaryHTML()}<h3>📘
  if(q){$('#codeIn').value=q;doJoin(q)}
  else{try{const sv=JSON.parse(localStorage.hl_save||'null');if(sv&&sv.S&&!sv.S.over&&Date.now()-sv.at<3*864e5&&sv.S.seats.every(s=>s.own==='host'||!s.own)){
   const b=document.createElement('button');b.className='big';b.textContent='이어서 하기 ('+sv.S.round+'라운드)';$('.tbox').insertBefore(b,$('#bSolo'));
-  b.onclick=()=>{if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}MODE='solo';S=sv.S;S.busy=false;LOBBY=sv.LOBBY;show('game');lastFx=S.fxn;view={x:CS/2,y:CS/2,z:.9};applyView();startBgm();
+  b.onclick=()=>{if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}MODE='solo';S=sv.S;S.busy=false;repairRooms();LOBBY=sv.LOBBY;show('game');lastFx=S.fxn;view={x:CS/2,y:CS/2,z:.9};applyView();startBgm();
    if(S.ph==='fight'&&!S.fight)S.ph='move';if(S.fight&&['mwait','mroll'].includes(S.fight.stage))enemyRoll();if(S.fight&&S.fight.res){S.fight=null;nextFight()}else if(['mmove','bmove','spawn'].includes(S.ph))goPhase(S.ph);commit();centerOn(S.P[S.cur].room)}}}catch(e){}}
 })();
 window.__hl={get S(){return S},apply,send,importPdf,get artReady(){return artReady},ART,commit,fightTotals,edges};
