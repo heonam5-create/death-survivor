@@ -380,9 +380,9 @@ async function monsterMove(){
  const ch=movers.filter(m=>MONS[m.k].ch);
  const held=S.mons.filter(m=>m.room&&playersIn(m.room).length).length,frz=S.mons.filter(m=>m.room&&m.frozen&&!playersIn(m.room).length).length;
  // 이번 몬스터 차례 요약 안내
- fx({t:'mplan',roam:roam.map(m=>m.k),chase:ch.map(m=>m.k),held,frz,np:S.P.length});commit();await sleep(roam.length||ch.length?2200:1600);
+ fx({t:'mplan',roam:roam.map(m=>m.k),chase:ch.map(m=>m.k),held,frz,np:S.P.length});commit();if(roam.length||ch.length)await sleep(2200);
  const gap=n=>n>4?750:1150;
- if(roam.length){const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'떠돌이 몬스터 이동 방향',hint:`나온 숫자가 적힌 출구로 떠돌이 몬스터 ${roam.length}마리가 모두 한 칸 움직여요`,fast:1});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(2700);
+ if(roam.length){const v=roll(4);fx({t:'throw',dice:[{s:4,v}],lbl:'떠돌이 몬스터 이동 방향',hint:`나온 숫자가 적힌 출구로 떠돌이 몬스터 ${roam.length}마리가 모두 한 칸 움직여요`,fast:1});log(`떠돌이 몬스터 D4 = ${v}`);commit();await sleep(4700);
   for(const m of roam){
    const from=m.room;const r=S.rooms[m.room];const dir=Object.keys(r.ex).find(k=>r.ex[k].includes(v));
    let why='';const e=dir&&edges(m.room).find(e=>e.d===dir&&e.to&&monOk(e.to));
@@ -398,7 +398,7 @@ async function monsterMove(){
   }}
  for(const m of ch){
   const v=roll(4);const t=S.P.findIndex(p=>p.ord===v);
-  fx({t:'throw',dice:[{s:4,v}],lbl:`${MONS[m.k].n} 추적 주사위`,hint:`나온 숫자 = 쫓아갈 동물 번호 (1~${S.P.length}번)`,quick:1});commit();await sleep(2050);
+  fx({t:'throw',dice:[{s:4,v}],lbl:`${MONS[m.k].n} 추적 주사위`,hint:`나온 숫자 = 쫓아갈 동물 번호 (1~${S.P.length}번)`,quick:1});commit();await sleep(4050);
   const from=m.room;let why='',tn=t>=0?pname(t):null;
   if(t<0)why=`${v}번 동물이 없어요`;else if(!S.P[t].alive)why=`${v}번 동물은 쓰러졌어요`;else if(S.P[t].an==='axolotl')why='아홀로틀은 쫓지 않아요';
   if(why){log(`${MONS[m.k].n} D4=${v}: 쫓을 대상이 없어 가만히 있다 (${why})`)}
@@ -433,8 +433,8 @@ async function spawnPhase(){
  if(!sp.length){log('소환 방이 없다');return}
  for(const r of sp){
   if(playersIn(r.id).length){log('소환 방에 동물이 있어 아무 일도 없다');continue}
-  const h=Math.random()<0.5;fx({t:'coin',h,room:r.id});commit();await sleep(3500);
-  if(h){const m=drawMon();if(m){m.room=r.id;fx({t:'mon',id:m.id,room:r.id,spawn:1});log(`동전 앞면! ${MONS[m.k].n}이(가) ${rname(r.id)}에 소환됐다`);commit();await sleep(2400)}else{log('앞면! 하지만 몬스터 더미가 비었다');commit();await sleep(600)}}
+  const h=Math.random()<0.5;fx({t:'coin',h,room:r.id});commit();await sleep(5500);
+  if(h){const m=drawMon();if(m){m.room=r.id;fx({t:'mon',id:m.id,room:r.id,spawn:1});log(`동전 앞면! ${MONS[m.k].n}이(가) ${rname(r.id)}에 소환됐다`);commit();await sleep(3400)}else{log('앞면! 하지만 몬스터 더미가 비었다');commit();await sleep(600)}}
   else{log('동전 뒷면. 아무 일도 없다');commit();await sleep(700)}
  }
 }

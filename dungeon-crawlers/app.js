@@ -235,7 +235,7 @@ function renderPanel(){
   else if(locked)tip='⚔ <b>몬스터와 같은 방이에요!</b> 더 못 움직여요. 이동 단계가 끝나면 전투가 시작돼요. 동료가 이 방으로 오면 함께 싸울 수 있어요. 준비되면 <b>차례 끝내기</b>.';
   else if(p.mv>0||p.phase)tip=`👉 지도의 <b class="tg">이동</b>을 누르면 옆 방으로 가요 (이동력 1 사용). <b class="ty">탐험</b>을 누르면 새 방 카드를 뒤집고 그 자리에서 멈춰요.${r.items.length&&!enemyIn(p.room)?' 💎 이 방에 아이템이 있어요. 아래 카드를 눌러 주우세요.':''}`;
   else tip=`✅ 이동을 다 했어요.${r.items.length&&!enemyIn(p.room)?' 💎 이 방의 아이템을 주울 수 있어요.':''} 장비 카드를 눌러 아이템을 쓰거나 동료에게 줄 수 있어요. 다 했으면 <b>차례 끝내기</b>.`;
-  h+=`<div class="tipbox">${tip}</div>`;
+  if(S.round<=1||locked||S.pend)h+=`<div class="tipbox">${tip}</div>`;
  }else if(S.ph==='move')h+=`<div class="wait">⏳ ${esc(pname(S.cur))}의 차례를 기다리는 중…</div>`;
  else if(S.ph!=='fight'&&!S.over)h+=`<div class="wait">⏳ ${({mmove:'몬스터가 움직이는 중…',bmove:'보스가 움직이는 중…',spawn:'몬스터 소환 중…'})[S.ph]||'진행 중…'}</div>`;
  P.innerHTML=h;
@@ -313,7 +313,7 @@ function showDiceThrow(e){
   .then(r=>{T.res=r;sfx('dstop');r.marks.forEach(m=>{if(m.top!==m.v)console.error('DICE MISMATCH',m.v,m.top)});window.__lastMarks=r.marks;const mk=ov.querySelector('.tmarks');
    mk.innerHTML=r.marks.map((m,i)=>`<div class="tbadge" style="left:${m.x}px;top:${m.y}px;animation-delay:${i*70}ms">${m.v}</div>`).join('');
    const sum=T.dice.reduce((a,b)=>a+b.v,0);const ts=ov.querySelector('.tsum');ts.innerHTML=T.dice.length>1?`합계 <b>${sum}</b>`:`<b>${sum}</b>`;ts.classList.add('on');if(!e.hint)ov.querySelector('.thint').textContent='';
-   T.timer=setTimeout(endThrow,quick?600:fast?850:1300)})
+   T.timer=setTimeout(endThrow,(quick?600:fast?850:1300)+(ov.classList.contains('dock')?2000:0))})
   .catch(()=>{D3FAIL=true;ov.remove();THROW=null;showDiceThrow2D(e)});
  },e.side==='p'?320:200);
 }
@@ -329,7 +329,7 @@ function showDiceThrow2D(e){
  THROW2={side:e.side,start:Date.now(),ov,dice:[],fast,landed:0};
  if(e.side==='p')sfx('dshake');setTimeout(()=>sfx('dthrow'),e.side==='p'?380:60);
  addThrowDice2D(e);
- const life=(fast?1500:2300);
+ const life=(fast?1500:2300)+(ov.classList.contains('dock')?2000:0);
  THROW2.timer=setTimeout(endThrow2D,life);
 }
 function addThrowDice2D(e){
@@ -540,8 +540,8 @@ function runDuel(F,dk){
 }
 
 // ---------- 효과 연출 ----------
-function popCard(img,txt,ms=1500){const p=$('#pop');p.innerHTML=`<div class="pc2">${img&&ART[img]?kc(img,img==='meter'?230:210):''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
-function banner(t,sub,ms){const b=$('#phaseBan');b.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),ms||(sub?2200:1300))}
+function popCard(img,txt,ms=1500){ms+=2000;const p=$('#pop');p.innerHTML=`<div class="pc2">${img&&ART[img]?kc(img,img==='meter'?230:210):''}${txt?`<div class="t">${esc(txt)}</div>`:''}</div>`;clearTimeout(popCard.t);popCard.t=setTimeout(()=>p.innerHTML='',ms)}
+function banner(t,sub,ms){const b=$('#phaseBan');b.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),(ms||(sub?2200:1300))+2000)}
 const ITEM_TIER={sword:'r',cane:'r',kunai:'r',charm:'r',supercharm:'r',boombottle:'r',boomstick:'l',ultracharm:'l',dual:'l',bag:'l',omega:'l',teamwarp:'l',motherlode:'l'};
 const USE_SND={warp:'warp',omega:'warp',allywarp:'warp',teamwarp:'warp',trekker:'warp',phaser:'phasewall',freeze:'freeze',foresight:'page',binoculars:'page',mushroom:'boom',pacifier:'evade',cane:'use',lightning:'use',boombottle:'use',motherlode:'use',loaded:'use',radio:'use'};
 const PHASE_TX={mmove:['② 몬스터 이동','떠돌이는 주사위 방향으로, 추적형은 동물을 쫓아와요'],bmove:['③ 보스 이동','우주 고래가 방 하나를 부숴요'],spawn:['④ 몬스터 소환','빈 소환 방에서 동전을 던져요'],move:[null,'① 이동 단계: 순서대로 한 명씩 움직여요']};
@@ -575,10 +575,9 @@ function playFx(){
   case 'turn':if(!hasPhase)sfx('turn');{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
   case 'deal':sfx('shuffle');setTimeout(()=>sfx('deal'),900);break;case 'shuffle':sfx('shuffle');break;
   case 'phase':{sfx('phase');
-   if(e.ph==='move')mgShow(`🏁 ${S.round}라운드 · ① 이동 단계`,'순서대로 한 명씩 움직여요. 한 차례에 이동력 2 · 탐험하면 그 자리에서 멈춰요.');
-   else if(e.ph==='mmove')mgShow('② 몬스터 이동','떠돌이는 주사위 숫자 출구로, 추적형은 동물을 쫓아와요');
+   if(e.ph==='move'){if(S.round<=1)mgShow(`🏁 ${S.round}라운드 · ① 이동 단계`,'순서대로 한 명씩 움직여요. 한 차례에 이동력 2 · 탐험하면 그 자리에서 멈춰요.');else mgHide()}
    else if(e.ph==='bmove')mgShow('③ 보스 이동','🐋 우주 고래가 방 하나를 부숴요. 부술 때마다 보스 공격력 +1');
-   else if(e.ph==='spawn'){const n=Object.values(S.rooms).filter(r=>r.kind==='spawn'&&!r.dead).length;mgShow('④ 몬스터 소환',n?`소환 방 <b>${n}곳</b>에서 동전을 던져요.<br>앞면 = 몬스터 1마리 등장 · 뒷면 = 아무 일 없음<br><small>소환 방 안에 동물이 있으면 동전을 안 던져요</small>`:'아직 소환 방이 없어서 몬스터가 안 나와요')}}break;
+   else if(e.ph==='spawn'){const n=Object.values(S.rooms).filter(r=>r.kind==='spawn'&&!r.dead&&!S.P.some(p=>p.alive&&p.room===r.id)).length;if(n)mgShow('④ 몬스터 소환',n?`소환 방 <b>${n}곳</b>에서 동전을 던져요.<br>앞면 = 몬스터 1마리 등장 · 뒷면 = 아무 일 없음<br><small>소환 방 안에 동물이 있으면 동전을 안 던져요</small>`:'아직 소환 방이 없어서 몬스터가 안 나와요')}}break;
   }}));
 }
 
@@ -589,6 +588,7 @@ function mgShow(title,body){const d=mgEl();d.classList.remove('log');d.innerHTML
 function mgAdd(html){const d=mgEl();if(!d.querySelector('.mgl'))return;d.classList.add('on','log');const l=d.querySelector('.mgl');const r=document.createElement('div');r.className='mgr';r.innerHTML=html;l.appendChild(r);while(l.children.length>3)l.firstChild.remove();l.scrollTop=1e4}
 function mgHide(){const d=$('#mguide');if(d)d.classList.remove('on')}
 function mgPlan(e){
+ if(!e.roam.length&&!e.chase.length)return;
  const nm=ks=>{const c={};ks.forEach(k=>c[MONS[k].n]=(c[MONS[k].n]||0)+1);return Object.entries(c).map(([n,v])=>v>1?n+'×'+v:n).join(', ')};
  let b='';
  if(e.roam.length)b+=`<div class="mgi"><b>🎲 떠돌이 ${e.roam.length}마리</b> <small>${esc(nm(e.roam))}</small><br>주사위 1개를 굴려요. 방마다 출구에 1~4 숫자가 있어요. <b>나온 숫자가 적힌 출구</b>로 다 같이 한 칸 움직여요. 그 출구가 없으면 제자리!</div>`;
@@ -637,7 +637,7 @@ function coinToss(e){
  sfx('coin');setTimeout(()=>sfx('drollq',.35),D*.1);setTimeout(()=>sfx('coin',.9),D*.9);
  setTimeout(()=>{const r=ov.querySelector('.cres');r.innerHTML=e.h?'<b class="h">앞면!</b> 몬스터 등장':'<b class="t">뒷면</b> 휴~ 무사';r.classList.add('go');if(!e.h)sfx('turn',.7);
   mgAdd(e.h?'🪙 <b>앞면</b>':`🪙 뒷면 — ${e.room&&S.rooms[e.room]?esc(rname(e.room))+'에서 ':''}아무 일 없음`)},D+60);
- setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),300)},D+1000);
+ setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),300)},D+3000);
 }
 
 // ---------- 저장 ----------
