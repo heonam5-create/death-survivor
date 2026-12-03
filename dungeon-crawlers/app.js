@@ -21,11 +21,11 @@ let VOL=+(localStorage.hl_vol??0.8),BGV=+(localStorage.hl_bgv??0.35),BGT=+(local
 const BGM_NAMES=['','던전 1','던전 2','던전 3','던전 4','던전 5'];
 let AC=null,MASTER=null;const BUF={},LAST={},LASTV={},LOADING={};let duckUntil=0;
 // 항목별 효과음 선택 (1 = 기본, 2~ = snd/alt/항목_번호.mp3)
-let SNDSEL={};try{SNDSEL=JSON.parse(localStorage.hl_sndsel||'{}')}catch(e){}
+let SNDSEL={};try{SNDSEL=JSON.parse(localStorage.hl_sndsel||'{}');if(localStorage.hl_sndv!=='2'){delete SNDSEL.droll;delete SNDSEL.dstop;localStorage.hl_sndsel=JSON.stringify(SNDSEL);localStorage.hl_sndv='2'}}catch(e){}
 const SNDDEF={phase:2};let SNDMENU=null;fetch('snd/alt/menu.json').then(r=>r.json()).then(j=>SNDMENU=j).catch(()=>{});
 const CAT_OF={hitfist:'hit',hitblade:'hit',hitblunt:'hit',hit:'hit',hitbig:'hit',diesm:'kill',kill:'kill',diebig:'kill',drollq:'droll'};
 function selOf(cat){return SNDSEL[cat]??SNDDEF[cat]??1}
-function getBuf(file){if(BUF[file]||!AC)return BUF[file];if(!LOADING[file]){LOADING[file]=1;fetch('snd/'+file+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>BUF[file]=buf).catch(()=>{})}return null}
+function getBuf(file){if(BUF[file]||!AC)return BUF[file];if(!LOADING[file]){LOADING[file]=1;fetch('snd/'+file+'.mp3'+(/^d(roll|rollq|shake|stop|throw)$/.test(file)?'?v=2':'')).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>BUF[file]=buf).catch(()=>{})}return null}
 function sndFiles(){const f=new Set();for(const [k,v] of Object.entries(SFX))(v[3]||[k]).forEach(x=>f.add(x));return [...f]}
 function acInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.15;MASTER=AC.createGain();MASTER.connect(comp);comp.connect(AC.destination);
  sndFiles().forEach(n=>getBuf(n));Object.keys(SFX).forEach(k=>{const c=CAT_OF[k]||k,v=selOf(c);if(v>1)getBuf('alt/'+c+'_'+v)})}catch(e){AC=null}}
@@ -579,8 +579,8 @@ function runDuel(F,dk){
 // ---------- 효과 연출 ----------
 // ===== 메시지 줄 세우기: 한 번에 하나씩, 안내창·주사위 창과 안 겹치는 자리에 =====
 const MQ=[];let MQcur=null;
-function popCard(img,txt,ms=1500){MQ.push({img,txt,ms:ms+2000});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
-function banner(t,sub,ms,noBlock){if(noBlock)return;MQ.push({img:null,txt:t,sub,ms:(ms||(sub?2200:1300))+2000,ban:1});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
+function popCard(img,txt,ms=1500){const same=m=>m&&m.img==img&&m.txt==txt;if(same(MQcur)||MQ.some(same))return;MQ.push({img,txt,ms:ms+2000});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
+function banner(t,sub,ms,noBlock){if(noBlock)return;const same=m=>m&&m.txt==t&&m.ban;if(same(MQcur)||MQ.some(same))return;MQ.push({img:null,txt:t,sub,ms:(ms||(sub?2200:1300))+2000,ban:1});if(MQ.length>5)MQ.splice(0,MQ.length-5);if(!MQcur)mqNext()}
 function popZone(){
  const vp=$('#vp').getBoundingClientRect();let top=vp.top+6,bot=vp.bottom-6;
  const g=$('#mguide');if(g&&g.classList.contains('on')){const r=g.getBoundingClientRect();top=Math.max(top,r.bottom+6)}
@@ -633,7 +633,7 @@ function playFx(){
   case 'turn':if(!hasPhase)sfx('turn');{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
   case 'deal':sfx('shuffle');setTimeout(()=>sfx('deal'),900);break;case 'shuffle':sfx('shuffle');break;
   case 'phase':{sfx('phase');
-   if(e.ph==='move'){if(S.round<=1)mgShow(`🏁 ${S.round}라운드 · ① 이동 단계`,'순서대로 한 명씩 움직여요. 한 차례에 이동력 2 · 탐험하면 그 자리에서 멈춰요.');else mgHide()}
+   if(e.ph==='move'){if(S.round<=1)mgShow(`🏁 ① 이동 단계`,'순서대로 한 명씩 움직여요. 한 차례에 이동력 2 · 탐험하면 그 자리에서 멈춰요.');else mgHide()}
    else if(e.ph==='bmove')mgShow('③ 보스 이동','🐋 우주 고래가 방 하나를 부숴요. 부술 때마다 보스 공격력 +1');
    else if(e.ph==='spawn'){const n=Object.values(S.rooms).filter(r=>r.kind==='spawn'&&!r.dead&&!S.P.some(p=>p.alive&&p.room===r.id)).length;if(n)mgShow('④ 몬스터 소환',n?`소환 방 <b>${n}곳</b>에서 동전을 던져요.<br>앞면 = 몬스터 1마리 등장 · 뒷면 = 아무 일 없음<br><small>소환 방 안에 동물이 있으면 동전을 안 던져요</small>`:'아직 소환 방이 없어서 몬스터가 안 나와요')}}break;
   }}));
@@ -642,8 +642,9 @@ function playFx(){
 
 // ===== 몬스터 차례 안내판 · 이동 화살표 · 동전 =====
 function mgEl(){let d=$('#mguide');if(!d){d=document.createElement('div');d.id='mguide';$('#vp').appendChild(d)}return d}
-function mgShow(title,body){const d=mgEl();d.classList.remove('log');d.innerHTML=`<div class="mgt"><span>${title}</span><button class="mgok" onclick="mgHide()">확인</button></div><div class="mgb">${body}</div><div class="mgl"></div>`;d.classList.add('on')}
-function mgAdd(html){const d=mgEl();if(!d.querySelector('.mgl'))return;d.classList.add('on','log');const l=d.querySelector('.mgl');const r=document.createElement('div');r.className='mgr';r.innerHTML=html;l.appendChild(r);while(l.children.length>3)l.firstChild.remove();l.scrollTop=1e4}
+const MGSEEN=new Set();let MGACT=false;
+function mgShow(title,body,key){key=key||title;if(MGSEEN.has(key)){MGACT=false;return}MGSEEN.add(key);MGACT=true;const d=mgEl();d.classList.remove('log');d.innerHTML=`<div class="mgt"><span>${title}</span><button class="mgok" onclick="mgHide()">확인</button></div><div class="mgb">${body}</div><div class="mgl"></div>`;d.classList.add('on')}
+function mgAdd(html){const d=mgEl();if(!MGACT||!d.querySelector('.mgl'))return;d.classList.add('on','log');const l=d.querySelector('.mgl');const r=document.createElement('div');r.className='mgr';r.innerHTML=html;l.appendChild(r);while(l.children.length>3)l.firstChild.remove();l.scrollTop=1e4}
 function mgHide(){const d=$('#mguide');if(d)d.classList.remove('on');fightGate()}
 function mgPlan(e){
  if(!e.roam.length&&!e.chase.length)return;
