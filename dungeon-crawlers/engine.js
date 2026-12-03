@@ -111,7 +111,7 @@ function addSpecial(kind){
 // ---------- 탐험 ----------
 function applyExplore(card,id,opt){
  const r=S.rooms[id];const k=card.k,m=card.m;
- if(k==='loot'){for(let n=0;n<3;n++){const it=drawItem();if(it)r.items.push(it)}log('보물 방! 아이템 3개가 생겼다')}
+ if(k==='loot'){fx({t:'chest'});for(let n=0;n<3;n++){const it=drawItem();if(it)r.items.push(it)}log('보물 방! 아이템 3개가 생겼다')}
  if(k==='collapse'){const it=drawItem();if(it)r.items.push(it)}
  if(m==='LO'){const it=drawItem();if(it){r.items.push(it);log('방 털기! 아이템 1개')}}
  if(m==='GI'){const it=drawItem();if(it){S.rooms['0,0'].items.push(it);log('낯선 이의 선물! 시작 방에 아이템 1개')}}
@@ -137,7 +137,7 @@ function moveP(i,id,noCost){
  const p=S.P[i];p.room=id;const r=S.rooms[id];fx({t:'step'});
  if(!noCost)p.mv--;
  if(enemyIn(id)&&!p.phase){p.mv=0;log(`${pname(i)}: 적과 마주쳐 전투에 묶였다!`)}
- if(r.kind==='trap'){p.stuck=1;p.mv=0;log(`${pname(i)}: 슬라임 함정에 갇혔다! 다음 차례도 못 움직인다`)}
+ if(r.kind==='trap'){fx({t:'trap'});p.stuck=1;p.mv=0;log(`${pname(i)}: 슬라임 함정에 갇혔다! 다음 차례도 못 움직인다`)}
  if(r.kind==='collapse'){r.cross++;if(r.cross>=3)collapse(id)}
 }
 function sendStart(i){S.P[i].room='0,0'}
@@ -212,12 +212,12 @@ function apply(seat,a){
   break}
  case 'pick':{if(enemyIn(p.room))return;const j=room.items.findIndex(x=>x.id===a.id);if(j<0)return;const it=room.items[j];
   if(ITEMS[it.k].c==='o'&&p.items.length>=cap(p)){log('가방이 꽉 찼다');break}
-  room.items.splice(j,1);giveItem(i,it);fx({t:'pick'});log(`${pname(i)}: ${iname(it)} 주움`);break}
+  room.items.splice(j,1);giveItem(i,it);fx({t:'pick',k:it.k});log(`${pname(i)}: ${iname(it)} 주움`);break}
  case 'drop':{const it=takeItem(i,a.id);if(!it)return;room.items.push(it);fx({t:'drop'});log(`${pname(i)}: ${iname(it)} 내려놓음`);break}
  case 'give':{const j=a.to;const q=S.P[j];if(!q||!q.alive||j===i)return;const it=hasItem(i,a.id);if(!it)return;
   const near=q.room===p.room&&!enemyIn(p.room);const bag=p.ch&&p.ch.k==='bag'&&!p.used.bag;
   if(!near&&!bag)return;if(!near)p.used.bag=1;
-  takeItem(i,a.id);giveItem(j,it);fx({t:'pick'});log(`${pname(i)} → ${pname(j)}: ${iname(it)} ${near?'건네줌':'(무한 가방으로 전송)'}`);break}
+  takeItem(i,a.id);giveItem(j,it);fx({t:'pick',k:it.k});log(`${pname(i)} → ${pname(j)}: ${iname(it)} ${near?'건네줌':'(무한 가방으로 전송)'}`);break}
  case 'kunai':{if(p.used.kunai||!p.w.some(w=>w.k==='kunai'))return;const m=S.mons.find(m=>m.id===a.m);if(!m||MONS[m.k].nomove)return;
   if(!edges(p.room).some(e=>e.to===m.room))return;m.room=p.room;p.used.kunai=1;p.mv=0;fx({t:'mstep'});log(`${pname(i)}: 쿠나이 사슬로 ${MONS[m.k].n}을(를) 끌어왔다!`);break}
  case 'use':useField(i,a);break;
@@ -336,7 +336,7 @@ function resolveFight(){
   F.kill=F.mons.slice();
   if(F.boss){S.boss.hp--;loot+=F.pl.length;if(S.boss.hp<=0){S.boss.dead=true;log(`🐋 ${BOSS.n}을(를) 쓰러뜨렸다!`)}}
   for(let n=0;n<loot;n++){const it=drawItem();if(it)r.items.push(it)}
-  fx({t:'fwin'});log(`승리! (${T.pt} : ${T.mt}) 적을 물리치고 아이템 ${loot}개가 방에 떨어졌다`);
+  fx({t:'fwin'});if(loot)fx({t:'loot'});log(`승리! (${T.pt} : ${T.mt}) 적을 물리치고 아이템 ${loot}개가 방에 떨어졌다`);
  }else{
   fx({t:'flose'});log(`패배… (${T.pt} : ${T.mt}) 모두 체력 1을 잃고 시작 방으로`);
   F.pl.forEach(i=>{if(hurt(i))sendStart(i)});

@@ -6,11 +6,12 @@ let MODE='solo',ME='host',PREFIX='hldc-kr-';
 const CS=120;
 
 // ---------- 소리 ----------
-const SND={};const SNAMES=['draw','place','flip','reveal','shuffle','dice','dice2','step','mstep','coin','win','lose','err','turn','pick','alert','burn','freeze','shine','deal','victory','click','discard','land'];
-let VOL=+(localStorage.hl_vol??0.8),BGV=+(localStorage.hl_bgv??0.35),bgm=null;
+const SND={};const SNAMES=['step','mstep','flip','reveal','place','draw','dice','dice2','shuffle','deal','click','turn','coin','pickw','pickc','picko','drop','loot','chest','use','freeze','warp','fight','hit','fwin','flose','hurt','dead','collapse','alert','boss','victory','err','trap','unlock'];
+let VOL=+(localStorage.hl_vol??0.8),BGV=+(localStorage.hl_bgv??0.35),BGT=+(localStorage.hl_bgt??1),bgm=null;
+const BGM_NAMES=['','던전 1','던전 2','던전 3','던전 4','던전 5'];
 SNAMES.forEach(n=>{SND[n]=new Audio('snd/'+n+'.mp3');SND[n].preload='auto'});
 function sfx(n,v=1){if(!VOL)return;const a=SND[n];if(!a)return;try{const c=a.cloneNode();c.volume=Math.min(1,VOL*v);c.play().catch(()=>{})}catch(e){}}
-function startBgm(){if(!bgm){bgm=new Audio('snd/bgm.mp3');bgm.loop=true}bgm.volume=BGV;if(BGV>0)bgm.play().catch(()=>{});else bgm.pause()}
+function startBgm(){const src='snd/bgm'+BGT+'.mp3';if(!bgm||!bgm.src.endsWith(src)){if(bgm)bgm.pause();bgm=new Audio(src);bgm.loop=true}bgm.volume=BGV;if(BGV>0&&BGT>0)bgm.play().catch(()=>{});else bgm.pause()}
 document.addEventListener('pointerdown',()=>{if(bgm&&bgm.paused&&BGV>0)bgm.play().catch(()=>{})},{passive:true});
 
 // ---------- 카드 그림 (PDF에서 잘라내기) ----------
@@ -288,7 +289,7 @@ function renderFight(){
  $$('[data-fu]').forEach(b=>b.onclick=()=>{const [j,id]=b.dataset.fu.split(':').map(Number);const it=S.P[j].items.find(x=>x.id===id);const d=ITEMS[it.k];
   if(d.fight==='reroll'){fsel={seat:j,id,act:'cuse',want:'die',any:1,msg:'다시 굴릴 주사위를 누르세요'};box.dataset.sig='';renderFight();return}
   if(d.fight==='kill'){fsel={seat:j,id,act:'cuse',want:'mon',msg:'날려버릴 몬스터를 누르세요'};box.dataset.sig='';renderFight();return}
-  sfx('shine');send({t:'cuse',seat:j,id})});
+  sfx('use');send({t:'cuse',seat:j,id})});
  if($('#fsX'))$('#fsX').onclick=()=>{fsel=null;box.dataset.sig='';renderFight()};
  $$('#fightM .die.pickable').forEach(d=>d.onclick=()=>{const f=fsel;fsel=null;box.dataset.sig='';
   if(f.act==='cane'){if(d.dataset.s!=='p')return;send({t:'cane',seat:f.seat,who:+d.dataset.w,idx:+d.dataset.x})}
@@ -306,25 +307,25 @@ function playFx(){
  list.forEach((e,k)=>setTimeout(()=>{
   switch(e.t){
   case 'step':sfx('step');break;case 'mstep':sfx('mstep');break;
-  case 'explore':sfx('flip');popCard(e.img,'',1300);{const [x,y]=e.cell.split(',').map(Number);view.x=x*CS+CS/2;view.y=y*CS+CS/2;applyView()}break;
+  case 'explore':sfx('flip');setTimeout(()=>sfx('place',.8),250);popCard(e.img,'',1300);{const [x,y]=e.cell.split(',').map(Number);view.x=x*CS+CS/2;view.y=y*CS+CS/2;applyView()}break;
   case 'tile':sfx('place');break;
-  case 'mon':sfx('reveal');{const m=S.mons.find(x=>x.id===e.id);if(m)popCard('c_'+m.k,MONS[m.k].n+' 등장!',1500)}break;
+  case 'mon':sfx('reveal');setTimeout(()=>sfx('trap',.6),200);{const m=S.mons.find(x=>x.id===e.id);if(m)popCard('c_'+m.k,MONS[m.k].n+' 등장!',1500)}break;
   case 'meter':sfx('alert');popCard('meter','보스 미터 '+e.lv+'단계!',1800);break;
-  case 'boss':sfx('victory',.7);popCard('whale','보스 등장: 우주 고래!',2400);if(S.boss.room)centerOn(S.boss.room);break;
+  case 'boss':sfx('boss');popCard('whale','보스 등장: 우주 고래!',2400);if(S.boss.room)centerOn(S.boss.room);break;
   case 'dice':sfx(e.vals&&e.vals.length>1?'dice2':'dice');if(e.lbl&&e.vals)banner(`${e.lbl}: ${e.vals.join(', ')}`);break;
   case 'orderroll':sfx('dice2');banner('주사위로 순서를 정했어요');break;
   case 'coin':sfx('coin');popCard(null,e.h?'동전: 앞면! 몬스터 소환':'동전: 뒷면',1300);break;
-  case 'fight':sfx('deal');break;
-  case 'fwin':sfx('win');break;case 'flose':sfx('lose');break;
-  case 'win':sfx('victory');break;case 'lose':sfx('lose');break;
-  case 'hurt':sfx('err',.7);break;case 'dead':sfx('burn');break;
-  case 'collapse':sfx('burn');banner(e.boss?'🐋 우주 고래가 방을 부쉈다!':'방이 무너졌다!');break;
-  case 'pick':sfx('pick');break;case 'drop':sfx('discard');break;
-  case 'use':sfx(e.k==='freeze'?'freeze':'shine');popCard('c_'+e.k,ITEMS[e.k]?ITEMS[e.k].n:'',1100);break;
+  case 'fight':sfx('fight');break;
+  case 'fwin':sfx('hit');setTimeout(()=>sfx('fwin'),220);break;case 'flose':sfx('hurt');setTimeout(()=>sfx('flose'),200);break;case 'loot':sfx('loot');break;case 'chest':sfx('chest');break;case 'trap':sfx('trap');break;
+  case 'win':sfx('victory');break;case 'lose':sfx('flose');break;
+  case 'hurt':sfx('hurt',.8);break;case 'dead':sfx('dead');break;
+  case 'collapse':sfx('collapse');banner(e.boss?'🐋 우주 고래가 방을 부쉈다!':'방이 무너졌다!');break;
+  case 'pick':{const c=e.k&&ITEMS[e.k]?ITEMS[e.k].c:'o';sfx(c==='w'?'pickw':c==='c'?'pickc':'picko')}break;case 'drop':sfx('drop');break;
+  case 'use':sfx(e.k==='freeze'?'freeze':['warp','omega','allywarp','teamwarp','trekker','phaser'].includes(e.k)?'warp':'use');popCard('c_'+e.k,ITEMS[e.k]?ITEMS[e.k].n:'',1100);break;
   case 'freeze':sfx('freeze');break;case 'err':sfx('err');break;
-  case 'turn':sfx('turn',.6);{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
-  case 'deal':sfx('shuffle');break;case 'tie':sfx('dice2');banner('동점! 다시 굴려요');break;
-  case 'phase':sfx('click');banner({mmove:'몬스터 이동',bmove:'보스 이동',spawn:'몬스터 소환',move:S.round+'라운드 시작'}[e.ph]||'');break;
+  case 'turn':sfx('turn',.8);{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
+  case 'deal':sfx('shuffle');break;case 'shuffle':sfx('shuffle');break;case 'tie':sfx('dice2');banner('동점! 다시 굴려요');break;
+  case 'phase':sfx('deal',.7);banner({mmove:'몬스터 이동',bmove:'보스 이동',spawn:'몬스터 소환',move:S.round+'라운드 시작'}[e.ph]||'');break;
   }},k*120));
 }
 
@@ -387,7 +388,7 @@ function clientMsg(m){
  if(m.t==='lobby'){LOBBY=m.l;netCode=m.code||netCode;if(!S){show('lobby');renderLobby()}return}
  if(m.t==='arthead'){artTotal=m.n;artRecv=0;return}
  if(m.t==='art'){try{setArt(m.id,new Blob([m.b],{type:'image/jpeg'}));artRecv++;if(artRecv%15===0)toastOnce(`카드 그림 받는 중… ${Math.round(100*artRecv/artTotal)}%`);if(artRecv>=artTotal){artReady=true;toastOnce('카드 그림 도착!');idbPut(ARTBLOB).catch(()=>{});if(S){Object.keys(tileEls).forEach(k=>{tileEls[k].remove();delete tileEls[k]});Object.keys(tokEls).forEach(k=>{tokEls[k].remove();delete tokEls[k]});$('#fightM').dataset.sig='';render()}else renderLobby()}}catch(e){}return}
- if(m.t==='st'){const first=!S;S=m.s;if(first){lastFx=Math.max(0,S.fxn-2);setTimeout(()=>{const i=S.P.findIndex((p,j)=>mine(j));centerOn(S.P[i>=0?i:S.cur].room)},300)}render();return}
+ if(m.t==='st'){const first=!S;S=m.s;if(first){setTimeout(()=>summaryModal(),600);lastFx=Math.max(0,S.fxn-2);setTimeout(()=>{const i=S.P.findIndex((p,j)=>mine(j));centerOn(S.P[i>=0?i:S.cur].room)},300)}render();return}
 }
 let tO=null;function toastOnce(t){let d=$('#tOnce');if(!d){d=document.createElement('div');d.id='tOnce';d.className='toast';document.body.appendChild(d)}d.textContent=t;clearTimeout(tO);tO=setTimeout(()=>d.remove(),1500)}
 function shareLink(){return location.origin+location.pathname+'?room='+netCode}
@@ -398,6 +399,23 @@ function kakaoShare(){
 }
 function copyText(t){const ok=()=>toast('링크를 복사했어요! 카톡 대화창에 붙여넣으세요.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast(t,6000)}a.remove()}}
 
+
+function summaryHTML(){return `<div class="sum">
+<div class="sumgoal"><b>🎯 목표</b> 던전을 탐험하며 아이템을 모으고, 보스 미터 6단계에 나타나는 <b>우주 고래</b>를 물리치면 모두 승리! 모든 동물이 쓰러지면 패배.</div>
+<div class="sumh">한 라운드는 이렇게 돌아가요</div>
+<div class="sumstep"><i>1</i><div><b>이동</b> — 순서대로 한 명씩. 옆 방으로 2칸까지 움직여요. <b>탐험</b>을 누르면 새 방 카드가 열리고 그 자리에서 멈춰요. 아이템 줍기·주기·사용도 이때!</div></div>
+<div class="sumstep"><i>2</i><div><b>몬스터 이동</b> — 떠돌이는 D4 방향으로, <b>추적형</b>은 D4로 정한 동물을 쫓아와요.</div></div>
+<div class="sumstep"><i>3</i><div><b>보스 이동</b> — 보스 미터 8단계부터 우주 고래가 매 라운드 방 하나를 부숴요.</div></div>
+<div class="sumstep"><i>4</i><div><b>몬스터 소환</b> — 빈 소환 방에서 동전 앞면이면 몬스터가 나와요.</div></div>
+<div class="sumnote">⚔ 각 단계가 끝날 때마다, 동물과 적이 같은 방에 있으면 <b>전투</b>!</div>
+<div class="sumh">전투 계산</div>
+<div class="sumvs"><div class="e"><b>적의 힘</b>공격력 × 싸우는 인원<br>+ 유리한 지형 보너스<br>+ 능력 + 주사위</div><div class="p"><b>우리 힘</b>동물 공격력 + 무기<br>+ 부적 주사위<br>(부적 없으면 D4)</div></div>
+<div class="sumnote">우리 힘이 더 크면 <b>승리</b> → 적이 사라지고 보상 아이템! 지면 모두 <b>목숨 1</b>을 잃고 시작 방으로. 동점이면 다시 굴려요.</div>
+<div class="sumh">알아 두면 좋은 것</div>
+<ul class="sumtip"><li>장비는 <b>무기 1 · 부적 1 · 1회용 아이템 3개</b>까지</li><li>같은 방에 모여 싸우면 힘이 합쳐져요</li><li>몬스터는 자기 지형(절벽·어둠·물·진흙)에서 더 세져요</li><li>탐험 카드의 <b style="color:#ff6b6b">!! 보스 경보 !!</b>가 나오면 보스 미터가 올라가요</li><li>카드를 누르면 자세한 한글 설명이 나와요</li></ul>
+</div>`}
+function summaryModal(onOk){modal(`<h2>📖 게임 방법 한눈에 보기</h2>${summaryHTML()}<div class="mrow"><button class="bG big" id="sumOk">알겠어요, 시작!</button></div>`);$('#sumOk').onclick=()=>{closeModal();onOk&&onOk()}}
+
 // ---------- 대기실 ----------
 const AKEYS=Object.keys(ANIMALS);let AW=80;
 function renderLobby(){AW=Math.floor((Math.min(window.innerWidth,520)-24-20-26)/4);
@@ -405,6 +423,7 @@ function renderLobby(){AW=Math.floor((Math.min(window.innerWidth,520)-24-20-26)/
  $('#lCode').textContent=MODE==='solo'?'혼자 하기':netCode;
  $('#lInvite').innerHTML=MODE==='host'?`<div class="row"><button class="bK" id="lKakao">카카오톡으로 초대 보내기</button><button id="lCopy">링크 복사</button></div><p class="small">친구는 링크만 누르면 바로 들어와요. 빈 자리는 방장이 대신 조작해요. 들어온 친구 ${conns.size}명</p>`:MODE==='client'?`<p class="small">방장이 게임을 시작하면 바로 시작돼요. 원하는 자리를 고르세요.</p>${artReady?'':'<p class="small">카드 그림을 받는 중…</p>'}`:`<p class="small">한 폰으로 여러 동물을 번갈아 조작해요. 혼자 해도 되고, 친구와 폰을 넘겨 가며 해도 돼요.</p>`;
  if($('#lKakao')){$('#lKakao').onclick=kakaoShare;$('#lCopy').onclick=()=>copyText(shareLink())}
+ $('#lRules').innerHTML=`<details class="ldet" ${renderLobby.closed?'':'open'}><summary>📖 게임 방법 요약 (시작 전에 꼭 읽어 보세요)</summary>${summaryHTML()}</details>`;$('#lRules details').ontoggle=e=>{renderLobby.closed=!e.target.open};
  $('#lOpt').innerHTML=host?`<span>인원</span><button id="nM">－</button><b style="font-size:20px">${LOBBY.n}</b><button id="nP">＋</button><span style="margin-left:8px">난이도</span><select id="dSel"><option value="0">원작 그대로</option><option value="1">순한맛 (보스 능력 절반)</option></select>`:`<span>인원 ${LOBBY.n}명 · ${LOBBY.diff?'순한맛':'원작 그대로'}</span>`;
  if(host){$('#dSel').value=LOBBY.diff;$('#dSel').onchange=e=>{LOBBY.diff=+e.target.value;pushLobby()};
   $('#nM').onclick=()=>{if(LOBBY.n>1){LOBBY.n--;LOBBY.seats.length=LOBBY.n;pushLobby();renderLobby()}};
@@ -424,6 +443,7 @@ function renderLobby(){AW=Math.floor((Math.min(window.innerWidth,520)-24-20-26)/
 $('#lBack').onclick=()=>{if(peer)try{peer.destroy()}catch(e){}location.href=location.pathname};
 async function hostStart(){
  if(!artReady){toast('먼저 카드 자료(PDF)를 불러와 주세요');return}
+ if(!hostStart.ok){summaryModal(()=>{hostStart.ok=1;hostStart()});return}hostStart.ok=0;
  render.overShown=0;newGame(LOBBY.seats.map(s=>({an:s.an,own:s.own})),LOBBY.diff);
  show('game');view={x:CS/2,y:CS/2,z:window.innerWidth<500?.8:1};applyView();startBgm();
  await setupGame();
@@ -437,8 +457,15 @@ async function doJoin(code){if(code.length<5){toast('방 코드 5글자를 넣�
 $('#bRules').onclick=rulesModal;$('#gMenu').onclick=menuModal;
 $('#gLog').onclick=()=>modal(`<h2>게임 기록</h2><div class="loglist">${S.log.slice().reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
 $('#bSnd').onclick=sndModal;
-function sndModal(){modal(`<h2>소리 설정</h2><p>효과음 <input type="range" id="vS" min="0" max="1" step="0.05" value="${VOL}" style="letter-spacing:0"></p><p>배경음 <input type="range" id="vB" min="0" max="1" step="0.05" value="${BGV}" style="letter-spacing:0"></p><div class="mrow"><button onclick="closeModal()">닫기</button></div>`);
- $('#vS').oninput=e=>{VOL=+e.target.value;localStorage.hl_vol=VOL};$('#vS').onchange=()=>sfx('dice');$('#vB').oninput=e=>{BGV=+e.target.value;localStorage.hl_bgv=BGV;startBgm()}}
+function sndModal(){modal(`<h2>소리 설정</h2>
+<h3>배경음</h3><div class="bgms">${BGM_NAMES.map((n,k)=>`<button data-bg="${k}" class="${k===BGT?'bY':''}">${k?n:'끄기'}</button>`).join('')}</div>
+<p>배경음 볼륨 <b id="vBt">${Math.round(BGV*100)}</b><input type="range" id="vB" min="0" max="1" step="0.05" value="${BGV}" class="rng"></p>
+<h3>효과음</h3><p>효과음 볼륨 <b id="vSt">${Math.round(VOL*100)}</b><input type="range" id="vS" min="0" max="1" step="0.05" value="${VOL}" class="rng"></p>
+<div class="mrow"><button id="sTest">효과음 들어보기</button><button onclick="closeModal()">닫기</button></div>`);
+ $$('[data-bg]').forEach(b=>b.onclick=()=>{BGT=+b.dataset.bg;localStorage.hl_bgt=BGT;startBgm();$$('[data-bg]').forEach(x=>x.classList.toggle('bY',+x.dataset.bg===BGT))});
+ $('#vS').oninput=e=>{VOL=+e.target.value;localStorage.hl_vol=VOL;$('#vSt').textContent=Math.round(VOL*100)};$('#vS').onchange=()=>sfx('dice');
+ $('#vB').oninput=e=>{BGV=+e.target.value;localStorage.hl_bgv=BGV;$('#vBt').textContent=Math.round(BGV*100);startBgm()};
+ $('#sTest').onclick=()=>{const l=['flip','fight','dice2','pickw','fwin'];l.forEach((n,k)=>setTimeout(()=>sfx(n),k*450))}}
 function menuModal(){modal(`<h2>메뉴</h2><div class="mrow" style="flex-direction:column">${MODE==='host'?'<button class="bK" id="mInv">친구 초대 (카톡)</button>':''}${MODE==='client'?S.seats.map((s,i)=>!s.own?`<button data-cl="${i}">${esc(pname(i))} 자리 맡기</button>`:'').join(''):''}<button id="mRules">게임 방법</button><button id="mSnd">소리 설정</button><button class="bR" id="mQuit">처음 화면으로</button><button onclick="closeModal()">닫기</button></div>`);
  if($('#mInv'))$('#mInv').onclick=kakaoShare;$('#mRules').onclick=rulesModal;$('#mSnd').onclick=sndModal;$('#mQuit').onclick=()=>{if(confirmQuit())location.href=location.pathname};
  $$('[data-cl]').forEach(b=>b.onclick=()=>{hostConn.send({t:'claim',i:+b.dataset.cl});closeModal()})}
