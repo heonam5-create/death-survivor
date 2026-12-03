@@ -181,17 +181,19 @@ const Dice3D=(()=>{
     // 마지막 자세: 결과 면(0번)이 위를 향하도록 + 무작위 회전
     const fi=vals.indexOf(d.v);const nn=new T.Vector3(...NRM[fi]);
     const qF=new T.Quaternion().setFromUnitVectors(nn,new T.Vector3(0,1,0));qF.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),(Math.random()-.5)*.9));
-    const axis=new T.Vector3(Math.random()-.5,(Math.random()-.5)*.4,Math.random()-.5).normalize();
-    const turns=(5+Math.random()*3)*Math.PI*2*(Math.random()<.5?-1:1);
-    const q0=new T.Quaternion().setFromEuler(new T.Euler(Math.random()*6,Math.random()*6,Math.random()*6));
     const from=theme==='m'?-1:1;
     const sx=tx+(Math.random()-.5)*3,sz0=from*(5.5+Math.random());
+    // 굴러가는 방향에 맞춘 회전축 (앞으로 구르는 느낌) + 약간의 비틀림
+    const dir=new T.Vector3(tx-sx,0,tz-sz0).normalize();
+    const axis=new T.Vector3(0,1,0).cross(dir).add(new T.Vector3((Math.random()-.5)*.5,(Math.random()-.5)*.6,(Math.random()-.5)*.5)).normalize();
+    const turns=(2.5+Math.random()*1.2)*Math.PI*2;const yaw=(.5+Math.random()*.7)*Math.PI*2*(Math.random()<.5?-1:1);
+    const wob=new T.Vector3(Math.random()-.5,0,Math.random()-.5).normalize();const q0=null;
     const delay=i*70+Math.random()*60;
     // 튀는 높이와 시간 (점점 낮고 짧게)
     const B=[[2.6,.34],[1.15,.24],[.45,.16],[.14,.1]];
-    return {mesh,tx,tz,axis,turns,q0,qF,sx,sz0,delay,B,d,sz,vals};
+    return {mesh,tx,tz,axis,turns,wob,yaw,qF,sx,sz0,delay,B,d,sz,vals};
    });
-   const qS=new T.Quaternion(),qA=new T.Quaternion();let t0=null,done=false,lastBounce=items.map(()=>-1);
+   const qS=new T.Quaternion(),qA=new T.Quaternion(),UP=new T.Vector3(0,1,0);let t0=null,done=false,lastBounce=items.map(()=>-1);
    const pose=(it,el)=>{
     const t=Math.max(0,Math.min(1,(el-it.delay)/DUR));
     // 이동: 던져서 가운데 자리로 (마지막엔 살짝 미끄러짐)
@@ -202,14 +204,22 @@ const Dice3D=(()=>{
     let y=it.sz*.5,acc=0,tot=it.B.reduce((a,b)=>a+b[1],0),bi=-1;const u=Math.min(1,t/.78)*tot;
     for(let k=0;k<it.B.length;k++){const [h,d]=it.B[k];if(u<acc+d){const p=(u-acc)/d;y+=h*4*p*(1-p)*(k===0?1:1);bi=k;break}acc+=d}
     // 회전: 빠르게 돌다가 감속, 끝에 결과 면으로
-    const ang=it.turns*ease3(t);qA.setFromAxisAngle(it.axis,ang);qS.copy(qA).multiply(it.q0);
-    const s=smooth(Math.max(0,Math.min(1,(t-.58)/.42)));qS.slerp(it.qF,s);
+    // 회전: 마지막 자세(결과 면)에서 거꾸로 계산 → 남은 회전각이 0이 되는 순간 정확히 결과 면.
+    // 중간에 다른 면에서 멈췄다가 바뀌는 일이 없음.
+    // ① 빠르게 데굴데굴 → 세 번째로 바닥에 닿는 순간(t=.69) 결과 면으로 '탁' 착지 (속도 거의 그대로)
+    const tr=Math.min(1,t/.687);const rem=it.turns*Math.pow(1-tr,1.12);
+    qA.setFromAxisAngle(it.axis,rem);qS.copy(qA).multiply(it.qF);
+    // ② 착지 후엔 윗면이 바뀌지 않는 납작한 회전(제자리 팽이)만 하며 미끄러져 멈춤
+    const ty=Math.min(1,Math.max(0,(t-.45)/.5));const yaw=it.yaw*Math.pow(1-ty,2);
+    qA.setFromAxisAngle(UP,yaw);qS.premultiply(qA);
+    // ③ 착지 충격으로 살짝 흔들림 (면이 바뀔 정도 아님)
+    if(t>.687){const w=Math.min(1,(t-.687)/.3);const amp=.09*(1-w)*Math.sin(w*Math.PI*3);qA.setFromAxisAngle(it.wob,amp);qS.premultiply(qA)}
     it.mesh.position.set(x,y,z);it.mesh.quaternion.copy(qS);
     return {t,bi};
    };
    items.forEach(it=>pose(it,0));renderer.render(scene,cam);
    const loop=ts=>{if(done)return;if(t0==null)t0=ts;const el=ts-t0;let all=true;
-    items.forEach((it,k)=>{const r=pose(it,el);if(r.t<1)all=false;if(r.bi>lastBounce[k]){if(r.bi>0&&opt.onHit)opt.onHit({kind:'floor',v:14/(r.bi+1)});lastBounce[k]=r.bi}});
+    items.forEach((it,k)=>{const r=pose(it,el);if(opt.trace){let best=0,bv=-9;NRM.forEach((a,j)=>{const y=new T.Vector3(...a).applyQuaternion(it.mesh.quaternion).y;if(y>bv){bv=y;best=j}});opt.trace.push([k,r.t,it.vals[best],it.mesh.position.y])}if(r.t<1)all=false;if(r.bi>lastBounce[k]){if(r.bi>0&&opt.onHit)opt.onHit({kind:'floor',v:14/(r.bi+1)});lastBounce[k]=r.bi}});
     renderer.render(scene,cam);
     if(all){finish();return}requestAnimationFrame(loop)};
    requestAnimationFrame(loop);

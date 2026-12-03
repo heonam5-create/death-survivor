@@ -69,7 +69,7 @@ const ROOMK = {
  L:{n:'L자 방',tiles:['t_L1','t_L2']},
  hall:{n:'복도',tiles:['t_hall']},
  T:{n:'T자 방',tiles:['t_T1','t_T2','t_T3','t_T4']},
- split:{n:'갈림 방',tiles:['t_S1','t_S2','t_S3','t_S4'],tx:'대각선 벽으로 나뉜 두 칸짜리 방.'},
+ split:{n:'갈림 방',tiles:['t_S1','t_S2','t_S3','t_S4'],tx:'점선 대각선 벽으로 나뉜 두 칸짜리 방. 두 칸은 서로 다른 방이라 벽 너머 몬스터와는 싸우지 않아요.'},
  start:{n:'시작 방',tiles:['t_start']},
  boss:{n:'보스 방',tiles:['t_boss']},
 };

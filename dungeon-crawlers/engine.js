@@ -33,7 +33,9 @@ function drawItem(){return S.deck.item.shift()||null}
 function drawMon(){const k=S.deck.mon.shift();if(!k)return null;const m={id:++S.mid,k,room:null,frozen:0,charged:0};S.mons.push(m);return m}
 function iname(it){return ITEMS[it.k].n}
 function pname(i){return `${ANIMALS[S.P[i].an].n}(${S.P[i].ord}번)`}
-function rname(id){const r=S.rooms[id];return r?ROOMK[r.kind].n:'?'}
+function halfName(r){const k=Object.keys(r.ex);const v=k.includes('N')?'위':'아래',h=k.includes('W')?'왼쪽':'오른쪽';return h+' '+v+' 칸'}
+function otherHalf(id){const r=S.rooms[id];if(!r||r.halves<2)return null;return S.cells[r.x+','+r.y].rooms.find(x=>x!==id)}
+function rname(id){const r=S.rooms[id];return r?ROOMK[r.kind].n+(r.halves>1?`(${halfName(r)})`:''):'?'}
 
 // ---------- 방/타일 ----------
 function cellRooms(x,y){const c=S.cells[x+','+y];return c?c.rooms:null}
@@ -137,6 +139,7 @@ function moveP(i,id,noCost){
  const p=S.P[i];p.room=id;const r=S.rooms[id];fx({t:'step'});
  if(!noCost)p.mv--;
  if(enemyIn(id)&&!p.phase){p.mv=0;log(`${pname(i)}: 적과 마주쳐 전투에 묶였다!`)}
+ else{const o=otherHalf(id);if(o&&enemyIn(o))log(`${pname(i)}: 갈림 방 대각선 벽 너머에 몬스터가 있어요. 벽에 막혀 있어서 싸우지 않아요`)}
  if(r.kind==='trap'){fx({t:'trap'});p.stuck=1;p.mv=0;log(`${pname(i)}: 슬라임 함정에 갇혔다! 다음 차례도 못 움직인다`)}
  if(r.kind==='collapse'){r.cross++;if(r.cross>=3)collapse(id)}
 }

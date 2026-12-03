@@ -127,7 +127,7 @@ function send(a){
 let view={x:0,y:0,z:1},tsel=null,lastFx=0;const tileEls={},tokEls={};
 function roomCenter(id){
  const r=S.rooms[id];const c=S.cells[r.x+','+r.y];let ox=0,oy=0;
- if(r.halves>1){let v=r.h===0?[-.2,-.2]:[.2,.2];for(let k=0;k<c.rot;k++)v=[-v[1],v[0]];ox=v[0]*CS;oy=v[1]*CS}
+ if(r.halves>1){let v=r.h===0?[-.24,-.24]:[.24,.24];for(let k=0;k<c.rot;k++)v=[-v[1],v[0]];ox=v[0]*CS;oy=v[1]*CS}
  return [r.x*CS+CS/2+ox,r.y*CS+CS/2+oy];
 }
 function applyView(){const vp=$('#vp');$('#world').style.transform=`translate(${vp.clientWidth/2-view.x*view.z}px,${vp.clientHeight/2-view.y*view.z}px) scale(${view.z})`}
@@ -153,7 +153,7 @@ function renderBoard(){
  const W=$('#world');
  for(const key in S.cells){const c=S.cells[key];let el=tileEls[key];
   if(!el){el=document.createElement('div');el.className='tile newt';el.style.left=c.x*CS+'px';el.style.top=c.y*CS+'px';el.style.setProperty('--r',c.rot);el.style.transform=`rotate(${c.rot*90}deg)`;
-   el.onclick=()=>{if(tsel)return;cardInfo('room',c.rooms[0])};W.appendChild(el);tileEls[key]=el;setTimeout(()=>el.classList.remove('newt'),700)}
+   el.onclick=()=>{if(tsel)return;cardInfo('room',c.rooms[0])};if(c.rooms.length>1)el.innerHTML='<svg class="swall" viewBox="0 0 120 120"><line x1="112" y1="8" x2="8" y2="112"/><line class="in" x1="112" y1="8" x2="8" y2="112"/></svg>';W.appendChild(el);tileEls[key]=el;setTimeout(()=>el.classList.remove('newt'),700)}
   el.style.backgroundImage=A(c.tile);el.classList.toggle('dead',c.rooms.every(id=>S.rooms[id].dead));}
  for(const key in tileEls)if(!S.cells[key]){tileEls[key].remove();delete tileEls[key]}
  // 말 배치
@@ -166,8 +166,10 @@ function renderBoard(){
   g.forEach((o,j)=>{seen.add(o.key);let el=tokEls[o.key];const sz=o.kind==='boss'?52:o.kind==='m'?36:40;
    if(!el){el=document.createElement('div');el.className='tk '+o.kind;el.style.left=cx-sz/2+'px';el.style.top=cy-sz/2+'px';W.appendChild(el);tokEls[o.key]=el}
    el.setAttribute('style',tokenStyle(o.kind,o.k)+`;left:${el.style.left};top:${el.style.top}`);
-   const ang=n>1?(j/n)*Math.PI*2-Math.PI/2:0,rad=n>1?Math.min(34,14+n*5):0;
-   requestAnimationFrame(()=>{el.style.left=(cx+Math.cos(ang)*rad-sz/2)+'px';el.style.top=(cy+Math.sin(ang)*rad-sz/2)+'px'});
+   let px,py;const R=S.rooms[room];
+   if(R&&R.halves>1&&n>1){const c=S.cells[R.x+','+R.y];let w=[1,-1];for(let k=0;k<c.rot;k++)w=[-w[1],w[0]];const L=Math.hypot(...w);const sp=Math.min(28,78/(n-1||1));const o=(j-(n-1)/2)*sp;px=cx+w[0]/L*o;py=cy+w[1]/L*o}
+   else{const ang=n>1?(j/n)*Math.PI*2-Math.PI/2:0,rad=n>1?Math.min(34,14+n*5):0;px=cx+Math.cos(ang)*rad;py=cy+Math.sin(ang)*rad}
+   requestAnimationFrame(()=>{el.style.left=(px-sz/2)+'px';el.style.top=(py-sz/2)+'px'});
    el.innerHTML=o.kind==='p'?`<span class="o">${S.P[o.i].ord}</span>`:'';
    el.classList.toggle('cur',o.kind==='p'&&S.ph==='move'&&S.cur===o.i);
    el.classList.toggle('frz',o.kind==='m'&&!!o.m.frozen);
@@ -220,7 +222,7 @@ function renderPanel(){
  const me=myTurnSeat();
  let i=me>=0?me:(mine(focus)?focus:S.P.findIndex((p,j)=>mine(j)));if(i<0)i=focus;
  const p=S.P[i];const r=S.rooms[p.room];const a=ANIMALS[p.an];
- let h=`<div class="ph">${kc('a_'+p.an,58,{mini:1,attr:'id="pAc"'})}<div class="st"><b>${p.ord}. ${esc(a.n)}</b> ${mine(i)?'<span class="small">(내 동물)</span>':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> 목숨 ${p.hp} · 공격력 ${patk(p)} · 주사위 ${pdice(p).map(d=>'D'+d).join('+')}<br>📍 ${esc(ROOMK[r.kind].n)}${r.terr?` (${TERR_KO[r.terr]})`:''}${S.ph==='move'&&S.cur===i?` · 남은 이동 <b style="color:var(--gold)">${p.mv}</b>${p.phase?' · 벽 통과 중':''}`:''}${p.stuck?' · 갇힘':''}</div></div>`;
+ let h=`<div class="ph">${kc('a_'+p.an,58,{mini:1,attr:'id="pAc"'})}<div class="st"><b>${p.ord}. ${esc(a.n)}</b> ${mine(i)?'<span class="small">(내 동물)</span>':''}<br><span class="hearts">${'♥'.repeat(Math.max(0,p.hp))}</span> 목숨 ${p.hp} · 공격력 ${patk(p)} · 주사위 ${pdice(p).map(d=>'D'+d).join('+')}<br>📍 ${esc(rname(p.room))}${r.terr?` (${TERR_KO[r.terr]})`:''}${(()=>{const o=otherHalf(p.room);return o&&enemyIn(o)?'<br><span style="color:#ffcf6b">🧱 대각선 벽 너머에 몬스터가 있어요 (벽에 막혀 싸우지 않아요)</span>':''})()}${S.ph==='move'&&S.cur===i?` · 남은 이동 <b style="color:var(--gold)">${p.mv}</b>${p.phase?' · 벽 통과 중':''}`:''}${p.stuck?' · 갇힘':''}</div></div>`;
  h+=`<div class="lbl">장비 (무기 ${p.w.length}/${wslots(p)} · 부적 · 아이템 ${p.items.length}/${cap(p)})</div><div class="cards" id="pCards">${p.w.map(x=>itemHtml(x)).join('')}${p.ch?itemHtml(p.ch):''}${p.items.map(x=>itemHtml(x)).join('')}${itemCount(p)?'':'<span class="small">아직 장비가 없어요</span>'}</div>`;
  if(r.items.length)h+=`<div class="lbl">이 방의 아이템 (눌러서 줍기)</div><div class="cards" id="rCards">${r.items.map(x=>itemHtml(x)).join('')}</div>`;
  if(tsel)h+=`<div class="acts"><button class="bY" style="flex:3">${esc(tsel.msg)}</button><button id="tsX">취소</button></div>`;
@@ -678,6 +680,7 @@ const GLOSS=[['라운드','모두 한 번씩 이동 → 몬스터 이동 → 보
 ['보스 미터','탐험 카드에서 "!! 보스 경보 !!"가 나오면 1칸 올라가요. 6칸에 보스 방이 생기고, 8칸부터 보스가 방을 부숴요.'],
 ['무기 · 부적','무기는 공격력을 올려 주고, 부적은 굴리는 주사위를 바꿔 줘요(기본 D4 → D6, D10…).'],
 ['1회용 아이템','한 번 쓰면 없어지는 아이템. 전투용(번개·조작된 주사위 등)과 이동용(워프·쌍안경 등)이 있어요. 3개까지 들 수 있어요.'],
+['갈림 방','점선 대각선 벽으로 나뉜 두 칸짜리 방이에요. 두 칸은 서로 다른 방이라, 벽 너머에 몬스터가 있어도 싸우지 않아요. 각 칸은 자기 쪽 출구로만 드나들어요.'],
 ['갇힘','슬라임 함정 방에 들어가면 다음 차례에 움직일 수 없어요.'],
 ['전투에 묶임','몬스터와 같은 방에 들어가면 더 못 움직이고, 단계가 끝나면 전투해요. 동료가 같은 방에 오면 함께 싸워요.']];
 function glossHTML(){return `<div class="gloss">${GLOSS.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('')}</div>`}
