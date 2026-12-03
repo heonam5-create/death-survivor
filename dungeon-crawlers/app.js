@@ -19,19 +19,26 @@ const SFX={click:[.32,1,60],toggle:[.4,1,80],
  fwin:[.85,3,500],flose:[.85,3,500],reward:[.85,2,400],victory:[1,3,1000],defeat:[1,3,1000]};
 let VOL=+(localStorage.hl_vol??0.8),BGV=+(localStorage.hl_bgv??0.35),BGT=+(localStorage.hl_bgt??1),bgm=null;
 const BGM_NAMES=['','던전 1','던전 2','던전 3','던전 4','던전 5'];
-let AC=null,MASTER=null;const BUF={},LAST={},LASTV={};let duckUntil=0;
+let AC=null,MASTER=null;const BUF={},LAST={},LASTV={},LOADING={};let duckUntil=0;
+// 항목별 효과음 선택 (1 = 기본, 2~ = snd/alt/항목_번호.mp3)
+let SNDSEL={};try{SNDSEL=JSON.parse(localStorage.hl_sndsel||'{}')}catch(e){}
+const SNDDEF={phase:2};let SNDMENU=null;fetch('snd/alt/menu.json').then(r=>r.json()).then(j=>SNDMENU=j).catch(()=>{});
+const CAT_OF={hitfist:'hit',hitblade:'hit',hitblunt:'hit',hit:'hit',hitbig:'hit',diesm:'kill',kill:'kill',diebig:'kill',drollq:'droll'};
+function selOf(cat){return SNDSEL[cat]??SNDDEF[cat]??1}
+function getBuf(file){if(BUF[file]||!AC)return BUF[file];if(!LOADING[file]){LOADING[file]=1;fetch('snd/'+file+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>BUF[file]=buf).catch(()=>{})}return null}
 function sndFiles(){const f=new Set();for(const [k,v] of Object.entries(SFX))(v[3]||[k]).forEach(x=>f.add(x));return [...f]}
 function acInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.15;MASTER=AC.createGain();MASTER.connect(comp);comp.connect(AC.destination);
- sndFiles().forEach(n=>fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>BUF[n]=buf).catch(()=>{}))}catch(e){AC=null}}
+ sndFiles().forEach(n=>getBuf(n));Object.keys(SFX).forEach(k=>{const c=CAT_OF[k]||k,v=selOf(c);if(v>1)getBuf('alt/'+c+'_'+v)})}catch(e){AC=null}}
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{acInit();if(AC&&AC.state==='suspended')AC.resume();if(bgm&&bgm.paused&&BGV>0&&BGT>0)bgm.play().catch(()=>{})},{passive:true}));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('#fightM .fact')&&!b.classList.contains('mk'))sfx('click')},true);
 function sfx(n,v=1){
  if(!VOL)return;const d=SFX[n]||[.8,1,60];const now=performance.now();
  if(LAST[n]&&now-LAST[n]<d[2])return;LAST[n]=now;
- let file=n;if(d[3]){const opts=d[3].filter(x=>x!==LASTV[n]);file=opts[Math.floor(Math.random()*opts.length)];LASTV[n]=file}
+ let file=n;const cat=CAT_OF[n]||n,ch=selOf(cat);
+ if(ch>1)file='alt/'+cat+'_'+ch;else if(d[3]){const opts=d[3].filter(x=>x!==LASTV[n]);file=opts[Math.floor(Math.random()*opts.length)];LASTV[n]=file}
  if(d[1]===0&&now<duckUntil)return;
  let vol=d[0]*v*VOL;if(d[1]<=1&&now<duckUntil)vol*=.45;
- const buf=BUF[file];
+ const buf=getBuf(file);
  if(d[1]>=3){const dur=buf?buf.duration*1000:900;duckUntil=now+dur*.8;duckBgm(dur)}
  if(AC&&buf){try{const src=AC.createBufferSource();src.buffer=buf;if(d[1]<=1)src.playbackRate.value=.94+Math.random()*.12;const g=AC.createGain();g.gain.value=Math.min(1.4,vol);src.connect(g);g.connect(MASTER);src.start()}catch(e){}return}
  try{const a=new Audio('snd/'+file+'.mp3');a.volume=Math.min(1,vol);a.play().catch(()=>{})}catch(e){}
@@ -280,7 +287,7 @@ function dspPos(v,s,vr,k){if(s===6||s===4)return `${-(vr*48*k)}px ${-((v-1)*48*k
 function dspStyle(v,s,vr,k){const pip=s===6||s===4;return `background-image:url(ui/${pip?'dice':'dice_blank'}.png);background-size:${192*k}px ${(pip?288:48)*k}px;background-position:${dspPos(v,s,vr,k)}`}
 function hashv(k){let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%4}
 function dieEl(d,key,side,who,idx,pick){
- const vr=hashv(key),pip=d.s===6||d.s===4,k=46/48;
+ const vr=hashv(key),pip=d.s===6||d.s===4,k=36/48;
  if(d.v==null)return `<span class="dz idle"><span class="dsp" style="${dspStyle(1,d.s,vr,k)}"></span><span class="dq">?</span><i>D${d.s}</i></span>`;
  return `<span class="dz done ${d.x?'x':''} ${pick?'pickable':''}" data-s="${side}" data-w="${who}" data-x="${idx}"><span class="dsp" style="${dspStyle(d.v,d.s,vr,k)}"></span>${pip?'':`<span class="dnum">${d.v}</span>`}<i>D${d.s}</i></span>`;
 }
@@ -307,7 +314,7 @@ function showDiceThrow(e){
   .catch(()=>{D3FAIL=true;ov.remove();THROW=null;showDiceThrow2D(e)});
  },e.side==='p'?320:200);
 }
-function endThrow(){const T=THROW;if(!T)return;if(T.res)T.res.dispose();T.ov.classList.remove('on');setTimeout(()=>T.ov.remove(),280);THROW=null;if(THQ.length)setTimeout(()=>showDiceThrow(THQ.shift()),300)}
+function endThrow(){const T=THROW;if(!T)return;T.ov.classList.remove('on');setTimeout(()=>{if(T.res)T.res.dispose();T.ov.remove()},300);THROW=null;if(THQ.length)setTimeout(()=>showDiceThrow(THQ.shift()),300)}
 let THROW2=null;const throwing=()=>THROW||THROW2;
 
 function showDiceThrow2D(e){
@@ -376,7 +383,9 @@ function renderFight(){
  const pick=fsel&&fsel.want==='die';
  const enemies=F.mons.map(id=>({id,m:S.mons.find(x=>x.id===id)})).filter(e=>e.m);
  const nE=enemies.length+(F.boss?1:0),nP=F.pl.length;
- const cwE=Math.max(64,Math.min(132,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(64,Math.min(124,Math.floor((vw-28-(nP-1)*8)/nP)));
+ const vh=window.innerHeight;const busyBar=st==='items'?(F.pl.filter(j=>mine(j)).length>1?240:190):150;
+ const cwH=Math.floor((vh-(250+busyBar))/2/KR);
+ const cwE=Math.max(58,Math.min(132,cwH,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(58,Math.min(124,cwH,Math.floor((vw-28-(nP-1)*8)/nP)));
  const pDone=F.pl.every(j=>F.rolled[j]);const mDone=['mroll','items','res'].includes(st)&&!throwing();
  let h=`<div class="fbox"><div class="fh"><span>⚔ 전투! <small>${esc(ROOMK[r.kind].n)}${r.terr?` · ${TERR_KO[r.terr]} 지형`:''}</small></span><button id="fHelp" class="hbtn">? 전투 방법</button></div>`;
  const myIn=F.pl.filter(j=>mine(j)&&S.P[j].alive);
@@ -401,7 +410,7 @@ function renderFight(){
   h+=`<div class="fc"><div class="fcard">${kc('a_'+p.an,cwP)}${F.ready[j]&&st==='items'?'<div class="rdy">준비 완료</div>':''}</div>
    <div class="fcalc">${chip('공격력 '+ANIMALS[p.an].atk)}${wA?chip('무기 +'+wA,'a'):''}</div>
    <div class="ftray">${(F.pd[j]||[]).map((d,ix2)=>dieEl(showP||F.rolled[j]&&!throwing()?d:{s:d.s,v:null},key+'.p.'+j+'.'+ix2,'p',j,ix2,pick&&(fsel.any||fsel.own))).join('')}<span class="fsum">${showP?'= '+pp.t:''}</span></div></div>`});
- h+=`</div>`;
+ h+=`</div><div class="fbar">`;
  if(F.res&&F.res.quiet)h+=`<div class="fres w">전투 끝!</div>`;
  else{
   if(fl.noItem)h+=`<p class="fwarn">🟢 슬라임이 있어서 아이템을 쓸 수 없어요</p>`;
@@ -425,7 +434,7 @@ function renderFight(){
   if(st==='items'&&mDone)S.P.forEach((p,j)=>{if(!mine(j)||!p.alive||F.pl.includes(j))return;const rd=p.items.find(x=>x.k==='radio');if(rd)h+=`<div class="fact"><button class="bY" data-radio="${j}:${rd.id}">📻 ${esc(ANIMALS[p.an].n)}: 무전기로 전투에 합류</button></div>`});
   if(!myIn.length)h+=`<p class="wait" style="text-align:center">⏳ 싸우는 동물들이 진행하는 중…</p>`;
  }
- h+='</div>';
+ h+='</div></div>';
  const sig=JSON.stringify([key,st,F.pd,F.md,F.bd,F.ready,F.rolled,F.pl,F.mons,fsel&&fsel.msg,pDone,mDone,showP,!!intro,S.P.map(p=>[p.items.length,p.hp,p.used])]);
  if(throwing()||intro)setTimeout(()=>{if(S&&S.fight===F){renderFight()}},throwing()?400:950);
  if(box.dataset.sig===sig)return;box.dataset.sig=sig;
@@ -468,7 +477,8 @@ function runDuel(F,dk){
  const eHit=e=>e.tier==='B'||e.tier==='H'?'hitbig':e.tier==='M'?'hitblade':'hitfist';
  const eDie=e=>e.tier==='B'?'crit':e.tier==='H'?'diebig':e.tier==='M'?'kill':'diesm';
  const nE=en.length,nP=Math.max(1,R.pp.length);
- const cwE=Math.max(64,Math.min(128,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(64,Math.min(120,Math.floor((vw-28-(nP-1)*8)/nP)));
+ const cwH=Math.floor((window.innerHeight-330)/2/KR);
+ const cwE=Math.max(58,Math.min(128,cwH,Math.floor((vw-28-(nE-1)*8)/nE))),cwP=Math.max(58,Math.min(120,cwH,Math.floor((vw-28-(nP-1)*8)/nP)));
  const kind=R.tie?'tie':R.win?'win':'lose';const big=F.boss||en.some(e=>e.tier==='H');
  DUEL={key:dk,timers:[]};const at=(ms,fn)=>DUEL.timers.push(setTimeout(()=>{if(DUEL&&DUEL.key===dk)fn()},ms));
  box.dataset.sig='';
@@ -532,7 +542,7 @@ const PHASE_TX={mmove:['② 몬스터 이동','떠돌이는 주사위 방향으�
 function playFx(){
  if(!S)return;const list=S.fx.filter(e=>e.n>lastFx);if(!list.length)return;lastFx=Math.max(...list.map(e=>e.n));
  if(list.length>8)list.splice(0,list.length-8);
- const hasChest=list.some(e=>e.t==='chest'),hasMon=list.some(e=>e.t==='mon');
+ const hasChest=list.some(e=>e.t==='chest'),hasMon=list.some(e=>e.t==='mon'),hasPhase=list.some(e=>e.t==='phase');
  list.forEach((e,k)=>(k?(f=>setTimeout(f,k*120)):(f=>f()))(()=>{
   switch(e.t){
   case 'step':sfx('step');break;case 'mstep':sfx('mstep');break;
@@ -554,7 +564,7 @@ function playFx(){
   case 'drop':sfx('drop');break;case 'give':sfx('give');break;
   case 'use':sfx(USE_SND[e.k]||'use');setTimeout(()=>sfx('use',.6),80);popCard('c_'+e.k,ITEMS[e.k]?ITEMS[e.k].n:'',1100);break;
   case 'freeze':sfx('freeze');break;case 'err':sfx('toggle');break;case 'evade':setTimeout(()=>sfx('evade'),1800);break;
-  case 'turn':sfx('turn');{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
+  case 'turn':if(!hasPhase)sfx('turn');{const p=S.P[e.i];if(p&&p.alive){centerOn(p.room);if(mine(e.i)&&MODE!=='solo')banner('내 차례!');}}break;
   case 'deal':sfx('shuffle');setTimeout(()=>sfx('deal'),900);break;case 'shuffle':sfx('shuffle');break;
   case 'phase':{sfx('phase');const t=PHASE_TX[e.ph]||['',''];banner(t[0]||S.round+'라운드 시작',t[1])}break;
   }}));
@@ -713,11 +723,21 @@ function sndModal(){modal(`<h2>소리 설정</h2>
 <h3>배경음</h3><div class="bgms">${BGM_NAMES.map((n,k)=>`<button data-bg="${k}" class="${k===BGT?'bY':''}">${k?n:'끄기'}</button>`).join('')}</div>
 <p>배경음 볼륨 <b id="vBt">${Math.round(BGV*100)}</b><input type="range" id="vB" min="0" max="1" step="0.05" value="${BGV}" class="rng"></p>
 <h3>효과음</h3><p>효과음 볼륨 <b id="vSt">${Math.round(VOL*100)}</b><input type="range" id="vS" min="0" max="1" step="0.05" value="${VOL}" class="rng"></p>
-<div class="mrow"><button id="sTest">효과음 들어보기</button><button onclick="closeModal()">닫기</button></div>`);
+<div class="mrow"><button class="bY" id="sPick" style="flex:1 1 100%">🎵 효과음 하나씩 고르기</button></div><div class="mrow"><button id="sTest">효과음 들어보기</button><button onclick="closeModal()">닫기</button></div>`);
  $$('[data-bg]').forEach(b=>b.onclick=()=>{BGT=+b.dataset.bg;localStorage.hl_bgt=BGT;startBgm();$$('[data-bg]').forEach(x=>x.classList.toggle('bY',+x.dataset.bg===BGT))});
  $('#vS').oninput=e=>{VOL=+e.target.value;localStorage.hl_vol=VOL;$('#vSt').textContent=Math.round(VOL*100)};$('#vS').onchange=()=>sfx('dice');
  $('#vB').oninput=e=>{BGV=+e.target.value;localStorage.hl_bgv=BGV;$('#vBt').textContent=Math.round(BGV*100);startBgm()};
+ $('#sPick').onclick=sndPickModal;
  $('#sTest').onclick=()=>{const l=['flip','fight','dice2','pickw','fwin'];l.forEach((n,k)=>setTimeout(()=>sfx(n),k*450))}}
+function previewSnd(k,v){const d=SFX[k];const file=v>1?'alt/'+k+'_'+v:(k==='hit'?'hitblade':d&&d[3]?d[3][0]:k);acInit();const buf=getBuf(file);
+ if(AC&&buf){const src=AC.createBufferSource();src.buffer=buf;const g=AC.createGain();g.gain.value=VOL*(d?d[0]:.8);src.connect(g);g.connect(MASTER);src.start();return}
+ try{const a=new Audio('snd/'+file+'.mp3');a.volume=Math.min(1,VOL);a.play().catch(()=>{})}catch(e){}}
+function sndPickModal(){
+ if(!SNDMENU){toast('효과음 목록을 불러오는 중이에요. 잠시 후 다시 눌러 주세요');return}
+ modal(`<h2>🎵 효과음 고르기</h2><p class="small">번호를 누르면 소리를 들어 보고 바로 그 소리로 바뀌어요. 1번이 기본이고, 모두 보내 주신 효과음 파일로 만들었어요.</p><div class="spick">${Object.entries(SNDMENU).map(([k,[lab,n]])=>`<div class="sprow"><span>${esc(lab)}</span><div>${Array.from({length:n},(_,i)=>`<button data-sk="${k}" data-sv="${i+1}" class="${selOf(k)===i+1?'bY':''}">${i+1}</button>`).join('')}</div></div>`).join('')}</div><div class="mrow"><button id="spReset">모두 기본으로</button><button onclick="closeModal()">닫기</button></div>`);
+ $$('[data-sk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.sk,v=+b.dataset.sv;SNDSEL[k]=v;localStorage.hl_sndsel=JSON.stringify(SNDSEL);$$(`[data-sk="${k}"]`).forEach(x=>x.classList.toggle('bY',+x.dataset.sv===v));previewSnd(k,v)});
+ $('#spReset').onclick=()=>{SNDSEL={};localStorage.hl_sndsel='{}';sndPickModal()};
+}
 function menuModal(){modal(`<h2>메뉴</h2><div class="mrow" style="flex-direction:column">${MODE==='host'?'<button class="bK" id="mInv">친구 초대 (카톡)</button>':''}${MODE==='client'?S.seats.map((s,i)=>!s.own?`<button data-cl="${i}">${esc(pname(i))} 자리 맡기</button>`:'').join(''):''}<button id="mRules">게임 방법</button><button id="mSnd">소리 설정</button><button class="bR" id="mQuit">처음 화면으로</button><button onclick="closeModal()">닫기</button></div>`);
  if($('#mInv'))$('#mInv').onclick=kakaoShare;$('#mRules').onclick=rulesModal;$('#mSnd').onclick=sndModal;$('#mQuit').onclick=()=>{if(confirmQuit())location.href=location.pathname};
  $$('[data-cl]').forEach(b=>b.onclick=()=>{hostConn.send({t:'claim',i:+b.dataset.cl});closeModal()})}

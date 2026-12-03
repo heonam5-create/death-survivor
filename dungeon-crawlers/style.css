@@ -363,3 +363,26 @@ input{font:inherit;background:#120c08;color:var(--ink);border:1px solid var(--li
 .flytok span{font-size:14px;margin-right:1px}
 .fbox.duel{position:relative}
 .duel .pw.p{background:radial-gradient(circle at 35% 30%,#c48a4a,#7a4a1e 70%)}
+
+.spick{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto;padding-right:2px}
+.sprow{display:flex;align-items:center;gap:8px;background:#0004;border-radius:10px;padding:5px 8px}
+.sprow>span{flex:1;font-size:13.5px}
+.sprow>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.sprow button{min-height:32px;min-width:34px;padding:2px 0;font-size:14px;font-weight:900}
+
+/* 전투 화면: 한 화면에 들어오게 */
+#fightM{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:0}
+#fightM .fbox{min-height:100%;display:flex;flex-direction:column}
+#fightM .fh{font-size:17px;margin:2px 0 5px}
+#fightM .fguide{padding:6px 9px;font-size:13px;margin-bottom:5px}
+#fightM .fc{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;column-gap:4px;row-gap:2px}
+#fightM .fc .fcard{grid-column:1 / span 2}
+#fightM .fcalc{max-width:90px}
+#fightM .ftray{min-height:40px}
+#fightM .dz{width:38px;height:38px}#fightM .dz .dnum,#fightM .dz .dq{font-size:12px;top:6px}
+#fightM .dz i{bottom:-11px;font-size:9px}
+#fightM .fsum{font-size:15px}
+#fightM .fscore{margin:4px 0}#fightM .sc{min-width:84px;padding:2px 8px}#fightM .sc b{font-size:24px}#fightM .sc i{font-size:11px}
+#fightM .fbar{position:sticky;bottom:0;margin-top:auto;padding:6px 0 max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#140d08 22%);z-index:5}
+#fightM .fbar .fact button{min-height:40px}
+#fightM .rollbtn,#fightM .atkbtn{min-height:52px!important}
