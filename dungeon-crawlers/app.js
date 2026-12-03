@@ -618,7 +618,7 @@ function playFx(){
   case 'mon':setTimeout(()=>sfx('monster'),200);{const m=S.mons.find(x=>x.id===e.id);if(m){const rm=e.room||m.room;if(rm&&S.rooms[rm]){centerOn(rm);roomPulse(rm,'spawn')}popCard('c_'+m.k,MONS[m.k].n+' 등장!'+(rm&&S.rooms[rm]?'  📍 '+rname(rm):''),e.spawn?1400:1600);if(e.spawn)mgAdd(`🪙 앞면! <b>${esc(MONS[m.k].n)}</b> 소환 → 📍 ${esc(rname(rm))}`)}}break;
   case 'mplan':mgPlan(e);break;
   case 'mmv':mgMove(e);break;
-  case 'mmsg':banner('👾 몬스터가 움직일 차례예요');break;
+  case 'mmsg':banner('👾 몬스터가 움직일 차례예요','',-200);break;
   case 'meter':sfx('alert');if(S.ph!=='setup')popCard('meter','보스 미터 '+e.lv+'단계! 위험해져요',1900,1);break;
   case 'setupsum':popCard('meter',e.ba?`준비 카드 4장 중 보스 경보 ${e.ba}장! → 보스 미터 ${e.lv}단계에서 시작`:'준비 완료! 보스 미터 1단계에서 시작',2600,1);break;
   case 'boss':sfx('boss');popCard('whale','보스 등장: 우주 고래!',2600,1);if(S.boss.room)centerOn(S.boss.room);break;
@@ -689,7 +689,7 @@ function coinToss(e){
   <div class="cres">앞면 = 몬스터 등장 · 뒷면 = 무사</div></div>`;
  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
  const coin=ov.querySelector('.coin');
- const F=e.h?2160:2340,D=2600;
+ const F=e.h?2160:2340,D=1600;
  const k=(x,yy,s=1)=>({transform:`rotateX(${x}deg) rotateY(${yy}deg) scale(${s})`});
  // 제자리에서 빙글빙글 2초 → 점점 느려지며 기울어 쓰러짐 → 결과 면
  coin.animate([
@@ -700,7 +700,7 @@ function coinToss(e){
  ov.querySelector('.cbox').insertAdjacentHTML('beforeend','<button class="xcl" onclick="this.closest(\'#coinOv\').remove();fightGate()">✕</button>');
  setTimeout(()=>{const r=ov.querySelector('.cres');r.innerHTML=e.h?'<b class="h">앞면!</b> 몬스터 등장':'<b class="t">뒷면</b> 휴~ 무사';r.classList.add('go');if(!e.h)sfx('turn',.7);
   mgAdd(e.h?'🪙 <b>앞면</b>':`🪙 뒷면 — ${e.room&&S.rooms[e.room]?esc(rname(e.room))+'에서 ':''}아무 일 없음`)},D+60);
- setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),300)},D+3000);
+ setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),300)},D+2000);
 }
 
 // ---------- 저장 ----------
