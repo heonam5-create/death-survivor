@@ -148,6 +148,7 @@ button{font-family:inherit}
 /* modal */
 #modal{position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:center;justify-content:center;padding:14px}
 #modal.on{display:flex}
+#modal.low{align-items:flex-end;padding-bottom:9vh;background:#0005}
 .mbox{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:linear-gradient(#22110f,#120908);border:1px solid #6b2a22;border-radius:12px;padding:16px;box-shadow:0 10px 40px #000}
 .mbox h2{margin:0 0 10px;color:#e9b65a;font-size:20px}
 .mbox p,.mbox li{font-size:14px;line-height:1.6;color:#e2d4bd;font-family:system-ui,sans-serif}
@@ -164,6 +165,19 @@ button{font-family:inherit}
 .big{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .big .t{font-size:44px;font-weight:900;text-shadow:0 0 20px currentColor,3px 3px 0 #000;animation:bigin .6s cubic-bezier(.2,1.5,.5,1)}
 @keyframes bigin{from{scale:3;opacity:0}}
+/* ===== death screen ===== */
+.tok.dying{z-index:8}
+.tok.dying img{animation:dying 1.3s cubic-bezier(.3,.1,.3,1) forwards}
+@keyframes dying{0%{transform:none;filter:brightness(3) sepia(1) hue-rotate(-30deg) saturate(5)}8%{transform:translateX(-8%) rotate(-8deg);filter:sepia(1) saturate(6) hue-rotate(-25deg)}16%{transform:translateX(8%) rotate(8deg)}26%{transform:translateX(-4%) rotate(-4deg) scale(1.08)}55%{transform:rotate(-80deg) translateY(10%) scale(.95);filter:grayscale(.6) brightness(.6) drop-shadow(0 0 6px #900)}100%{transform:rotate(-92deg) translateY(18%) scale(.88);filter:grayscale(1) brightness(.35) drop-shadow(0 0 4px #600);opacity:.85}}
+#death{position:fixed;inset:0;z-index:92;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#death .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#2a000088 0%,#120000dd 55%,#000 100%);animation:veil 1.6s ease-out forwards}
+@keyframes veil{from{opacity:0}to{opacity:1}}
+#death .band{position:absolute;left:0;right:0;top:50%;height:150px;margin-top:-82px;background:linear-gradient(transparent,#000c 25%,#000c 75%,transparent);animation:veil 1s ease-out .5s both}
+#death .word{position:relative;font-family:"Pirata One","UnifrakturCook","Times New Roman",serif;font-size:min(23vw,120px);line-height:1;letter-spacing:.06em;color:#9e0b0b;text-shadow:0 0 18px #ff0000aa,0 0 40px #8a0000,0 4px 0 #1a0000;animation:word 2.2s cubic-bezier(.2,.7,.2,1) .55s both}
+@keyframes word{0%{opacity:0;transform:scale(1.6);letter-spacing:.5em;filter:blur(8px)}35%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1);letter-spacing:.06em}}
+#death .sub{position:relative;margin-top:12px;font-size:16px;color:#d9c3a3;letter-spacing:.2em;text-shadow:0 2px 4px #000;animation:veil 1.2s ease-out 1.4s both}
+#death .drp{position:absolute;top:-10px;width:22px;background:top/100% 100% no-repeat;transform-origin:50% 0;animation:drp 2.6s cubic-bezier(.5,0,.6,1) both;opacity:.95}
+@keyframes drp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .vign{position:fixed;inset:0;z-index:85;pointer-events:none;background:radial-gradient(ellipse,transparent 40%,#a0000099 100%);animation:vg 1.2s forwards}
 @keyframes vg{from{opacity:0}}
 .toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:95;background:#000c;border:1px solid #c9952e;color:#ffe7b0;padding:10px 18px;border-radius:10px;font-size:18px;pointer-events:none;animation:toast 1.3s forwards;font-family:system-ui,sans-serif;white-space:nowrap}
@@ -295,7 +309,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 /* ================= AUDIO ================= */
 const SND={ac:null,buf:{},sfxG:null,bgmG:null,bgmEl:null,bgmSrc:null,started:false};
 let CFG=Object.assign({bgm:'piano',bgmVol:0.5,sfxVol:0.8,unlockAll:false},lsGet('dread_cfg',{}));
-const SFX_FILES=['draw1','draw2','draw3','place','chip','shuffle_short','riffle1','riffle2','riffle3','hit_slash','hit_a','hit_b','hit_c','grunt','m_ghoul','m_roar','m_vamp','m_die'];
+const SFX_FILES=['draw1','draw2','draw3','place','chip','shuffle_short','riffle1','riffle2','riffle3','hit_slash','hit_a','hit_b','hit_c','grunt','m_ghoul','m_roar','m_vamp','m_die','scream','boom'];
 function audioInit(){
   if(SND.ac) return;
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
@@ -1157,25 +1171,47 @@ function victory(){
     mb.appendChild(row); openModal();
   },1500);
 }
-function overwhelm(e){
-  S.over=true; clearHL(); setBtns([]); lsSet('dread_save',null);
-  sfx('m_roar',1,e.type==='queen'?0.75:e.type==='ghoul'?1.1:0.9); setTimeout(()=>sfx('grunt',.9,1),250); synth('lose'); camShake(1); bloodSpray(S.P.x,S.P.y,0,0,40); addDecal({t:'pool',i:pick('pool'),x:S.P.x+.5,y:S.P.y+.5,r:rr(-.3,.3),s:1.7,o:.95},1400); addDecal({t:'radial',i:pick('radial'),x:S.P.x+.5,y:S.P.y+.5,r:rr(0,6.28),s:1.5,o:.9},300);
-  const v=document.createElement('div');v.className='vign';document.body.appendChild(v);setTimeout(()=>v.remove(),2600);
+async function overwhelm(e){
+  S.over=true; clearHL(); setBtns([]); lsSet('dread_save',null); setMsg('');
   const m=S.mode;
   if(['g1','g2','gboss'].includes(m)) PROG.g=0;
   if(['c1','c2','cboss'].includes(m)) PROG.c=0;
   lsSet('dread_prog',PROG);
-  big('압도당했다…','#ff3030');
+  const px=S.P.x, py=S.P.y, pc=cellCenter(px,py), pt=tokEl('player');
+  // 1) monster strikes: roar + impact, freeze frame
+  sfx('m_roar',1,e.type==='queen'?0.75:e.type==='ghoul'?1.1:0.9);
+  sfx('hit_c',1,.7); sfx('hit_slash',.9,.8);
+  fxEl('flash',pc.x,pc.y,{width:C*2+'px',height:C*2+'px'});
+  camPunch(1.12,pc.x,pc.y,600); camShake(1);
+  await hitStop(180);
+  // 2) scream, hunter collapses, blood everywhere
+  sfx('scream',1,1); setTimeout(()=>sfx('boom',.9,1),120);
+  if(pt) pt.classList.add('dying');
+  bloodSpray(px,py,0,0,46);
+  const ang=Math.atan2(py-e.y,px-e.x)||0;
+  addDecal({t:'radial',i:pick('radial'),x:px+.5,y:py+.5,r:rr(0,6.28),s:1.6,o:.95},280);
+  {const di=pick('dir');addDecal({t:'dir',i:di,x:px+.5+Math.cos(ang)*.4,y:py+.5+Math.sin(ang)*.4,r:ang-BL_META.dir[di].a*Math.PI/180,s:1.4,o:.9},300);}
+  for(let k=0;k<7;k++){const a2=rr(0,6.28),dd=rr(.6,1.7);addDecal({t:'drop',i:pick('drop'),x:px+.5+Math.cos(a2)*dd,y:py+.5+Math.sin(a2)*dd,r:rr(0,6.28),s:rr(.2,.36),o:.88},260+k*60);}
+  setTimeout(()=>{addDecal({t:'pool',i:pick('pool'),x:px+.5,y:py+.6,r:rr(-.3,.3),s:2.0,o:.95},2200);synth('splat');},350);
+  await sleep(1100);
+  // 3) death screen
+  const d=document.createElement('div');d.id='death';
+  let drips='';for(let k=0;k<9;k++){const h=20+Math.random()*45;drips+=`<div class="drp" style="left:${k*11.5+rr(-2,4)}%;height:${h}vh;background-image:url(img/blood/drip${[0,1,4,5,6][rnd(5)]}.png);animation-delay:${(rr(.2,1.2)).toFixed(2)}s;width:${rnd(14)+16}px"></div>`;}
+  const who=e.type==='queen'?'구울 여왕':e.type==='sister'?'뱀파이어 자매':e.type==='vamp'?'흡혈귀':'구울';
+  d.innerHTML=`<div class="veil"></div>${drips}<div class="band"></div><div class="word">YOU DIED</div><div class="sub">${who}에게 사냥당했다</div>`;
+  document.body.appendChild(d);
+  setTimeout(()=>sfx('boom',.7,.8),500);
   setTimeout(()=>{
     const camp=m!=='training';
     const mb=$('mbox');
-    mb.innerHTML=`<h2>☠ 사냥꾼의 최후</h2><p>${e.type==='queen'?'구울 여왕':e.type==='sister'?'뱀파이어 자매':e.type==='vamp'?'흡혈귀':'구울'}에게 압도당했습니다. (${S.turn}턴)</p>${camp?'<p style="color:#ff9b8a">캠페인 규칙: 이 지역은 미션 1부터 다시 시작해야 합니다.</p>':''}`;
+    mb.innerHTML=`<h2 style="font-family:'Pirata One',serif;font-size:30px;color:#b31212;letter-spacing:2px">Hunter Slain</h2><p>사냥꾼이 ${who}에게 쓰러졌습니다. (${S.turn}턴)</p>${camp?'<p style="color:#ff9b8a">캠페인 규칙: 이 지역은 미션 1부터 다시 시작해야 합니다.</p>':''}`;
     const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px';
     const restart=camp?({g1:'g1',g2:'g1',gboss:'g1',c1:'c1',c2:'c1',cboss:'c1'}[m]):m;
-    const b=document.createElement('button');b.className='gb pri';b.textContent=camp&&!CFG.unlockAll?'미션 1부터 재도전':'다시 도전';b.onclick=()=>{closeModal();newGame(CFG.unlockAll?m:restart);};row.appendChild(b);
-    const t=document.createElement('button');t.className='gb';t.textContent='메뉴';t.onclick=()=>{closeModal();toTitle();};row.appendChild(t);
-    mb.appendChild(row); openModal();
-  },1600);
+    const go=f=>{closeModal();const dd=$('death');if(dd)dd.remove();f();};
+    const b=document.createElement('button');b.className='gb pri';b.textContent=camp&&!CFG.unlockAll?'미션 1부터 재도전':'다시 사냥하기';b.onclick=()=>go(()=>newGame(CFG.unlockAll?m:restart));row.appendChild(b);
+    const t=document.createElement('button');t.className='gb';t.textContent='메뉴';t.onclick=()=>go(toTitle);row.appendChild(t);
+    mb.appendChild(row); $('modal').classList.add('low'); openModal();
+  },3300);
 }
 function big(t,col){const d=document.createElement('div');d.className='big';d.innerHTML=`<div class="t" style="color:${col}">${t}</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500);}
 
@@ -1185,7 +1221,7 @@ function loadGame(){ const s=lsGet('dread_save',null); if(!s) return false; S=s;
 
 /* ================= MENUS ================= */
 function openModal(){$('modal').classList.add('on');}
-function closeModal(){$('modal').classList.remove('on');}
+function closeModal(){$('modal').classList.remove('on','low');}
 $('modal').onclick=e=>{if(e.target.id==='modal'&&!(S&&S.over)) closeModal();};
 function unlocked(m){
   if(CFG.unlockAll) return true;
