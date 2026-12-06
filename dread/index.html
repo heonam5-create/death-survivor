@@ -14,6 +14,7 @@
 <meta property="og:url" content="https://heonam5-create.github.io/death-survivor/dread/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0708">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#0b0708;color:#eadfcf;font-family:"Nanum Myeongjo","Noto Serif KR","Apple SD Gothic Neo","Malgun Gothic",serif;overflow:hidden}
@@ -179,10 +180,16 @@ button{font-family:inherit}
 .callout{position:absolute;left:50%;top:50%;width:calc(var(--c)*3.4);height:calc(var(--c)*2.4);border-radius:10px;background-size:100% 200%;transform:translate(-50%,-50%);z-index:25;box-shadow:0 0 0 3px #ffd36a,0 0 30px #ff9a00aa,0 10px 30px #000;animation:callout .75s cubic-bezier(.2,1.4,.4,1) forwards;pointer-events:none}
 .callout b{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font:900 18px system-ui;color:#fff2c4;-webkit-text-stroke:1px #5a2400;text-shadow:0 2px 0 #000}
 @keyframes callout{0%{scale:.2;opacity:0;rotate:-12deg}25%{scale:1.08;opacity:1;rotate:2deg}70%{scale:1;opacity:1}100%{scale:.6;opacity:0}}
-.splash{position:absolute;width:calc(var(--c)*1.25);height:calc(var(--c)*1.25);transform:translate(-50%,-50%);animation:splash .9s cubic-bezier(.2,1.6,.4,1) forwards;z-index:30}
-.splash svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 2px #000)}
-.splash span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 calc(var(--c)*.6) system-ui;color:#fff;-webkit-text-stroke:2px #000;padding-top:2px}
-@keyframes splash{0%{scale:0;rotate:-30deg}20%{scale:1.3;rotate:8deg}35%{scale:1;rotate:0}80%{scale:1;opacity:1}100%{scale:.7;opacity:0}}
+.splash{position:absolute;width:calc(var(--c)*1.55);height:calc(var(--c)*1.55);transform:translate(-50%,-55%);z-index:30;pointer-events:none;animation:bsOut .98s forwards}
+.splash .bs{position:absolute;inset:0;background:center/contain no-repeat;filter:drop-shadow(0 2px 2px #000a);animation:bsIn .32s cubic-bezier(.2,1.5,.4,1) both}
+.splash .dr{position:absolute;left:50%;top:58%;width:calc(var(--c)*.3);height:calc(var(--c)*.7);margin-left:calc(var(--c)*-.15);background:top center/100% 100% no-repeat;transform-origin:50% 0;animation:drIn .9s ease-in .15s both}
+.splash span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Pirata One","UnifrakturCook","Times New Roman",serif;font-size:calc(var(--c)*.82);line-height:1;color:#f1e2c4;-webkit-text-stroke:1.2px #160000;text-shadow:0 0 8px #ff1a1a99,0 3px 0 #2a0000,0 0 2px #000;animation:numIn .45s cubic-bezier(.2,1.6,.4,1) .05s both}
+.splash.crit span{font-size:calc(var(--c)*.98);color:#ffe9c9;text-shadow:0 0 12px #ff0000,0 3px 0 #2a0000}
+.splash.kill span{color:#e8d8b8}
+@keyframes bsIn{0%{transform:scale(.15) rotate(var(--rot));opacity:0}60%{transform:scale(1.12) rotate(var(--rot));opacity:1}100%{transform:scale(1) rotate(var(--rot));opacity:.95}}
+@keyframes drIn{from{transform:scaleY(0);opacity:.9}to{transform:scaleY(1);opacity:.9}}
+@keyframes numIn{0%{transform:scale(2.4) translateY(-20%);opacity:0;filter:blur(2px)}60%{transform:scale(.92);opacity:1;filter:none}100%{transform:scale(1)}}
+@keyframes bsOut{0%,72%{opacity:1;translate:0 0}100%{opacity:0;translate:0 12%}}
 .flash{position:absolute;width:calc(var(--c)*1.4);height:calc(var(--c)*1.4);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe28a 25%,#ff7a0055 55%,transparent 70%);animation:flash .22s ease-out forwards}
 @keyframes flash{from{scale:.3;opacity:1}to{scale:1.4;opacity:0}}
 .frag{position:absolute;width:var(--c);height:var(--c);background:center/86% 86% no-repeat;animation:frag .7s cubic-bezier(.2,.6,.4,1) forwards}
@@ -827,8 +834,13 @@ function bloodSpray(x,y,dx,dy,n){
   for(let i=0;i<n;i++){const a=base==null?Math.random()*6.283:base+(Math.random()-.5)*1.5, r=C*(.45+Math.random()*1.05);
     const sz=2+rnd(6); fxEl('pt',c.x,c.y,{'--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px',background:Math.random()<.5?'#8f0006':'#c10010',width:sz+'px',height:sz+'px'});}
 }
-function splash(x,y,txt){const c=cellCenter(x,y);const d=fxEl('splash',c.x,c.y);
-  d.innerHTML='<svg viewBox="0 0 100 100"><polygon points="50,2 61,30 92,18 74,45 98,62 67,66 72,97 50,76 28,97 33,66 2,62 26,45 8,18 39,30" fill="#ffd21f" stroke="#7a1500" stroke-width="4"/><circle cx="50" cy="50" r="22" fill="#c41212"/></svg><span>'+txt+'</span>';}
+function splash(x,y,txt,opt){
+  opt=opt||{};
+  const c=cellCenter(x,y); const d=fxEl('splash'+(opt.crit?' crit':'')+(opt.kill?' kill':''),c.x,c.y);
+  const ri=rnd(BL_META.radial.length), di=rnd(3);
+  d.innerHTML=`<div class="dr" style="background-image:url(img/blood/drip${[0,1,5][di]}.png)"></div><div class="bs" style="background-image:url(img/blood/radial${ri}.png);--rot:${rnd(360)}deg"></div><span>${txt}</span>`;
+  setTimeout(()=>d.remove(),1200);
+}
 function shatter(e){
   const c=cellCenter(e.x,e.y), img=`url(img/${tokImg(e)}.png)`;
   for(let i=0;i<8;i++){const f=document.createElement('div');f.className='frag';
@@ -844,7 +856,7 @@ async function applyDamage(e,dmg,melee,a){
   const killed=e.hp<=0, boss=e.type==='queen'||e.type==='sister';
   const kind=a==='sword'?'sword':a==='stake'?'stake':(a||'').startsWith('rev')?'rev':'xbow';
   const tc=cellCenter(e.x,e.y);
-  splash(e.x,e.y,e.type==='queen'?'✖':dmg);
+  splash(e.x,e.y,e.type==='queen'?'†':'-'+dmg,{crit:dmg>=2,kill:killed});
   bloodSpray(e.x,e.y,dx,dy,killed?(boss?40:26):(dmg>=2?16:11));
   bloodHit(e.x,e.y,kind,dmg,killed,dx,dy,boss);
   camShake(killed?(boss?1:.62):(dmg>=2?.5:.34));
