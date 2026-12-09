@@ -8,7 +8,7 @@ var SFX = (function () {
   // 기본값: 배경음 16%, 효과음(원반 충돌음) 80%
   var sfxVol = +lsg('ck_sfxVol', '0.8'), bgmVol = +lsg('ck_bgmVol', '0.16');
   // 원반 충돌음은 크게, 원반 미끄러지는 소리는 작게 (설정에서 따로 조절)
-  var hitVol = +lsg('ck_hitVol', '1.0'), slideVol = +lsg('ck_slideVol', '0.45');
+  var hitVol = +lsg('ck_hitVol', '1.0'), slideVol = +lsg('ck_slideVol2', '0.3');
   var hitBus = null, slideBus = null;
   var musicBus = null, duck = null, musicEq = null, out = null, clickBuf = null;
   var FILES = ['wl1', 'wl2', 'wm1', 'wm2', 'wm3', 'wm4', 'wm5', 'wh1', 'wh2', 'wh3', 'wh4', 'hit1', 'hit2', 'hit3', 'peg1', 'peg2', 'hole', 'ditch', 'place', 'click', 'confirm', 'foul', 'select', 'win', 'drop', 'shoot'];
@@ -128,7 +128,7 @@ var SFX = (function () {
     init: init, play: play, impact: impact, slide: slide, musicStart: musicStart, _ctx: function () { return ctx; },
     get sfxVol() { return sfxVol; }, get bgmVol() { return bgmVol; }, get hitVol() { return hitVol; }, get slideVol() { return slideVol; },
     setHitVol: function (v) { hitVol = v; lss('ck_hitVol', v); if (hitBus) hitBus.gain.setTargetAtTime(v * 1.3, ctx.currentTime, 0.03); },
-    setSlideVol: function (v) { slideVol = v; lss('ck_slideVol', v); if (slideBus) slideBus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+    setSlideVol: function (v) { slideVol = v; lss('ck_slideVol2', v); if (slideBus) slideBus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     setSfxVol: function (v) { sfxVol = v; lss('ck_sfxVol', v); if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     setBgmVol: function (v) { bgmVol = v; lss('ck_bgmVol', v); if (musicBus && music.want) musicBus.gain.setTargetAtTime(v, ctx.currentTime, 0.05); },
     get on() { return on; },

@@ -625,7 +625,7 @@ function soundScreen(back) {
   SFX.init();
   const row = (id, label, v) => `<h3>${label} <b id="${id}V">${Math.round(v * 100)}%</b></h3><input type="range" class="rng" id="${id}" min="0" max="100" value="${Math.round(v * 100)}">`;
   openPanel(`<h2>소리 설정</h2>
-    ${row('vH', '원반 충돌음 (기본 100%)', SFX.hitVol)}${row('vL', '원반 움직이는 소리 (기본 45%)', SFX.slideVol)}
+    ${row('vH', '원반 충돌음 (기본 100%)', SFX.hitVol)}${row('vL', '원반 움직이는 소리 (기본 30%)', SFX.slideVol)}
     ${row('vB', '배경음 (기본 16%)', SFX.bgmVol)}${row('vS', '기타 효과음 · 버튼/홀/기둥 (기본 80%)', SFX.sfxVol)}
     <p class="muted" style="margin-top:8px">충돌음은 첨부 stone-on-stone 음원의 1번 '딱' 소리예요(세기에 따라 크기·높이만 달라져요). 충돌 순간 음악이 살짝 작아져 충돌음이 또렷하게 들려요.</p>
     <button class="btn sub" id="sTest">충돌음 들어보기</button><button class="btn sub" id="sDef">기본값으로</button><button class="btn" id="back">확인</button>`);
@@ -634,7 +634,7 @@ function soundScreen(back) {
   bind('vL', v => SFX.setSlideVol(v), () => { SFX.slide(0.7, 90); setTimeout(() => SFX.slide(0, 0), 700); });
   bind('vB', v => SFX.setBgmVol(v)); bind('vS', v => SFX.setSfxVol(v), () => SFX.play('click'));
   $('#sTest').onclick = () => { [20, 55, 110].forEach((r, i) => setTimeout(() => SFX.impact(r), i * 350)); };
-  $('#sDef').onclick = () => { SFX.setHitVol(1); SFX.setSlideVol(0.45); SFX.setBgmVol(0.16); SFX.setSfxVol(0.8); soundScreen(back); };
+  $('#sDef').onclick = () => { SFX.setHitVol(1); SFX.setSlideVol(0.3); SFX.setBgmVol(0.16); SFX.setSfxVol(0.8); soundScreen(back); };
   $('#back').onclick = back;
 }
 function recordsScreen() {

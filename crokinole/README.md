@@ -24,4 +24,4 @@
 - `assets/sfx/stone_hit.wav` — 원반끼리 충돌음. 첨부 stone-on-stone(freesound_community) 2.92초 지점의 단발 "딱"(사용자가 고른 1번), 75ms, 저음·잔향·잡음 제거. 세기 3단계는 음량·음높이로 구분
 - `assets/sfx/slide_loop.wav` — 첨부 wooden-crokinole-disc-piece-sliding-and-clashing.wav(5ro4, Freesound)에서 "딱" 충돌 부분을 빼고 미끄러지는 꼬리만 이어 붙인 0.96초 무이음 루프. 움직이는 원반 속도에 맞춰 음량·음높이 변화
 - `assets/bgm/first_light_particles.mp3` — 첨부 배경음(wav → mp3 112kbps). 끝 3초를 다음 반복과 겹쳐 자연스럽게 반복, 게임 시작 시 3.5초 페이드인
-- 소리 기본값: 충돌음 100%(+30% 부스트), 원반 움직이는 소리 45%, 배경음 16%, 기타 효과음 80% — 메뉴 › 소리 설정에서 각각 조절, 기기에 저장
+- 소리 기본값: 충돌음 100%(+30% 부스트), 원반 움직이는 소리 30%, 배경음 16%, 기타 효과음 80% — 메뉴 › 소리 설정에서 각각 조절, 기기에 저장
