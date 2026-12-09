@@ -2,11 +2,28 @@
 'use strict';
 var SFX = (function () {
   var ctx = null, master = null, bufs = {}, last = {}, started = false;
-  var on = (function () { try { return localStorage.getItem('ck_sfx') !== '0'; } catch (e) { return true; } })();
+  function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  var on = lsg('ck_sfx', '1') !== '0';
+  // 기본값: 배경음 16%, 효과음(원반 충돌음) 80%
+  var sfxVol = +lsg('ck_sfxVol', '0.8'), bgmVol = +lsg('ck_bgmVol', '0.16');
+  var musicBus = null, duck = null, musicEq = null, out = null, clickBuf = null;
   var FILES = ['wl1', 'wl2', 'wm1', 'wm2', 'wm3', 'wm4', 'wm5', 'wh1', 'wh2', 'wh3', 'wh4', 'hit1', 'hit2', 'hit3', 'peg1', 'peg2', 'hole', 'ditch', 'place', 'click', 'confirm', 'foul', 'select', 'win', 'drop', 'shoot'];
   function init() {
     if (!ctx) {
-      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); } catch (e) { return; }
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        out = ctx.createGain(); out.gain.value = on ? 1 : 0; out.connect(ctx.destination);
+        master = ctx.createGain(); master.gain.value = sfxVol; master.connect(out);          // 효과음 버스
+        // 음악 버스: 충돌음 대역(2~5kHz)을 살짝 비우고, 충돌 순간 잠깐 덕킹 → 효과음이 항상 선명
+        musicEq = ctx.createBiquadFilter(); musicEq.type = 'peaking'; musicEq.frequency.value = 3200; musicEq.Q.value = 0.8; musicEq.gain.value = -5;
+        duck = ctx.createGain(); duck.gain.value = 1;
+        musicBus = ctx.createGain(); musicBus.gain.value = 0;
+        musicEq.connect(duck); duck.connect(musicBus); musicBus.connect(out);
+        // '딱' 하는 경쾌한 어택용 짧은 클릭(8ms 감쇠 노이즈)
+        var n = Math.floor(ctx.sampleRate * 0.012); clickBuf = ctx.createBuffer(1, n, ctx.sampleRate); var cd = clickBuf.getChannelData(0);
+        for (var i = 0; i < n; i++) cd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.0018));
+      } catch (e) { return; }
     }
     if (ctx.state === 'suspended') ctx.resume();
     if (started) return; started = true;
@@ -42,11 +59,21 @@ var SFX = (function () {
     var list = TIER[tier], name = list[rr[tier]++ % list.length], b = bufs[name];
     if (!b) return;
     lastImp = now; lastImpVol = vol;
-    var src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = b; src.playbackRate.value = 1.06 + Math.random() * 0.12; // 작은 원반 → 살짝 높고 단단하게
-    g.gain.setValueAtTime(vol, now); g.gain.setTargetAtTime(0, now + 0.16, 0.045); // 짧게 끊기
-    src.connect(g); g.connect(master); voices++; src.onended = function () { voices--; };
-    src.start(now); src.stop(now + 0.34);
+    var src = ctx.createBufferSource(), g = ctx.createGain(), hs = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter();
+    src.buffer = b; src.playbackRate.value = 1.14 + Math.random() * 0.12; // 작은 원목 원반 → 높고 단단하게
+    hp.type = 'highpass'; hp.frequency.value = 180;                         // 둔탁한 저음 제거
+    hs.type = 'highshelf'; hs.frequency.value = 2800; hs.gain.value = 6;     // 또렷한 '딱'
+    g.gain.setValueAtTime(vol, now); g.gain.setTargetAtTime(0, now + 0.07, 0.03); // 짧고 경쾌하게 끊기
+    src.connect(hp); hp.connect(hs); hs.connect(g); g.connect(master); voices++; src.onended = function () { voices--; };
+    src.start(now); src.stop(now + 0.24);
+    // 어택 클릭 레이어
+    if (clickBuf) {
+      var c = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), cg = ctx.createGain();
+      c.buffer = clickBuf; bp.type = 'bandpass'; bp.frequency.value = tier === 'h' ? 3000 : 3800; bp.Q.value = 1.4;
+      cg.gain.value = vol * (tier === 'l' ? 0.35 : 0.55); c.connect(bp); bp.connect(cg); cg.connect(master); c.start(now);
+    }
+    // 음악 덕킹
+    if (duck) { duck.gain.cancelScheduledValues(now); duck.gain.setTargetAtTime(1 - Math.min(0.45, vol * 0.5), now, 0.008); duck.gain.setTargetAtTime(1, now + 0.12, 0.12); }
   }
   // 스르륵: 움직이는 원반 속도에 따라 음량·음높이가 바뀌는 루프
   var sl = null;
@@ -66,10 +93,43 @@ var SFX = (function () {
     sl.lp.frequency.setTargetAtTime(1400 + Math.min(1, speed / 120) * 3200, now, 0.05);
     if (level <= 0.01) { var s0 = sl; sl = null; s0.g.gain.setTargetAtTime(0, now, 0.04); s0.src.stop(now + 0.3); }
   }
+  // 배경음: 첨부한 first_light_particles — 끝 3초를 다음 반복의 시작과 겹쳐 자연스럽게 반복
+  var music = { want: false, loading: false, buf: null, cur: null, timer: 0 };
+  function loadMusic() {
+    if (music.loading || !ctx) return; music.loading = true;
+    fetch('assets/bgm/first_light_particles.mp3').then(function (r) { return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
+      .then(function (b) { music.buf = b; if (music.want) startLoop(ctx.currentTime + 0.05, true); }).catch(function () { music.loading = false; });
+  }
+  var XF = 3.0;
+  function startLoop(t, first) {
+    if (!music.buf || !music.want) return;
+    var src = ctx.createBufferSource(), g = ctx.createGain(), D = music.buf.duration;
+    src.buffer = music.buf; src.connect(g); g.connect(musicEq);
+    if (first) g.gain.setValueAtTime(1, t); else { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + XF); }
+    g.gain.setValueAtTime(1, t + D - XF); g.gain.linearRampToValueAtTime(0.0001, t + D);
+    src.start(t); src.stop(t + D + 0.05);
+    music.cur = { src: src, g: g };
+    var next = t + D - XF; clearTimeout(music.timer);
+    music.timer = setTimeout(function () { startLoop(next, false); }, Math.max(0, (next - ctx.currentTime - 1.5) * 1000));
+  }
+  function musicStart() { // 게임 시작 시 부드럽게 페이드인
+    if (!ctx) init(); if (!ctx) return;
+    var now = ctx.currentTime;
+    musicBus.gain.cancelScheduledValues(now); musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+    musicBus.gain.linearRampToValueAtTime(bgmVol, now + 3.5);
+    if (music.want) return; music.want = true;
+    if (music.buf) startLoop(now + 0.05, true); else loadMusic();
+  }
   return {
-    init: init, play: play, impact: impact, slide: slide,
+    init: init, play: play, impact: impact, slide: slide, musicStart: musicStart, _ctx: function () { return ctx; },
+    get sfxVol() { return sfxVol; }, get bgmVol() { return bgmVol; },
+    setSfxVol: function (v) { sfxVol = v; lss('ck_sfxVol', v); if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+    setBgmVol: function (v) { bgmVol = v; lss('ck_bgmVol', v); if (musicBus && music.want) musicBus.gain.setTargetAtTime(v, ctx.currentTime, 0.05); },
     get on() { return on; },
-    toggle: function () { on = !on; try { localStorage.setItem('ck_sfx', on ? '1' : '0'); } catch (e) { } return on; }
+    toggle: function () { on = !on; lss('ck_sfx', on ? '1' : '0'); if (out) out.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05); return on; }
   };
 })();
 ['pointerdown', 'touchstart', 'keydown'].forEach(function (e) { window.addEventListener(e, function () { SFX.init(); }, { passive: true }); });
+// 앱을 내리면 소리 멈춤, 돌아오면 이어서
+document.addEventListener('visibilitychange', function () { try { var c = SFX._ctx && SFX._ctx(); if (!c) return; if (document.hidden) c.suspend(); else c.resume(); } catch (e) { } });

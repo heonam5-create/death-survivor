@@ -325,6 +325,7 @@ function applyState(st) {
   if (st.phase === 'lobby') { syncViews([], []); setArc(null); $('#hud').classList.add('hide'); renderLobby(); return; }
   syncViews(st.board, st.ditch);
   $('#hud').classList.remove('hide');
+  if (st.phase === 'play') SFX.musicStart();
   renderHUD(); setBanner();
   const look = G.kind === 'hotseat' ? st.turn : mySeat();
   viewGoal(look);
@@ -555,7 +556,7 @@ function titleScreen() {
     <button class="btn" id="tAI">🤖 AI 대전</button>
     <button class="btn kakao" id="tOn">👥 온라인 방 만들기 (카카오톡 초대)</button>
     <div class="row"><button class="btn sub" id="tJoin">방 코드로 입장</button><button class="btn sub" id="tHot">한 폰으로</button></div>
-    <div class="row"><button class="btn sub" id="tRule">게임 방법</button><button class="btn sub" id="tRec">전적</button></div>
+    <div class="row"><button class="btn sub" id="tRule">게임 방법</button><button class="btn sub" id="tRec">전적</button><button class="btn sub" id="tSnd">소리</button></div>
     <p class="muted" style="margin-top:10px;text-align:center">원목 텍스처·효과음: 첨부 무료 에셋(Kenney CC0)</p>`);
   $('#nm').onchange = e => { myName = e.target.value.trim().slice(0, 10) || myName; ls.set('ck_name', myName); };
   document.querySelectorAll('.mode').forEach(b => b.onclick = () => { sel.mode = b.dataset.m; ls.set('ck_mode', sel.mode); SFX.play('select', 0.5); titleScreen(); });
@@ -564,7 +565,7 @@ function titleScreen() {
   $('#tOn').onclick = () => createRoom();
   $('#tJoin').onclick = () => joinPrompt();
   $('#tRule').onclick = () => rulesScreen(titleScreen);
-  $('#tRec').onclick = () => recordsScreen();
+  $('#tRec').onclick = () => recordsScreen(); $('#tSnd').onclick = () => soundScreen(titleScreen);
 }
 function nameSave() { const n = $('#nm'); if (n) { myName = n.value.trim().slice(0, 10) || myName; ls.set('ck_name', myName); } }
 function colorPicker(cur, taken) { return `<div class="cols">${DISC_COLORS.map(c => `<button class="col ${c.id === cur ? 'sel' : ''} ${taken.includes(c.id) && c.id !== cur ? 'tk' : ''}" data-c="${c.id}" style="background:${c.css}" title="${c.name}"></button>`).join('')}</div>`; }
@@ -606,12 +607,25 @@ function startLocal(kind, modeId, opts) {
   G.st = null; G.animatedK = -1; G.anim = null;
   stepCamera(0, true);
   applyState(newMatch(modeId, autoColors(seats)));
+  SFX.musicStart();
   stepCamera(0, true);
   toast(`${m.name} 시작! ${m.rules[1] || ''}`, false, 2600);
 }
 function rulesScreen(back) {
   const blocks = MODE_ORDER.filter(id => MODES[id].ready).map(id => `<h3>${MODES[id].name}</h3><ul>${MODES[id].rules.map(r => `<li>${r}</li>`).join('')}</ul>`).join('');
   openPanel(`<h2>게임 방법</h2><ul><li><b>위치</b>: 내 발사선(빛나는 호) 위의 원반을 끌어 옮겨요.</li><li><b>발사</b>: 화면 빈 곳을 누르고 <b>쏠 방향의 반대쪽으로 당겼다 놓으면</b> 튕겨 나가요. 많이 당길수록 세게.</li><li>가운데 기둥 8개는 고정돼 있고, 맞으면 튕겨 나와요.</li><li>점수: 홀 20 · 안쪽 15 · 중간 10 · 바깥 5 (선에 걸치면 낮은 점수)</li></ul>${blocks}<button class="btn" id="back">확인</button>`);
+  $('#back').onclick = back;
+}
+function soundScreen(back) {
+  SFX.init();
+  const row = (id, label, v) => `<h3>${label} <b id="${id}V">${Math.round(v * 100)}%</b></h3><input type="range" class="rng" id="${id}" min="0" max="100" value="${Math.round(v * 100)}">`;
+  openPanel(`<h2>소리 설정</h2>${row('vB', '배경음 (기본 16%)', SFX.bgmVol)}${row('vS', '효과음 · 원반 충돌음 (기본 80%)', SFX.sfxVol)}
+    <p class="muted" style="margin-top:8px">배경음: First Light Particles (첨부 음원) · 충돌 순간 음악이 살짝 작아져 충돌음이 또렷하게 들려요.</p>
+    <button class="btn sub" id="sDef">기본값으로</button><button class="btn" id="back">확인</button>`);
+  $('#vB').oninput = e => { SFX.setBgmVol(e.target.value / 100); $('#vBV').textContent = e.target.value + '%'; };
+  $('#vS').oninput = e => { SFX.setSfxVol(e.target.value / 100); $('#vSV').textContent = e.target.value + '%'; };
+  $('#vS').onchange = () => SFX.impact(60);
+  $('#sDef').onclick = () => { SFX.setBgmVol(0.16); SFX.setSfxVol(0.8); soundScreen(back); };
   $('#back').onclick = back;
 }
 function recordsScreen() {
@@ -623,9 +637,9 @@ function recordsScreen() {
 }
 function gameMenu() {
   openPanel(`<h2>메뉴</h2>${isOnline() ? `<p>방 코드 <b>${G.code}</b></p><button class="btn kakao" id="mInv">카카오톡으로 초대 링크 보내기</button>` : ''}
-    <button class="btn sub" id="mRule">게임 방법</button><button class="btn sub" id="mTab">점수판</button><button class="btn sub" id="mExit">나가기</button><button class="btn" id="mClose">계속하기</button>`);
+    <button class="btn sub" id="mSnd">소리 설정</button><button class="btn sub" id="mRule">게임 방법</button><button class="btn sub" id="mTab">점수판</button><button class="btn sub" id="mExit">나가기</button><button class="btn" id="mClose">계속하기</button>`);
   if (isOnline()) $('#mInv').onclick = invite;
-  $('#mRule').onclick = () => rulesScreen(gameMenu);
+  $('#mRule').onclick = () => rulesScreen(gameMenu); $('#mSnd').onclick = () => soundScreen(gameMenu);
   $('#mTab').onclick = () => { openPanel(`<h2>점수판</h2>${G.st.history.length ? scoreTable() : '<p>아직 끝난 라운드가 없어요.</p>'}<button class="btn" id="b">닫기</button>`); $('#b').onclick = closePanel; };
   $('#mExit').onclick = leave; $('#mClose').onclick = closePanel;
 }

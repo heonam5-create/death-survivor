@@ -71,3 +71,6 @@ table.res th{color:#e7c07a;font-weight:700;font-size:12px}
 .medal{font-size:20px}
 .muted{color:#b9a184!important;font-size:12px!important}
 .hist{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);margin-top:6px;font-size:12.5px;line-height:1.5}
+
+.rng{width:100%;accent-color:#e7c07a;height:28px;touch-action:pan-x}
+#panel h3 b{float:right;color:#fff1d6}

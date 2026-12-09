@@ -23,3 +23,5 @@
 - `assets/sfx/*.mp3` — Kenney Impact Sounds / Interface Sounds 2 (CC0), 아이폰 호환을 위해 mp3로 변환
 - `assets/sfx/wl*.mp3`, `wm*.mp3`, `wh*.mp3` — 원반끼리 충돌음(Kenney impactWood light/medium/heavy). 상대 속도 28cm/s 미만 약함, 75 미만 보통, 그 이상 강함. 앞 무음 제거·0.3초로 짧게 자름
 - `assets/sfx/slide_loop.wav` — 첨부 wooden-crokinole-disc-piece-sliding-and-clashing.wav(5ro4, Freesound)에서 "딱" 충돌 부분을 빼고 미끄러지는 꼬리만 이어 붙인 0.96초 무이음 루프. 움직이는 원반 속도에 맞춰 음량·음높이 변화
+- `assets/bgm/first_light_particles.mp3` — 첨부 배경음(wav → mp3 112kbps). 끝 3초를 다음 반복과 겹쳐 자연스럽게 반복, 게임 시작 시 3.5초 페이드인
+- 소리 기본값: 배경음 16%, 효과음 80% (메뉴 › 소리 설정에서 조절, 기기에 저장). 충돌 순간 음악을 잠깐 낮추고(덕킹) 음악의 2~5kHz 대역을 살짝 비워 충돌음이 항상 또렷함
