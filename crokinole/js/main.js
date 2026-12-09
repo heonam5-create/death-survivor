@@ -380,18 +380,28 @@ canvas.addEventListener('pointermove', e => {
   } else {
     const px = drag.sx - e.clientX, py = drag.sy - e.clientY, L = Math.hypot(px, py);
     const p = Math.min(1, L / (Math.min(innerWidth, innerHeight) * 0.42));
-    if (L < 6) { A.p = 0; return; }
+    // 당겼다가 처음 누른 자리(출발점)로 손가락을 되돌리면 취소
+    if (L > 24) drag.moved = true;
+    const back = drag.moved && L < 22;
+    if (back || L < 6) { A.p = 0; A.cancel = drag.moved; showPower(0, A.cancel); return; }
+    A.cancel = false;
     // 화면에서 당긴 방향 → 보드 위 방향
     const s0 = toScreen(A.x, A.y, 0), b0 = boardPt(s0.x, s0.y), b1 = boardPt(s0.x + px / L * 60, s0.y + py / L * 60);
     if (!b0 || !b1) return; let dx = b1.x - b0.x, dy = b1.y - b0.y; const l2 = Math.hypot(dx, dy); dx /= l2; dy /= l2;
-    A.dx = dx; A.dy = dy; A.p = p; $('#power').classList.add('on'); $('#power i').style.width = (p * 100) + '%'; sendAim();
+    A.dx = dx; A.dy = dy; A.p = p; showPower(p, false); sendAim();
   }
 });
+function discScreenR(A) { const a = toScreen(A.x, A.y, 0), b = toScreen(A.x + CK.DISC, A.y, 0); return Math.max(14, Math.hypot(a.x - b.x, a.y - b.y)); }
+function showPower(p, cancel) {
+  const el = $('#power'); el.classList.add('on'); el.classList.toggle('cancel', !!cancel);
+  $('#power i').style.width = (p * 100) + '%';
+  $('#powTxt').textContent = cancel ? '취소 — 여기서 손을 떼면 발사하지 않아요' : '힘 ' + Math.round(p * 100) + '%  ·  처음 누른 곳으로 되돌리면 취소';
+}
 function endDrag(e) {
   const A = G.aimLocal; if (!A || !drag) return; const k = drag.kind; drag = null;
   if (k === 'place') { SFX.play('place', 0.6); return; }
   $('#power').classList.remove('on');
-  if (A.p < 0.06) { A.p = 0; hideAim(); return; }
+  if (A.cancel || A.p < 0.06) { if (A.cancel) { toast('발사 취소', false, 900); SFX.play('click', 0.5); } A.p = 0; A.cancel = false; sendAim(); return; }
   if (placeBlocked(G.st.board, A.x, A.y)) { toast('다른 원반과 겹쳐요. 위치를 옮겨 주세요', true); SFX.play('foul', 0.6); A.p = 0; hideAim(); return; }
   const v = CK.VMAX * Math.pow(A.p, 1.12);
   fire({ x: +A.x.toFixed(3), y: +A.y.toFixed(3), vx: +(A.dx * v).toFixed(3), vy: +(A.dy * v).toFixed(3) });
@@ -420,6 +430,8 @@ function startAnim(shot, seat, k, author) {
   const sv = new DiscView(); sv.setOwner(seat, (st.shotNo * 3) % 7); views.push(sv);
   G.anim = { sim, shot, seat, k, author, views: views.slice(), drops: [], post: 0, res: null };
   SFX.play('shoot', 0.8); SFX.play('hit1', Math.min(1, 0.3 + Math.hypot(shot.vx, shot.vy) / 200), 1.25);
+  SFX.play('slide' + (1 + (k % 3)), Math.min(0.9, 0.25 + Math.hypot(shot.vx, shot.vy) / 180), 1, 0.1); // 첨부한 크로키놀 원반 미끄러짐 소리
+  G.pairT = {};
   setHint('');
 }
 function stepAnim(dt) {
@@ -428,7 +440,12 @@ function stepAnim(dt) {
   if (!A.res) {
     const ev = sim.advance(dt);
     for (const e of ev) {
-      if (e.t === 'hit') { const vol = Math.min(1, e.J / 70); SFX.play('hit' + (1 + ((e.i + e.j) % 3)), 0.25 + vol, 0.9 + Math.random() * 0.25, 0.025); A.views[e.i].kick(e.J, e.nx, e.ny, e.tv); A.views[e.j].kick(e.J, -e.nx, -e.ny, -e.tv); }
+      if (e.t === 'hit') {
+        // 같은 두 원반의 접촉이 이어지는 동안(80ms 안) 반복 재생하지 않음
+        const pk = e.i + ':' + e.j, nowT = sim.t;
+        if (!(G.pairT[pk] > nowT - 0.08)) SFX.impact(2 * e.J / (1 + CK.E_DISC));
+        G.pairT[pk] = nowT;
+        A.views[e.i].kick(e.J, e.nx, e.ny, e.tv); A.views[e.j].kick(e.J, -e.nx, -e.ny, -e.tv); }
       else if (e.t === 'peg') { SFX.play(e.j % 2 ? 'peg1' : 'peg2', Math.min(1, 0.2 + e.J / 80), 1 + Math.random() * 0.2, 0.04); A.views[e.i].kick(e.J * 0.8, e.nx, e.ny, e.J * 0.3); }
       else if (e.t === 'hole') { SFX.play('hole', 1); A.drops.push({ v: A.views[e.i], kind: 'hole', t: 0, x: sim.d[e.i].x, y: sim.d[e.i].y, o: sim.d[e.i].o }); }
       else if (e.t === 'ditch') { SFX.play('ditch', 0.8); const a = Math.atan2(e.y, e.x); A.drops.push({ v: A.views[e.i], kind: 'ditch', t: 0, x: e.x, y: e.y, a }); }
@@ -548,22 +565,28 @@ function titleScreen() {
 }
 function nameSave() { const n = $('#nm'); if (n) { myName = n.value.trim().slice(0, 10) || myName; ls.set('ck_name', myName); } }
 function colorPicker(cur, taken) { return `<div class="cols">${DISC_COLORS.map(c => `<button class="col ${c.id === cur ? 'sel' : ''} ${taken.includes(c.id) && c.id !== cur ? 'tk' : ''}" data-c="${c.id}" style="background:${c.css}" title="${c.name}"></button>`).join('')}</div>`; }
+function countSeg(cb) {
+  const ids = MODE_ORDER.filter(id => MODES[id].ready && !MODES[id].teams);
+  return `<h3>인원</h3><div class="seg" id="cnt">${ids.map(id => `<button data-m="${id}" class="${sel.mode === id ? 'sel' : ''}">${MODES[id].players}인 (${MODES[id].name})</button>`).join('')}</div>`;
+}
+function bindCount(redraw) { document.querySelectorAll('#cnt button').forEach(b => b.onclick = () => { sel.mode = b.dataset.m; ls.set('ck_mode', sel.mode); SFX.play('select', 0.5); redraw(); }); }
 function setupAI() {
-  nameSave(); const m = MODES[sel.mode];
-  openPanel(`<h2>${m.name} · AI 대전</h2><p>나 + AI ${m.players - 1}명</p>
+  nameSave(); if (!MODES[sel.mode].ready) sel.mode = 'ffa3'; const m = MODES[sel.mode];
+  openPanel(`<h2>AI 대전</h2>${countSeg()}<p style="margin-top:6px">나 + AI ${m.players - 1}명 · ${m.short}</p>
     <h3>내 원반 색</h3>${colorPicker(sel.color, [])}
     <h3>AI 실력</h3><div class="seg">${Object.keys(AI_LEVELS).map(k => `<button data-l="${k}" class="${sel.level === k ? 'sel' : ''}">${AI_LEVELS[k].name}</button>`).join('')}</div>
     <button class="btn" id="go">시작</button><button class="btn sub" id="back">뒤로</button>`);
   document.querySelectorAll('.col').forEach(b => b.onclick = () => { sel.color = b.dataset.c; ls.set('ck_color', sel.color); setupAI(); });
-  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { sel.level = b.dataset.l; ls.set('ck_level', sel.level); setupAI(); });
+  document.querySelectorAll('.seg button[data-l]').forEach(b => b.onclick = () => { sel.level = b.dataset.l; ls.set('ck_level', sel.level); setupAI(); });
+  bindCount(setupAI);
   $('#go').onclick = () => startLocal('ai', sel.mode, { color: sel.color, level: sel.level });
   $('#back').onclick = titleScreen;
 }
 function setupHot() {
-  nameSave(); const m = MODES[sel.mode];
-  openPanel(`<h2>${m.name} · 한 폰으로</h2><p>한 기기를 돌려 가며 ${m.players}명이 번갈아 쏩니다. 차례마다 시점이 그 사람 자리로 돌아가요.</p>
+  nameSave(); if (!MODES[sel.mode].ready) sel.mode = 'ffa3'; const m = MODES[sel.mode];
+  openPanel(`<h2>한 폰으로</h2>${countSeg()}<p style="margin-top:6px">한 기기를 돌려 가며 ${m.players}명이 번갈아 쏩니다. 차례마다 시점이 그 사람 자리로 돌아가요.</p>
     <button class="btn" id="go">시작</button><button class="btn sub" id="back">뒤로</button>`);
-  $('#go').onclick = () => startLocal('hotseat', sel.mode, {}); $('#back').onclick = titleScreen;
+  $('#go').onclick = () => startLocal('hotseat', sel.mode, {}); $('#back').onclick = titleScreen; bindCount(setupHot);
 }
 function autoColors(seats) {
   const used = seats.map(s => s.color).filter(Boolean);

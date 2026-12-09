@@ -3,7 +3,7 @@
 var SFX = (function () {
   var ctx = null, master = null, bufs = {}, last = {}, started = false;
   var on = (function () { try { return localStorage.getItem('ck_sfx') !== '0'; } catch (e) { return true; } })();
-  var FILES = ['hit1', 'hit2', 'hit3', 'peg1', 'peg2', 'hole', 'ditch', 'place', 'click', 'confirm', 'foul', 'select', 'win', 'drop', 'shoot'];
+  var FILES = ['wl1', 'wl2', 'wm1', 'wm2', 'wm3', 'wm4', 'wm5', 'wh1', 'wh2', 'wh3', 'wh4', 'slide1', 'slide2', 'slide3', 'hit1', 'hit2', 'hit3', 'peg1', 'peg2', 'hole', 'ditch', 'place', 'click', 'confirm', 'foul', 'select', 'win', 'drop', 'shoot'];
   function init() {
     if (!ctx) {
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); } catch (e) { return; }
@@ -23,8 +23,29 @@ var SFX = (function () {
     s.buffer = bufs[name]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 1 : vol;
     s.connect(g); g.connect(master); s.start();
   }
+  // 원반끼리 충돌: 상대 속도(cm/s)로 약함/보통/강함 3단계, 음량은 연속적으로
+  var voices = 0, lastImp = 0, lastImpVol = 0, MAXV = 5;
+  var TIER = { l: ['wl1', 'wl2'], m: ['wm1', 'wm2', 'wm3', 'wm4', 'wm5'], h: ['wh1', 'wh2', 'wh3', 'wh4'] }, rr = { l: 0, m: 0, h: 0 };
+  function impact(rv) {
+    if (!on || !ctx || rv < 4) return;
+    var tier = rv < 28 ? 'l' : rv < 75 ? 'm' : 'h';
+    var vol = Math.min(1, Math.pow((rv - 3) / 110, 0.75)) * (tier === 'l' ? 1.15 : 1);
+    vol = Math.max(0.07, vol);
+    var now = ctx.currentTime;
+    // 너무 촘촘한 연속 충돌은 더 센 소리만 통과 (겹침 방지)
+    if (now - lastImp < 0.028 && vol < lastImpVol * 1.4) return;
+    if (voices >= MAXV) return;
+    var list = TIER[tier], name = list[rr[tier]++ % list.length], b = bufs[name];
+    if (!b) return;
+    lastImp = now; lastImpVol = vol;
+    var src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = b; src.playbackRate.value = 1.06 + Math.random() * 0.12; // 작은 원반 → 살짝 높고 단단하게
+    g.gain.setValueAtTime(vol, now); g.gain.setTargetAtTime(0, now + 0.16, 0.045); // 짧게 끊기
+    src.connect(g); g.connect(master); voices++; src.onended = function () { voices--; };
+    src.start(now); src.stop(now + 0.34);
+  }
   return {
-    init: init, play: play,
+    init: init, play: play, impact: impact,
     get on() { return on; },
     toggle: function () { on = !on; try { localStorage.setItem('ck_sfx', on ? '1' : '0'); } catch (e) { } return on; }
   };

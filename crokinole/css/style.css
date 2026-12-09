@@ -23,8 +23,11 @@ button{font-family:inherit;cursor:pointer;border:0}
 .ib{width:36px;height:36px;border-radius:10px;background:rgba(20,13,8,.85);color:#f3e6d2;font-size:17px;border:1px solid rgba(231,192,122,.3)}
 #turnBan{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 138px);transform:translateX(-50%);font-family:'Black Han Sans';font-size:18px;padding:6px 16px;border-radius:20px;background:rgba(20,13,8,.8);border:1px solid rgba(231,192,122,.35);white-space:nowrap;transition:opacity .3s}
 #hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);font-size:13px;color:#e9d9c0;background:rgba(20,13,8,.78);padding:7px 14px;border-radius:16px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-#power{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 52px);transform:translateX(-50%);width:min(60vw,280px);height:10px;border-radius:6px;background:rgba(0,0,0,.5);border:1px solid rgba(231,192,122,.35);overflow:hidden;opacity:0;transition:opacity .15s}
-#power.on{opacity:1}#power i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd36b,#f2d24b,#ef6b3f)}
+#power{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 186px);transform:translateX(-50%);width:min(78vw,340px);padding:7px 10px 9px;border-radius:14px;background:rgba(20,13,8,.88);border:1px solid rgba(231,192,122,.45);opacity:0;transition:opacity .12s;text-align:center}
+#power.on{opacity:1}#powTxt{font-size:12.5px;font-weight:700;color:#fff1d6;margin-bottom:5px;white-space:nowrap}
+#power .bar{height:12px;border-radius:7px;background:rgba(0,0,0,.55);overflow:hidden}#power .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd36b,#f2d24b,#ef6b3f);transition:width .05s}
+#power.cancel{border-color:#e05a4a}#power.cancel #powTxt{color:#ffb4a8}
+@media (min-aspect-ratio:1/1){#power{top:calc(env(safe-area-inset-top) + 136px)}}
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-50%);font-family:'Black Han Sans';font-size:24px;text-shadow:0 2px 6px rgba(0,0,0,.8);animation:pop 1.4s ease-out forwards;white-space:nowrap}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}

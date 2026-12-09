@@ -21,3 +21,5 @@
 - 원반 색(검정·빨강) 재질 값 — checkers.glb의 charcoal/red 재질
 - 원반·기둥 메시는 직접 생성(원본 하키퍽·체커 모델은 1만 정점 이상이라 모바일용으로 최적화)
 - `assets/sfx/*.mp3` — Kenney Impact Sounds / Interface Sounds 2 (CC0), 아이폰 호환을 위해 mp3로 변환
+- `assets/sfx/wl*.mp3`, `wm*.mp3`, `wh*.mp3` — 원반끼리 충돌음(Kenney impactWood light/medium/heavy). 상대 속도 28cm/s 미만 약함, 75 미만 보통, 그 이상 강함. 앞 무음 제거·0.3초로 짧게 자름
+- `assets/sfx/slide1~3.mp3` — 첨부 wooden-crokinole-disc-piece-sliding-and-clashing.wav(5ro4, Freesound)에서 잘라 낸 발사 시 미끄러짐 소리
