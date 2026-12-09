@@ -7,6 +7,9 @@ var SFX = (function () {
   var on = lsg('ck_sfx', '1') !== '0';
   // 기본값: 배경음 16%, 효과음(원반 충돌음) 80%
   var sfxVol = +lsg('ck_sfxVol', '0.8'), bgmVol = +lsg('ck_bgmVol', '0.16');
+  // 원반 충돌음은 크게, 원반 미끄러지는 소리는 작게 (설정에서 따로 조절)
+  var hitVol = +lsg('ck_hitVol', '1.0'), slideVol = +lsg('ck_slideVol', '0.45');
+  var hitBus = null, slideBus = null;
   var musicBus = null, duck = null, musicEq = null, out = null, clickBuf = null;
   var FILES = ['wl1', 'wl2', 'wm1', 'wm2', 'wm3', 'wm4', 'wm5', 'wh1', 'wh2', 'wh3', 'wh4', 'hit1', 'hit2', 'hit3', 'peg1', 'peg2', 'hole', 'ditch', 'place', 'click', 'confirm', 'foul', 'select', 'win', 'drop', 'shoot'];
   function init() {
@@ -15,6 +18,8 @@ var SFX = (function () {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         out = ctx.createGain(); out.gain.value = on ? 1 : 0; out.connect(ctx.destination);
         master = ctx.createGain(); master.gain.value = sfxVol; master.connect(out);          // 효과음 버스
+        hitBus = ctx.createGain(); hitBus.gain.value = hitVol * 1.3; hitBus.connect(out);   // 충돌음 버스(+부스트)
+        slideBus = ctx.createGain(); slideBus.gain.value = slideVol; slideBus.connect(out); // 미끄러짐 버스
         // 음악 버스: 충돌음 대역(2~5kHz)을 살짝 비우고, 충돌 순간 잠깐 덕킹 → 효과음이 항상 선명
         musicEq = ctx.createBiquadFilter(); musicEq.type = 'peaking'; musicEq.frequency.value = 3200; musicEq.Q.value = 0.8; musicEq.gain.value = -5;
         duck = ctx.createGain(); duck.gain.value = 1;
@@ -33,7 +38,7 @@ var SFX = (function () {
         .then(function (b) { bufs[f] = b; }).catch(function () { });
     });
     // 원반끼리 '딱' (첨부 stonehit1/2에서 잘라 낸 단발 클립, 지연 없는 wav)
-    ['clack_l1', 'clack_l2', 'clack_m1', 'clack_m2', 'clack_h1'].forEach(function (f) {
+    ['stone_l1', 'stone_l2', 'stone_l3', 'stone_m1', 'stone_m2', 'stone_m3', 'stone_h1', 'stone_h2'].forEach(function (f) {
       fetch('assets/sfx/' + f + '.wav').then(function (r) { return r.arrayBuffer(); })
         .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
         .then(function (b) { bufs[f] = b; }).catch(function () { });
@@ -52,7 +57,7 @@ var SFX = (function () {
   }
   // 원반끼리 충돌: 상대 속도(cm/s)로 약함/보통/강함 3단계, 음량은 연속적으로
   var voices = 0, lastImp = 0, lastImpVol = 0, MAXV = 5;
-  var TIER = { l: ['clack_l1', 'clack_l2'], m: ['clack_m1', 'clack_m2'], h: ['clack_h1', 'clack_m1'] }, rr = { l: 0, m: 0, h: 0 };
+  var TIER = { l: ['stone_l1', 'stone_l2', 'stone_l3'], m: ['stone_m1', 'stone_m2', 'stone_m3'], h: ['stone_h1', 'stone_h2'] }, rr = { l: 0, m: 0, h: 0 };
   function impact(rv) {
     if (!on || !ctx || rv < 4) return;
     var tier = rv < 28 ? 'l' : rv < 75 ? 'm' : 'h';
@@ -68,7 +73,7 @@ var SFX = (function () {
     var src = ctx.createBufferSource(), g = ctx.createGain();
     // 약함은 살짝 낮고 부드럽게, 강함은 또렷하게 — 클립 자체가 40~50ms의 깔끔한 '딱'
     src.buffer = b; src.playbackRate.value = (tier === 'l' ? 0.97 : tier === 'm' ? 1.03 : 1.08) + Math.random() * 0.06;
-    g.gain.value = vol; src.connect(g); g.connect(master); voices++; src.onended = function () { voices--; };
+    g.gain.value = vol; src.connect(g); g.connect(hitBus); voices++; src.onended = function () { voices--; };
     src.start(now);
     // 음악 덕킹
     if (duck) { duck.gain.cancelScheduledValues(now); duck.gain.setTargetAtTime(1 - Math.min(0.45, vol * 0.5), now, 0.008); duck.gain.setTargetAtTime(1, now + 0.12, 0.12); }
@@ -82,7 +87,7 @@ var SFX = (function () {
     if (!sl && level > 0.01) {
       var src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
       src.buffer = bufs.slide; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 2500;
-      g.gain.value = 0; src.connect(lp); lp.connect(g); g.connect(master);
+      g.gain.value = 0; src.connect(lp); lp.connect(g); g.connect(slideBus);
       src.start(now, Math.random() * bufs.slide.duration); sl = { src: src, g: g, lp: lp };
     }
     if (!sl) return;
@@ -121,7 +126,9 @@ var SFX = (function () {
   }
   return {
     init: init, play: play, impact: impact, slide: slide, musicStart: musicStart, _ctx: function () { return ctx; },
-    get sfxVol() { return sfxVol; }, get bgmVol() { return bgmVol; },
+    get sfxVol() { return sfxVol; }, get bgmVol() { return bgmVol; }, get hitVol() { return hitVol; }, get slideVol() { return slideVol; },
+    setHitVol: function (v) { hitVol = v; lss('ck_hitVol', v); if (hitBus) hitBus.gain.setTargetAtTime(v * 1.3, ctx.currentTime, 0.03); },
+    setSlideVol: function (v) { slideVol = v; lss('ck_slideVol', v); if (slideBus) slideBus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     setSfxVol: function (v) { sfxVol = v; lss('ck_sfxVol', v); if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     setBgmVol: function (v) { bgmVol = v; lss('ck_bgmVol', v); if (musicBus && music.want) musicBus.gain.setTargetAtTime(v, ctx.currentTime, 0.05); },
     get on() { return on; },

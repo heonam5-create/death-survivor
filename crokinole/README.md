@@ -21,7 +21,7 @@
 - 원반 색(검정·빨강) 재질 값 — checkers.glb의 charcoal/red 재질
 - 원반·기둥 메시는 직접 생성(원본 하키퍽·체커 모델은 1만 정점 이상이라 모바일용으로 최적화)
 - `assets/sfx/*.mp3` — Kenney Impact Sounds / Interface Sounds 2 (CC0), 아이폰 호환을 위해 mp3로 변환
-- `assets/sfx/clack_*.wav` — 원반끼리 충돌음. 첨부 stonehit1/2.wav(aerror, Freesound)에서 겹친 소리 없이 단발 "딱"만 40~55ms로 잘라 저음·잔향·잡음 제거(지연 없는 wav). 상대 속도 28cm/s 미만 약함, 75 미만 보통, 그 이상 강함
+- `assets/sfx/stone_*.wav` — 원반끼리 충돌음. 첨부 stone-on-stone(freesound_community)에서 단발 "딱" 8개를 75ms로 잘라 저음·잔향·잡음 제거. 약함 3·보통 3·강함 2
 - `assets/sfx/slide_loop.wav` — 첨부 wooden-crokinole-disc-piece-sliding-and-clashing.wav(5ro4, Freesound)에서 "딱" 충돌 부분을 빼고 미끄러지는 꼬리만 이어 붙인 0.96초 무이음 루프. 움직이는 원반 속도에 맞춰 음량·음높이 변화
 - `assets/bgm/first_light_particles.mp3` — 첨부 배경음(wav → mp3 112kbps). 끝 3초를 다음 반복과 겹쳐 자연스럽게 반복, 게임 시작 시 3.5초 페이드인
-- 소리 기본값: 배경음 16%, 효과음 80% (메뉴 › 소리 설정에서 조절, 기기에 저장). 충돌 순간 음악을 잠깐 낮추고(덕킹) 음악의 2~5kHz 대역을 살짝 비워 충돌음이 항상 또렷함
+- 소리 기본값: 충돌음 100%(+30% 부스트), 원반 움직이는 소리 45%, 배경음 16%, 기타 효과음 80% — 메뉴 › 소리 설정에서 각각 조절, 기기에 저장
