@@ -38,7 +38,7 @@ var SFX = (function () {
         .then(function (b) { bufs[f] = b; }).catch(function () { });
     });
     // 원반끼리 '딱' (첨부 stonehit1/2에서 잘라 낸 단발 클립, 지연 없는 wav)
-    ['stone_l1', 'stone_l2', 'stone_l3', 'stone_m1', 'stone_m2', 'stone_m3', 'stone_h1', 'stone_h2'].forEach(function (f) {
+    ['stone_hit'].forEach(function (f) {
       fetch('assets/sfx/' + f + '.wav').then(function (r) { return r.arrayBuffer(); })
         .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
         .then(function (b) { bufs[f] = b; }).catch(function () { });
@@ -57,7 +57,7 @@ var SFX = (function () {
   }
   // 원반끼리 충돌: 상대 속도(cm/s)로 약함/보통/강함 3단계, 음량은 연속적으로
   var voices = 0, lastImp = 0, lastImpVol = 0, MAXV = 5;
-  var TIER = { l: ['stone_l1', 'stone_l2', 'stone_l3'], m: ['stone_m1', 'stone_m2', 'stone_m3'], h: ['stone_h1', 'stone_h2'] }, rr = { l: 0, m: 0, h: 0 };
+  var TIER = { l: ['stone_hit'], m: ['stone_hit'], h: ['stone_hit'] }, rr = { l: 0, m: 0, h: 0 };
   function impact(rv) {
     if (!on || !ctx || rv < 4) return;
     var tier = rv < 28 ? 'l' : rv < 75 ? 'm' : 'h';

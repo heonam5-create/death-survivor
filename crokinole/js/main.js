@@ -627,7 +627,7 @@ function soundScreen(back) {
   openPanel(`<h2>소리 설정</h2>
     ${row('vH', '원반 충돌음 (기본 100%)', SFX.hitVol)}${row('vL', '원반 움직이는 소리 (기본 45%)', SFX.slideVol)}
     ${row('vB', '배경음 (기본 16%)', SFX.bgmVol)}${row('vS', '기타 효과음 · 버튼/홀/기둥 (기본 80%)', SFX.sfxVol)}
-    <p class="muted" style="margin-top:8px">충돌음은 첨부 stone-on-stone 음원에서 깔끔한 '딱' 소리만 잘라 썼어요. 충돌 순간 음악이 살짝 작아져 충돌음이 또렷하게 들려요.</p>
+    <p class="muted" style="margin-top:8px">충돌음은 첨부 stone-on-stone 음원의 1번 '딱' 소리예요(세기에 따라 크기·높이만 달라져요). 충돌 순간 음악이 살짝 작아져 충돌음이 또렷하게 들려요.</p>
     <button class="btn sub" id="sTest">충돌음 들어보기</button><button class="btn sub" id="sDef">기본값으로</button><button class="btn" id="back">확인</button>`);
   const bind = (id, fn, test) => { $('#' + id).oninput = e => { fn(e.target.value / 100); $('#' + id + 'V').textContent = e.target.value + '%'; }; if (test) $('#' + id).onchange = test; };
   bind('vH', v => SFX.setHitVol(v), () => SFX.impact(70));
