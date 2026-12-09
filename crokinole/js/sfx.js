@@ -3,7 +3,7 @@
 var SFX = (function () {
   var ctx = null, master = null, bufs = {}, last = {}, started = false;
   var on = (function () { try { return localStorage.getItem('ck_sfx') !== '0'; } catch (e) { return true; } })();
-  var FILES = ['wl1', 'wl2', 'wm1', 'wm2', 'wm3', 'wm4', 'wm5', 'wh1', 'wh2', 'wh3', 'wh4', 'slide1', 'slide2', 'slide3', 'hit1', 'hit2', 'hit3', 'peg1', 'peg2', 'hole', 'ditch', 'place', 'click', 'confirm', 'foul', 'select', 'win', 'drop', 'shoot'];
+  var FILES = ['wl1', 'wl2', 'wm1', 'wm2', 'wm3', 'wm4', 'wm5', 'wh1', 'wh2', 'wh3', 'wh4', 'hit1', 'hit2', 'hit3', 'peg1', 'peg2', 'hole', 'ditch', 'place', 'click', 'confirm', 'foul', 'select', 'win', 'drop', 'shoot'];
   function init() {
     if (!ctx) {
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); } catch (e) { return; }
@@ -15,6 +15,10 @@ var SFX = (function () {
         .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
         .then(function (b) { bufs[f] = b; }).catch(function () { });
     });
+    // 원반 미끄러짐 루프(첨부 wav 편집본, 이음새 없는 루프를 위해 wav)
+    fetch('assets/sfx/slide_loop.wav').then(function (r) { return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
+      .then(function (b) { bufs.slide = b; }).catch(function () { });
   }
   function play(name, vol, rate, gap) {
     if (!on || !ctx || !bufs[name]) return;
@@ -44,8 +48,26 @@ var SFX = (function () {
     src.connect(g); g.connect(master); voices++; src.onended = function () { voices--; };
     src.start(now); src.stop(now + 0.34);
   }
+  // 스르륵: 움직이는 원반 속도에 따라 음량·음높이가 바뀌는 루프
+  var sl = null;
+  function slide(level, speed) {
+    if (!ctx || !bufs.slide) return;
+    var now = ctx.currentTime;
+    if (!on) level = 0;
+    if (!sl && level > 0.01) {
+      var src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      src.buffer = bufs.slide; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 2500;
+      g.gain.value = 0; src.connect(lp); lp.connect(g); g.connect(master);
+      src.start(now, Math.random() * bufs.slide.duration); sl = { src: src, g: g, lp: lp };
+    }
+    if (!sl) return;
+    sl.g.gain.setTargetAtTime(level, now, level > sl.g.gain.value ? 0.015 : 0.06);
+    sl.src.playbackRate.setTargetAtTime(0.8 + Math.min(1, speed / 120) * 0.45, now, 0.05);
+    sl.lp.frequency.setTargetAtTime(1400 + Math.min(1, speed / 120) * 3200, now, 0.05);
+    if (level <= 0.01) { var s0 = sl; sl = null; s0.g.gain.setTargetAtTime(0, now, 0.04); s0.src.stop(now + 0.3); }
+  }
   return {
-    init: init, play: play, impact: impact,
+    init: init, play: play, impact: impact, slide: slide,
     get on() { return on; },
     toggle: function () { on = !on; try { localStorage.setItem('ck_sfx', on ? '1' : '0'); } catch (e) { } return on; }
   };

@@ -430,7 +430,6 @@ function startAnim(shot, seat, k, author) {
   const sv = new DiscView(); sv.setOwner(seat, (st.shotNo * 3) % 7); views.push(sv);
   G.anim = { sim, shot, seat, k, author, views: views.slice(), drops: [], post: 0, res: null };
   SFX.play('shoot', 0.8); SFX.play('hit1', Math.min(1, 0.3 + Math.hypot(shot.vx, shot.vy) / 200), 1.25);
-  SFX.play('slide' + (1 + (k % 3)), Math.min(0.9, 0.25 + Math.hypot(shot.vx, shot.vy) / 180), 1, 0.1); // 첨부한 크로키놀 원반 미끄러짐 소리
   G.pairT = {};
   setHint('');
 }
@@ -451,6 +450,10 @@ function stepAnim(dt) {
       else if (e.t === 'ditch') { SFX.play('ditch', 0.8); const a = Math.atan2(e.y, e.x); A.drops.push({ v: A.views[e.i], kind: 'ditch', t: 0, x: e.x, y: e.y, a }); }
     }
     sim.d.forEach((d, i) => { if (d.st === 0) A.views[i].place(d.x, d.y, dt); });
+    // 스르륵 미끄러지는 소리: 보드 위에서 움직이는 원반들의 속도로 음량 결정
+    let sp2 = 0, mx = 0; for (const d of sim.d) if (d.st === 0) { const q = d.vx * d.vx + d.vy * d.vy; sp2 += q; if (q > mx) mx = q; }
+    const spd = Math.sqrt(sp2), lvl = spd < 3 ? 0 : Math.min(0.85, Math.pow(spd / 110, 0.7) * 0.75);
+    SFX.slide(sim.done ? 0 : lvl, Math.sqrt(mx));
     if (sim.done) {
       const r = applyShot(G.st, A.shot, sim); A.res = r.res; A.next = r.st; A.post = 0;
       const removed = Object.keys(r.res.remove).map(Number);
@@ -630,7 +633,7 @@ $('#bMenu').onclick = () => { SFX.play('click'); gameMenu(); };
 $('#bSnd').onclick = () => { $('#bSnd').textContent = SFX.toggle() ? '🔊' : '🔇'; };
 $('#bSnd').textContent = SFX.on ? '🔊' : '🔇';
 $('#bView').onclick = () => { cam.top = !cam.top; ls.set('ck_top', cam.top ? '1' : '0'); if (G.st) viewGoal(cam.seat); SFX.play('click'); };
-function leave() { leaveRoom(); G.st = null; G.anim = null; if (G.aimLocal) G.aimLocal.view.dispose(); G.aimLocal = null; syncViews([], []); setArc(null); hideAim(); history.replaceState(null, '', location.pathname); titleScreen(); }
+function leave() { SFX.slide(0, 0); leaveRoom(); G.st = null; G.anim = null; if (G.aimLocal) G.aimLocal.view.dispose(); G.aimLocal = null; syncViews([], []); setArc(null); hideAim(); history.replaceState(null, '', location.pathname); titleScreen(); }
 
 // ---------- 온라인 ----------
 function leaveRoom() { if (G.room) { try { G.room.send({ t: 'bye', id: MY_ID }); } catch (e) { } G.room.stop(); } G.room = null; G.code = null; clearInterval(G.watchT); }
