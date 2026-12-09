@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>CROKINOLE ARENA — 크로키놀 온라인 대전</title>
+<meta name="description" content="원반을 튕겨 중앙 점수 구역을 차지하는 크로키놀! 2인전·3인 개인전, AI 대전, 카카오톡 초대 온라인 대전.">
+<meta property="og:title" content="CROKINOLE ARENA — 크로키놀 온라인 대전">
+<meta property="og:description" content="원반을 튕겨 중앙을 차지하세요. 링크를 누르면 바로 입장!">
+<meta property="og:image" content="https://heonam5-create.github.io/death-survivor/crokinole/og.jpg">
+<meta name="theme-color" content="#120d09">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+<div id="vignette"></div>
+
+<!-- 경기 HUD -->
+<div id="hud" class="hide">
+  <div id="board"></div>
+  <div id="topR">
+    <div id="roundTag"></div>
+    <button class="ib" id="bView" title="시점">◎</button>
+    <button class="ib" id="bSnd" title="소리">🔊</button>
+    <button class="ib" id="bMenu" title="메뉴">☰</button>
+  </div>
+  <div id="turnBan"></div>
+  <div id="hint"></div>
+  <div id="power"><i></i></div>
+</div>
+<div id="pops"></div>
+<div id="toast"></div>
+<div id="loading"><div class="lg">CROKINOLE<br><b>ARENA</b></div><div id="ldTxt">원목 보드 준비 중…</div></div>
+
+<!-- 화면(오버레이) -->
+<div id="ov" class="hide"><div id="panel"></div></div>
+
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" crossorigin="anonymous" async onload="try{if(!Kakao.isInitialized())Kakao.init('a97dadf128745c5659e2a49f44317a85')}catch(e){}"></script>
+<script src="js/phys.js?v=1"></script>
+<script src="js/modes.js?v=1"></script>
+<script src="js/ai.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+<script src="js/net.js?v=1"></script>
+<script src="js/sfx.js?v=1"></script>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>
