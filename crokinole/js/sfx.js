@@ -32,6 +32,12 @@ var SFX = (function () {
         .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
         .then(function (b) { bufs[f] = b; }).catch(function () { });
     });
+    // 원반끼리 '딱' (첨부 stonehit1/2에서 잘라 낸 단발 클립, 지연 없는 wav)
+    ['clack_l1', 'clack_l2', 'clack_m1', 'clack_m2', 'clack_h1'].forEach(function (f) {
+      fetch('assets/sfx/' + f + '.wav').then(function (r) { return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
+        .then(function (b) { bufs[f] = b; }).catch(function () { });
+    });
     // 원반 미끄러짐 루프(첨부 wav 편집본, 이음새 없는 루프를 위해 wav)
     fetch('assets/sfx/slide_loop.wav').then(function (r) { return r.arrayBuffer(); })
       .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
@@ -46,7 +52,7 @@ var SFX = (function () {
   }
   // 원반끼리 충돌: 상대 속도(cm/s)로 약함/보통/강함 3단계, 음량은 연속적으로
   var voices = 0, lastImp = 0, lastImpVol = 0, MAXV = 5;
-  var TIER = { l: ['wl1', 'wl2'], m: ['wm1', 'wm2', 'wm3', 'wm4', 'wm5'], h: ['wh1', 'wh2', 'wh3', 'wh4'] }, rr = { l: 0, m: 0, h: 0 };
+  var TIER = { l: ['clack_l1', 'clack_l2'], m: ['clack_m1', 'clack_m2'], h: ['clack_h1', 'clack_m1'] }, rr = { l: 0, m: 0, h: 0 };
   function impact(rv) {
     if (!on || !ctx || rv < 4) return;
     var tier = rv < 28 ? 'l' : rv < 75 ? 'm' : 'h';
@@ -59,19 +65,11 @@ var SFX = (function () {
     var list = TIER[tier], name = list[rr[tier]++ % list.length], b = bufs[name];
     if (!b) return;
     lastImp = now; lastImpVol = vol;
-    var src = ctx.createBufferSource(), g = ctx.createGain(), hs = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter();
-    src.buffer = b; src.playbackRate.value = 1.14 + Math.random() * 0.12; // 작은 원목 원반 → 높고 단단하게
-    hp.type = 'highpass'; hp.frequency.value = 180;                         // 둔탁한 저음 제거
-    hs.type = 'highshelf'; hs.frequency.value = 2800; hs.gain.value = 6;     // 또렷한 '딱'
-    g.gain.setValueAtTime(vol, now); g.gain.setTargetAtTime(0, now + 0.07, 0.03); // 짧고 경쾌하게 끊기
-    src.connect(hp); hp.connect(hs); hs.connect(g); g.connect(master); voices++; src.onended = function () { voices--; };
-    src.start(now); src.stop(now + 0.24);
-    // 어택 클릭 레이어
-    if (clickBuf) {
-      var c = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), cg = ctx.createGain();
-      c.buffer = clickBuf; bp.type = 'bandpass'; bp.frequency.value = tier === 'h' ? 3000 : 3800; bp.Q.value = 1.4;
-      cg.gain.value = vol * (tier === 'l' ? 0.35 : 0.55); c.connect(bp); bp.connect(cg); cg.connect(master); c.start(now);
-    }
+    var src = ctx.createBufferSource(), g = ctx.createGain();
+    // 약함은 살짝 낮고 부드럽게, 강함은 또렷하게 — 클립 자체가 40~50ms의 깔끔한 '딱'
+    src.buffer = b; src.playbackRate.value = (tier === 'l' ? 0.97 : tier === 'm' ? 1.03 : 1.08) + Math.random() * 0.06;
+    g.gain.value = vol; src.connect(g); g.connect(master); voices++; src.onended = function () { voices--; };
+    src.start(now);
     // 음악 덕킹
     if (duck) { duck.gain.cancelScheduledValues(now); duck.gain.setTargetAtTime(1 - Math.min(0.45, vol * 0.5), now, 0.008); duck.gain.setTargetAtTime(1, now + 0.12, 0.12); }
   }

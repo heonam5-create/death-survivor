@@ -335,7 +335,7 @@ function applyState(st) {
   if (st.phase === 'play') {
     if (seatIsMine(st.turn)) beginMyTurn();
     else { setArc(st.turn); setHint(st.seats[st.turn].type === 'ai' ? 'AI가 조준하고 있어요…' : `${st.seats[st.turn].name} 님이 조준 중…`); }
-    if (st.seats[st.turn].type === 'ai' && actingHost()) { const k = st.shotNo; G.aiTimer = setTimeout(() => runAI(k), 700); }
+    if (st.seats[st.turn].type === 'ai' && actingHost()) { const k = st.shotNo; G.aiK = k; G.aiTimer = setTimeout(() => runAI(k), 700); }
     if (isOnline() && st.seats[st.turn].type === 'human' && !seatIsMine(st.turn)) watchDrop(st.turn);
   } else if (st.phase === 'roundEnd') { setArc(null); setHint(''); showRoundEnd(); }
   else if (st.phase === 'over') { setArc(null); setHint(''); saveResult(); showFinal(); }
@@ -430,6 +430,11 @@ function startAnim(shot, seat, k, author) {
   // 시뮬레이션 원반 ↔ 화면 원반 연결 (보드 위 원반은 그대로, 발사 원반 추가)
   const sv = new DiscView(); sv.setOwner(seat, (st.shotNo * 3) % 7); views.push(sv);
   G.anim = { sim, shot, seat, k, author, views: views.slice(), drops: [], post: 0, res: null };
+  // 온라인: 결과를 즉시 계산해 바로 확정 상태로 올림 (화면을 내려 애니메이션이 멈춰도 다른 사람은 기다리지 않음)
+  if (author && isOnline()) {
+    const hs = new Sim(st.board, { x: shot.x, y: shot.y, vx: shot.vx, vy: shot.vy, o: seat }, (a, b) => isOpp(m, a, b)).runAll();
+    G.anim.committed = true; G.room.setState(applyShot(st, shot, hs).st);
+  }
   SFX.play('shoot', 0.8); SFX.play('hit1', Math.min(1, 0.3 + Math.hypot(shot.vx, shot.vy) / 200), 1.25);
   G.pairT = {};
   setHint('');
@@ -477,7 +482,7 @@ function stepAnim(dt) {
 }
 function finishAnim() {
   const A = G.anim; G.anim = null; G.animatedK = A.k;
-  if (A.author) { commit(A.next); return; }
+  if (A.author && !A.committed) { commit(A.next); return; }
   // 관전자: 방장/발사자의 확정 상태를 기다렸다가 반영
   if (G.pending && G.pending.shotNo === A.k + 1) { const p = G.pending; G.pending = null; applyState(p); }
   else { G.waitFor = A.k + 1; G.local = A.next; setTimeout(() => { if (G.waitFor === A.k + 1 && G.st.shotNo === A.k) { applyState(G.local); } }, 6000); }
@@ -515,7 +520,7 @@ function scoreTable() {
 }
 function showRoundEnd() {
   const st = G.st, m = mode(), h = st.history[st.history.length - 1];
-  SFX.play('confirm', 0.7);
+  SFX.play('confirm', 0.7); G.roundEndAt = Date.now();
   const rk = ranksOf(h.scores);
   const lines = st.seats.map((s, i) => `<div class="seat"><span class="dot" style="background:${colorById(s.color).css}"></span><div class="who">${m.scoring === 'rankPoints' ? rk[i] + '위 · ' : ''}${esc(s.name)}<small>이번 라운드 ${h.scores[i]}점 ${m.scoring === 'rankPoints' ? '→ 승점 +' + h.rp[i] : '→ +' + h.gain[i] + '점'}</small></div></div>`).join('');
   const canGo = !isOnline() || actingHost();
@@ -745,6 +750,9 @@ function netWatch() {
       const s2 = JSON.parse(JSON.stringify(st)); Object.assign(s2.seats[st.turn], { type: 'ai', dropped: true, level: 'normal' }); toast(`${s.name} 님 연결 끊김 — 돌아올 때까지 AI가 대신해요`, true, 2600); commit(s2);
     }
   }
+  // 방장이 나가도 멈추지 않게: 새로 맡게 된 사람이 AI 차례·다음 라운드를 이어받음
+  if (st.phase === 'play' && !G.anim && st.seats[st.turn].type === 'ai' && actingHost() && G.aiK !== st.shotNo) { G.aiK = st.shotNo; const k = st.shotNo; G.aiTimer = setTimeout(() => runAI(k), 300); }
+  if (st.phase === 'roundEnd' && actingHost() && G.roundEndAt && Date.now() - G.roundEndAt > 9000) { G.roundEndAt = 0; closePanel(); commit(continueRound(st)); }
   if (st.phase !== 'lobby') renderHUD(); else renderLobby();
 }
 function renderLobby() {
