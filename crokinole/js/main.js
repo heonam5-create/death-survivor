@@ -567,7 +567,7 @@ function titleScreen() {
   document.querySelectorAll('.mode').forEach(b => b.onclick = () => { sel.mode = b.dataset.m; ls.set('ck_mode', sel.mode); SFX.play('select', 0.5); titleScreen(); });
   $('#tAI').onclick = () => setupAI();
   $('#tHot').onclick = () => setupHot();
-  $('#tOn').onclick = () => createRoom();
+  $('#tOn').onclick = () => setupOnline();
   $('#tJoin').onclick = () => joinPrompt();
   $('#tRule').onclick = () => rulesScreen(titleScreen);
   $('#tRec').onclick = () => recordsScreen(); $('#tSnd').onclick = () => soundScreen(titleScreen);
@@ -663,6 +663,15 @@ function leaveRoom() { if (G.room) { try { G.room.send({ t: 'bye', id: MY_ID });
 function lobbyFrom(st) {
   const m = MODES[st.mode];
   return { v: 1, phase: 'lobby', mode: st.mode, host: st.host || MY_ID, seats: st.seats.map(s => s.dropped ? { id: s.id, name: s.name, type: 'human', color: s.color } : s), shotNo: 0, round: 0, turn: 0, left: zeros(m.players), twenty: zeros(m.players), board: [], ditch: [], total: zeros(m.players), mp: zeros(m.players), history: [] };
+}
+function setupOnline() {
+  nameSave(); if (!MODES[sel.mode].ready) sel.mode = 'ffa3'; const m = MODES[sel.mode];
+  openPanel(`<h2>온라인 방 만들기</h2>${countSeg()}<p style="margin-top:6px">최대 ${m.players}명 · ${m.short}<br><span class="muted">빈자리는 대기실에서 AI로 채울 수 있어요.</span></p>
+    <h3>내 원반 색</h3>${colorPicker(sel.color, [])}
+    <button class="btn kakao" id="go">방 만들기</button><button class="btn sub" id="back">뒤로</button>`);
+  document.querySelectorAll('.col').forEach(b => b.onclick = () => { sel.color = b.dataset.c; ls.set('ck_color', sel.color); setupOnline(); });
+  bindCount(setupOnline);
+  $('#go').onclick = () => createRoom(); $('#back').onclick = titleScreen;
 }
 function createRoom() {
   nameSave(); const m = MODES[sel.mode]; leaveRoom();
@@ -772,7 +781,8 @@ function renderLobby() {
     return `<div class="seat"><span class="dot" style="background:${C ? C.css : '#555'}"></span><div class="who"><small>${i + 1}번 자리 · ${seatName}</small>${who}</div>${act}</div>`;
   }).join('');
   const full = st.seats.every(s => s.type !== 'open');
-  openPanel(`<h2>${m.name} 대기실</h2><p class="muted">방 코드</p><div class="code">${G.code}</div>
+  const modeSw = host ? `<div class="seg" id="lMode">${MODE_ORDER.filter(id => MODES[id].ready).map(id => `<button data-m="${id}" class="${st.mode === id ? 'sel' : ''}">${MODES[id].name}</button>`).join('')}</div>` : '';
+  openPanel(`<h2>${m.name} 대기실</h2>${modeSw}<p class="muted" style="margin-top:8px">방 코드</p><div class="code">${G.code}</div>
     <button class="btn kakao" id="lK">카카오톡으로 초대</button><div class="row"><button class="btn sub" id="lS">링크 공유</button><button class="btn sub" id="lC">코드 복사</button></div>
     <h3>참가자 ${st.seats.filter(s => s.type !== 'open').length}/${m.players}</h3>${rows}
     ${mine >= 0 ? `<h3>내 원반 색</h3>${colorPicker(st.seats[mine].color, taken)}` : ''}
@@ -790,6 +800,14 @@ function renderLobby() {
     if (cur.type === 'open') s2.seats[i] = { id: 'ai' + i, name: 'AI ' + i, type: 'ai', level: 'normal' };
     else cur.level = lv[(lv.indexOf(cur.level) + 1) % 3];
     autoColors(s2.seats); commit(s2);
+  });
+  document.querySelectorAll('#lMode button').forEach(b => b.onclick = () => {
+    const id = b.dataset.m; if (id === st.mode) return;
+    const n = MODES[id].players, s2 = JSON.parse(JSON.stringify(st));
+    let seats = s2.seats.slice(0, n);
+    if (s2.seats.length > n) { const extra = s2.seats.slice(n).filter(x => x.type === 'human'); extra.forEach(x => { const i = seats.findIndex(y => y.type !== 'human' && y.id !== st.host); if (i > 0) seats[i] = x; }); }
+    while (seats.length < n) seats.push({ type: 'open' });
+    s2.seats = seats; s2.mode = id; sel.mode = id; ls.set('ck_mode', id); SFX.play('select', 0.5); commit(lobbyFrom(s2));
   });
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const s2 = JSON.parse(JSON.stringify(st)); s2.seats[+b.dataset.open] = { type: 'open' }; commit(s2); });
   if (host && full) $('#lGo').onclick = () => { closePanel(); const seats = autoColors(JSON.parse(JSON.stringify(st.seats))); const ns = newMatch(st.mode, seats); ns.host = st.host; commit(ns); };
