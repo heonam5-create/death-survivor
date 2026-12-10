@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        "meta": {
+          ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid || root.child('rooms/' + $code + '/players/' + auth.uid).exists())",
+          ".validate": "newData.hasChildren(['host','board','rounds','status'])"
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (data.exists() || root.child('rooms/' + $code + '/meta/status').val() === 'lobby')",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 12" }
+          }
+        },
+        "state": {
+          ".write": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists() && (!data.exists() || newData.child('gameId').val() === data.child('gameId').val() + 1 && (root.child('rooms/' + $code + '/meta/host').val() === auth.uid || data.child('phase').val() === 'ended') || newData.child('gameId').val() === data.child('gameId').val() && newData.child('seq').val() === data.child('seq').val() + 1 && (data.child('current').val() === auth.uid || root.child('rooms/' + $code + '/players/' + data.child('current').val() + '/online').val() === false))"
+        },
+        "shots": {
+          "$sid": {
+            ".write": "auth != null && !data.exists() && root.child('rooms/' + $code + '/state/current').val() === auth.uid && $sid === 'g' + root.child('rooms/' + $code + '/state/gameId').val() + '_' + root.child('rooms/' + $code + '/state/seq').val()",
+            ".validate": "newData.child('input/p').val() >= 0 && newData.child('input/p').val() <= 1 && newData.child('by').val() === auth.uid"
+          }
+        },
+        "aim": {
+          ".write": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()"
+        }
+      }
+    }
+  }
+}

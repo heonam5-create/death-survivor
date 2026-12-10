@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#15110e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>텀블링 다이스 · TUMBLIN' DICE</title>
+<meta name="claude:search" content="원목 계단 보드 위로 주사위를 손가락으로 튕겨 배수 칸에 안착시키는 3D 물리 주사위 게임. 상대 주사위를 쳐서 떨어뜨리고 AI와 대결한다. Tumblin' Dice 스타일 손재주 보드게임, 딱지·셔플보드류 플리킹 게임.">
+<meta name="description" content="원목 계단 보드 위로 주사위를 튕겨 높은 배수 칸에 안착시키고, 상대 주사위는 떨어뜨려라. 설치 없이 바로 즐기는 3D 물리 주사위 대전.">
+
+<!-- 카카오톡/SNS 공유 미리보기 (배포 주소에 맞게 README 안내대로 수정) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TUMBLIN' DICE">
+<meta property="og:title" content="텀블링 다이스 — 3D 주사위 물리 대전">
+<meta property="og:description" content="친구가 방에 초대했어요! 주사위를 튕겨 ×4 칸을 노리고 상대 주사위를 떨어뜨리세요. 설치 없이 바로 플레이.">
+<meta property="og:image" content="https://heonam5-create.github.io/death-survivor/tumblin-dice/assets/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://heonam5-create.github.io/death-survivor/tumblin-dice/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/images/icon-192.png">
+<link rel="apple-touch-icon" href="assets/images/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<!-- ───────── 게임 HUD ───────── -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="players"></div>
+    <div id="roundInfo"></div>
+  </div>
+  <div id="sideBtns">
+    <button class="icon" id="btnRules" title="규칙" aria-label="규칙">?</button>
+    <button class="icon" id="btnSoundHud" title="사운드" aria-label="사운드">♪</button>
+    <button class="icon" id="btnPause" title="메뉴" aria-label="메뉴">≡</button>
+  </div>
+  <div id="turnBanner"></div>
+  <div id="hint"></div>
+  <div id="floatLayer"></div>
+  <div id="bottombar">
+    <div id="posCtl"><span>출발 위치</span><input type="range" id="startPos" min="0" max="1" step="0.01" value="0.5"></div>
+    <div id="powerMeter"><div class="fill"></div><span class="lbl">힘</span></div>
+    <button id="btnSkip" class="ghost small hidden">차례 넘기기</button>
+  </div>
+</div>
+
+<!-- ───────── 메인 메뉴 ───────── -->
+<section class="screen" id="scrMenu">
+  <div class="panel menu">
+    <div class="logo">
+      <div class="logo-sub">WOODEN DICE FLICKING GAME</div>
+      <h1>TUMBLIN' DICE</h1>
+      <div class="logo-ko">텀블링 다이스</div>
+    </div>
+    <div class="menu-list">
+      <button class="primary" data-go="scrModes">게임 시작</button>
+      <button data-action="online">온라인 친구 대전</button>
+      <button data-go="scrAI">AI 대전</button>
+      <button data-go="scrBoard">보드판 선택 <em id="menuBoardName"></em></button>
+      <div class="row2">
+        <button data-go="scrRules">게임 규칙</button>
+        <button data-go="scrControls">조작 방법</button>
+      </div>
+      <button data-go="scrSound">사운드 설정</button>
+    </div>
+    <div class="foot">2~4인 · 원목 3D 물리 · 설치 없이 바로</div>
+  </div>
+</section>
+
+<section class="screen hidden" id="scrModes">
+  <div class="panel">
+    <h2>게임 모드</h2>
+    <div class="mode-cards">
+      <button class="mode" data-action="online"><b>온라인 친구 대전</b><span>방을 만들고 카카오톡으로 초대 · 2~4인</span></button>
+      <button class="mode" data-go="scrAI"><b>AI 대전</b><span>AI 1~3명과 대결 · 난이도 3단계</span></button>
+      <button class="mode" data-action="practice"><b>연습 모드</b><span>혼자 자유롭게 던져보기 · 점수 기록</span></button>
+    </div>
+    <button class="ghost" data-back>뒤로</button>
+  </div>
+</section>
+
+<!-- AI 대전 설정 -->
+<section class="screen hidden" id="scrAI">
+  <div class="panel">
+    <h2>AI 대전</h2>
+    <label class="field"><span>내 닉네임</span><input id="aiName" maxlength="10" placeholder="플레이어"></label>
+    <div class="field"><span>인원 (나 포함)</span>
+      <div class="seg" id="aiCount"><button data-v="2" class="on">2인</button><button data-v="3">3인</button><button data-v="4">4인</button></div></div>
+    <div class="field"><span>AI 난이도</span>
+      <div class="seg" id="aiLevel"><button data-v="easy">쉬움</button><button data-v="normal" class="on">보통</button><button data-v="hard">어려움</button></div></div>
+    <div class="field"><span>라운드</span>
+      <div class="seg" id="aiRounds"><button data-v="1">1</button><button data-v="3" class="on">3</button><button data-v="5">5</button></div></div>
+    <div class="field"><span>보드판</span><div class="seg" id="aiBoard"><button data-v="A">A형 곡선</button><button data-v="B">B형 계단</button></div></div>
+    <button class="primary" id="btnStartAI">대전 시작</button>
+    <button class="ghost" data-back>뒤로</button>
+  </div>
+</section>
+
+<!-- 보드 선택 -->
+<section class="screen hidden" id="scrBoard">
+  <div class="panel">
+    <h2>보드판 선택</h2>
+    <div class="board-cards">
+      <button class="board-card" data-board="A">
+        <svg viewBox="0 0 120 90"><path d="M20 8h80v26a50 50 0 0 1-80 0z" fill="#e5cfa6"/><path d="M14 40a52 30 0 0 0 92 0l0 10a54 34 0 0 1-92 0z" fill="#d4a866"/><path d="M10 56a56 30 0 0 0 100 0l0 9a58 33 0 0 1-100 0z" fill="#e5cfa6"/><rect x="30" y="72" width="12" height="14" fill="#d4a866"/><rect x="54" y="74" width="12" height="15" fill="#d4a866"/><rect x="78" y="72" width="12" height="14" fill="#d4a866"/><circle cx="34" cy="83" r="2" fill="#3b1d12"/><circle cx="86" cy="83" r="2" fill="#3b1d12"/><circle cx="60" cy="86" r="2" fill="#3b1d12"/></svg>
+        <b>A형 · 클래식 곡선</b><span>평평한 곡선 층 + 말뚝 + 혀 모양 ×4 판 3개</span>
+      </button>
+      <button class="board-card" data-board="B">
+        <svg viewBox="0 0 120 90"><path d="M52 4h16l12 22H40z" fill="#284f86"/><path d="M40 26h40l9 18H31z" fill="#e5cfa6"/><path d="M31 44h58l7 14H24z" fill="#cfb07c"/><path d="M24 58h72l6 13H18z" fill="#d4a866"/><path d="M18 71h84l5 12H13z" fill="#e5cfa6"/><path d="M8 82h14l-3 7H6zM98 82h14l2 7h-13z" fill="#1d3561"/></svg>
+        <b>B형 · 계단 부채꼴</b><span>내리막 경사 · 오르막 단 · 깊은 낙차 · 모서리 ×4</span>
+      </button>
+    </div>
+    <p class="note">두 보드는 모양뿐 아니라 높이·경사·충돌 구조가 모두 다릅니다.</p>
+    <button class="ghost" data-back>확인</button>
+  </div>
+</section>
+
+<!-- 규칙 -->
+<section class="screen hidden" id="scrRules">
+  <div class="panel scroll">
+    <h2>게임 규칙</h2>
+    <ol class="rules">
+      <li><b>차례마다 주사위 1개</b>를 출발대에서 튕겨 보드 아래쪽 점수 구역으로 보냅니다. 주사위는 반드시 출발 구역에 먼저 닿은 뒤 굴러갑니다.</li>
+      <li>보드는 계단처럼 층이 나뉘어 있고, 아래층일수록 배수가 큽니다: <b>×0 · ×1 · ×2 · ×3 · ×4</b>.</li>
+      <li>던진 주사위로 <b>이미 놓인 내 주사위를 더 좋은 칸으로 밀거나</b>, <b>상대 주사위를 쳐서 보드 밖으로 떨어뜨릴</b> 수 있습니다.</li>
+      <li>보드 밖(테이블)으로 떨어진 주사위는 <b>0점</b>입니다. 너무 세게 던지면 내 주사위도 떨어집니다.</li>
+      <li>모든 플레이어가 정해진 개수(각 4개)를 다 던지면 라운드가 끝납니다.</li>
+      <li>점수 = <b>살아남은 주사위의 윗면 숫자 × 놓인 칸의 배수</b>.<br><span class="ex">예) ×3 칸의 4 → 12점 · ×4 칸의 6 → 24점 · ×1 칸의 5 → 5점 · ×0 칸 → 0점</span></li>
+      <li>정해진 라운드가 끝나면 합계 점수가 가장 높은 사람이 승리합니다.</li>
+    </ol>
+    <button class="ghost" data-back>닫기</button>
+  </div>
+</section>
+
+<section class="screen hidden" id="scrControls">
+  <div class="panel scroll">
+    <h2>조작 방법</h2>
+    <ul class="rules">
+      <li><b>화면을 누른 채 던질 방향으로 끌기</b> — 끄는 방향이 발사 방향, 끄는 거리가 힘입니다. 화살표와 힘 게이지로 확인하세요.</li>
+      <li><b>손을 떼면 발사</b> — 주사위가 튀어나가 굴러갑니다.</li>
+      <li>끄는 도중 <b>뒤로(아래로) 되돌리면 취소</b>됩니다.</li>
+      <li>하단 <b>출발 위치</b> 슬라이더로 출발대 위 좌우 위치를 정할 수 있습니다.</li>
+      <li>강하게 던질수록 멀리 가지만 보드 밖으로 떨어질 위험도 커집니다.</li>
+      <li>PC에서는 마우스로 똑같이 드래그합니다.</li>
+    </ul>
+    <button class="ghost" data-back>닫기</button>
+  </div>
+</section>
+
+<section class="screen hidden" id="scrSound">
+  <div class="panel">
+    <h2>사운드 설정</h2>
+    <label class="field"><span>효과음</span><input type="range" id="volSfx" min="0" max="1" step="0.01"></label>
+    <label class="field"><span>배경음</span><input type="range" id="volBgm" min="0" max="1" step="0.01"></label>
+    <label class="check"><input type="checkbox" id="muteAll"> 전체 음소거</label>
+    <button id="btnTestSound">효과음 들어보기</button>
+    <button class="ghost" data-back>닫기</button>
+  </div>
+</section>
+
+<!-- 온라인 -->
+<section class="screen hidden" id="scrOnline">
+  <div class="panel">
+    <h2>온라인 친구 대전</h2>
+    <label class="field"><span>닉네임</span><input id="onName" maxlength="10" placeholder="닉네임 입력"></label>
+    <div id="onCreateBox">
+      <div class="field"><span>보드판</span><div class="seg" id="onBoard"><button data-v="A">A형 곡선</button><button data-v="B">B형 계단</button></div></div>
+      <div class="field"><span>라운드</span><div class="seg" id="onRounds"><button data-v="1">1</button><button data-v="3" class="on">3</button><button data-v="5">5</button></div></div>
+      <button class="primary" id="btnCreateRoom">방 만들기</button>
+    </div>
+    <div class="divider"><span>또는 방 코드로 입장</span></div>
+    <div class="join-row"><input id="onCode" maxlength="6" placeholder="방 코드" autocapitalize="characters"><button id="btnJoinRoom">입장</button></div>
+    <p class="note" id="onStatus"></p>
+    <button class="ghost" data-back>뒤로</button>
+  </div>
+</section>
+
+<section class="screen hidden" id="scrLobby">
+  <div class="panel">
+    <h2>대기실</h2>
+    <div class="code-box"><span>방 코드</span><b id="lobbyCode">----</b></div>
+    <div class="share-row">
+      <button id="btnKakao" class="kakao">카카오톡 초대</button>
+      <button id="btnCopyLink">초대 링크 복사</button>
+    </div>
+    <div id="lobbyInfo" class="note"></div>
+    <ul id="lobbyPlayers"></ul>
+    <button class="primary" id="btnLobbyStart">게임 시작</button>
+    <p class="note" id="lobbyWait"></p>
+    <button class="ghost" id="btnLeaveRoom">나가기</button>
+  </div>
+</section>
+
+<!-- 라운드 결과 -->
+<section class="screen hidden overlay-light" id="scrRound">
+  <div class="panel">
+    <h2 id="roundTitle">라운드 종료</h2>
+    <div id="roundTable"></div>
+    <button class="primary" id="btnNextRound">다음 라운드</button>
+  </div>
+</section>
+
+<!-- 최종 결과 -->
+<section class="screen hidden" id="scrResult">
+  <div class="panel result">
+    <div class="laurel" id="resultHead"></div>
+    <div id="resultTable"></div>
+    <div id="bestDie"></div>
+    <div class="row2">
+      <button class="primary" id="btnRematch">재대결</button>
+      <button id="btnToMenu">메인 화면</button>
+    </div>
+    <button class="kakao" id="btnShareResult">카카오톡 공유</button>
+  </div>
+</section>
+
+<!-- 일시정지 -->
+<section class="screen hidden" id="scrPause">
+  <div class="panel">
+    <h2>메뉴</h2>
+    <button data-go="scrRules">게임 규칙</button>
+    <button data-go="scrControls">조작 방법</button>
+    <button data-go="scrSound">사운드 설정</button>
+    <button id="btnResume" class="primary">계속하기</button>
+    <button class="ghost" id="btnQuit">메인으로 나가기</button>
+  </div>
+</section>
+
+<!-- 튜토리얼 -->
+<section class="screen hidden overlay-light" id="scrTutorial">
+  <div class="panel tut">
+    <div class="tut-step" data-step="0"><h2>환영합니다</h2><p>출발대의 주사위를 튕겨 아래층으로 보내세요. <b>아래층일수록 배수가 큽니다</b> (×0 → ×4).</p></div>
+    <div class="tut-step hidden" data-step="1"><h2>던지는 법</h2><div class="tut-anim"><div class="finger"></div></div><p>화면을 누른 채 <b>던질 방향으로 끌었다가 놓으세요</b>. 많이 끌수록 세게 날아갑니다.</p></div>
+    <div class="tut-step hidden" data-step="2"><h2>점수와 탈락</h2><p>점수 = <b>윗면 숫자 × 칸 배수</b>. 보드 밖으로 떨어지면 0점! 상대의 고득점 주사위를 쳐서 떨어뜨리세요.</p></div>
+    <div class="tut-nav"><button class="ghost" id="tutSkip">건너뛰기</button><button class="primary" id="tutNext">다음</button></div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<div id="loading"><div class="spinner"></div><div>원목 보드를 준비하는 중…</div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
