@@ -135,7 +135,7 @@ export class Physics {
     b.position.set(s.x, s.y, s.z);
     b.quaternion.set(s.qx, s.qy, s.qz, s.qw);
     b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0);
-    b.st.out = !!s.out; b.st.fell = !!s.out; b.st.landed = true;
+    b.st.out = !!s.out; b.st.fell = !!s.out; b.st.landed = true; b.st.onFloor = !!s.out;
     b.sleep();
   }
 
@@ -227,11 +227,13 @@ export class Physics {
         if (st.rolling > 0.18 && ci && ci.board) this.emit('rollout', D.dieId, Math.min(1, st.rollPeak / 14), D.position.x);
         st.rolling = 0; st.rollPeak = 0;
       }
-      // 보드 밖 낙하
-      if (!st.fell && !st.out) {
+      // 보드 밖 낙하 (소리용): 보드에 닿아 있던 높이보다 확실히 아래로 떨어질 때만
+      if (ci && ci.board) { const zz = zoneAt(this.board, D.position.x, D.position.y, D.position.z); if (zz) st.lastTop = zz.top; }
+      if (!st.fell) {
         const over = overBoard(this.board, D.position.x, D.position.z);
-        if ((!over && D.velocity.y < -0.5 && !ci) || D.position.y < this.board.minTop - 0.15) {
-          st.fell = true; st.out = true;
+        const below = D.position.y < (st.lastTop ?? this.board.minTop) + HALF - 0.35;
+        if ((!over && !ci && D.velocity.y < -0.5 && below) || D.position.y < this.board.minTop - 0.15) {
+          st.fell = true;
           this.emit('fall', D.dieId, Math.min(1, sp / 20), D.position.x);
         }
       }
@@ -324,13 +326,14 @@ export class Physics {
     const res = {};
     for (const [id, b] of this.dice) {
       const p = b.position;
-      let out = b.st.out || p.y < this.board.minTop - 0.1;
+      // 탈락 여부는 '최종 위치'로만 판정 (가장자리에서 튀었다가 보드로 돌아온 주사위는 살아있음)
+      let out = p.y < this.board.minTop - 0.1;
       let mult = 0, zone = 'out';
       if (!out) {
         const z = zoneAt(this.board, p.x, p.y - HALF + 0.08, p.z);
         if (!z) out = true; else { mult = z.mult; zone = z.zone; }
       }
-      if (out) b.st.out = true;
+      b.st.out = out; if (!out) b.st.fell = false;
       const f = topFace(b.quaternion);
       res[id] = { value: f.value, mult: out ? 0 : mult, zone, out, owner: b.owner, points: out ? 0 : f.value * mult };
     }

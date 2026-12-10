@@ -136,7 +136,7 @@ function simulate(dt) {
   // 메시 동기화 + 탈락 표시
   for (const [id, b] of ph.dice) {
     app.scene.syncDie(id, { x: b.position.x, y: b.position.y, z: b.position.z, qx: b.quaternion.x, qy: b.quaternion.y, qz: b.quaternion.z, qw: b.quaternion.w });
-    if (b.st.out) app.scene.setDieOut(id, true);
+    if (b.st.onFloor) app.scene.setDieOut(id, true); // 테이블 바닥에 닿은 주사위만 즉시 탈락 표시
   }
   audio.setAirSpin(ph.airSpinLevel());
   if (!sh.demo) cameraFollowPhysics();
@@ -160,7 +160,7 @@ function handlePhysEvent(ev) {
   if (app.shot?.demo) return;
   if ((ev.type === 'land' && ev.v > 0.45) || (ev.type === 'clack' && ev.v > 0.5)) app.scene.shake(0.06 + ev.v * 0.14);
   if (ev.type === 'floor' && ev.v > 0.4) app.scene.shake(0.05);
-  if (ev.type === 'fall') {
+  if (ev.type === 'floor') { // 테이블 바닥에 떨어진 순간 확정 탈락
     app.scene.setDieOut(ev.id, true);
     const m = app.scene.diceMeshes.get(ev.id);
     if (m) floatAt(m.position, '탈락!', 'out');
