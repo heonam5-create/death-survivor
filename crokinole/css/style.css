@@ -7,7 +7,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none}
 #board{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 52px);display:flex;gap:6px;pointer-events:none;max-width:620px}
-@media (min-aspect-ratio:1/1){#board{top:calc(env(safe-area-inset-top) + 8px);max-width:min(620px,calc(100vw - 230px))}#turnBan{top:calc(env(safe-area-inset-top) + 92px)!important}}
+@media (min-aspect-ratio:1/1){#board{top:calc(env(safe-area-inset-top) + 8px);max-width:min(620px,calc(100vw - 230px))}}
 .pc{flex:1;min-width:0;background:linear-gradient(180deg,rgba(52,34,22,.92),rgba(30,20,13,.92));border:1px solid rgba(231,192,122,.25);border-radius:12px;padding:6px 8px 6px;position:relative;transition:transform .2s,box-shadow .2s}
 .pc.on{border-color:#e7c07a;box-shadow:0 0 0 2px rgba(231,192,122,.55),0 6px 18px rgba(0,0,0,.4);transform:translateY(2px)}
 .pc .nm{display:flex;align-items:center;gap:5px;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -21,7 +21,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #topR{position:absolute;right:8px;left:8px;justify-content:flex-end;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:5px;align-items:center;pointer-events:auto}
 #roundTag{font-family:'Black Han Sans';font-size:14px;color:#e7c07a;background:rgba(20,13,8,.85);padding:6px 8px;border-radius:10px;border:1px solid rgba(231,192,122,.3);white-space:nowrap}
 .ib{width:36px;height:36px;border-radius:10px;background:rgba(20,13,8,.85);color:#f3e6d2;font-size:17px;border:1px solid rgba(231,192,122,.3)}
-#turnBan{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 138px);transform:translateX(-50%);font-family:'Black Han Sans';font-size:18px;padding:6px 16px;border-radius:20px;background:rgba(20,13,8,.8);border:1px solid rgba(231,192,122,.35);white-space:nowrap;transition:opacity .3s}
+#turnBan{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 138px);transform:translateX(-50%);font-family:'Black Han Sans';font-size:15px;line-height:1;padding:8px 14px;border-radius:20px;background:rgba(20,13,8,.8);border:1px solid rgba(231,192,122,.35);white-space:nowrap;transition:opacity .3s}
 #hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);font-size:13px;color:#e9d9c0;background:rgba(20,13,8,.78);padding:7px 14px;border-radius:16px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-50%);font-family:'Black Han Sans';font-size:24px;text-shadow:0 2px 6px rgba(0,0,0,.8);animation:pop 1.4s ease-out forwards;white-space:nowrap}
@@ -70,9 +70,10 @@ table.res th{color:#e7c07a;font-weight:700;font-size:12px}
 .rng{width:100%;accent-color:#e7c07a;height:28px;touch-action:pan-x}
 #panel h3 b{float:right;color:#fff1d6}
 
-/* 힘 게이지: 화면 오른쪽 가장자리의 얇은 세로 막대 (보드·상대 원반을 가리지 않음) */
-#power{position:absolute;right:calc(env(safe-area-inset-right) + 2px);top:50%;transform:translateY(-50%);width:26px;padding:5px 0 6px;border-radius:10px;background:rgba(20,13,8,.45);border:1px solid rgba(231,192,122,.35);opacity:0;transition:opacity .12s;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
-#power.on{opacity:1}#powTxt{font-family:'Black Han Sans';font-size:10.5px;color:#fff1d6;white-space:nowrap;line-height:1}
-#power .bar{width:7px;height:min(26vh,190px);border-radius:6px;background:rgba(0,0,0,.55);overflow:hidden;display:flex;align-items:flex-end}
-#power .bar i{display:block;width:100%;height:0;background:linear-gradient(0deg,#7fd36b,#f2d24b,#ef6b3f);transition:height .05s}
+#turnBan.dim{opacity:0!important}
+/* 힘 게이지: '내 차례' 자리(점수판 바로 아래 띠)에 작게 — 조준하는 동안만 표시 */
+#power{position:absolute;left:50%;transform:translateX(-50%);height:32px;width:min(72vw,300px);padding:0 10px;border-radius:16px;background:rgba(20,13,8,.85);border:1px solid rgba(231,192,122,.4);opacity:0;transition:opacity .12s;display:flex;align-items:center;gap:8px;pointer-events:none}
+#power.on{opacity:1}#powTxt{font-family:'Black Han Sans';font-size:13px;color:#fff1d6;white-space:nowrap;min-width:34px;text-align:right}
+#power .bar{flex:1;height:9px;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden}
+#power .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd36b,#f2d24b,#ef6b3f);transition:width .05s}
 #power.cancel{border-color:#e05a4a}#power.cancel #powTxt{color:#ffb4a8}#power.cancel .bar i{background:#e05a4a}

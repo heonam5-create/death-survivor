@@ -238,14 +238,21 @@ function showAim(x, y, dx, dy, p) {
   head.position.copy(b); head.material.color.copy(line.material.color); head.scale.setScalar(1.2);
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, 0, -dy)); head.visible = true;
 }
-function hideAim() { world.aim.line.visible = world.aim.head.visible = false; world.ring.visible = false; $('#power').classList.remove('on'); }
+function hideAim() { world.aim.line.visible = world.aim.head.visible = false; world.ring.visible = false; $('#power').classList.remove('on'); $('#turnBan').classList.remove('dim'); }
 
 // ---------- 카메라 ----------
 const cam = { pos: new THREE.Vector3(0, 90, 60), look: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), top: ls.get('ck_top', '0') === '1', seat: 0 };
 function viewGoal(seat) {
   const deg = mode().seatAng[seat], t = deg * Math.PI / 180, dir = new THREE.Vector3(Math.cos(t), 0, -Math.sin(t));
-  const asp = innerWidth / innerHeight, vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
-  const wide = asp > 1, fitR = cam.top ? (wide ? 50 : 40) : (wide ? 52 : 41.5);
+  // 위 점수판 + 안내 띠(내 차례/힘 게이지) 아래, 아래 안내문 위의 빈 영역에 보드를 맞춰 배치 → 띠가 보드를 가리지 않음
+  const hudOn = !$('#hud').classList.contains('hide'), bb = $('#board').getBoundingClientRect();
+  const bandTop = hudOn ? bb.bottom + 6 : 0, topY = hudOn ? bandTop + 44 : 0, botY = innerHeight - (hudOn ? 52 : 0);
+  if (hudOn) { $('#turnBan').style.top = bandTop + 'px'; $('#power').style.top = bandTop + 'px'; }
+  const frac = Math.max(0.4, (botY - topY) / innerHeight), dy = (topY + botY) / 2 - innerHeight / 2;
+  camera.setViewOffset(innerWidth, innerHeight, 0, -dy, innerWidth, innerHeight);
+  const asp = innerWidth / innerHeight, vf0 = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf0 / 2) * asp);
+  const vf = 2 * Math.atan(Math.tan(vf0 / 2) * frac);
+  const wide = asp > 1, fitR = cam.top ? (wide ? 44 : 40) : (wide ? 44 : 41.5);
   const half = Math.min(vf, hf) / 2, D = fitR / Math.tan(half) * (cam.top ? 1 : 0.93);
   const tilt = cam.top ? 89.5 : 57;
   const tr = tilt * Math.PI / 180;
@@ -394,13 +401,14 @@ canvas.addEventListener('pointermove', e => {
 });
 function discScreenR(A) { const a = toScreen(A.x, A.y, 0), b = toScreen(A.x + CK.DISC, A.y, 0); return Math.max(14, Math.hypot(a.x - b.x, a.y - b.y)); }
 function showPower(p, cancel) {
-  const el = $('#power'); el.classList.add('on'); el.classList.toggle('cancel', !!cancel);
-  $('#power i').style.height = (cancel ? 100 : p * 100) + '%';
+  const el = $('#power'); el.classList.add('on'); $('#turnBan').classList.add('dim'); el.classList.toggle('cancel', !!cancel);
+  $('#power i').style.width = (cancel ? 100 : p * 100) + '%';
   $('#powTxt').textContent = cancel ? '취소' : Math.round(p * 100) + '%';
   setHint(cancel ? '여기서 손을 떼면 발사하지 않아요' : '처음 누른 곳으로 되돌리면 취소');
 }
 function endDrag(e) {
   const A = G.aimLocal; if (!A || !drag) return; const k = drag.kind; drag = null;
+  if (k === 'aim') { $('#power').classList.remove('on'); $('#turnBan').classList.remove('dim'); }
   if (k === 'aim') setHint('원반을 끌어 위치 조정 · 빈 곳을 뒤로 당겼다 놓으면 발사');
   if (k === 'place') { SFX.play('place', 0.6); return; }
   $('#power').classList.remove('on');
