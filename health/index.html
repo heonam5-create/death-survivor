@@ -121,6 +121,11 @@ body.dx .btn:not(.ghost):not(.small){background:#6d28d9}
     <textarea id="hx" style="min-height:70px" placeholder="예: 경추 일자목, C5-7 협착증 의심, 신장 결석 의심 / 복용약 없음"></textarea>
   </div>
 
+  <div class="card hidden" id="dxSavedCard">
+    <h2>📁 저장한 질문 <span class="sub" id="dxSavedCnt"></span></h2>
+    <div id="dxSaved"></div>
+  </div>
+
   <div class="card hidden" id="dxCard">
     <h2>🧬 증상과 지금까지의 과정</h2>
     <label>주요 증상 (가장 힘든 것부터, 최대한 자세히)</label>
@@ -140,6 +145,7 @@ body.dx .btn:not(.ghost):not(.small){background:#6d28d9}
     <label>💡 내가 생각하는 원인 (가설) — AI가 의학 근거로 맞는지 따져봐요</label>
     <textarea id="dHypo" style="min-height:70px" placeholder="예: 뇌신경이 어깨 근육을 계속 긴장시키는 것 같다 / 목디스크가 신경을 눌러서 그런 것 같다"></textarea>
     <button class="btn" id="dGo">🧬 정밀 감별진단 시작</button>
+    <button class="btn ghost" id="dSave">💾 이 질문 저장하기</button>
     <p class="warn" style="margin-top:12px">⚠️ AI가 진단을 내리거나 새 치료법을 찾아내는 건 아니에요. 원인을 찾을 <b>검사·전문의·질문</b>을 정리해 주는 도구예요. 진단 전에 스테로이드·면역억제제 같은 약을 임의로 먹으면 검사 결과가 가려질 수 있어요.</p>
   </div>
 
@@ -224,7 +230,7 @@ $('dxQuick').onclick=e=>{if(e.target.classList.contains('chip')){e.target.classL
 let mode='gen';
 function setMode(m){mode=m;document.body.classList.toggle('dx',m==='dx');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  $('genCard').classList.toggle('hidden',m!=='gen');$('dxCard').classList.toggle('hidden',m!=='dx');$('dxIntro').classList.toggle('hidden',m!=='dx');
+  $('genCard').classList.toggle('hidden',m!=='gen');$('dxCard').classList.toggle('hidden',m!=='dx');$('dxIntro').classList.toggle('hidden',m!=='dx');$('dxSavedCard').classList.toggle('hidden',m!=='dx');if(m==='dx')renderSaved();
   $('out').innerHTML='';LS.set('hs_mode',m)}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
 
@@ -401,9 +407,35 @@ function buildDxPrompt(){
 [환자 본인의 가설] ${v('dHypo')}
 오늘 날짜: ${new Date().toLocaleDateString('ko-KR')}`;
 }
+// ---- 저장한 질문 (최대 10개)
+const DXF=['age','sex','hx','dSym','dCourse','dTests','dVisits','dMeds','dExpo','dHypo'];
+const SMAX=10;
+let curSaved=null; // 지금 불러온/저장한 질문 id (추가 질문 기록용)
+function saved(){return LS.get('hs_dxsaved',[])}
+function snapshot(){const o={};DXF.forEach(k=>o[k]=$(k).value);o.chips=[...document.querySelectorAll('#dxQuick .chip.on')].map(c=>c.textContent);o.who=$('who').value!==''?members()[$('who').value]?.name||'':'';return o}
+function sameForm(a,b){return DXF.every(k=>(a[k]||'').trim()===(b[k]||'').trim())&&(a.chips||[]).join()===(b.chips||[]).join()}
+function saveQuestion(silent){
+  const f=snapshot();if(!f.dSym.trim()&&!f.chips.length){if(!silent)toast('증상을 입력해 주세요');return null}
+  const a=saved();const ex=a.find(x=>sameForm(x.f,f));
+  if(ex){ex.t=Date.now();a.splice(a.indexOf(ex),1);a.unshift(ex);LS.set('hs_dxsaved',a);curSaved=ex.id;renderSaved();if(!silent)toast('이미 저장된 질문이에요 (맨 위로 올렸어요)');return ex}
+  let title=(f.dSym.trim()||f.chips.join(', ')).replace(/\s+/g,' ').slice(0,40);
+  if(!silent){const t=prompt('저장할 이름 (비워두면 증상 앞부분)',(f.who?f.who+' · ':'')+title);if(t===null)return null;if(t.trim())title=t.trim()}else if(f.who)title=f.who+' · '+title;
+  if(a.length>=SMAX){if(!confirm(`저장은 ${SMAX}개까지예요. 가장 오래된 "${a[a.length-1].title}"을(를) 지우고 저장할까요?`))return null;a.pop()}
+  const e={id:Date.now().toString(36),t:Date.now(),title,f,fu:[]};a.unshift(e);LS.set('hs_dxsaved',a);curSaved=e.id;renderSaved();if(!silent)toast('저장했어요');return e}
+function renderSaved(){const a=saved();$('dxSavedCnt').textContent=`(${a.length}/${SMAX})`;
+  $('dxSaved').innerHTML=a.length?a.map((x,i)=>`<div class="dxbox"><div class="t"><span>${esc(x.title)}</span><span class="sub" style="font-weight:400;white-space:nowrap">${new Date(x.t).toLocaleDateString('ko-KR')}</span></div>${x.fu&&x.fu.length?`<div class="sub">💬 추가 질문 ${x.fu.length}개: ${esc(x.fu.slice(-2).join(' / ').slice(0,80))}</div>`:''}<button class="btn small" onclick="loadSaved(${i})">불러오기</button><button class="btn small" onclick="loadSaved(${i},true)">🧬 다시 분석</button><button class="btn small" style="background:#fff;color:var(--red);border:1px solid var(--red)" onclick="delSaved(${i})">삭제</button></div>`).join(''):'<p class="sub" style="margin:0">아직 없어요. 증상을 적고 "💾 이 질문 저장하기"를 누르거나 분석을 시작하면 자동으로 저장돼요.</p>'}
+function loadSaved(i,go){const x=saved()[i];if(!x)return;const f=x.f;DXF.forEach(k=>$(k).value=f[k]||'');
+  document.querySelectorAll('#dxQuick .chip').forEach(c=>c.classList.toggle('on',(f.chips||[]).includes(c.textContent)));
+  const mi=members().findIndex(m=>m.name===f.who);$('who').value=mi>=0?String(mi):'';curSaved=x.id;
+  if(go){$('dGo').click()}else{toast('불러왔어요. 고쳐서 다시 분석할 수 있어요');$('dxCard').scrollIntoView({behavior:'smooth'})}
+  if(x.fu&&x.fu.length&&!go){$('out').innerHTML=`<div class="card"><h2>💬 이 질문에서 했던 추가 질문</h2>${list(x.fu)}<p class="sub">분석을 다시 한 뒤 아래 "추가로 물어보기"에 붙여넣어 물어볼 수 있어요.</p></div>`}}
+function delSaved(i){const a=saved();if(!a[i])return;if(!confirm(`"${a[i].title}"을(를) 삭제할까요?`))return;if(a[i].id===curSaved)curSaved=null;a.splice(i,1);LS.set('hs_dxsaved',a);renderSaved();toast('삭제했어요')}
+$('dSave').onclick=()=>saveQuestion(false);
+
 $('dGo').onclick=async()=>{
   const sym=$('dSym').value.trim();const chips=document.querySelectorAll('#dxQuick .chip.on').length;
   if(!sym&&!chips)return toast('증상을 입력해 주세요');
+  saveQuestion(true);
   const p=buildDxPrompt();
   convo=[{role:'user',content:p}];convoMode='dx';
   await run(p,true);
@@ -431,6 +463,7 @@ function appendFollow(){
   c.innerHTML='<h2>💬 추가로 물어보기</h2><textarea id="fu" style="min-height:70px" placeholder="'+(convoMode==='dx'?'예: 항핵항체(ANA) 검사 결과가 1:160 양성으로 나왔어 / 이 중에 제일 먼저 어느 병원 가야 해?':'예: 후두신경 차단술은 부작용 없어? / 타이레놀이랑 이부프로펜 중 뭐가 나아?')+'"></textarea><button class="btn" id="fuGo">질문하기</button>';
   $('out').appendChild(c);
   $('fuGo').onclick=async()=>{const q=$('fu').value.trim();if(!q)return;$('fu').value='';
+    if(convoMode==='dx'&&curSaved){const a=saved();const e=a.find(x=>x.id===curSaved);if(e){e.fu=(e.fu||[]).concat(q).slice(-20);LS.set('hs_dxsaved',a);renderSaved()}}
     convo.push({role:'user',content:q+'\n(같은 JSON 형식으로 답하되, 질문과 관련된 항목 위주로 채우고 summary에 질문에 대한 직접적인 답을 쓰세요)'});
     const qd=document.createElement('div');qd.className='card';qd.innerHTML='<b>🙋 '+esc(q)+'</b>';$('out').insertBefore(qd,c);
     await run(q,false)};
