@@ -89,6 +89,8 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
 .bb:active{background:#3a2718}
 .bb.off{opacity:.55}.bb.off svg{stroke:#8f7a5e}
 .bb .st{color:var(--gold2);font-weight:600}
+.bb.locked{opacity:.7}.bb.locked .st{color:var(--dim)}
+.sw.locked{opacity:.45}
 /* 좁은 폰 */
 @media (max-width:400px){
   #app{padding-left:6px;padding-right:6px;gap:5px}
@@ -289,7 +291,10 @@ select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(
     <div class="seg" id="lbDiff"><button data-v="easy">쉬움</button><button data-v="normal" class="on">보통</button><button data-v="hard">어려움</button></div>
     <div class="lbl">경기 방식</div>
     <div class="seg" id="lbRounds"><button data-v="1" class="on">단판</button><button data-v="2">3판 2선승</button></div>
+    <div class="lbl">조준 가이드 (모든 플레이어에게 적용)</div>
+    <div class="seg" id="lbGuide"><button data-v="on" class="on">켜기</button><button data-v="off">끄기</button></div>
   </div>
+  <div class="small" id="lbGuideInfo" style="text-align:center;margin-top:8px"></div>
   <div class="status" id="lbStatus"></div>
   <button class="btn primary" id="btnLbStart">게임 시작</button>
   <button class="btn ghost" id="btnLbLeave">나가기</button>

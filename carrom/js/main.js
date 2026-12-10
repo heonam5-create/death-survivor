@@ -15,6 +15,9 @@
   try { Object.assign(settings, JSON.parse(localStorage.getItem('carrom_settings') || '{}')); } catch (e) {}
   const saveSettings = () => { try { localStorage.setItem('carrom_settings', JSON.stringify(settings)); } catch (e) {} };
 
+  // 온라인 대전 중에는 방장이 시작 전에 정한 조준 가이드 설정을 모두가 따름
+  function guideLocked() { return !!(S.online && S.match && S.config && typeof S.config.guide === 'boolean'); }
+  function guideOn() { return guideLocked() ? S.config.guide : settings.guide; }
   // ---------- 상태 ----------
   const S = {
     config: null, match: null, world: P.createWorld(), ctrl: [], phase: 'idle',
@@ -411,7 +414,7 @@
       ctx.strokeStyle = 'rgba(40,25,15,.35)'; ctx.lineWidth = 2; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
     if (invalid) { ctx.restore(); return; }
-    if (settings.guide) {
+    if (guideOn()) {
       const pred = P.predict(S.world, st.x, st.y, a.dx, a.dy, 2);
       ctx.setLineDash([7, 7]); ctx.lineDashOffset = -now / 40;
       pred.segs.forEach((sg, i) => {
@@ -929,6 +932,7 @@
     S.fx = []; S.pops = [];
     lastCounts = S.match.onBoard.slice();
     SM.playBgm('game');
+    refreshBar();
     beginTurn();
     updateHUD();
   }
@@ -991,18 +995,24 @@
     stack.length = 0;
     $('turnName').textContent = 'CARROM'; $('turnSub').textContent = '게임을 시작하세요';
     show('ovMenu');
+    refreshBar();
     SM.playBgm('menu');
   }
 
   // ---------- 하단 버튼 ----------
   function refreshBar() {
-    $('sGuide').textContent = settings.guide ? 'ON' : 'OFF';
-    $('bGuide').classList.toggle('off', !settings.guide);
+    const g = guideOn(), lock = guideLocked();
+    $('sGuide').textContent = (g ? 'ON' : 'OFF') + (lock ? ' (고정)' : '');
+    $('bGuide').classList.toggle('off', !g);
+    $('bGuide').classList.toggle('locked', lock);
     const snd = SM.sfxOn || SM.bgmOn;
     $('sSound').textContent = snd ? 'ON' : 'OFF';
     $('bSound').classList.toggle('off', !snd);
   }
-  $('bGuide').onclick = () => { settings.guide = !settings.guide; saveSettings(); refreshBar(); };
+  $('bGuide').onclick = () => {
+    if (guideLocked()) { toast('온라인 대전은 방장이 시작 전에 정한 조준 가이드 설정(' + (S.config.guide ? 'ON' : 'OFF') + ')을 따릅니다', 'info'); return; }
+    settings.guide = !settings.guide; saveSettings(); refreshBar();
+  };
   $('bSound').onclick = () => { SM.unlock(); const on = !(SM.sfxOn || SM.bgmOn); SM.setSfx(on); SM.setBgm(on); refreshBar(); };
   $('bPause').onclick = () => { if (!S.match) return; setPaused(true); $('pauseTitle').textContent = S.online ? '메뉴 (온라인 게임은 계속 진행됩니다)' : '일시정지'; show('ovPause'); };
   $('bRules').onclick = () => { if (S.match) setPaused(!S.online); show('ovRules', S.match ? null : 'ovMenu'); };
@@ -1031,11 +1041,15 @@
       const k = sw.dataset.set;
       const val = () => k === 'bgm' ? SM.bgmOn : k === 'sfx' ? SM.sfxOn : settings[k];
       sw.classList.toggle('on', !!val());
+      const locked = k === 'guide' && guideLocked();
+      sw.classList.toggle('locked', locked);
+      if (k === 'guide') sw.classList.toggle('on', guideOn());
       sw.onclick = () => {
         SM.unlock();
+        if (k === 'guide' && guideLocked()) { toast('온라인 대전 중에는 방장이 정한 설정을 따릅니다', 'info'); return; }
         if (k === 'bgm') SM.setBgm(!SM.bgmOn); else if (k === 'sfx') SM.setSfx(!SM.sfxOn);
         else { settings[k] = !settings[k]; saveSettings(); if (k === 'autoRotate' && S.match) { S.viewTarget = viewPosFor() * Math.PI / 2; } }
-        sw.classList.toggle('on', !!val()); refreshBar();
+        sw.classList.toggle('on', k === 'guide' ? guideOn() : !!val()); refreshBar();
       };
     });
     show('ovSettings', from);
@@ -1044,7 +1058,7 @@
   // =========================================================
   //  온라인 대결
   // =========================================================
-  const lobby = { mode: '2p', diff: 'normal', rounds: 1, players: [], assign: [], started: false };
+  const lobby = { mode: '2p', diff: 'normal', rounds: 1, guide: true, players: [], assign: [], started: false };
   function seatLayout(mode) { return mode === '4p' ? [[0, 0], [1, 1], [2, 0], [3, 1]] : [[0, 0], [2, 1]]; }
 
   function openOnline() {
@@ -1129,6 +1143,7 @@
       seg('lbMode', lobby.mode, v => { setLobbyMode(v); pushLobby(); });
       seg('lbDiff', lobby.diff, v => { lobby.diff = v; pushLobby(); });
       seg('lbRounds', lobby.rounds, v => { lobby.rounds = +v; pushLobby(); });
+      seg('lbGuide', lobby.guide ? 'on' : 'off', v => { lobby.guide = v === 'on'; pushLobby(); });
     }
     renderLobby();
     show('ovLobby');
@@ -1152,6 +1167,7 @@
     let st = '접속 ' + lobby.players.filter(p => p.online).length + '명';
     if (waiting.length) st += ' · 관전: ' + waiting.map(p => p.name).join(', ');
     if (!Net.isHost) st += ' · 방장이 시작하기를 기다리는 중';
+    $('lbGuideInfo').textContent = '조준 가이드: ' + (lobby.guide ? 'ON' : 'OFF') + (Net.isHost ? '' : ' (방장이 설정)');
     $('lbStatus').textContent = st;
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -1172,7 +1188,7 @@
     pushLobby();
   }
   function pushLobby() { renderLobby(); Net.broadcast({ t: 'lobby', lobby: lobbyPublic() }); }
-  function lobbyPublic() { return { mode: lobby.mode, diff: lobby.diff, rounds: lobby.rounds, players: lobby.players, assign: lobby.assign, started: lobby.started }; }
+  function lobbyPublic() { return { mode: lobby.mode, diff: lobby.diff, rounds: lobby.rounds, guide: lobby.guide, players: lobby.players, assign: lobby.assign, started: lobby.started }; }
 
   $('btnShare').onclick = () => {
     const url = location.origin + location.pathname + '?room=' + Net.code;
@@ -1198,7 +1214,7 @@
       return p ? { pos, team, name: p.name, cid: p.cid, diff: lobby.diff } : { pos, team, name: 'AI ' + (i + 1), cid: 'AI', diff: lobby.diff };
     });
     lobby.started = true;
-    S.config = { mode: lobby.mode, seats, roundsToWin: lobby.rounds };
+    S.config = { mode: lobby.mode, seats, roundsToWin: lobby.rounds, guide: !!lobby.guide };
     S.kind = 'online';
     const ctrl = seats.map(s => s.cid === Net.myCid() ? 'local' : (s.cid === 'AI' ? 'ai' : 'net'));
     startMatchWith(S.config, ctrl);
