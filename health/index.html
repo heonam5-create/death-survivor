@@ -6,12 +6,16 @@
 <title>우리집 증상 도우미</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://heonam5-create.github.io/death-survivor/health/thumb.jpg?v=2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="우리집 증상 도우미">
 <meta property="og:title" content="우리집 증상 도우미 🩺">
-<meta property="og:description" content="증상을 입력하면 AI가 최신 의료정보를 검색해 의심 질환·진료과·치료·약 정보를 알려줘요 (가족용 참고)">
+<meta property="og:description" content="증상만 적으면 AI가 최신 의료정보를 검색해 의심 질환·진료과·치료법·약 정보를 무료로 알려줘요">
 <meta property="og:url" content="https://heonam5-create.github.io/death-survivor/health/">
-<meta property="og:image" content="https://heonam5-create.github.io/death-survivor/health/og.jpg">
+<meta property="og:image" content="https://heonam5-create.github.io/death-survivor/health/thumb.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <style>
@@ -73,12 +77,13 @@ a.map{color:#fff;background:#fee500;color:#191919;text-decoration:none;border-ra
 <main>
   <div class="card" id="setupCard" style="display:none">
     <h2>👋 처음 한 번만 설정해 주세요</h2>
-    <p class="sub">이 앱은 Claude AI가 최신 의료정보를 웹에서 검색해서 답해요. 사용하려면 Claude API 키가 필요해요.</p>
+    <p class="sub">구글 Gemini AI가 최신 의료정보를 검색해서 답해요. <b>무료 키</b>를 한 번만 받아오면 돼요 (카드 등록 필요 없음).</p>
     <ol class="sub">
-      <li>PC에서 <b>console.anthropic.com</b> 가입 → 결제수단 등록(크레딧 충전)</li>
-      <li>API Keys → Create Key → 복사</li>
-      <li>아래 <b>설정</b>에 붙여넣기</li>
+      <li>아래 버튼 → 구글 계정으로 로그인</li>
+      <li><b>API 키 만들기(Create API key)</b> → 키 복사 (AIza로 시작)</li>
+      <li><b>설정</b>에 붙여넣고 저장</li>
     </ol>
+    <a class="btn ghost" style="text-align:center;text-decoration:none" href="https://aistudio.google.com/app/apikey" target="_blank">🔑 무료 키 받으러 가기</a>
     <button class="btn" onclick="openSet()">설정 열기</button>
   </div>
 
@@ -111,16 +116,15 @@ a.map{color:#fff;background:#fee500;color:#191919;text-decoration:none;border-ra
 <!-- 설정 -->
 <div class="modal" id="mSet"><div class="sheet">
   <h2>⚙️ 설정</h2>
-  <label>Claude API 키 (이 휴대폰에만 저장돼요)</label>
-  <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off">
-  <label>AI 모델</label>
+  <label>무료 Gemini API 키 (이 휴대폰에만 저장돼요)</label>
+  <input id="key" type="password" placeholder="AIza..." autocomplete="off">
+  <p class="sub" style="margin:6px 0 0"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--main)">🔑 무료 키 받기 (aistudio.google.com)</a> · 유료 Claude 키(sk-ant-)를 넣으면 자동으로 Claude로 바뀌어요</p>
+  <label>분석 방식</label>
   <select id="model">
-    <option value="claude-sonnet-5-5">Sonnet (추천 · 빠르고 저렴)</option>
-    <option value="claude-opus-5-5">Opus (가장 정확 · 비쌈)</option>
-    <option value="claude-haiku-5-5">Haiku (가장 빠름 · 가장 저렴)</option>
+    <option value="best">꼼꼼하게 (추천)</option>
+    <option value="fast">빠르게 (무료 한도 여유 많음)</option>
   </select>
-  <label>한 번에 웹 검색 횟수 (많을수록 꼼꼼하지만 비용↑)</label>
-  <select id="maxs"><option>3</option><option selected>5</option><option>8</option></select>
+  <select id="maxs" class="hidden"><option selected>5</option></select>
   <button class="btn" onclick="saveSet()">저장</button>
 
   <h2 style="margin-top:24px">👨‍👩‍👧 가족 프로필</h2>
@@ -161,7 +165,7 @@ $('quick').innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join('')
 $('quick').onclick=e=>{if(e.target.classList.contains('chip')){e.target.classList.toggle('on')}};
 
 // ---- 설정
-function loadSet(){const s=LS.get('hs_set',{});$('key').value=s.key||'';$('model').value=s.model||'claude-sonnet-5-5';$('maxs').value=s.maxs||'5';$('setupCard').style.display=s.key?'none':'block'}
+function loadSet(){const s=LS.get('hs_set',{});$('key').value=s.key||'';$('model').value=(s.model==='fast'?'fast':'best');$('maxs').value=s.maxs||'5';$('setupCard').style.display=s.key?'none':'block'}
 function saveSet(){const s=LS.get('hs_set',{});s.key=$('key').value.trim();s.model=$('model').value;s.maxs=$('maxs').value;LS.set('hs_set',s);loadSet();toast('저장했어요');closeM('mSet')}
 function openSet(){loadSet();renderMembers();$('mSet').classList.add('on')}
 function closeM(id){$(id).classList.remove('on')}
@@ -169,8 +173,8 @@ $('btnSet').onclick=openSet;
 $('btnHist').onclick=()=>{renderHist();$('mHist').classList.add('on')};
 document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('on')});
 
-function familyLink(){const k=LS.get('hs_set',{}).key;if(!k)return toast('먼저 API 키를 저장하세요');copy(location.origin+location.pathname+'#k='+encodeURIComponent(k),'설정 링크를 복사했어요. 카톡 1:1 대화에 붙여넣으세요')}
-function shareApp(){const u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'우리집 증상 도우미',url:u}).catch(()=>{});else copy(u,'링크를 복사했어요')}
+function familyLink(){const k=LS.get('hs_set',{}).key;if(!k)return toast('먼저 API 키를 저장하세요');copy(location.origin+location.pathname+'?v=2#k='+encodeURIComponent(k),'설정 링크를 복사했어요. 카톡 1:1 대화에 붙여넣으세요')}
+function shareApp(){const u=location.origin+location.pathname+'?v=2';if(navigator.share)navigator.share({title:'우리집 증상 도우미',url:u}).catch(()=>{});else copy(u,'링크를 복사했어요')}
 function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg)).catch(()=>{prompt('복사하세요',t)})}
 
 // ---- 가족 프로필
@@ -183,7 +187,7 @@ $('who').onchange=()=>{const m=members()[$('who').value];if(m){$('age').value=m.
 
 // ---- AI 호출
 const SYS=`당신은 한 가정이 개인적으로 참고용으로 쓰는 의료정보 도우미입니다. 사용자는 이것이 진단이나 처방이 아님을 알고 있습니다.
-반드시 web_search로 최신 한국 정보를 확인하세요. 우선 출처: 질병관리청 국가건강정보포털, 식약처 의약품안전나라/e약은요, 대한의학회·각 학회 진료지침, 서울아산병원·서울대병원·삼성서울병원 질환백과, 약학정보원, 그리고 필요시 UpToDate/NICE/Mayo Clinic 등 해외 공신력 자료.
+반드시 웹 검색(구글 검색)으로 최신 한국 정보를 확인하세요. 우선 출처: 질병관리청 국가건강정보포털, 식약처 의약품안전나라/e약은요, 대한의학회·각 학회 진료지침, 서울아산병원·서울대병원·삼성서울병원 질환백과, 약학정보원, 그리고 필요시 UpToDate/NICE/Mayo Clinic 등 해외 공신력 자료.
 원칙:
 - 증상과 나이·성별·지병·검진 소견을 함께 고려해 가능성 높은 순으로 의심 질환을 제시하세요. 위험한 질환(놓치면 안 되는 것)은 가능성이 낮아도 포함하고 구분 포인트를 쓰세요.
 - 응급도를 가장 먼저 판단하세요. 응급 신호가 있으면 level을 "응급"으로.
@@ -208,30 +212,50 @@ const SYS=`당신은 한 가정이 개인적으로 참고용으로 쓰는 의료
 
 let convo=[]; // 추가 질문용
 
-async function callClaude(messages){
+async function callAI(messages){
   const s=LS.get('hs_set',{});
-  if(!s.key){openSet();throw new Error('API 키를 먼저 설정해 주세요')}
+  if(!s.key){openSet();throw new Error('무료 API 키를 먼저 설정해 주세요')}
+  return s.key.startsWith('sk-ant')?callClaude(messages,s):callGemini(messages,s);
+}
+async function callGemini(messages,s){
+  const models=s.model==='fast'?['gemini-2.5-flash-lite','gemini-2.5-flash']:['gemini-2.5-flash','gemini-2.5-flash-lite'];
+  const body={systemInstruction:{parts:[{text:SYS}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:JSON.stringify(m.content)}]})),tools:[{google_search:{}}],generationConfig:{temperature:0.3,maxOutputTokens:8192}};
+  let last='';
+  for(const model of models){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':s.key},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){
+      const c=j.candidates?.[0]||{};const text=(c.content?.parts||[]).map(p=>p.text||'').join('');
+      const srcs=[];const seen=new Set();(c.groundingMetadata?.groundingChunks||[]).forEach(g=>{const w=g.web;if(w?.uri&&!seen.has(w.uri)){seen.add(w.uri);srcs.push({url:w.uri,title:w.title||w.uri})}});
+      if(text)return {text,srcs};
+      last='응답이 비어 있어요. 다시 시도해 주세요';continue;
+    }
+    const m=j?.error?.message||String(r.status);
+    if(r.status===400&&/API key/i.test(m))throw new Error('API 키가 올바르지 않아요. 다시 복사해서 넣어주세요');
+    if(r.status===403)throw new Error('API 키 권한 오류예요. aistudio.google.com에서 새 키를 만들어 주세요');
+    last=r.status===429?'오늘 무료 사용량을 다 썼거나 너무 자주 눌렀어요. 1분 뒤 다시, 그래도 안 되면 내일 다시 해주세요':('오류: '+m);
+  }
+  throw new Error(last);
+}
+async function callClaude(messages,s){
   let msgs=messages.slice(), all=[];
   for(let turn=0;turn<4;turn++){
     const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':s.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:s.model||'claude-sonnet-5-5',max_tokens:8000,system:SYS,messages:msgs,
-        tools:[{type:'web_search_20250305',name:'web_search',max_uses:+(s.maxs||5),user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}}]})});
+      body:JSON.stringify({model:s.model==='fast'?'claude-haiku-5-5':'claude-sonnet-5-5',max_tokens:8000,system:SYS,messages:msgs,
+        tools:[{type:'web_search_20250305',name:'web_search',max_uses:5,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}}]})});
     const j=await r.json();
-    if(!r.ok){const m=j?.error?.message||r.status;throw new Error(r.status===401?'API 키가 올바르지 않아요':(/credit|balance/i.test(m)?'API 크레딧이 부족해요 (console.anthropic.com에서 충전)':'오류: '+m))}
+    if(!r.ok){const m=j?.error?.message||r.status;throw new Error(r.status===401?'API 키가 올바르지 않아요':(/credit|balance/i.test(m)?'Claude 크레딧이 부족해요':'오류: '+m))}
     all=all.concat(j.content||[]);
     if(j.stop_reason==='pause_turn'){msgs=msgs.concat([{role:'assistant',content:j.content}]);continue}
     break;
   }
-  return all;
+  const text=all.filter(b=>b.type==='text').map(b=>b.text).join('');
+  const srcs=[];const seen=new Set();
+  all.forEach(b=>{if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>{if(x.url&&!seen.has(x.url)){seen.add(x.url);srcs.push({url:x.url,title:x.title||x.url})}})});
+  return {text,srcs};
 }
 
-function parse(blocks){
-  const text=blocks.filter(b=>b.type==='text').map(b=>b.text).join('');
-  const srcs=[];const seen=new Set();
-  blocks.forEach(b=>{
-    if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>{if(x.url&&!seen.has(x.url)){seen.add(x.url);srcs.push({url:x.url,title:x.title||x.url})}});
-    if(b.type==='text'&&b.citations)b.citations.forEach(c=>{if(c.url&&!seen.has(c.url)){seen.add(c.url);srcs.unshift({url:c.url,title:c.title||c.url})}});
-  });
+function parse({text,srcs}){
   let data=null;
   const m=text.match(/```json\s*([\s\S]*?)```/)||text.match(/(\{[\s\S]*\})/);
   if(m){try{data=JSON.parse(m[1])}catch(e){}}
@@ -261,8 +285,7 @@ async function run(label,fresh){
   const ld=document.createElement('div');ld.className='card loading';ld.innerHTML='<div class="spin"></div>최신 의료정보를 검색하고 있어요…<br><span class="sub">보통 20초~1분 걸려요</span>';
   if(fresh)out.innerHTML='';out.appendChild(ld);ld.scrollIntoView({behavior:'smooth'});
   try{
-    const blocks=await callClaude(convo);
-    const res=parse(blocks);
+    const res=parse(await callAI(convo));
     ld.remove();
     convo.push({role:'assistant',content:res.text||'(응답 없음)'});
     const el=document.createElement('div');el.innerHTML=render(res);out.appendChild(el);
