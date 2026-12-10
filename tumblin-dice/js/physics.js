@@ -155,8 +155,8 @@ export class Physics {
     b.velocity.set(input.dx * pw, 2.2 + pw * 0.09, input.dz * pw);
     // 진행 방향으로 앞구르기 + 입력 무작위 성분
     const ax = input.dz, az = -input.dx; // up × dir
-    const spin = 0.55 * pw;
-    b.angularVelocity.set(ax * spin + input.spin[0] * pw * 0.35, input.spin[1] * pw * 0.3, az * spin + input.spin[2] * pw * 0.35);
+    const spin = 0.4 * pw;
+    b.angularVelocity.set(ax * spin + input.spin[0] * pw * 0.08, input.spin[1] * pw * 0.1, az * spin + input.spin[2] * pw * 0.08);
     b.wakeUp();
     b.st.landed = false; b.st.armT = this.stepIndex + 10; b.st.out = false; b.st.fell = false; b.st.rolling = 0; b.st.rollPeak = 0;
     this.launchedId = id;

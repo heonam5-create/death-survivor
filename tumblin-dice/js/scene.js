@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
 import { RoomEnvironment } from '../lib/RoomEnvironment.js';
 import { FACE_VALUES } from './physics.js';
+import { zoneAt } from './board.js';
 
 export const PLAYER_COLORS = [
   { name: '크림슨', body: '#8e1a22', pip: '#f3ead8', css: '#c0343d' },
@@ -278,8 +279,30 @@ export class Scene3D {
     a.position.set(from.x + dir.x * 0.8, from.y - 0.47, from.z + dir.z * 0.8);
     a.rotation.y = Math.atan2(dir.x, dir.z);
     this.arrowMat.color.set(color || '#f2c879').lerp(new THREE.Color('#ff5a3c'), Math.max(0, power - 0.65) * 1.6);
+    this.showGuide(from, dir, power);
   }
-  hideAim() { if (this.arrow) this.arrow.visible = false; }
+  // 조준 보조선: 진행 방향을 보드 표면(계단 높이)을 따라 점선으로 표시 → 상대 주사위를 겨냥하기 쉽게
+  showGuide(from, dir) {
+    if (!this.guide) {
+      this.guideGeo = new THREE.BufferGeometry();
+      this.guideGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(3 * 160), 3));
+      this.guide = new THREE.Points(this.guideGeo, new THREE.PointsMaterial({ color: '#fff3d6', size: 0.24, transparent: true, opacity: 0.85, depthWrite: false }));
+      this.guide.renderOrder = 6; this.guide.frustumCulled = false;
+      this.scene.add(this.guide);
+    }
+    const pos = this.guideGeo.attributes.position.array;
+    let n = 0;
+    for (let d = 1.6; d < 30 && n < 160; d += 0.45) {
+      const x = from.x + dir.x * d, z = from.z + dir.z * d;
+      const zn = this.board ? zoneAt(this.board, x, 99, z) : null;
+      if (!zn) break; // 보드 끝에서 멈춤
+      pos[n * 3] = x; pos[n * 3 + 1] = zn.top + 0.04; pos[n * 3 + 2] = z; n++;
+    }
+    this.guideGeo.setDrawRange(0, n);
+    this.guideGeo.attributes.position.needsUpdate = true;
+    this.guide.visible = true;
+  }
+  hideAim() { if (this.arrow) this.arrow.visible = false; if (this.guide) this.guide.visible = false; }
 
   // ── 카메라 ──
   resize() {
