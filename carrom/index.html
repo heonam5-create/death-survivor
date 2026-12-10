@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#160e09">
+<meta name="description" content="정통 캐롬(Carrom) 보드게임 - AI 대전, 한 기기 2인/4인 팀전, 온라인 대결">
+<meta property="og:title" content="CARROM · 캐롬 보드게임">
+<meta property="og:description" content="손가락으로 스트라이커를 튕겨 포켓에 넣는 정통 캐롬. 방 코드로 친구와 온라인 대결!">
+<title>CARROM · 캐롬</title>
+<meta name="claude:search" content="정통 인도 보드게임 캐롬을 원목 보드 위에서 즐기는 HTML5 게임. 스트라이커를 뒤로 당겨 튕겨서 흰색·검은색 원반과 빨간 퀸을 네 모서리 포켓에 넣는다. AI 3단계 대전, 한 기기 2인·4인 팀전, 방 코드 온라인 대결을 지원한다. Carrom board game, 캐롬보드.">
+<style>
+:root{
+  --bg:#140d08; --bg2:#22160e; --panel:#1d130c; --line:rgba(217,178,106,.22);
+  --gold:#d9b26a; --gold2:#f0d79c; --text:#f3e7d2; --dim:#b9a58a; --red:#c8322a;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{background:radial-gradient(120% 90% at 50% 40%,#2a1b10 0%,#160e09 55%,#0c0805 100%)}
+button{font:inherit;color:inherit}
+#app{position:fixed;inset:0;display:grid;padding:calc(6px + var(--safe-t)) 8px calc(6px + var(--safe-b));gap:6px;
+  grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;grid-template-areas:"hud" "stage" "placer" "bar"}
+#hud{grid-area:hud;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.card{background:linear-gradient(180deg,rgba(43,29,19,.92),rgba(27,18,12,.92));border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,235,200,.05)}
+.turn-card{flex:1 1 100%;display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:52px;transition:border-color .3s}
+.turn-card.active{border-color:rgba(240,215,156,.65)}
+.turn-name{font-weight:700;font-size:16px;letter-spacing:.02em}
+.turn-sub{font-size:12.5px;color:var(--dim);margin-top:2px}
+.turn-sub b{color:var(--gold2);font-weight:600}
+.stats{flex:1 1 100%;display:grid;grid-template-columns:auto auto 1fr auto;gap:6px}
+.stat{display:flex;align-items:center;gap:7px;padding:6px 10px;font-size:13px;white-space:nowrap;min-height:38px}
+.stat b{font-size:17px;font-variant-numeric:tabular-nums;transition:transform .25s}
+.stat b.bump{transform:scale(1.45);color:var(--gold2)}
+.stat .q{overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.chip{display:inline-block;width:20px;height:20px;border-radius:50%;flex:0 0 auto;box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 -2px 3px rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.35)}
+.chip.white{background:radial-gradient(circle at 35% 30%,#fbefd2,#e0c08a 60%,#b48a52)}
+.chip.black{background:radial-gradient(circle at 35% 30%,#5a4434,#2a1c14 60%,#100906)}
+.chip.queen{background:radial-gradient(circle at 35% 30%,#ef6a5d,#b3261e 60%,#6b100b)}
+.chip.big{width:30px;height:30px}
+#stage{grid-area:stage;position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+#boardWrap{position:relative}
+#cv{display:block;touch-action:none;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.6),0 2px 0 rgba(255,220,170,.06)}
+#power{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:46%;height:10px;border-radius:6px;
+  background:rgba(20,12,7,.7);border:1px solid rgba(240,215,156,.35);opacity:0;transition:opacity .15s;pointer-events:none;overflow:hidden}
+#power.on{opacity:1}
+#power i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8fbf7a,#e8c766 55%,#d9573f);border-radius:6px}
+#powerTxt{position:absolute;left:50%;bottom:calc(6% + 14px);transform:translateX(-50%);font-size:12px;color:var(--gold2);opacity:0;transition:opacity .15s;pointer-events:none;
+  text-shadow:0 1px 2px #000}
+#powerTxt.on{opacity:1}
+#hint{position:absolute;left:50%;top:64%;transform:translateX(-50%);font-size:12.5px;color:#fff6e4;background:rgba(18,11,6,.62);
+  padding:6px 12px;border-radius:20px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .3s;border:1px solid rgba(240,215,156,.2)}
+#hint.on{opacity:1}
+#toasts{position:absolute;left:0;right:0;top:27%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{padding:9px 16px;border-radius:10px;font-weight:700;font-size:15px;background:rgba(24,15,9,.88);border:1px solid rgba(240,215,156,.45);
+  color:var(--gold2);box-shadow:0 8px 20px rgba(0,0,0,.45);animation:tin .22s ease-out;transition:opacity .35s,transform .35s;letter-spacing:.02em}
+.toast.foul{color:#ffb7a8;border-color:rgba(232,110,90,.6)}
+.toast.queen{color:#ffd2c8;border-color:rgba(214,70,58,.75);background:rgba(58,14,10,.9)}
+.toast.warn{color:#f5dfae}
+.toast.info{color:#e9dcc4;font-weight:600;font-size:13.5px}
+.toast.out{opacity:0;transform:translateY(-8px)}
+@keyframes tin{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+#placer{grid-area:placer;display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:54px}
+#placer label{font-size:12px;color:var(--dim);white-space:nowrap}
+#placer.disabled{opacity:.45}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#4a3020,#7a5434,#4a3020);border:1px solid rgba(240,215,156,.25)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-17px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#fffef8,#efe5cf 60%,#c3b18e);border:2px solid #8a6a3e;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#5a3c26}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:#efe5cf;border:2px solid #8a6a3e}
+#bar{grid-area:bar;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;cursor:pointer;
+  background:linear-gradient(180deg,#2c1d13,#1c120b);border:1px solid var(--line);border-radius:12px;font-size:11.5px;color:var(--dim);transition:background .15s,color .15s}
+.bb svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bb:active{background:#3a2718}
+.bb.off{opacity:.55}.bb.off svg{stroke:#8f7a5e}
+.bb .st{color:var(--gold2);font-weight:600}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  #app{grid-template-columns:minmax(190px,250px) 1fr minmax(170px,230px);grid-template-rows:1fr auto;
+    grid-template-areas:"hud stage bar" "hud stage placer";padding:calc(8px + var(--safe-t)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + var(--safe-b)) calc(8px + env(safe-area-inset-left,0px))}
+  #hud{flex-direction:column;flex-wrap:nowrap;justify-content:center}
+  .turn-card{flex:0 0 auto}
+  .stats{grid-template-columns:1fr 1fr;flex:0 0 auto}
+  .stats .stat.queen-stat,.stats .stat.round-stat{grid-column:1 / -1}
+  .stat .q{white-space:normal}
+  #bar{grid-template-columns:1fr;align-content:center}
+  .bb{flex-direction:row;justify-content:flex-start;gap:10px;padding:0 14px;font-size:13px;min-height:52px}
+  #placer{flex-direction:column;align-items:stretch;gap:2px}
+}
+/* ---------- 오버레이 ---------- */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;padding:16px;
+  background:rgba(8,5,3,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ov.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:22px 20px;border-radius:18px;touch-action:pan-y;
+  background:linear-gradient(180deg,#2b1c12,#1a110b);border:1px solid rgba(217,178,106,.35);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.panel h2{margin:0 0 14px;font-size:20px;color:var(--gold2);letter-spacing:.04em;font-weight:700}
+.panel p{color:var(--dim);font-size:14px;line-height:1.6;margin:6px 0}
+.title{text-align:center;margin:4px 0 22px}
+.title .logo{font-family:Georgia,"Times New Roman",serif;font-size:46px;letter-spacing:.24em;color:var(--gold2);font-weight:700;padding-left:.24em;
+  text-shadow:0 2px 0 #5a3a1c,0 10px 26px rgba(0,0,0,.6)}
+.title .sub{color:var(--dim);font-size:13px;letter-spacing:.3em;margin-top:2px}
+.title .orn{display:flex;justify-content:center;margin-bottom:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:8px 0;padding:10px 16px;border-radius:13px;cursor:pointer;
+  font-size:16px;font-weight:700;letter-spacing:.03em;border:1px solid rgba(217,178,106,.45);
+  background:linear-gradient(180deg,#3b2718,#24170e);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,230,190,.08)}
+.btn.primary{background:linear-gradient(180deg,#e2bd72,#b98b42);color:#24160b;border-color:#f0d79c}
+.btn.ghost{background:transparent;font-weight:600;min-height:48px}
+.btn:active{transform:translateY(1px);filter:brightness(1.08)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn small{font-weight:500;opacity:.75;font-size:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.seg{display:flex;background:#140c07;border:1px solid var(--line);border-radius:12px;padding:3px;margin:6px 0 12px}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;border-radius:9px;cursor:pointer;font-weight:600;color:var(--dim);font-size:14px}
+.seg button.on{background:linear-gradient(180deg,#e2bd72,#b98b42);color:#24160b}
+.lbl{font-size:12.5px;color:var(--dim);margin:12px 2px 4px;letter-spacing:.04em}
+.seat{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 10px;margin:6px 0;border-radius:12px;background:#160e08;border:1px solid var(--line)}
+.seat .pos{font-size:11.5px;color:var(--dim)}
+.seat input,.field{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0905;color:var(--text);font:inherit;font-size:15px;-webkit-user-select:text;user-select:text}
+select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#0f0905;color:var(--text);font:inherit;font-size:14px}
+.code{font-family:Georgia,serif;font-size:40px;letter-spacing:.28em;text-align:center;color:var(--gold2);margin:4px 0 2px;padding-left:.28em}
+.small{font-size:12.5px;color:var(--dim)}
+.status{min-height:22px;font-size:13.5px;color:var(--gold2);text-align:center;margin:8px 0}
+.status.err{color:#ffab98}
+.lseat{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border-radius:12px;background:#160e08;border:1px solid var(--line);min-height:54px}
+.lseat.click{cursor:pointer}
+.lseat .nm{flex:1;font-weight:600}
+.lseat .tag{font-size:11.5px;color:var(--dim)}
+.rules dt{color:var(--gold2);font-weight:700;margin-top:12px;font-size:14.5px}
+.rules dd{margin:4px 0 0;color:#dccbb0;font-size:14px;line-height:1.6}
+.tog{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:6px 4px;border-bottom:1px solid rgba(217,178,106,.12);font-size:15px}
+.sw{width:56px;height:32px;border-radius:16px;background:#3a2a1e;position:relative;border:1px solid var(--line);cursor:pointer;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#bfa889;transition:left .18s,background .18s}
+.sw.on{background:#8a6630}.sw.on::after{left:27px;background:#f6e3b8}
+.res-big{text-align:center;font-size:24px;font-weight:800;color:var(--gold2);margin:4px 0 8px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:14px 0}
+.score .n{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.score .t{font-size:12.5px;color:var(--dim)}
+.offline-note{font-size:12px;color:#c9a27a;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="card turn-card" id="turnCard">
+      <span class="chip big white" id="turnChip"></span>
+      <div style="min-width:0">
+        <div class="turn-name" id="turnName">CARROM</div>
+        <div class="turn-sub" id="turnSub">게임을 시작하세요</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="card stat"><span class="chip white"></span><span>흰색</span><b id="cntW">9</b></div>
+      <div class="card stat"><span class="chip black"></span><span>검은색</span><b id="cntB">9</b></div>
+      <div class="card stat queen-stat"><span class="chip queen"></span><span class="q" id="queenTxt">퀸 미획득</span></div>
+      <div class="card stat round-stat"><span id="roundTxt">라운드 1</span></div>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="boardWrap">
+      <canvas id="cv"></canvas>
+      <div id="hint"></div>
+      <div id="toasts"></div>
+      <div id="powerTxt">힘 0%</div>
+      <div id="power"><i></i></div>
+    </div>
+  </main>
+  <div class="card" id="placer">
+    <label for="slider">스트라이커 위치</label>
+    <input type="range" id="slider" min="-1000" max="1000" value="0" aria-label="스트라이커 위치">
+  </div>
+  <nav id="bar">
+    <button class="bb" id="bGuide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>조준 가이드 <span class="st" id="sGuide">ON</span></span></button>
+    <button class="bb" id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>사운드 <span class="st" id="sSound">ON</span></span></button>
+    <button class="bb" id="bPause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span>일시정지</span></button>
+    <button class="bb" id="bRules"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 11h6M9 15h6"/></svg><span>규칙 보기</span></button>
+    <button class="bb" id="bRestart"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span>재시작</span></button>
+  </nav>
+</div>
+
+<!-- 메인 메뉴 -->
+<div class="ov show" id="ovMenu"><div class="panel">
+  <div class="title">
+    <div class="orn"><svg width="64" height="64" viewBox="-32 -32 64 64"><circle r="29" fill="none" stroke="#d9b26a" stroke-width="1.2"/><g id="ornStar"></g><circle r="5" fill="#c8322a" stroke="#2a1a12"/></svg></div>
+    <div class="logo">CARROM</div><div class="sub">캐롬 · 인도 전통 보드게임</div>
+  </div>
+  <button class="btn primary" data-go="ai">AI 대전 <small>1인 플레이</small></button>
+  <button class="btn" data-go="local">한 기기 대전 <small>2인 · 4인 팀전</small></button>
+  <button class="btn" data-go="online">온라인 대결 <small>방 코드 초대</small></button>
+  <div class="row"><button class="btn ghost" data-go="rules">게임 규칙</button><button class="btn ghost" data-go="settings">설정</button></div>
+</div></div>
+
+<!-- 게임 설정 -->
+<div class="ov" id="ovSetup"><div class="panel">
+  <h2 id="setupTitle">게임 설정</h2>
+  <div class="lbl">게임 모드</div>
+  <div class="seg" id="segMode"><button data-v="2p" class="on">2인 대결</button><button data-v="4p">4인 팀 대결</button></div>
+  <div id="seatList"></div>
+  <div class="lbl">AI 난이도</div>
+  <div class="seg" id="segDiff"><button data-v="easy">쉬움</button><button data-v="normal" class="on">보통</button><button data-v="hard">어려움</button></div>
+  <div class="lbl">경기 방식</div>
+  <div class="seg" id="segRounds"><button data-v="1" class="on">단판</button><button data-v="2">3판 2선승</button></div>
+  <button class="btn primary" id="btnStart">게임 시작</button>
+  <button class="btn ghost" data-back>뒤로</button>
+</div></div>
+
+<!-- 온라인 -->
+<div class="ov" id="ovOnline"><div class="panel">
+  <h2>온라인 대결</h2>
+  <p>방을 만들면 5자리 코드가 생깁니다. 친구에게 링크를 보내면 카카오톡 등에서 바로 입장할 수 있어요.</p>
+  <div class="lbl">닉네임</div>
+  <input class="field" id="nick" maxlength="10" placeholder="닉네임">
+  <button class="btn primary" id="btnHost">방 만들기</button>
+  <div class="lbl">방 코드로 입장</div>
+  <div class="row"><input class="field" id="joinCode" maxlength="5" placeholder="예: K7M2Q" style="text-transform:uppercase;letter-spacing:.2em;flex:1.4"><button class="btn" id="btnJoin" style="margin:0">입장</button></div>
+  <button class="btn ghost" id="btnRejoin" style="display:none"></button>
+  <div class="status" id="onStatus"></div>
+  <button class="btn ghost" data-back>뒤로</button>
+</div></div>
+
+<!-- 대기실 -->
+<div class="ov" id="ovLobby"><div class="panel">
+  <h2>대기실</h2>
+  <div class="small" style="text-align:center">방 코드</div>
+  <div class="code" id="lbCode">-----</div>
+  <div class="row"><button class="btn" id="btnShare">초대 링크 보내기</button><button class="btn" id="btnCopy">코드 복사</button></div>
+  <div id="lbHostOpts">
+    <div class="lbl">게임 모드</div>
+    <div class="seg" id="lbMode"><button data-v="2p" class="on">2인 대결</button><button data-v="4p">4인 팀 대결</button></div>
+  </div>
+  <div class="lbl">자리 <span id="lbSeatHelp" class="small">(방장: 자리를 눌러 사람/AI 변경)</span></div>
+  <div id="lbSeats"></div>
+  <div id="lbHostOpts2">
+    <div class="lbl">빈 자리 AI 난이도</div>
+    <div class="seg" id="lbDiff"><button data-v="easy">쉬움</button><button data-v="normal" class="on">보통</button><button data-v="hard">어려움</button></div>
+    <div class="lbl">경기 방식</div>
+    <div class="seg" id="lbRounds"><button data-v="1" class="on">단판</button><button data-v="2">3판 2선승</button></div>
+  </div>
+  <div class="status" id="lbStatus"></div>
+  <button class="btn primary" id="btnLbStart">게임 시작</button>
+  <button class="btn ghost" id="btnLbLeave">나가기</button>
+</div></div>
+
+<!-- 규칙 -->
+<div class="ov" id="ovRules"><div class="panel">
+  <h2>캐롬 규칙</h2>
+  <dl class="rules" id="rulesList"></dl>
+  <h2 style="margin-top:20px">조작 방법</h2>
+  <dl class="rules">
+    <dt>위치 잡기</dt><dd>아래 슬라이더 또는 발사선 위를 드래그해 스트라이커를 좌우로 옮깁니다.</dd>
+    <dt>조준과 발사</dt><dd>스트라이커(또는 보드 아무 곳)를 누른 채 쏘려는 방향의 반대쪽으로 당깁니다. 당긴 거리만큼 힘이 세지고, 손을 떼면 발사됩니다. 짧게 당겼다 원위치로 돌아오면 취소됩니다.</dd>
+    <dt>PC</dt><dd>마우스로 동일하게 조작하며, 키보드 좌우 방향키로 위치를 미세 조정할 수 있습니다.</dd>
+  </dl>
+  <button class="btn primary" data-back>닫기</button>
+</div></div>
+
+<!-- 설정 -->
+<div class="ov" id="ovSettings"><div class="panel">
+  <h2>설정</h2>
+  <div class="tog"><span>조준 보조선 (예상 궤적·반사 경로)</span><div class="sw" data-set="guide"></div></div>
+  <div class="tog"><span>한 기기 대전 시 차례마다 보드 회전</span><div class="sw" data-set="autoRotate"></div></div>
+  <div class="tog"><span>배경음</span><div class="sw" data-set="bgm"></div></div>
+  <div class="tog"><span>효과음</span><div class="sw" data-set="sfx"></div></div>
+  <p class="small" style="margin-top:14px">음원 파일은 sounds 폴더에 있으며 js/sound.js 상단 설정에서 이벤트별로 교체할 수 있습니다.</p>
+  <button class="btn primary" data-back>닫기</button>
+</div></div>
+
+<!-- 일시정지 -->
+<div class="ov" id="ovPause"><div class="panel">
+  <h2 id="pauseTitle">일시정지</h2>
+  <button class="btn primary" id="btnResume">계속하기</button>
+  <button class="btn" id="btnPauseRules">규칙 보기</button>
+  <button class="btn" id="btnPauseSettings">설정</button>
+  <button class="btn ghost" id="btnToMenu">메인 메뉴로</button>
+</div></div>
+
+<!-- 결과 -->
+<div class="ov" id="ovResult"><div class="panel">
+  <div class="res-big" id="resTitle">라운드 종료</div>
+  <p id="resSub" style="text-align:center"></p>
+  <div class="score">
+    <div><div class="chip white" style="margin:0 auto 6px"></div><div class="n" id="resW">0</div><div class="t" id="resWn">흰색</div></div>
+    <div class="t">승리 라운드</div>
+    <div><div class="chip black" style="margin:0 auto 6px"></div><div class="n" id="resB">0</div><div class="t" id="resBn">검은색</div></div>
+  </div>
+  <p class="small" id="resPts" style="text-align:center"></p>
+  <button class="btn primary" id="btnResNext">다음 라운드</button>
+  <button class="btn ghost" id="btnResMenu">메인 메뉴로</button>
+</div></div>
+
+<!-- 확인 -->
+<div class="ov" id="ovConfirm"><div class="panel">
+  <h2 id="cfTitle">확인</h2><p id="cfText"></p>
+  <div class="row"><button class="btn ghost" id="cfNo">취소</button><button class="btn primary" id="cfYes">확인</button></div>
+</div></div>
+
+<script src="peerjs.min.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
