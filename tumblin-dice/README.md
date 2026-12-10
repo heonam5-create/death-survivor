@@ -98,7 +98,8 @@ GitHub Pages 는 정적 호스팅이라 실시간 서버가 없습니다. 무료
 ### 추가 사운드 넣는 법
 - 배경음악: `sounds/bgm/bgm.mp3` (또는 `.ogg`/`.m4a`) 파일을 넣으면 자동 반복 재생. 기본 볼륨 20%.
 - 효과음을 바꾸려면 `sounds/sfx/` 의 같은 이름 `.wav` 를 교체하면 됩니다.
-- 게임 결과 화면: `sounds/ui/result.mp3` (제공 효과음 level-complete).
+- 라운드 결과창·최종 결과창: `sounds/ui/result.mp3` (제공 효과음 level-complete).
+- 배경음악: `sounds/bgm/bgm.mp3` (제공 피아노곡 peaceful-garden, 128kbps 변환), 기본 볼륨 20%.
 - 점수·버튼음은 첨부 클립 변형 + 합성 벨 소리로 만들어집니다.
 
 ## 6. 로컬 실행 / 테스트

@@ -30,7 +30,7 @@ class AudioEngine {
     this.voices = [];
     this.lastTime = {};
     this.sfxVol = this.load('td_sfx', 0.85);
-    this.bgmVol = this.load('td_bgm', 0.2);
+    this.bgmVol = this.load('td_bgm2', 0.2); // 기본 20%
     this.muted = this.load('td_mute', 0) === 1;
     this.ready = false;
     this.unlocked = false;
@@ -91,10 +91,10 @@ class AudioEngine {
     const t = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(this.muted ? 0 : 1, t, 0.02);
     this.sfxBus.gain.setTargetAtTime(this.sfxVol, t, 0.02);
-    this.bgmBus.gain.setTargetAtTime(this.bgmVol * 0.9, t, 0.05);
+    this.bgmBus.gain.setTargetAtTime(this.bgmVol, t, 0.05);
   }
   setSfx(v) { this.sfxVol = v; this.save('td_sfx', v); this.applyVolumes(); }
-  setBgm(v) { this.bgmVol = v; this.save('td_bgm', v); this.applyVolumes(); }
+  setBgm(v) { this.bgmVol = v; this.save('td_bgm2', v); this.applyVolumes(); }
   setMuted(m) { this.muted = m; this.save('td_mute', m ? 1 : 0); this.applyVolumes(); }
 
   async loadAll() {
@@ -285,6 +285,11 @@ class AudioEngine {
     if (this.buffers.result) { this.voice('ui', this.buffers.result, { gain: 0.9 }); return; }
     if (won) this.win(); else this.lose();
   }
+  // 라운드 결과창 효과음 (첨부 level-complete)
+  roundResult() {
+    if (this.buffers.result) this.voice('ui', this.buffers.result, { gain: 0.85 });
+    else this.bell(659.25, this.ctx.currentTime + 0.02, 0.1);
+  }
   win() {
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime + 0.05;
@@ -298,20 +303,21 @@ class AudioEngine {
   }
 
   // ── 배경음악: sounds/bgm/bgm.mp3 가 있으면 사용, 없으면 잔잔한 합성 앰비언트 ──
-  async startBgm() {
+  startBgm() {
     if (this.bgmStarted || !this.ctx) return;
     this.bgmStarted = true;
-    for (const f of ['sounds/bgm/bgm.mp3', 'sounds/bgm/bgm.ogg', 'sounds/bgm/bgm.m4a']) {
-      try {
-        const r = await fetch(f); if (!r.ok) continue;
-        const ab = await r.arrayBuffer();
-        const buf = await new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej));
-        const s = this.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(this.bgmBus); s.start();
-        this.bgmMode = 'file';
-        return;
-      } catch { }
-    }
-    this.ambient();
+    // 긴 배경음악은 통째로 디코딩하지 않고 스트리밍 재생 (모바일 메모리 절약).
+    // iOS 는 터치 직후 동기적으로 play() 해야 하므로 await 없이 바로 재생한다.
+    const el = this.bgmEl = new Audio();
+    el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+    let fell = false;
+    const fallback = () => { if (fell || this.bgmMode === 'file') return; fell = true; this.ambient(); };
+    el.addEventListener('error', fallback);
+    el.addEventListener('playing', () => { this.bgmMode = 'file'; });
+    try { this.ctx.createMediaElementSource(el).connect(this.bgmBus); } catch { }
+    el.src = 'sounds/bgm/bgm.mp3';
+    const p = el.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === 'NotSupportedError') fallback(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) el.pause(); else if (this.bgmMode === 'file') el.play().catch(() => { }); });
   }
   ambient() {
     // 낮은 재즈풍 코드 패드 (Fmaj7 – Em7 – Dm7 – Cmaj7), 매우 조용히

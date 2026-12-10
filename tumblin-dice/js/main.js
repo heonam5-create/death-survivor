@@ -470,7 +470,7 @@ function showRoundSummary(next, log) {
   $('roundTable').innerHTML = `<table class="score"><tr><th>플레이어 · 주사위</th><th style="text-align:right">이번</th><th style="text-align:right">합계</th></tr>${rows}</table>`;
   $('btnNextRound').textContent = st.phase === 'ended' ? '최종 결과 보기' : '다음 라운드';
   show('scrRound');
-  log.dice.filter(d => !d.out && d.points > 0).forEach((d, i) => setTimeout(() => audio.score(d.points), 120 * i));
+  audio.roundResult();
   clearTimeout(app.summaryT);
   app.summaryT = setTimeout(() => { if (app.phase === 'summary') continueAfterSummary(); }, 9000);
 }
