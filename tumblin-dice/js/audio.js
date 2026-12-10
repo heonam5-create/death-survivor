@@ -109,6 +109,11 @@ class AudioEngine {
         this.buffers[n] = this.synth(n);   // 대체 합성음
       }
     }));
+    // 게임 결과 효과음 (sounds/ui/result.mp3)
+    try {
+      const r = await fetch('sounds/ui/result.mp3');
+      if (r.ok) { const ab = await r.arrayBuffer(); this.buffers.result = await new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)); }
+    } catch { }
     this.ready = true;
     this.startAirLoop();
   }
@@ -274,6 +279,11 @@ class AudioEngine {
     const t = this.ctx.currentTime + 0.01;
     this.voice('ui', this.pick('clack'), { gain: 0.4, rate: 1.1 + Math.min(points, 24) / 40, when: 0 });
     if (points > 0) this.bell(523.25 * Math.pow(2, Math.min(points, 24) / 24), t + 0.03, 0.06 + Math.min(points, 24) / 240);
+  }
+  // 결과 화면: 첨부 효과음, 없으면 합성 벨
+  result(won) {
+    if (this.buffers.result) { this.voice('ui', this.buffers.result, { gain: 0.9 }); return; }
+    if (won) this.win(); else this.lose();
   }
   win() {
     if (!this.ctx || this.muted) return;

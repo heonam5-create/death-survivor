@@ -503,7 +503,7 @@ function showResults() {
   $('bestDie').innerHTML = bd ? `최고 득점 주사위 — <b>${esc(st.players[bd.o].name)}</b> · 라운드 ${bd.round} · <b>${bd.value} × ${bd.mult} = ${bd.points}점</b>` : '살아남은 주사위가 없었습니다';
   show('scrResult');
   const meSeat = app.mode === 'online' ? st.players.findIndex(p => p.uid === app.myUid) : 0;
-  if (single || winners.some(w => w.i === meSeat)) audio.win(); else audio.lose();
+  audio.result(single || winners.some(w => w.i === meSeat));
 }
 
 // ───────────────────────── HUD ─────────────────────────
