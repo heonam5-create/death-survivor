@@ -19,7 +19,7 @@ export class Scene3D {
     this.container = container;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.mobile = matchMedia('(pointer: coarse)').matches;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 2 : 2));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.5 : 2)); // 모바일 GPU 부담 줄여 끊김 방지
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping;

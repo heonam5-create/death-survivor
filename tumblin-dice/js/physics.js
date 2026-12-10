@@ -71,7 +71,7 @@ export class Physics {
     this.mFloor = new CANNON.Material('floor');
     const cm = (a, b, friction, restitution) => w.addContactMaterial(new CANNON.ContactMaterial(a, b, { friction, restitution, contactEquationStiffness: 2e7, contactEquationRelaxation: 3 }));
     cm(this.mDie, this.mWood, 0.3, 0.36);
-    cm(this.mDie, this.mDie, 0.2, 0.52);
+    cm(this.mDie, this.mDie, 0.06, 0.9);   // 단단한 플라스틱 주사위끼리: 높은 반발 → 강하게 밀어냄
     cm(this.mDie, this.mPeg, 0.12, 0.62);
     cm(this.mDie, this.mFloor, 0.55, 0.22);
 
@@ -153,13 +153,14 @@ export class Physics {
     b.quaternion.set(...input.q0); b.quaternion.normalize();
     const pw = 4 + input.p * (MAX_POWER - 4);
     b.velocity.set(input.dx * pw, 2.2 + pw * 0.09, input.dz * pw);
-    // 진행 방향으로 앞구르기 + 입력 무작위 성분
+    // 손가락으로 튕긴 방향으로 자연스럽게 앞구르기만 준다 (임의의 옆회전·궤도 변형 없음 → 이후 움직임은 100% 물리 계산)
     const ax = input.dz, az = -input.dx; // up × dir
     const spin = 0.4 * pw;
-    b.angularVelocity.set(ax * spin + input.spin[0] * pw * 0.08, input.spin[1] * pw * 0.1, az * spin + input.spin[2] * pw * 0.08);
+    b.angularVelocity.set(ax * spin, 0, az * spin);
     b.wakeUp();
     b.st.landed = false; b.st.armT = this.stepIndex + 10; b.st.out = false; b.st.fell = false; b.st.rolling = 0; b.st.rollPeak = 0;
     this.launchedId = id;
+    this.resetQuiet();
     this.emit('launch', id, pw / MAX_POWER, x);
   }
 
@@ -278,6 +279,27 @@ export class Physics {
     return true;
   }
 
+  // 미세 떨림(서로 기대거나 쌓인 주사위)까지 고려한 정지 판정: 0.125초 간격 위치·회전 변화량으로 판단
+  resetQuiet() { this._qs = 0; this._quiet = 0; for (const b of this.dice.values()) b._lp = null; }
+  quietCheck() {
+    this._qs = (this._qs || 0) + 1;
+    if (this._qs % 15) return false;
+    let move = 0;
+    for (const b of this.dice.values()) {
+      const P = b.position, Q = b.quaternion;
+      if (b.st.out && P.y < this.board.minTop - 0.3) { b._lp = null; continue; } // 바닥에 떨어진 주사위는 점수와 무관
+      const l = b._lp;
+      if (l) {
+        const d = Math.hypot(P.x - l[0], P.y - l[1], P.z - l[2]);
+        const dq = 1 - Math.abs(Q.x * l[3] + Q.y * l[4] + Q.z * l[5] + Q.w * l[6]);
+        move = Math.max(move, d, dq * 40);
+      } else move = 1;
+      b._lp = [P.x, P.y, P.z, Q.x, Q.y, Q.z, Q.w];
+    }
+    this._quiet = move < 0.012 ? (this._quiet || 0) + 1 : 0;
+    return this._quiet >= 2;
+  }
+
   forceStop() { for (const b of this.dice.values()) { b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); b.sleep(); } }
 
   // 기울어져 걸친 주사위는 살짝 흔들어 다시 안착
@@ -291,6 +313,7 @@ export class Physics {
         b.velocity.set((rand() - 0.5) * 1.2, 2.4, (rand() - 0.5) * 1.2);
         b.angularVelocity.set((rand() - 0.5) * 6, (rand() - 0.5) * 2, (rand() - 0.5) * 6);
         n++;
+        this.resetQuiet();
       }
     }
     return n;

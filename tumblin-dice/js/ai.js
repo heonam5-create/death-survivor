@@ -27,7 +27,7 @@ export async function planShot({ board, diceStates, seat, nPlayers, level = 'nor
     sim.addDie('_ai', seat);
     sim.launch('_ai', input);
     let s = 0;
-    while (s < 1100) { sim.step(); s++; if (s > 40 && s % 6 === 0 && sim.isSettled()) break; }
+    while (s < 900) { sim.step(); s++; if (s > 40 && (sim.quietCheck() || (s % 6 === 0 && sim.isSettled()))) break; }
     const res = sim.evaluate();
     let own = 0, opp = 0, risk = 0;
     for (const [id, r] of Object.entries(res)) {
@@ -82,7 +82,7 @@ export async function planShot({ board, diceStates, seat, nPlayers, level = 'nor
     const r = evaluate(c);
     const value = (r.own - baseOwn) + L.oppW * (baseOpp - r.opp) - r.risk;
     scored.push({ c, value, r });
-    if (i % 3 === 2) await yieldFrame();
+    await yieldFrame(); // 매 시뮬레이션마다 화면에 양보 → 끊김 방지
   }
   scored.sort((a, b) => b.value - a.value);
   // 어려움: 상위 후보를 작은 오차로 재시뮬레이션해 안정적인 샷 선택

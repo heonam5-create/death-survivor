@@ -129,7 +129,8 @@ function simulate(dt) {
     for (const ev of ph.events) handlePhysEvent(ev);
     ph.events.length = 0;
     if (ph.isSettled()) sh.settle += DT; else sh.settle = 0;
-    if ((sh.settle > 0.3 && sh.t > 0.4) || sh.t > 11) { accum = 0; finishShot(); return; }
+    const quiet = ph.quietCheck();
+    if (sh.t > 0.4 && (sh.settle > 0.2 || quiet) || sh.t > 8) { accum = 0; finishShot(); return; }
   }
   if (n === 10) accum = 0; // 느린 기기: 따라잡기 대신 슬로모션
   // 메시 동기화 + 탈락 표시
@@ -329,7 +330,7 @@ function finishShot() {
   const ph = app.physics, sh = app.shot;
   if (sh.demo) { ph.forceStop(); app.phase = 'idle'; app.shot = null; audio.setAirSpin(0); return; }
   // 걸쳐서 기울어진 주사위는 살짝 흔들어 다시 안착 (최대 2회)
-  if (sh.nudges < 2 && sh.t < 10.5) {
+  if (sh.nudges < 2 && sh.t < 7.5) {
     const n = ph.nudgeCocked(sh.rand);
     if (n) { sh.nudges++; sh.settle = 0; return; }
   }
@@ -373,7 +374,7 @@ async function afterShot(prev, next, thrownId) {
   }
   for (const [id, d] of Object.entries(diceNow)) app.scene.setDieOut(id, !!d.out);
   updateHUD();
-  await sleep(1300);
+  await sleep(900);
   if (app.state !== next) return; // 이미 다른 상태로 넘어감
   if (last) { showRoundSummary(next, last); return; }
   startTurn();
