@@ -23,11 +23,6 @@ button{font-family:inherit;cursor:pointer;border:0}
 .ib{width:36px;height:36px;border-radius:10px;background:rgba(20,13,8,.85);color:#f3e6d2;font-size:17px;border:1px solid rgba(231,192,122,.3)}
 #turnBan{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 138px);transform:translateX(-50%);font-family:'Black Han Sans';font-size:18px;padding:6px 16px;border-radius:20px;background:rgba(20,13,8,.8);border:1px solid rgba(231,192,122,.35);white-space:nowrap;transition:opacity .3s}
 #hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);font-size:13px;color:#e9d9c0;background:rgba(20,13,8,.78);padding:7px 14px;border-radius:16px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-#power{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 186px);transform:translateX(-50%);width:min(78vw,340px);padding:7px 10px 9px;border-radius:14px;background:rgba(20,13,8,.88);border:1px solid rgba(231,192,122,.45);opacity:0;transition:opacity .12s;text-align:center}
-#power.on{opacity:1}#powTxt{font-size:12.5px;font-weight:700;color:#fff1d6;margin-bottom:5px;white-space:nowrap}
-#power .bar{height:12px;border-radius:7px;background:rgba(0,0,0,.55);overflow:hidden}#power .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd36b,#f2d24b,#ef6b3f);transition:width .05s}
-#power.cancel{border-color:#e05a4a}#power.cancel #powTxt{color:#ffb4a8}
-@media (min-aspect-ratio:1/1){#power{top:calc(env(safe-area-inset-top) + 136px)}}
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-50%);font-family:'Black Han Sans';font-size:24px;text-shadow:0 2px 6px rgba(0,0,0,.8);animation:pop 1.4s ease-out forwards;white-space:nowrap}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
@@ -74,3 +69,10 @@ table.res th{color:#e7c07a;font-weight:700;font-size:12px}
 
 .rng{width:100%;accent-color:#e7c07a;height:28px;touch-action:pan-x}
 #panel h3 b{float:right;color:#fff1d6}
+
+/* 힘 게이지: 화면 오른쪽 가장자리의 얇은 세로 막대 (보드·상대 원반을 가리지 않음) */
+#power{position:absolute;right:calc(env(safe-area-inset-right) + 2px);top:50%;transform:translateY(-50%);width:26px;padding:5px 0 6px;border-radius:10px;background:rgba(20,13,8,.45);border:1px solid rgba(231,192,122,.35);opacity:0;transition:opacity .12s;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+#power.on{opacity:1}#powTxt{font-family:'Black Han Sans';font-size:10.5px;color:#fff1d6;white-space:nowrap;line-height:1}
+#power .bar{width:7px;height:min(26vh,190px);border-radius:6px;background:rgba(0,0,0,.55);overflow:hidden;display:flex;align-items:flex-end}
+#power .bar i{display:block;width:100%;height:0;background:linear-gradient(0deg,#7fd36b,#f2d24b,#ef6b3f);transition:height .05s}
+#power.cancel{border-color:#e05a4a}#power.cancel #powTxt{color:#ffb4a8}#power.cancel .bar i{background:#e05a4a}

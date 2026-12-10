@@ -395,11 +395,13 @@ canvas.addEventListener('pointermove', e => {
 function discScreenR(A) { const a = toScreen(A.x, A.y, 0), b = toScreen(A.x + CK.DISC, A.y, 0); return Math.max(14, Math.hypot(a.x - b.x, a.y - b.y)); }
 function showPower(p, cancel) {
   const el = $('#power'); el.classList.add('on'); el.classList.toggle('cancel', !!cancel);
-  $('#power i').style.width = (p * 100) + '%';
-  $('#powTxt').textContent = cancel ? '취소 — 여기서 손을 떼면 발사하지 않아요' : '힘 ' + Math.round(p * 100) + '%  ·  처음 누른 곳으로 되돌리면 취소';
+  $('#power i').style.height = (cancel ? 100 : p * 100) + '%';
+  $('#powTxt').textContent = cancel ? '취소' : Math.round(p * 100) + '%';
+  setHint(cancel ? '여기서 손을 떼면 발사하지 않아요' : '처음 누른 곳으로 되돌리면 취소');
 }
 function endDrag(e) {
   const A = G.aimLocal; if (!A || !drag) return; const k = drag.kind; drag = null;
+  if (k === 'aim') setHint('원반을 끌어 위치 조정 · 빈 곳을 뒤로 당겼다 놓으면 발사');
   if (k === 'place') { SFX.play('place', 0.6); return; }
   $('#power').classList.remove('on');
   if (A.cancel || A.p < 0.06) { if (A.cancel) { toast('발사 취소', false, 900); SFX.play('click', 0.5); } A.p = 0; A.cancel = false; sendAim(); return; }
