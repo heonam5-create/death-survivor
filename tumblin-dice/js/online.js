@@ -39,6 +39,138 @@ class FirebaseAdapter {
   now() { return Date.now() + (this.offset || 0); }
 }
 
+
+// ───────── 공개 MQTT 중계 어댑터 (설정 없이 바로 온라인 대전, 기본값) ─────────
+// 각 노드(meta, players/uid, state, shots/id, aim)를 retain 메시지로 저장 → 늦게 들어오거나 새로고침해도 최신 상태 복구.
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const TEST_BROKER = new URLSearchParams(location.search).get('testbroker'); // 개발 테스트용 로컬 중계
+if (TEST_BROKER) BROKERS.unshift(TEST_BROKER);
+const TOPIC = 'hntumblindice1/';
+const enc = new TextEncoder(), dec = new TextDecoder();
+const mqStr = (s) => { const b = enc.encode(s); const o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; };
+const mqLen = (n) => { const o = []; do { let x = n % 128; n = Math.floor(n / 128); if (n > 0) x |= 128; o.push(x); } while (n > 0); return o; };
+const mqPacket = (head, parts) => { let len = 0; parts.forEach(p => len += p.length); const L = mqLen(len), out = new Uint8Array(1 + L.length + len); let i = 0; out[i++] = head; L.forEach(x => out[i++] = x); parts.forEach(p => { out.set(p, i); i += p.length; }); return out; };
+
+class MQ {
+  constructor(url) { this.url = url; this.buf = new Uint8Array(0); this.handlers = []; this.pid = 1; }
+  connect(clientId) {
+    return new Promise((res, rej) => {
+      let done = false, ws;
+      try { ws = new WebSocket(this.url, ['mqtt']); } catch (e) { rej(e); return; }
+      this.ws = ws; ws.binaryType = 'arraybuffer';
+      const to = setTimeout(() => { if (!done) { done = true; try { ws.close(); } catch { } rej(new Error('timeout')); } }, 6000);
+      ws.onopen = () => ws.send(mqPacket(0x10, [new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 60]), mqStr(clientId)]));
+      ws.onmessage = (ev) => {
+        const d = new Uint8Array(ev.data), nb = new Uint8Array(this.buf.length + d.length); nb.set(this.buf); nb.set(d, this.buf.length); this.buf = nb;
+        this.parse(() => { if (!done) { done = true; clearTimeout(to); this.pt = setInterval(() => this.send(new Uint8Array([0xC0, 0])), 25000); res(this); } });
+      };
+      ws.onerror = () => { if (!done) { done = true; clearTimeout(to); rej(new Error('ws')); } };
+      ws.onclose = () => { clearInterval(this.pt); if (!done) { done = true; clearTimeout(to); rej(new Error('closed')); } else this.onclose?.(); };
+    });
+  }
+  send(u8) { if (this.ws && this.ws.readyState === 1) this.ws.send(u8); }
+  parse(onConnack) {
+    for (;;) {
+      const b = this.buf; if (b.length < 2) return;
+      let mul = 1, len = 0, i = 1, x;
+      do { if (i >= b.length) return; x = b[i++]; len += (x & 127) * mul; mul *= 128; } while (x & 128);
+      if (b.length < i + len) return;
+      const type = b[0] >> 4, body = b.subarray(i, i + len);
+      this.buf = b.slice(i + len);
+      if (type === 2) { if (body[1] === 0) onConnack(); }
+      else if (type === 3) {
+        const tl = (body[0] << 8) | body[1], topic = dec.decode(body.subarray(2, 2 + tl)); let off = 2 + tl;
+        if ((b[0] >> 1) & 3) off += 2;
+        const payload = dec.decode(body.subarray(off));
+        for (const h of this.handlers) try { h(topic, payload); } catch (e) { console.error(e); }
+      }
+    }
+  }
+  subscribe(topic) { const id = this.pid++; this.send(mqPacket(0x82, [new Uint8Array([id >> 8, id & 255]), mqStr(topic), new Uint8Array([0])])); }
+  publish(topic, msg, retain) { this.send(mqPacket(0x30 | (retain ? 1 : 0), [mqStr(topic), enc.encode(msg)])); }
+  close() { this.onclose = null; try { this.ws.close(); } catch { } }
+}
+
+class MqttAdapter {
+  async init() {
+    let uid = null; try { uid = localStorage.getItem('td_uid'); } catch { }
+    if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('td_uid', uid); } catch { } }
+    if (new URLSearchParams(location.search).get('backend') === 'mqtt2') uid += sessionStorage.getItem('td_tab') || (sessionStorage.setItem('td_tab', Math.random().toString(36).slice(2, 5)), sessionStorage.getItem('td_tab'));
+    this.uid = uid; this.cache = {}; this.subs = []; this.hb = {}; this.room = null; this.connCbs = [];
+    const bi = +(new URLSearchParams(location.search).get('b') ?? -1);
+    const all = BROKERS.map((_, i) => i);
+    this.order = bi >= 0 && bi < BROKERS.length ? [bi, ...all.filter(i => i !== bi)] : all;
+    await this.connect();
+    return uid;
+  }
+  async connect() {
+    let lastErr;
+    for (const k of this.order) {
+      const mq = new MQ(BROKERS[k]);
+      try {
+        await mq.connect('td' + this.uid.slice(0, 8) + Math.random().toString(36).slice(2, 7));
+        this.mq = mq; this.broker = k;
+        mq.handlers.push((t, p) => this.recv(t, p));
+        mq.onclose = () => { this.connCbs.forEach(c => c(false)); setTimeout(() => this.connect().then(() => { if (this.room) this.watchRoom(this.room); this.connCbs.forEach(c => c(true)); }).catch(() => { }), 1500); };
+        clearInterval(this.hbT);
+        this.hbT = setInterval(() => { if (this.room) this.mq.publish(TOPIC + 'hb/' + this.room + '/' + this.uid, '1', false); }, 4000);
+        return;
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('중계 서버에 연결할 수 없습니다');
+  }
+  // 노드 경로: rooms/C/meta | rooms/C/state | rooms/C/aim | rooms/C/players/uid | rooms/C/shots/id
+  node(path) { const k = path.split('/').filter(Boolean); const n = (k[2] === 'players' || k[2] === 'shots') ? 4 : 3; return { node: k.slice(0, n).join('/'), rest: k.slice(n) }; }
+  async watchRoom(code) {
+    if (this.room !== code) { this.room = code; }
+    this.mq.subscribe(TOPIC + 'rooms/' + code + '/#');
+    this.mq.subscribe(TOPIC + 'hb/' + code + '/#');
+    this.mq.publish(TOPIC + 'hb/' + code + '/' + this.uid, '1', false);
+    await new Promise(r => setTimeout(r, 1300)); // retain 메시지 수신 대기
+  }
+  recv(topic, payload) {
+    const t = topic.slice(TOPIC.length);
+    if (t.startsWith('hb/')) { const uid = t.split('/')[2]; const was = this.hb[uid]; this.hb[uid] = Date.now(); if (!was || Date.now() - was > 12000) this.fire(); return; }
+    let v = null; if (payload) try { v = JSON.parse(payload); } catch { return; }
+    if (v === null) delete this.cache[t]; else this.cache[t] = v;
+    this.fire();
+  }
+  readPath(path) {
+    const k = path.split('/').filter(Boolean);
+    if (k.length === 3 && (k[2] === 'players' || k[2] === 'shots')) {
+      const pre = k.join('/') + '/', out = {};
+      for (const [key, v] of Object.entries(this.cache)) if (key.startsWith(pre)) {
+        const val = JSON.parse(JSON.stringify(v));
+        if (k[2] === 'players') { const id = key.slice(pre.length); const seen = this.hb[id]; val.online = id === this.uid || (seen ? Date.now() - seen < 13000 : val.online !== false && Date.now() - (val.joined || 0) < 15000); }
+        out[key.slice(pre.length)] = val;
+      }
+      return Object.keys(out).length ? out : null;
+    }
+    const { node, rest } = this.node(path);
+    let o = this.cache[node]; for (const r of rest) { if (o == null) return null; o = o[r]; }
+    return o ?? null;
+  }
+  async get(p) { const k = p.split('/'); if (k[0] === 'rooms' && k[1] && this.room !== k[1]) await this.watchRoom(k[1]); return JSON.parse(JSON.stringify(this.readPath(p))); }
+  write(path, v) {
+    const { node, rest } = this.node(path);
+    let nv;
+    if (!rest.length) nv = v;
+    else { nv = JSON.parse(JSON.stringify(this.cache[node] || {})); let o = nv; for (let i = 0; i < rest.length - 1; i++) { if (typeof o[rest[i]] !== 'object' || !o[rest[i]]) o[rest[i]] = {}; o = o[rest[i]]; } if (v === null) delete o[rest[rest.length - 1]]; else o[rest[rest.length - 1]] = v; }
+    if (nv === null || nv === undefined) delete this.cache[node]; else this.cache[node] = JSON.parse(JSON.stringify(nv));
+    this.mq.publish(TOPIC + node, nv == null ? '' : JSON.stringify(nv), true);
+    this.fire();
+  }
+  async set(p, v) { const k = p.split('/'); if (k[0] === 'rooms' && k[1] && this.room !== k[1]) await this.watchRoom(k[1]); this.write(p, v); }
+  async update(p, obj) { for (const [k, v] of Object.entries(obj)) this.write(p + '/' + k, v); }
+  async remove(p) { this.write(p, null); }
+  on(p, cb) { const s = { p, cb, last: undefined }; this.subs.push(s); setTimeout(() => this.fire(), 0); if (!this.tick) this.tick = setInterval(() => this.fire(), 3000); return () => { this.subs = this.subs.filter(x => x !== s); }; }
+  fire() { for (const s of this.subs) { const v = JSON.stringify(this.readPath(s.p)); if (v !== s.last) { s.last = v; s.cb(JSON.parse(v)); } } }
+  async tx(p, fn) { const k = p.split('/'); if (k[0] === 'rooms' && k[1] && this.room !== k[1]) await this.watchRoom(k[1]); const cur = this.readPath(p); const nv = fn(cur === null ? null : JSON.parse(JSON.stringify(cur))); if (nv === undefined) return { committed: false, value: cur }; this.write(p, nv); return { committed: true, value: nv }; }
+  onDisconnectSet() { }
+  onConnected(cb) { this.connCbs.push(cb); cb(true); return () => { this.connCbs = this.connCbs.filter(c => c !== cb); }; }
+  now() { return Date.now(); }
+}
+
 // ───────── 로컬 어댑터 (같은 브라우저 여러 탭 테스트용: ?backend=local) ─────────
 class LocalAdapter {
   async init() {
@@ -78,9 +210,9 @@ export class Online {
 
   async init() {
     if (this.uid) return this.uid;
-    const local = new URLSearchParams(location.search).get('backend') === 'local';
-    if (!local && !isConfigured()) throw new Error('NOT_CONFIGURED');
-    this.backend = local ? new LocalAdapter() : new FirebaseAdapter();
+    const q = new URLSearchParams(location.search).get('backend');
+    // 기본: 설정 없이 쓰는 공개 MQTT 중계. js/firebase-config.js 를 채우면 Firebase 사용.
+    this.backend = q === 'local' ? new LocalAdapter() : (isConfigured() && q !== 'mqtt' && q !== 'mqtt2') ? new FirebaseAdapter() : new MqttAdapter();
     this.uid = await this.backend.init();
     return this.uid;
   }
@@ -146,7 +278,11 @@ export class Online {
     if (newState.phase === 'ended') await b.update(`rooms/${c}/meta`, { status: 'ended' });
   }
 
-  getShot(gameId, seq) { return this.backend.get(`rooms/${this.code}/shots/g${gameId}_${seq}`); }
+  async getShot(gameId, seq) {
+    for (let i = 0; i < 30; i++) { const v = await this.backend.get(`rooms/${this.code}/shots/g${gameId}_${seq}`); if (v) return v; await new Promise(r => setTimeout(r, 200)); }
+    return null;
+  }
+  brokerParam() { return this.backend && this.backend.broker != null ? `&b=${this.backend.broker}` : ''; }
 
   sendAim(aim) {
     const now = performance.now();

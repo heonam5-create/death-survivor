@@ -35,7 +35,11 @@ tumblin-dice/
 └─ database.rules.json     # Firebase 보안 규칙 (서버 검증)
 ```
 
-## 2. Firebase 설정 (온라인 대전용, 무료)
+## 2. 온라인 대전 (설정 필요 없음)
+
+기본값은 **공개 무료 중계 서버(MQTT)** 를 사용합니다. GitHub Pages에 올리기만 하면 방 만들기 → 카카오톡 초대 → 대전이 바로 됩니다. (캐롬·크로키놀과 같은 방식)
+
+## 2-1. (선택) Firebase 설정
 
 GitHub Pages 는 정적 호스팅이라 실시간 서버가 없습니다. 무료 **Firebase Realtime Database** 를 연결합니다.
 

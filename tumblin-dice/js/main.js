@@ -550,10 +550,6 @@ async function openOnline(code) {
   $('onName').value = store.get('name', '');
   if (code) { $('onCode').value = code; $('onCreateBox').classList.add('hidden'); $('onStatus').textContent = `초대받은 방 ${code} — 닉네임을 입력하고 입장하세요`; }
   else $('onCreateBox').classList.remove('hidden');
-  if (!isConfigured() && new URLSearchParams(location.search).get('backend') !== 'local') {
-    $('onStatus').innerHTML = '온라인 서버(Firebase)가 아직 설정되지 않았습니다.<br>README의 “Firebase 설정”을 따라 js/firebase-config.js 를 채워주세요.';
-    return;
-  }
   if (code && store.get('name', '')) joinRoom(code);
 }
 
@@ -561,7 +557,7 @@ async function ensureOnline() {
   $('onStatus').textContent = '서버에 연결하는 중…';
   try { app.myUid = await online.init(); $('onStatus').textContent = ''; return true; }
   catch (e) {
-    $('onStatus').innerHTML = e.message === 'NOT_CONFIGURED' ? 'Firebase 설정이 필요합니다 (README 참고)' : '연결 실패: ' + esc(e.message || e);
+    $('onStatus').innerHTML = '연결 실패: ' + esc(e.message || e) + '<br>인터넷 연결을 확인하고 다시 시도하세요.';
     return false;
   }
 }
@@ -586,7 +582,8 @@ async function joinRoom(code) {
 
 function enterLobby(code) {
   app.mode = 'online';
-  history.replaceState(null, '', location.pathname + '?room=' + code + (new URLSearchParams(location.search).get('backend') === 'local' ? '&backend=local' : ''));
+  const be = new URLSearchParams(location.search).get('backend');
+  history.replaceState(null, '', location.pathname + '?room=' + code + online.brokerParam() + (be ? '&backend=' + be : ''));
   $('lobbyCode').textContent = code;
   show('scrLobby');
   online.watch({
@@ -669,8 +666,9 @@ async function skipCurrent() {
 // ───────────────────────── 공유 ─────────────────────────
 function inviteUrl(code) {
   const base = SHARE_BASE_URL || (location.origin + location.pathname);
-  const local = new URLSearchParams(location.search).get('backend') === 'local' ? '&backend=local' : '';
-  return `${base}?room=${code}${local}`;
+  const be = new URLSearchParams(location.search).get('backend');
+  const tb = new URLSearchParams(location.search).get('testbroker');
+  return `${base}?room=${code}${online.brokerParam()}${be ? '&backend=' + be : ''}${tb ? '&testbroker=' + encodeURIComponent(tb) : ''}`;
 }
 let kakaoReady = null;
 function loadKakao() {
