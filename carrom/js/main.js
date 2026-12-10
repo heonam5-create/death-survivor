@@ -18,6 +18,14 @@
   // 온라인 대전 중에는 방장이 시작 전에 정한 조준 가이드 설정을 모두가 따름
   function guideLocked() { return !!(S.online && S.match && S.config && typeof S.config.guide === 'boolean'); }
   function guideOn() { return guideLocked() ? S.config.guide : settings.guide; }
+  // 방장은 버튼으로 모든 플레이어의 조준 가이드를 바꿀 수 있음(손님은 불가)
+  function hostSetGuide(on) {
+    S.config.guide = on;
+    Net.broadcast({ t: 'guide', on });
+    try { lobby.guide = on; } catch (e) {}
+    refreshBar();
+    toast('조준 가이드 ' + (on ? 'ON' : 'OFF') + ' · 모든 플레이어에게 적용', 'info');
+  }
   // ---------- 상태 ----------
   const S = {
     config: null, match: null, world: P.createWorld(), ctrl: [], phase: 'idle',
@@ -1002,15 +1010,19 @@
   // ---------- 하단 버튼 ----------
   function refreshBar() {
     const g = guideOn(), lock = guideLocked();
-    $('sGuide').textContent = (g ? 'ON' : 'OFF') + (lock ? ' (고정)' : '');
+    const guestLock = lock && !Net.isHost;
+    $('sGuide').textContent = (g ? 'ON' : 'OFF') + (guestLock ? ' (방장)' : '');
     $('bGuide').classList.toggle('off', !g);
-    $('bGuide').classList.toggle('locked', lock);
+    $('bGuide').classList.toggle('locked', guestLock);
     const snd = SM.sfxOn || SM.bgmOn;
     $('sSound').textContent = snd ? 'ON' : 'OFF';
     $('bSound').classList.toggle('off', !snd);
   }
   $('bGuide').onclick = () => {
-    if (guideLocked()) { toast('온라인 대전은 방장이 시작 전에 정한 조준 가이드 설정(' + (S.config.guide ? 'ON' : 'OFF') + ')을 따릅니다', 'info'); return; }
+    if (guideLocked()) {
+      if (Net.isHost) { hostSetGuide(!S.config.guide); return; }
+      toast('조준 가이드는 방장만 바꿀 수 있습니다 (현재 ' + (S.config.guide ? 'ON' : 'OFF') + ')', 'info'); return;
+    }
     settings.guide = !settings.guide; saveSettings(); refreshBar();
   };
   $('bSound').onclick = () => { SM.unlock(); const on = !(SM.sfxOn || SM.bgmOn); SM.setSfx(on); SM.setBgm(on); refreshBar(); };
@@ -1041,12 +1053,15 @@
       const k = sw.dataset.set;
       const val = () => k === 'bgm' ? SM.bgmOn : k === 'sfx' ? SM.sfxOn : settings[k];
       sw.classList.toggle('on', !!val());
-      const locked = k === 'guide' && guideLocked();
+      const locked = k === 'guide' && guideLocked() && !Net.isHost;
       sw.classList.toggle('locked', locked);
       if (k === 'guide') sw.classList.toggle('on', guideOn());
       sw.onclick = () => {
         SM.unlock();
-        if (k === 'guide' && guideLocked()) { toast('온라인 대전 중에는 방장이 정한 설정을 따릅니다', 'info'); return; }
+        if (k === 'guide' && guideLocked()) {
+          if (Net.isHost) { hostSetGuide(!S.config.guide); sw.classList.toggle('on', guideOn()); return; }
+          toast('조준 가이드는 방장만 바꿀 수 있습니다', 'info'); return;
+        }
         if (k === 'bgm') SM.setBgm(!SM.bgmOn); else if (k === 'sfx') SM.setSfx(!SM.sfxOn);
         else { settings[k] = !settings[k]; saveSettings(); if (k === 'autoRotate' && S.match) { S.viewTarget = viewPosFor() * Math.PI / 2; } }
         sw.classList.toggle('on', k === 'guide' ? guideOn() : !!val()); refreshBar();
@@ -1337,6 +1352,8 @@
       S.ai = null;
       startMatchWith(d.config, ctrlForGuest(d.config.seats), d.match, d.snap);
       show(null); stack.length = 0;
+    } else if (d.t === 'guide') {
+      if (S.config) { S.config.guide = !!d.on; refreshBar(); toast('방장이 조준 가이드를 ' + (d.on ? '켰습니다' : '껐습니다'), 'info'); }
     } else if (d.t === 'aim') {
       if (!S.match || S.phase !== 'place' || d.key !== turnKey()) return;
       if (S.ctrl[S.match.turn] === 'local') return;
