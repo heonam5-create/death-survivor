@@ -37,6 +37,3 @@ Kenney "UI Pack – Space Expansion" and "Rolling Ball Assets" (CC0 1.0), suppli
 | bgm_mystery.mp3 (AFTERIMAGE, TIME THIEF) | [80s Mysterywave music](https://opengameart.org/content/80s-mysterywave-music) | DesertDev | CC0 1.0 |
 | bgm_drive.mp3 (GRAVITY) | [Code It Forward (Main Loop)](https://opengameart.org/content/code-it-forward-main-loop) | jocolloman | CC0 1.0 |
 
-## 소리 없는 경매 그래픽
-
-캐릭터·카드·버튼·배너·이펙트(assets/img/b): 프로젝트 소유자가 제공한 디자인 이미지에서 잘라 사용.
