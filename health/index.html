@@ -116,6 +116,12 @@ a.map{color:#fff;background:#fee500;color:#191919;text-decoration:none;border-ra
 <!-- 설정 -->
 <div class="modal" id="mSet"><div class="sheet">
   <h2>⚙️ 설정</h2>
+  <div id="keyHelp" class="warn" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">
+    처음 한 번만 무료 키를 넣어주세요 (카드 등록 없음, 무료).<br>
+    ① 아래 버튼 → 구글 로그인 → <b>Create API key</b> → 복사<br>
+    ② 아래 칸에 붙여넣고 저장
+    <a class="btn" style="text-align:center;text-decoration:none;margin-top:10px" href="https://aistudio.google.com/app/apikey" target="_blank">🔑 무료 키 받기</a>
+  </div>
   <label>무료 Gemini API 키 (이 휴대폰에만 저장돼요)</label>
   <input id="key" type="password" placeholder="AIza..." autocomplete="off">
   <p class="sub" style="margin:6px 0 0"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--main)">🔑 무료 키 받기 (aistudio.google.com)</a> · 유료 Claude 키(sk-ant-)를 넣으면 자동으로 Claude로 바뀌어요</p>
@@ -165,7 +171,7 @@ $('quick').innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join('')
 $('quick').onclick=e=>{if(e.target.classList.contains('chip')){e.target.classList.toggle('on')}};
 
 // ---- 설정
-function loadSet(){const s=LS.get('hs_set',{});$('key').value=s.key||'';$('model').value=(s.model==='fast'?'fast':'best');$('maxs').value=s.maxs||'5';$('setupCard').style.display=s.key?'none':'block'}
+function loadSet(){const s=LS.get('hs_set',{});$('key').value=s.key||'';$('model').value=(s.model==='fast'?'fast':'best');$('maxs').value=s.maxs||'5';$('keyHelp').style.display=s.key?'none':'block'}
 function saveSet(){const s=LS.get('hs_set',{});s.key=$('key').value.trim();s.model=$('model').value;s.maxs=$('maxs').value;LS.set('hs_set',s);loadSet();toast('저장했어요');closeM('mSet')}
 function openSet(){loadSet();renderMembers();$('mSet').classList.add('on')}
 function closeM(id){$(id).classList.remove('on')}
