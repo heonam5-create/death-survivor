@@ -224,24 +224,32 @@ async function callAI(messages){
   return s.key.startsWith('sk-ant')?callClaude(messages,s):callGemini(messages,s);
 }
 async function callGemini(messages,s){
-  const models=s.model==='fast'?['gemini-2.5-flash-lite','gemini-2.5-flash']:['gemini-2.5-flash','gemini-2.5-flash-lite'];
-  const body={systemInstruction:{parts:[{text:SYS}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:JSON.stringify(m.content)}]})),tools:[{google_search:{}}],generationConfig:{temperature:0.3,maxOutputTokens:8192}};
-  let last='';
-  for(const model of models){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':s.key},body:JSON.stringify(body)});
-    const j=await r.json().catch(()=>({}));
-    if(r.ok){
-      const c=j.candidates?.[0]||{};const text=(c.content?.parts||[]).map(p=>p.text||'').join('');
-      const srcs=[];const seen=new Set();(c.groundingMetadata?.groundingChunks||[]).forEach(g=>{const w=g.web;if(w?.uri&&!seen.has(w.uri)){seen.add(w.uri);srcs.push({url:w.uri,title:w.title||w.uri})}});
-      if(text)return {text,srcs};
-      last='응답이 비어 있어요. 다시 시도해 주세요';continue;
+  const order=s.model==='fast'
+    ?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3-flash','gemini-2.5-flash-lite','gemini-2.5-flash']
+    :['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3-flash','gemini-2.5-flash','gemini-2.5-flash-lite'];
+  const base={systemInstruction:{parts:[{text:SYS}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:JSON.stringify(m.content)}]})),generationConfig:{temperature:0.3,maxOutputTokens:8192}};
+  const dead=LS.get('hs_deadModels',[]);let last='',quota=false;
+  for(const model of order){
+    if(dead.includes(model))continue;
+    for(const search of [true,false]){
+      const body=Object.assign({},base,search?{tools:[{google_search:{}}]}:{});
+      let r,j;
+      try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':s.key},body:JSON.stringify(body)});j=await r.json().catch(()=>({}))}catch(e){last='인터넷 연결을 확인해 주세요';break}
+      if(r.ok){
+        const c=j.candidates?.[0]||{};const text=(c.content?.parts||[]).map(p=>p.text||'').join('');
+        const srcs=[];const seen=new Set();(c.groundingMetadata?.groundingChunks||[]).forEach(g=>{const w=g.web;if(w?.uri&&!seen.has(w.uri)){seen.add(w.uri);srcs.push({url:w.uri,title:w.title||w.uri})}});
+        if(text)return {text,srcs,note:search?'':'ℹ️ 무료 한도에서는 웹 검색이 막혀 있어서 AI가 알고 있는 의료지식으로 답했어요.'};
+        last='응답이 비어 있어요. 다시 시도해 주세요';continue;
+      }
+      const m=j?.error?.message||String(r.status);
+      if(/API key not valid|API_KEY_INVALID/i.test(m))throw new Error('API 키가 올바르지 않아요. 다시 복사해서 넣어주세요');
+      if(r.status===404||/no longer available|not found|not supported/i.test(m)&&!/search|grounding/i.test(m)){dead.push(model);LS.set('hs_deadModels',dead);break}
+      if(r.status===429)quota=true;
+      last='오류: '+m;
+      // 검색 포함 실패 → 같은 모델로 검색 없이 재시도, 검색 없이도 실패 → 다음 모델
     }
-    const m=j?.error?.message||String(r.status);
-    if(r.status===400&&/API key/i.test(m))throw new Error('API 키가 올바르지 않아요. 다시 복사해서 넣어주세요');
-    if(r.status===403)throw new Error('API 키 권한 오류예요. aistudio.google.com에서 새 키를 만들어 주세요');
-    last=r.status===429?'오늘 무료 사용량을 다 썼거나 너무 자주 눌렀어요. 1분 뒤 다시, 그래도 안 되면 내일 다시 해주세요':('오류: '+m);
   }
-  throw new Error(last);
+  throw new Error(quota?'오늘 무료 사용량을 다 썼거나 너무 자주 눌렀어요. 1분 뒤 다시, 그래도 안 되면 내일 다시 해주세요':last);
 }
 async function callClaude(messages,s){
   let msgs=messages.slice(), all=[];
@@ -265,7 +273,7 @@ function parse({text,srcs}){
   let data=null;
   const m=text.match(/```json\s*([\s\S]*?)```/)||text.match(/(\{[\s\S]*\})/);
   if(m){try{data=JSON.parse(m[1])}catch(e){}}
-  return {data,text,srcs};
+  return {data,text,srcs,note:arguments[0].note||''};
 }
 
 function buildPrompt(){
@@ -314,7 +322,7 @@ function appendFollow(){
 
 function list(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
 function sec(icon,title,inner){return inner?`<div class="card"><h2>${icon} ${title}</h2>${inner}</div>`:''}
-function render({data:d,text,srcs}){
+function render({data:d,text,srcs,note}){
   if(!d)return `<div class="card"><h2>📝 결과</h2><div style="white-space:pre-wrap">${esc(text)}</div></div>`+srcHtml(srcs);
   const lv=d.urgency?.level||'일반';const uc={응급:'u0',빨리:'u1',일반:'u2',자가관리:'u3'}[lv]||'u2';
   const ut={응급:'🚨 지금 바로 응급실 / 119',빨리:'⚠️ 1~2일 안에 병원 진료',일반:'🏥 가까운 시일 내 진료 권장',자가관리:'🏠 집에서 관리해 보고 지켜보기'}[lv]||lv;
@@ -330,7 +338,7 @@ function render({data:d,text,srcs}){
   h+=sec('🚨','이럴 땐 바로 응급실',list(d.redflags));
   h+=sec('🗣️','의사에게 물어볼 질문',list(d.doctor_questions));
   h+=sec('❓','더 정확히 알려면',list(d.followup_questions)+((d.followup_questions||[]).length?'<p class="sub">아래 "추가로 물어보기"에 답을 적어주세요.</p>':''));
-  return h+srcHtml(srcs);
+  return h+(note?`<p class="sub" style="padding:0 6px">${esc(note)}</p>`:'')+srcHtml(srcs);
 }
 function srcHtml(s){return s&&s.length?`<div class="card src"><h2>📚 참고한 최신 자료</h2>${s.slice(0,10).map(x=>`<div style="margin:6px 0">• <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>`).join('')}</div>`:''}
 
