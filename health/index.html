@@ -137,6 +137,8 @@ body.dx .btn:not(.ghost):not(.small){background:#6d28d9}
     <textarea id="dMeds" style="min-height:60px" placeholder="예: 소염진통제 먹으면 관절은 조금 나음 / 항생제는 효과 없었음"></textarea>
     <label>가족력 · 직업 · 생활환경 · 여행 · 동물 접촉 등</label>
     <textarea id="dExpo" style="min-height:60px" placeholder="예: 어머니 갑상선질환 / 사무직 / 작년 동남아 여행 / 고양이 키움 / 등산 자주 감"></textarea>
+    <label>💡 내가 생각하는 원인 (가설) — AI가 의학 근거로 맞는지 따져봐요</label>
+    <textarea id="dHypo" style="min-height:70px" placeholder="예: 뇌신경이 어깨 근육을 계속 긴장시키는 것 같다 / 목디스크가 신경을 눌러서 그런 것 같다"></textarea>
     <button class="btn" id="dGo">🧬 정밀 감별진단 시작</button>
     <p class="warn" style="margin-top:12px">⚠️ AI가 진단을 내리거나 새 치료법을 찾아내는 건 아니에요. 원인을 찾을 <b>검사·전문의·질문</b>을 정리해 주는 도구예요. 진단 전에 스테로이드·면역억제제 같은 약을 임의로 먹으면 검사 결과가 가려질 수 있어요.</p>
   </div>
@@ -283,7 +285,8 @@ const SYS_DX=`당신은 원인을 찾지 못한 증상을 가진 가족을 돕�
 6) 각 후보 질환의 표준 치료와 흔히 쓰이는 약 계열(처방약은 용량 쓰지 말 것, 진단 확정 후 의사 판단 필요함을 전제).
 7) 진단 전에 피해야 할 것(검사를 가리는 약의 임의 복용 등).
 8) 의사에게 보여줄 한 장짜리 요약지(시간순 경과, 핵심 소견, 검사 결과, 배제된 것, 의심 질환과 요청하고 싶은 검사)를 작성. 의사가 읽기 쉽게 의학 용어를 섞어도 됨.
-9) 정보가 부족하면 진단에 결정적인 질문을 followup_questions에.
+9) 환자 본인의 가설이 있으면 무시하지 말고 진지하게 검토하세요. 그 가설에 해당하는 실제 의학적 개념·질환명(예: 중추감작, 근긴장이상증, 근막통증증후군 등 해당되는 것)을 찾아 연결하고, 지지 근거·반대 근거, 확인할 검사, 그 분야를 실제로 다루는 전문 진료과와 치료법을 쓰세요. 맞지 않으면 정중히 이유를 쓰세요.
+10) 정보가 부족하면 진단에 결정적인 질문을 followup_questions에.
 모든 설명은 한국어 쉬운 말로. 근거 없는 추측을 확신처럼 쓰지 마세요.
 최종 답은 반드시 아래 JSON 하나만 \`\`\`json 코드블록으로 출력하세요(다른 설명 금지):
 {"urgency":{"level":"응급|빨리|일반|자가관리","reason":"한두 문장"},
@@ -297,6 +300,7 @@ const SYS_DX=`당신은 원인을 찾지 못한 증상을 가진 가족을 돕�
 "avoid":["진단 전 피해야 할 것"],
 "selfcare":["진단 전까지 기록·관리할 것(증상일지, 사진, 체온 등)"],
 "redflags":["이 증상이 생기면 즉시 응급실"],
+"hypothesis":{"verdict":"가설에 대한 판단 2~3문장(가설이 없으면 빈 문자열)","concepts":[{"name":"가설과 연결되는 의학 개념/질환(영문)","explain":"쉬운 설명","fit":"이 환자와 맞는 점·안 맞는 점","check":"확인 방법","who":"다루는 진료과","treat":"치료 접근"}]},
 "doctor_memo":"의사에게 보여줄 요약지 전문(줄바꿈 포함)",
 "doctor_questions":["진료 때 물어볼 질문"],
 "followup_questions":["더 정확히 하려면 알려줄 것"]}`;
@@ -394,6 +398,7 @@ function buildDxPrompt(){
 [가 본 병원·들은 말·배제된 진단] ${v('dVisits')}
 [써 본 약·치료와 반응] ${v('dMeds')}
 [가족력·직업·환경·여행·노출] ${v('dExpo')}
+[환자 본인의 가설] ${v('dHypo')}
 오늘 날짜: ${new Date().toLocaleDateString('ko-KR')}`;
 }
 $('dGo').onclick=async()=>{
@@ -459,6 +464,8 @@ function renderDx({data:d,text,srcs,note}){
   const ut={응급:'🚨 지금 바로 응급실 / 119',빨리:'⚠️ 1~2일 안에 병원 진료',일반:'🏥 계획 세워 전문 진료 받기',자가관리:'🏠 기록하며 지켜보기'}[lv]||lv;
   let h=`<div class="urg ${uc}"><b>${ut}</b>${esc(d.urgency?.reason)}</div>`;
   h+=sec('📌','종합 판단',`<p style="margin:0">${esc(d.summary)}</p>`);
+  const hy=d.hypothesis;
+  if(hy&&(hy.verdict||(hy.concepts||[]).length))h+=sec('💡','내 가설 검토',(hy.verdict?`<p style="margin:0 0 6px">${esc(hy.verdict)}</p>`:'')+(hy.concepts||[]).map(c=>`<div class="dxbox"><div class="t"><span>${esc(c.name)}</span>${c.who?`<span class="cat">${esc(c.who)}</span>`:''}</div><div>${esc(c.explain)}</div>${c.fit?`<div class="sub">🎯 ${esc(c.fit)}</div>`:''}${c.check?`<div class="sub">🔍 ${esc(c.check)}</div>`:''}${c.treat?`<div class="sub">💉 ${esc(c.treat)}</div>`:''}</div>`).join(''));
   h+=sec('🔑','핵심 단서',list(d.clues));
   h+=sec('🫀','의심되는 계통',list(d.systems));
   const order={'흔함':0,'놓치기 쉬움':1,'희귀':2},lk={'높음':0,'중간':1,'낮음':2};
