@@ -361,7 +361,8 @@ function resolveFight(){
   F.res={tie:true,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';S.busy=true;commit();
   setTimeout(()=>{if(S.fight!==F)return;S.busy=false;F.res=null;
   Object.values(F.pd).concat(Object.values(F.md)).concat(F.bd?[F.bd]:[]).forEach(arr=>arr.forEach(d=>{d.v=null}));F.pl.forEach(j=>{F.pd[j]=F.pd[j].filter(d=>!d.x)});F.ready={};F.rolled={};F.rr++;F.stage='proll';commit()},duelMs(F,'tie'));return}
- const win=T.pt>T.mt||(S.nr&&T.pt===T.mt); // 새 규칙: 동점이면 우리 승리F.res={win,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';
+ const win=T.pt>T.mt||(S.nr&&T.pt===T.mt); // 새 규칙: 동점이면 우리 승리
+ F.res={win,pt:T.pt,mt:T.mt,pp:T.pp.map(x=>x.t),mp:T.parts.map(x=>x.t)};F.stage='res';
  const r=S.rooms[F.room];
  if(win){
   let loot=0;
