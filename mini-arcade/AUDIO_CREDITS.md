@@ -25,3 +25,14 @@ All audio below is free for commercial use and redistribution in games. Files we
 ## Graphics
 
 Kenney "UI Pack – Space Expansion" and "Rolling Ball Assets" (CC0 1.0), supplied by the project owner. Some sprites were recolored (tinted) for the dark theme.
+
+## Added for new games (batch 1)
+
+| Files | Source | Author | License |
+|---|---|---|---|
+| n_flip_up, n_flip_dn, n_gem_a, n_gem_b, n_lvlup, n_near, n_tstop, n_tgo, n_ghost, n_pick, n_combo, n_swap, n_split | [63 Digital sound effects](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc) | Kenney | CC0 1.0 |
+| n_hit, n_shield, n_spawn, n_gclash, n_boss, n_dash, n_shot, n_boom_c, n_absorb, n_line, n_claim, n_cut | [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | CC0 1.0 |
+| n_card_a, n_card_b | [54 Casino sound effects](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | Kenney | CC0 1.0 |
+| vo_level_up, vo_new_highscore, vo_game_over, vo_hurry_up, vo_time_over, vo_mission_completed | [Voiceover Pack](https://opengameart.org/content/voiceover-pack-40-lines) | Kenney | CC0 1.0 |
+| bgm_mystery.mp3 (AFTERIMAGE, TIME THIEF) | [80s Mysterywave music](https://opengameart.org/content/80s-mysterywave-music) | DesertDev | CC0 1.0 |
+| bgm_drive.mp3 (GRAVITY) | [Code It Forward (Main Loop)](https://opengameart.org/content/code-it-forward-main-loop) | jocolloman | CC0 1.0 |

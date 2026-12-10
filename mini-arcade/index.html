@@ -242,15 +242,15 @@ const GAMES={
  A:{n:'도박사의 심장박동',e:'💓',sub:'7.77초 블라인드 스톱워치 · 3판 2선승',card:'cardR',on:1,bgm:'bgm_tension',make:makeA,desc:'목표 시간(5.00~9.99초)이 주어지고, 시작 2초 뒤 타이머가 ??.??로 꺼집니다.\n심장박동만 믿고 STOP! 목표에 더 가까운 쪽이 라운드 승리.'},
  B:{n:'소리 없는 경매',e:'⚔️',sub:'5초 비밀 배치 · 동시 공개 오토배틀',card:'cardB',on:1,bgm:'bgm_action',make:makeB,desc:'5초 안에 10골드로 돌격병(3)·반사 거울(4)·시한 폭탄(5)을 비밀 배치.\n동시 공개 후 3초 자동 전투. 상대 코어 체력 3을 먼저 깎으면 승리.'},
  C:{n:'중력 반전 파친코',e:'🎯',sub:'벼랑 끝 콤보 · 3턴 점수 대결',card:'cardY',on:1,bgm:'bgm_action',make:makeC,desc:'드래그로 조준 → 놓으면 발사. 낙하 중 탭하면 중력 반전(공당 2회).\n핀 10연속 충돌 시 FEVER x2. 폭탄 구멍은 0점! 3턴 합산 고득점 승리.'}};
-const SOON=[['AFTERIMAGE','잔상 수집가','cardG'],['GRAVITY','중력 도박사','cardB'],['INFINITE CELL','우주 증식','cardG'],['ONE LINE','선 하나의 반란','cardR'],['TIME THIEF','시간을 훔치는 자','cardY'],['EXPLODE FACTORY','자폭 공장','cardR'],['FATE SWITCH','운명의 교환','cardX']];
+const SOON=[['AFTERIMAGE','잔상 수집가','cardG','afterimage'],['GRAVITY','중력 도박사','cardB','gravity'],['INFINITE CELL','우주 증식','cardG','cell'],['ONE LINE','선 하나의 반란','cardR','oneline'],['TIME THIEF','시간을 훔치는 자','cardY','timethief'],['EXPLODE FACTORY','자폭 공장','cardR','explode'],['FATE SWITCH','운명의 교환','cardX','fate']];
 
 function recLine(k){const g=GS(k);return `플레이 ${g.w+g.l} · ${g.w}승 ${g.l}패`+(g.ow||g.ol?` · 온라인 ${g.ow||0}승 ${g.ol||0}패`:'')}
 function renderLobby(){$('#stats').innerHTML=`<div><b>${ST.w}</b>WIN</div><div><b>${ST.l}</b>LOSE</div><div><b>${ST.s}</b>STREAK</div><div><b>${ST.b}</b>BEST</div>`;
- $('#cards').innerHTML='<div class="sec">CLASSIC DUEL</div>'+Object.entries(GAMES).map(([k,g])=>`<div class="card" data-g="${k}" style="border-image-source:var(--${g.card})"><div class="ct">${g.e} ${g.n}</div><span class="badge">ONLINE · AI</span><div class="cs">${g.sub}</div><div class="cr">${recLine(k)}</div></div>`).join('')
-  +'<div class="sec">NEW ARRIVALS</div>'+SOON.map(([e,n,c],i)=>`<div class="card lock" data-s="${i}" style="border-image-source:var(--${c})"><div class="ct"><em>${String(i+1).padStart(2,'0')}</em>${e}</div><span class="badge">DEVELOPING</span><div class="cs">${n}</div><div class="cr">다음 업데이트에서 공개</div><i class="lk"></i></div>`).join('');
+ $('#cards').innerHTML='<div class="sec">CLASSIC DUEL</div>'+Object.entries(GAMES).filter(([k])=>'ABC'.includes(k)&&k.length===1).map(([k,g])=>`<div class="card" data-g="${k}" style="border-image-source:var(--${g.card})"><div class="ct">${g.e} ${g.n}</div><span class="badge">ONLINE · AI</span><div class="cs">${g.sub}</div><div class="cr">${recLine(k)}</div></div>`).join('')
+  +'<div class="sec">NEW ARRIVALS</div>'+SOON.map(([e,n,c,id],i)=>GAMES[id]?`<div class="card" data-g="${id}" style="border-image-source:var(--${c})"><div class="ct"><em>${String(i+1).padStart(2,'0')}</em>${e}</div><span class="badge">SOLO · AI · ONLINE</span><div class="cs">${n} — ${GAMES[id].sub}</div><div class="cr">최고 ${GS(id).best||0}점 · 플레이 ${GS(id).p||0}회 · ${GS(id).w}승 ${GS(id).l}패</div></div>`:`<div class="card lock" data-s="${i}" style="border-image-source:var(--${c})"><div class="ct"><em>${String(i+1).padStart(2,'0')}</em>${e}</div><span class="badge">DEVELOPING</span><div class="cs">${n}</div><div class="cr">다음 업데이트에서 공개</div><i class="lk"></i></div>`).join('');
  document.querySelectorAll('.card[data-g]').forEach(c=>c.onclick=()=>{initAudio();sfx('select');openSheet(c.dataset.g)});
  document.querySelectorAll('.card[data-s]').forEach(c=>c.onclick=()=>{initAudio();sfx('error',1,.5);toast(SOON[+c.dataset.s][0]+' — 다음 업데이트에서 공개돼요',1400)})}
-function openSheet(k){S.game=k;const g=GAMES[k];$('#shT').textContent=g.e+' '+g.n;$('#shD').textContent=g.desc;const gs=GS(k);$('#shD').insertAdjacentHTML('beforeend',`<div class="meta">플레이 ${gs.w+gs.l}회 · ${gs.w}승 ${gs.l}패 · 승률 ${gs.w+gs.l?Math.round(gs.w*100/(gs.w+gs.l)):0}%</div>`);
+function openSheet(k){S.game=k;if(GAMES[k].isNew)return openNew(k);const g=GAMES[k];$('#shT').textContent=g.e+' '+g.n;$('#shD').textContent=g.desc;const gs=GS(k);$('#shD').insertAdjacentHTML('beforeend',`<div class="meta">플레이 ${gs.w+gs.l}회 · ${gs.w}승 ${gs.l}패 · 승률 ${gs.w+gs.l?Math.round(gs.w*100/(gs.w+gs.l)):0}%</div>`);
  const ai=`<div class="row"><button class="btn gr" data-ai="0">초급</button><button class="btn yl" data-ai="1">중급</button><button class="btn pk" data-ai="2">지옥</button></div>`;
  let h;h=`<div class="lbl">AI 대전</div>${ai}<div class="lbl">ONLINE 1:1</div><button class="btn kakao big" data-m="host">카카오톡 친구와 온라인 대전</button>`;
  $('#shB').innerHTML=h;
@@ -502,11 +502,16 @@ function makeC(){
   if(st.combo>=2&&st.ph==='fall')txt(`${st.combo} COMBO`,180,118,16+Math.min(st.combo,20),st.fever?'#ffd23f':'#fff','center',10);
   if(st.fever)txt('FEVER x2',300,142,13,`hsl(${(TIME*400)%360},100%,65%)`,'center',8);
   for(let i=0;i<2;i++)drawImg(i<st.fl?'star':'starO',36+i*20,118,14,14)}}}
-
+</script>
+<script src="games/common.js"></script>
+<script src="games/afterimage.js"></script>
+<script src="games/gravity.js"></script>
+<script src="games/timethief.js"></script>
+<script>
 (function boot(){let n=0;const tot=IMGK.length,done=()=>{n++;$('#lb').style.width=(n/tot*100)+'%';if(n===tot)ready()};
  IMGK.forEach(k=>{const i=new Image();i.onload=i.onerror=done;i.src='assets/img/'+k+'.png';IMG[k]=i});
  function ready(){const l=$('#load');l.style.opacity=0;setTimeout(()=>l.remove(),400);show('lobby');renderLobby();BGM.play('bgm_menu');requestAnimationFrame(frame);
-  const q=new URLSearchParams(location.search),r=q.get('room'),gm=(q.get('game')||'A').toUpperCase();if(r&&/^\d{4}$/.test(r)){history.replaceState(null,'',location.pathname);setTimeout(()=>joinRoom(r,gm),300)}}})();
+  const q=new URLSearchParams(location.search),r=q.get('room');let gm=q.get('game')||'A';if(!GAMES[gm])gm=gm.toUpperCase();if(r&&/^\d{4}$/.test(r)){history.replaceState(null,'',location.pathname);setTimeout(()=>joinRoom(r,gm),300)}}})();
 </script>
 </body>
 </html>
