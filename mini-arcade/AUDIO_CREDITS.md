@@ -1,0 +1,27 @@
+# AUDIO CREDITS — MINI ARCADE UNIVERSE
+
+All audio below is free for commercial use and redistribution in games. Files were converted to MP3, loudness-normalized, and (heartbeat only) trimmed to a single beat.
+
+## Sound effects (assets/audio/sfx)
+
+| Files | Source | Author | License |
+|---|---|---|---|
+| ui_click, ui_select, ui_open, ui_back, ui_toggle, ui_error, ui_tick, ui_confirm, ui_taunt, c_pin_a, c_pin_b, b_reflect_b | Interface Sounds (Kenney) — supplied by the project owner | Kenney (kenney.nl) | CC0 1.0 |
+| a_stop, b_clash_a, b_clash_b, b_reflect_a, b_bomb_a, b_bomb_b, b_core, c_launch, c_flip, c_bomb, b_reveal_scan | [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | CC0 1.0 |
+| a_opp_stop, a_reveal, c_fever, b_battle | [63 Digital sound effects](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc) | Kenney | CC0 1.0 |
+| b_place_1-3, b_remove, b_reveal, c_slot_1-3 | [54 Casino sound effects](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | Kenney | CC0 1.0 |
+| jg_win, jg_lose, jg_round_win, jg_round_lose, c_jackpot | [85 Short music jingles](https://opengameart.org/content/85-short-music-jingles) | Kenney | CC0 1.0 |
+| vo_ready, vo_go, vo_1-3, vo_round, vo_final_round, vo_you_win, vo_you_lose, vo_its_a_tie | [Voiceover Pack (40+ lines)](https://opengameart.org/content/voiceover-pack-40-lines) | Kenney | CC0 1.0 |
+| a_heart | [Heartbeat (single sound)](https://opengameart.org/content/heartbeat-single-sound) | qubodup | CC0 1.0 |
+
+## Music (assets/audio/bgm)
+
+| File | Used in | Source | Author | License |
+|---|---|---|---|---|
+| bgm_menu.mp3 | Main hub | [Calm Ambient 2 (Synthwave 15k)](https://opengameart.org/content/calm-ambient-2-synthwave-15k) | The Cynic Project (cynicmusic) | CC0 1.0 |
+| bgm_tension.mp3 | 도박사의 심장박동 | [Dark Forces (Loop)](https://opengameart.org/content/dark-forcesloop) | Pro Sensory | CC0 1.0 |
+| bgm_action.mp3 | 소리 없는 경매, 중력 반전 파친코 | [Cyber Runner Music](https://opengameart.org/content/cyber-runner-music) | Luis Zuno (ansimuz) | CC0 1.0 |
+
+## Graphics
+
+Kenney "UI Pack – Space Expansion" and "Rolling Ball Assets" (CC0 1.0), supplied by the project owner. Some sprites were recolored (tinted) for the dark theme.
