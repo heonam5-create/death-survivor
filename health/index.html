@@ -64,6 +64,19 @@ ul{margin:4px 0;padding-left:20px}li{margin:4px 0}
 .member div{flex:1}
 .hidden{display:none}
 a.map{color:#fff;background:#fee500;color:#191919;text-decoration:none;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.tabs{display:flex;gap:6px;background:#e2e8f0;border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:11px;padding:11px 6px;font:inherit;font-size:15px;font-weight:700;color:var(--sub)}
+.tabs button.on{background:#fff;color:var(--main);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+body.dx .tabs button.on{color:#6d28d9}
+body.dx header{background:linear-gradient(135deg,#4c1d95,#7c3aed)}
+body.dx .btn:not(.ghost):not(.small){background:#6d28d9}
+.dxbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.dxbox .t{font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cat{font-size:12px;padding:2px 8px;border-radius:999px;background:#ede9fe;color:#6d28d9;font-weight:600;white-space:nowrap}
+.pro{color:#15803d}.con{color:#b91c1c}
+.memo{white-space:pre-wrap;background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:12px;font-size:14.5px}
+.pri{font-size:12px;font-weight:700;color:#fff;background:#6d28d9;border-radius:6px;padding:1px 6px;margin-right:4px}
+.pri.p2{background:#8b5cf6}.pri.p3{background:#a78bfa}
 .dep{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
 </style>
 </head>
@@ -87,6 +100,16 @@ a.map{color:#fff;background:#fee500;color:#191919;text-decoration:none;border-ra
     <button class="btn" onclick="openSet()">설정 열기</button>
   </div>
 
+  <div class="tabs" id="tabs">
+    <button data-m="gen" class="on">🩺 일반 증상</button>
+    <button data-m="dx">🧬 원인 불명 정밀분석</button>
+  </div>
+
+  <div class="card hidden" id="dxIntro" style="background:#f5f3ff">
+    <h2>🧬 원인 불명 정밀분석</h2>
+    <p class="sub" style="margin:0">병원을 다녀도 원인을 못 찾은 증상을 의사들이 쓰는 <b>감별진단</b> 방식으로 분석해요. 흔한 병부터 놓치기 쉬운 병·희귀질환까지 짚어 보고, <b>받아볼 검사, 찾아갈 전문 진료과, 의사에게 보여줄 요약지</b>를 만들어 드려요. 적을수록 부정확하니 아는 만큼 자세히 적어주세요.</p>
+  </div>
+
   <div class="card">
     <h2>👤 누구의 증상인가요?</h2>
     <select id="who"></select>
@@ -98,7 +121,27 @@ a.map{color:#fff;background:#fee500;color:#191919;text-decoration:none;border-ra
     <textarea id="hx" style="min-height:70px" placeholder="예: 경추 일자목, C5-7 협착증 의심, 신장 결석 의심 / 복용약 없음"></textarea>
   </div>
 
-  <div class="card">
+  <div class="card hidden" id="dxCard">
+    <h2>🧬 증상과 지금까지의 과정</h2>
+    <label>주요 증상 (가장 힘든 것부터, 최대한 자세히)</label>
+    <textarea id="dSym" placeholder="예: 6개월 전부터 미열(37.5도)과 심한 피로, 손가락 관절이 아침에 뻣뻣함. 가끔 입 안이 헐고 얼굴에 붉은 기운."></textarea>
+    <label>경과 (언제 시작해서 어떻게 변했는지, 계기·악화·완화 요인)</label>
+    <textarea id="dCourse" style="min-height:80px" placeholder="예: 감기 앓고 난 뒤 시작. 햇볕 쬐면 심해짐. 쉬면 조금 나음. 점점 빈도가 늘어남."></textarea>
+    <label>함께 있는 증상 (해당되는 것 모두 눌러주세요)</label>
+    <div class="chips" id="dxQuick" style="margin-top:0"></div>
+    <label>이미 받은 검사와 결과 (수치까지 알면 좋아요)</label>
+    <textarea id="dTests" style="min-height:80px" placeholder="예: 피검사 CRP 1.2(높음), 백혈구 정상, 갑상선 정상 / 흉부 X선 정상 / 뇌 MRI 이상 없음"></textarea>
+    <label>가 본 병원·진료과와 들은 말 (배제된 병 포함)</label>
+    <textarea id="dVisits" style="min-height:70px" placeholder="예: 내과 → 스트레스성이라 함 / 정형외과 → 류마티스 인자 음성이라 류마티스 아니라고 함"></textarea>
+    <label>써 본 약·치료와 반응</label>
+    <textarea id="dMeds" style="min-height:60px" placeholder="예: 소염진통제 먹으면 관절은 조금 나음 / 항생제는 효과 없었음"></textarea>
+    <label>가족력 · 직업 · 생활환경 · 여행 · 동물 접촉 등</label>
+    <textarea id="dExpo" style="min-height:60px" placeholder="예: 어머니 갑상선질환 / 사무직 / 작년 동남아 여행 / 고양이 키움 / 등산 자주 감"></textarea>
+    <button class="btn" id="dGo">🧬 정밀 감별진단 시작</button>
+    <p class="warn" style="margin-top:12px">⚠️ AI가 진단을 내리거나 새 치료법을 찾아내는 건 아니에요. 원인을 찾을 <b>검사·전문의·질문</b>을 정리해 주는 도구예요. 진단 전에 스테로이드·면역억제제 같은 약을 임의로 먹으면 검사 결과가 가려질 수 있어요.</p>
+  </div>
+
+  <div class="card" id="genCard">
     <h2>🤒 어떤 증상인가요?</h2>
     <textarea id="sym" placeholder="최대한 자세히 적어주세요.&#10;예: 뒷머리·정수리 근육이 당기면서 24시간 지끈거리는 두통. 2주째. 베개를 바꿔도 같음. 손발 저림은 거의 없음."></textarea>
     <div class="chips" id="quick"></div>
@@ -170,6 +213,19 @@ const QUICK=['발열','두통','어지럼증','기침','콧물','인후통','복
 $('quick').innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join('');
 $('quick').onclick=e=>{if(e.target.classList.contains('chip')){e.target.classList.toggle('on')}};
 
+// ---- 정밀분석 동반 증상 칩 (전신 질환 단서)
+const DXQ=['체중 감소','미열 지속','밤에 식은땀','심한 피로','관절 붓기·통증','아침 강직','입안 궤양','피부 발진','햇빛 과민','탈모','눈·입 마름','손가락 색 변화(레이노)','근력 저하','저림·감각 이상','두근거림','어지럼·실신','숨참','부종','림프절 붓기','소화불량·설사 반복','배뇨 이상','기분·기억력 변화'];
+$('dxQuick').innerHTML=DXQ.map(q=>`<button class="chip">${q}</button>`).join('');
+$('dxQuick').onclick=e=>{if(e.target.classList.contains('chip')){e.target.classList.toggle('on')}};
+
+// ---- 탭
+let mode='gen';
+function setMode(m){mode=m;document.body.classList.toggle('dx',m==='dx');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('genCard').classList.toggle('hidden',m!=='gen');$('dxCard').classList.toggle('hidden',m!=='dx');$('dxIntro').classList.toggle('hidden',m!=='dx');
+  $('out').innerHTML='';LS.set('hs_mode',m)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+
 // ---- 설정
 function loadSet(){const s=LS.get('hs_set',{});$('key').value=s.key||'';$('model').value=(s.model==='fast'?'fast':'best');$('maxs').value=s.maxs||'5';$('keyHelp').style.display=s.key?'none':'block'}
 function saveSet(){const s=LS.get('hs_set',{});s.key=$('key').value.trim();s.model=$('model').value;s.maxs=$('maxs').value;LS.set('hs_set',s);loadSet();toast('저장했어요');closeM('mSet')}
@@ -216,18 +272,49 @@ const SYS=`당신은 한 가정이 개인적으로 참고용으로 쓰는 의료
 "doctor_questions":["진료 때 물어볼 질문"],
 "followup_questions":["더 정확히 하려면 알려줄 것"]}`;
 
-let convo=[]; // 추가 질문용
+const SYS_DX=`당신은 원인을 찾지 못한 증상을 가진 가족을 돕는 '진단 탐색 도우미'입니다. 대학병원 진단의학·내과 전문의가 원인 불명 환자를 볼 때처럼 체계적 감별진단(differential diagnosis)을 하세요. 사용자는 이것이 진단·처방이 아니라 의사와 상담할 때 쓸 참고자료임을 알고 있습니다.
+반드시 웹 검색으로 최신 근거를 확인하세요. 우선 출처: 질병관리청 국가건강정보포털·희귀질환 헬프라인, 대한의학회·각 학회 진료지침, 서울아산병원·서울대병원·삼성서울병원 질환백과, 식약처 의약품안전나라, 그리고 UpToDate·NICE·Mayo Clinic·NORD·Orphanet·GARD 등 해외 공신력 자료와 PubMed 문헌.
+분석 방법:
+1) 응급 신호부터 판단.
+2) 증상·경과·검사 결과·이미 배제된 진단·약 반응·가족력·노출력에서 '핵심 단서'를 뽑고, 어떤 장기계통/병태생리(자가면역·감염·내분비·대사·신경·종양·유전·약물·중독·정신신체 등)를 의심하는지 정리.
+3) 감별진단을 흔한 것 → 놓치기 쉬운 것 → 희귀질환 순으로 폭넓게(6~10개) 제시. 각 질환마다 지지하는 단서와 맞지 않는 단서를 모두 쓰고, 이미 받은 검사로 배제됐는지 판단. 흔한 병이 이미 배제됐다면 그 점을 근거로 다음 후보를 제시. '흔한 검사가 정상'이라는 이유로 배제하면 안 되는 질환(예: 혈청음성 자가면역질환)은 짚어주세요.
+4) 다음에 받을 검사를 우선순위(1=먼저)와 목적, 어떤 후보를 확인/배제하는지와 함께.
+5) 찾아갈 전문 진료과·대학병원 센터(희귀질환센터, 류마티스내과, 감염내과, 신경과 등)를 이유와 함께.
+6) 각 후보 질환의 표준 치료와 흔히 쓰이는 약 계열(처방약은 용량 쓰지 말 것, 진단 확정 후 의사 판단 필요함을 전제).
+7) 진단 전에 피해야 할 것(검사를 가리는 약의 임의 복용 등).
+8) 의사에게 보여줄 한 장짜리 요약지(시간순 경과, 핵심 소견, 검사 결과, 배제된 것, 의심 질환과 요청하고 싶은 검사)를 작성. 의사가 읽기 쉽게 의학 용어를 섞어도 됨.
+9) 정보가 부족하면 진단에 결정적인 질문을 followup_questions에.
+모든 설명은 한국어 쉬운 말로. 근거 없는 추측을 확신처럼 쓰지 마세요.
+최종 답은 반드시 아래 JSON 하나만 \`\`\`json 코드블록으로 출력하세요(다른 설명 금지):
+{"urgency":{"level":"응급|빨리|일반|자가관리","reason":"한두 문장"},
+"summary":"전체 판단 요약 3~4문장",
+"clues":["핵심 단서와 그 의미"],
+"systems":["의심되는 장기계통/병태생리와 이유"],
+"differentials":[{"name":"질환명(영문)","category":"흔함|놓치기 쉬움|희귀","likelihood":"높음|중간|낮음","supports":"지지하는 단서","against":"맞지 않는 단서·이미 배제 여부","confirm":"확진/배제 방법"}],
+"tests":[{"priority":1,"name":"검사명","purpose":"목적과 확인할 후보"}],
+"departments":[{"name":"진료과/센터명(카카오맵 검색어로 쓸 수 있게 예: 류마티스내과)","reason":"이유"}],
+"treatments":[{"dx":"후보 질환","standard":"표준 치료 개요","drugs":"흔히 쓰는 약 계열/성분(처방 필요, 용량 없이)"}],
+"avoid":["진단 전 피해야 할 것"],
+"selfcare":["진단 전까지 기록·관리할 것(증상일지, 사진, 체온 등)"],
+"redflags":["이 증상이 생기면 즉시 응급실"],
+"doctor_memo":"의사에게 보여줄 요약지 전문(줄바꿈 포함)",
+"doctor_questions":["진료 때 물어볼 질문"],
+"followup_questions":["더 정확히 하려면 알려줄 것"]}`;
 
-async function callAI(messages){
+let convo=[]; // 추가 질문용
+let convoMode='gen';
+
+async function callAI(messages,sys){
   const s=LS.get('hs_set',{});
   if(!s.key){openSet();throw new Error('무료 API 키를 먼저 설정해 주세요')}
-  return s.key.startsWith('sk-ant')?callClaude(messages,s):callGemini(messages,s);
+  sys=sys||SYS;
+  return s.key.startsWith('sk-ant')?callClaude(messages,s,sys):callGemini(messages,s,sys);
 }
-async function callGemini(messages,s){
+async function callGemini(messages,s,SYS){
   const order=s.model==='fast'
     ?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3-flash','gemini-2.5-flash-lite','gemini-2.5-flash']
     :['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3-flash','gemini-2.5-flash','gemini-2.5-flash-lite'];
-  const base={systemInstruction:{parts:[{text:SYS}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:JSON.stringify(m.content)}]})),generationConfig:{temperature:0.3,maxOutputTokens:8192}};
+  const base={systemInstruction:{parts:[{text:SYS}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:JSON.stringify(m.content)}]})),generationConfig:{temperature:0.3,maxOutputTokens:SYS===SYS_DX?16384:8192}};
   const dead=LS.get('hs_deadModels',[]);let last='',quota=false;
   for(const model of order){
     if(dead.includes(model))continue;
@@ -251,12 +338,12 @@ async function callGemini(messages,s){
   }
   throw new Error(quota?'오늘 무료 사용량을 다 썼거나 너무 자주 눌렀어요. 1분 뒤 다시, 그래도 안 되면 내일 다시 해주세요':last);
 }
-async function callClaude(messages,s){
+async function callClaude(messages,s,SYS){
   let msgs=messages.slice(), all=[];
   for(let turn=0;turn<4;turn++){
     const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':s.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:s.model==='fast'?'claude-haiku-5-5':'claude-sonnet-5-5',max_tokens:8000,system:SYS,messages:msgs,
-        tools:[{type:'web_search_20250305',name:'web_search',max_uses:5,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}}]})});
+      body:JSON.stringify({model:s.model==='fast'?'claude-haiku-5-5':'claude-sonnet-5-5',max_tokens:SYS===SYS_DX?16000:8000,system:SYS,messages:msgs,
+        tools:[{type:'web_search_20250305',name:'web_search',max_uses:SYS===SYS_DX?8:5,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}}]})});
     const j=await r.json();
     if(!r.ok){const m=j?.error?.message||r.status;throw new Error(r.status===401?'API 키가 올바르지 않아요':(/credit|balance/i.test(m)?'Claude 크레딧이 부족해요':'오류: '+m))}
     all=all.concat(j.content||[]);
@@ -290,29 +377,53 @@ $('go').onclick=async()=>{
   const sym=$('sym').value.trim();const chips=document.querySelectorAll('#quick .chip.on').length;
   if(!sym&&!chips)return toast('증상을 입력해 주세요');
   const p=buildPrompt();
-  convo=[{role:'user',content:p}];
+  convo=[{role:'user',content:p}];convoMode='gen';
+  await run(p,true);
+};
+
+function buildDxPrompt(){
+  const chips=[...document.querySelectorAll('#dxQuick .chip.on')].map(c=>c.textContent);
+  const who=$('who').value!==''?members()[$('who').value]?.name:'';
+  const v=id=>$(id).value.trim()||'미입력';
+  return `[원인 불명 정밀분석 요청]
+[환자 정보] ${who?'('+who+') ':''}나이: ${$('age').value||'미입력'} / 성별: ${$('sex').value||'미입력'}
+[지병·복용약·알레르기·검진 소견] ${$('hx').value||'없음/미입력'}
+[증상] ${$('dSym').value.trim()}${chips.length?'\n[동반 증상] '+chips.join(', '):''}
+[경과] ${v('dCourse')}
+[이미 받은 검사·결과] ${v('dTests')}
+[가 본 병원·들은 말·배제된 진단] ${v('dVisits')}
+[써 본 약·치료와 반응] ${v('dMeds')}
+[가족력·직업·환경·여행·노출] ${v('dExpo')}
+오늘 날짜: ${new Date().toLocaleDateString('ko-KR')}`;
+}
+$('dGo').onclick=async()=>{
+  const sym=$('dSym').value.trim();const chips=document.querySelectorAll('#dxQuick .chip.on').length;
+  if(!sym&&!chips)return toast('증상을 입력해 주세요');
+  const p=buildDxPrompt();
+  convo=[{role:'user',content:p}];convoMode='dx';
   await run(p,true);
 };
 
 async function run(label,fresh){
-  const out=$('out');$('go').disabled=true;
-  const ld=document.createElement('div');ld.className='card loading';ld.innerHTML='<div class="spin"></div>최신 의료정보를 검색하고 있어요…<br><span class="sub">보통 20초~1분 걸려요</span>';
+  const out=$('out');$('go').disabled=true;$('dGo').disabled=true;
+  const dx=convoMode==='dx';
+  const ld=document.createElement('div');ld.className='card loading';ld.innerHTML=dx?'<div class="spin"></div>의학 문헌과 진료지침을 검색해 감별진단 중이에요…<br><span class="sub">꼼꼼히 찾느라 1~3분 걸릴 수 있어요</span>':'<div class="spin"></div>최신 의료정보를 검색하고 있어요…<br><span class="sub">보통 20초~1분 걸려요</span>';
   if(fresh)out.innerHTML='';out.appendChild(ld);ld.scrollIntoView({behavior:'smooth'});
   try{
-    const res=parse(await callAI(convo));
+    const res=parse(await callAI(convo,dx?SYS_DX:SYS));res.mode=convoMode;
     ld.remove();
     convo.push({role:'assistant',content:res.text||'(응답 없음)'});
     const el=document.createElement('div');el.innerHTML=render(res);out.appendChild(el);
-    if(fresh){const h=LS.get('hs_hist',[]);h.unshift({t:Date.now(),q:label,res});LS.set('hs_hist',h.slice(0,50))}
+    if(fresh){const h=LS.get('hs_hist',[]);h.unshift({t:Date.now(),q:label,res,mode:convoMode});LS.set('hs_hist',h.slice(0,50))}
     if(!out.querySelector('#fu'))appendFollow();else out.appendChild(out.querySelector('#fuCard'));
     el.scrollIntoView({behavior:'smooth'});
   }catch(e){ld.innerHTML='❌ '+esc(e.message)+'<br><button class="btn small" onclick="this.closest(\'.card\').remove()">닫기</button>'}
-  $('go').disabled=false;
+  $('go').disabled=false;$('dGo').disabled=false;
 }
 
 function appendFollow(){
   const c=document.createElement('div');c.className='card';c.id='fuCard';
-  c.innerHTML='<h2>💬 추가로 물어보기</h2><textarea id="fu" style="min-height:70px" placeholder="예: 후두신경 차단술은 부작용 없어? / 타이레놀이랑 이부프로펜 중 뭐가 나아?"></textarea><button class="btn" id="fuGo">질문하기</button>';
+  c.innerHTML='<h2>💬 추가로 물어보기</h2><textarea id="fu" style="min-height:70px" placeholder="'+(convoMode==='dx'?'예: 항핵항체(ANA) 검사 결과가 1:160 양성으로 나왔어 / 이 중에 제일 먼저 어느 병원 가야 해?':'예: 후두신경 차단술은 부작용 없어? / 타이레놀이랑 이부프로펜 중 뭐가 나아?')+'"></textarea><button class="btn" id="fuGo">질문하기</button>';
   $('out').appendChild(c);
   $('fuGo').onclick=async()=>{const q=$('fu').value.trim();if(!q)return;$('fu').value='';
     convo.push({role:'user',content:q+'\n(같은 JSON 형식으로 답하되, 질문과 관련된 항목 위주로 채우고 summary에 질문에 대한 직접적인 답을 쓰세요)'});
@@ -322,7 +433,9 @@ function appendFollow(){
 
 function list(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
 function sec(icon,title,inner){return inner?`<div class="card"><h2>${icon} ${title}</h2>${inner}</div>`:''}
-function render({data:d,text,srcs,note}){
+function render(res){
+  if(res.mode==='dx')return renderDx(res);
+  const {data:d,text,srcs,note}=res;
   if(!d)return `<div class="card"><h2>📝 결과</h2><div style="white-space:pre-wrap">${esc(text)}</div></div>`+srcHtml(srcs);
   const lv=d.urgency?.level||'일반';const uc={응급:'u0',빨리:'u1',일반:'u2',자가관리:'u3'}[lv]||'u2';
   const ut={응급:'🚨 지금 바로 응급실 / 119',빨리:'⚠️ 1~2일 안에 병원 진료',일반:'🏥 가까운 시일 내 진료 권장',자가관리:'🏠 집에서 관리해 보고 지켜보기'}[lv]||lv;
@@ -340,12 +453,35 @@ function render({data:d,text,srcs,note}){
   h+=sec('❓','더 정확히 알려면',list(d.followup_questions)+((d.followup_questions||[]).length?'<p class="sub">아래 "추가로 물어보기"에 답을 적어주세요.</p>':''));
   return h+(note?`<p class="sub" style="padding:0 6px">${esc(note)}</p>`:'')+srcHtml(srcs);
 }
+function renderDx({data:d,text,srcs,note}){
+  if(!d)return `<div class="card"><h2>📝 결과</h2><div style="white-space:pre-wrap">${esc(text)}</div></div>`+srcHtml(srcs);
+  const lv=d.urgency?.level||'일반';const uc={응급:'u0',빨리:'u1',일반:'u2',자가관리:'u3'}[lv]||'u2';
+  const ut={응급:'🚨 지금 바로 응급실 / 119',빨리:'⚠️ 1~2일 안에 병원 진료',일반:'🏥 계획 세워 전문 진료 받기',자가관리:'🏠 기록하며 지켜보기'}[lv]||lv;
+  let h=`<div class="urg ${uc}"><b>${ut}</b>${esc(d.urgency?.reason)}</div>`;
+  h+=sec('📌','종합 판단',`<p style="margin:0">${esc(d.summary)}</p>`);
+  h+=sec('🔑','핵심 단서',list(d.clues));
+  h+=sec('🫀','의심되는 계통',list(d.systems));
+  const order={'흔함':0,'놓치기 쉬움':1,'희귀':2},lk={'높음':0,'중간':1,'낮음':2};
+  const dfs=(d.differentials||[]).slice().sort((a,b)=>(order[a.category]??1)-(order[b.category]??1)||(lk[a.likelihood]??1)-(lk[b.likelihood]??1));
+  h+=sec('🔎','감별진단 (흔한 병 → 놓치기 쉬운 병 → 희귀질환)',dfs.map(c=>`<div class="dxbox"><div class="t"><span>${esc(c.name)}</span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="cat">${esc(c.category)}</span><span class="tag ${c.likelihood==='높음'?'hi':c.likelihood==='중간'?'mid':''}">${esc(c.likelihood)}</span></span></div>${c.supports?`<div class="pro">✔ ${esc(c.supports)}</div>`:''}${c.against?`<div class="con">✘ ${esc(c.against)}</div>`:''}${c.confirm?`<div class="sub">🔍 ${esc(c.confirm)}</div>`:''}</div>`).join(''));
+  const ts=(d.tests||[]).slice().sort((a,b)=>(a.priority||9)-(b.priority||9));
+  h+=sec('🧪','다음에 받아볼 검사 (우선순위 순)',ts.length?'<ul style="list-style:none;padding:0">'+ts.map(t=>`<li><span class="pri ${t.priority>=3?'p3':t.priority==2?'p2':''}">${esc(t.priority||'')}순위</span><b>${esc(t.name)}</b><div class="sub">${esc(t.purpose)}</div></li>`).join('')+'</ul>':'');
+  h+=sec('🏥','찾아갈 전문 진료과·센터',(d.departments||[]).map(x=>`<div class="dep"><div><b>${esc(x.name)}</b><div class="sub">${esc(x.reason)}</div></div><a class="map" target="_blank" href="https://map.kakao.com/link/search/${encodeURIComponent(x.name)}">근처 찾기</a></div>`).join('')+'<p class="sub">여러 곳을 다녀도 원인을 못 찾았다면 대학병원 <b>희귀질환센터</b>나 진료의뢰서를 받아 상급종합병원 해당 과를 찾아가 보세요.</p>');
+  h+=sec('💉','후보별 표준 치료와 약 (진단 확정 후 · 처방 필요)',(d.treatments||[]).map(t=>`<div class="drug rx"><b>${esc(t.dx)}</b><div>${esc(t.standard)}</div>${t.drugs?`<div class="sub">💊 ${esc(t.drugs)}</div>`:''}</div>`).join('')+((d.treatments||[]).length?'<p class="sub">진단이 확정되기 전에 이 약들을 임의로 구해 먹지 마세요. 원인을 가리거나 해가 될 수 있어요.</p>':''));
+  h+=sec('⛔','진단 전에 피할 것',list(d.avoid));
+  h+=sec('📓','진단 전까지 기록·관리할 것',list(d.selfcare));
+  h+=sec('🚨','이럴 땐 바로 응급실',list(d.redflags));
+  if(d.doctor_memo){window._memo=d.doctor_memo;h+=sec('📄','의사에게 보여줄 요약지',`<div class="memo">${esc(d.doctor_memo)}</div><button class="btn small" onclick="copy(window._memo,'요약지를 복사했어요')">📋 복사</button><button class="btn small" onclick="if(navigator.share)navigator.share({title:'진료 요약지',text:window._memo}).catch(()=>{});else copy(window._memo,'요약지를 복사했어요')">📤 카톡으로 보내기</button>`)}
+  h+=sec('🗣️','의사에게 물어볼 질문',list(d.doctor_questions));
+  h+=sec('❓','더 정확히 알려면',list(d.followup_questions)+((d.followup_questions||[]).length?'<p class="sub">아래 "추가로 물어보기"에 답이나 새 검사 결과를 적어주세요.</p>':''));
+  return h+(note?`<p class="sub" style="padding:0 6px">${esc(note)}</p>`:'')+srcHtml(srcs);
+}
 function srcHtml(s){return s&&s.length?`<div class="card src"><h2>📚 참고한 최신 자료</h2>${s.slice(0,10).map(x=>`<div style="margin:6px 0">• <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>`).join('')}</div>`:''}
 
-function renderHist(){const h=LS.get('hs_hist',[]);$('histList').innerHTML=h.length?h.map((x,i)=>`<div class="hist" onclick="showHist(${i})"><b>${new Date(x.t).toLocaleString('ko-KR')}</b><div class="sub">${esc((x.q.match(/\[증상\] ([^\n]*)/)||[,''])[1].slice(0,60))}</div></div>`).join(''):'<p class="sub">아직 기록이 없어요</p>'}
-function showHist(i){const x=LS.get('hs_hist',[])[i];if(!x)return;closeM('mHist');convo=[{role:'user',content:x.q},{role:'assistant',content:x.res.text}];$('out').innerHTML=render(x.res);appendFollow();$('out').scrollIntoView({behavior:'smooth'})}
+function renderHist(){const h=LS.get('hs_hist',[]);$('histList').innerHTML=h.length?h.map((x,i)=>`<div class="hist" onclick="showHist(${i})"><b>${new Date(x.t).toLocaleString('ko-KR')}</b><div class="sub">${x.mode==='dx'?'🧬 정밀분석 · ':''}${esc((x.q.match(/\[증상\] ([^\n]*)/)||[,''])[1].slice(0,60))}</div></div>`).join(''):'<p class="sub">아직 기록이 없어요</p>'}
+function showHist(i){const x=LS.get('hs_hist',[])[i];if(!x)return;closeM('mHist');const m=x.mode||'gen';setMode(m);convoMode=m;x.res.mode=m;convo=[{role:'user',content:x.q},{role:'assistant',content:x.res.text}];$('out').innerHTML=render(x.res);appendFollow();$('out').scrollIntoView({behavior:'smooth'})}
 
-loadSet();renderMembers();
+loadSet();renderMembers();if(LS.get('hs_mode','gen')==='dx'||/[?&]tab=dx/.test(location.search))setMode('dx');
 </script>
 </body>
 </html>
