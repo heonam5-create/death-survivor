@@ -44,7 +44,7 @@ function makeEF(){const id='explode',vs=S.mode!=='solo',me=S.role,seed0=S.online
    if(st.pend&&st.pend.r===st.round&&st.pend.s===st.sub){const p=st.pend;st.pend=null;if(st.F.f>p.f){const nf=new Field((seed0+st.round*7919)>>>0);nf.ev=null;while(nf.f<p.f)nf.step();nf.ev=ev;st.F=nf}else while(st.F.f<p.f)st.F.step();shoot(p.id)}}
   else if(st.ph==='chain'){st.F.step();if(st.F.done)endShot()}
   else if(st.ph==='res'){st.resT-=dt;if(st.resT<=0)next()}},
- net(m){if(m.t==='eT')st.pend=m},
+ net(m){if(m.t==='eT')st.pend=m},dbg:()=>({round:st.round,sub:st.sub,tot:st.tot.slice(),ph:st.ph}),
  down(p){if(st.ph!=='aim'||!isMine())return;let best=null,bd=30;for(const b of st.F.bombs)if(b.st===0){const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<bd){bd=d;best=b}}if(best)shoot(best.id)},
  render(){bgGrid('255,154,60');ctx.fillStyle='rgba(8,4,2,.5)';ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);
   for(let y=Y0;y<Y1;y+=62){drawImg('narrowS',X0-6,y+31,10,62,0,.8);drawImg('narrowS',X1+6,y+31,10,62,0,.8)}for(let x=X0;x<X1;x+=62){drawImg('narrowS',x+31,Y0-6,10,62,1.5708,.8);drawImg('narrowS',x+31,Y1+6,10,62,1.5708,.8)}

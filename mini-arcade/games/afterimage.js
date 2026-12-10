@@ -60,7 +60,7 @@ function makeAI(){
    if(me.dead&&op&&!op.dead&&S.mode==='ai'&&op.score<=me.score)st.ff=true;if(op&&op.score>me.score&&me.dead)break}
   if(S.online){st.sendT-=dt;if(st.sendT<=0){st.sendT=.066;send({t:'ap',x:Math.round(me.x),y:Math.round(me.y),s:Math.floor(me.score),d:me.dead,h:me.hp})}}
   if(me.dead)decide()},
- net(m){if(m.t==='ap'&&op){op.x=m.x;op.y=m.y;op.score=m.s;op.dead=m.d;op.hp=m.h}},
+ dbg:()=>({me:Math.floor(me.score),op:op?Math.floor(op.score):0}),net(m){if(m.t==='ap'&&op){op.x=m.x;op.y=m.y;op.score=m.s;op.dead=m.d;op.hp=m.h}},
  down(p){if(st.ph!=='play'||st.paused)return;if(TIME-st.lastTap<.28)dash(me);st.lastTap=TIME;me.tx=p.x;me.ty=p.y},move(p){me.tx=clamp(p.x,X0,X1);me.ty=clamp(p.y,Y0,Y1)},
  key(c,d){if(!d)return;const k={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],ArrowDown:[0,60]}[c];if(k){me.tx=clamp(me.x+k[0],X0,X1);me.ty=clamp(me.y+k[1],Y0,Y1)}if(c==='Space')dash(me)},
  render(){bgGrid('166,121,255');ctx.fillStyle='rgba(6,3,16,.5)';ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);

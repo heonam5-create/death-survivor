@@ -40,7 +40,7 @@ function makeFS(){const id='fate',vs=S.mode!=='solo',me=S.role,seed0=S.online?S.
    if(isAI()){st.aiT-=dt;if(st.aiT<=0){const p=aiMove(st.s,1,S.diff);doSwap(p[0],p[1])}}
    if(st.pend&&st.pend.n===st.turn){const p=st.pend;st.pend=null;doSwap(p.a,p.b,true)}}
   else if(st.ph==='sim'){const n=dt>0?2:0;for(let i=0;i<n&&st.simF<FR;i++){oneFrame(st.s,ev);st.simF++}if(st.simF>=FR)afterSim()}},
- net(m){if(m.t==='fs')st.pend=m},
+ net(m){if(m.t==='fs')st.pend=m},dbg:()=>({turn:st.turn,sc:st.s.sc.slice(),ph:st.ph}),
  down(p){if(st.ph!=='pick'||!isMine())return;let b=null,bd=26;for(const o of st.s.o){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd){bd=d;b=o}}if(!b){st.sel=null;return}
   if(st.sel==null){st.sel=b.id;sfx('select',1,.6)}else if(st.sel===b.id){st.sel=null;sfx('back',1,.5)}else doSwap(st.sel,b.id)},
  render(){bgGrid('232,194,122');ctx.fillStyle='rgba(6,5,12,.5)';ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);

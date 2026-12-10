@@ -37,7 +37,7 @@ function raceGame(id,o){
   if(ai&&!ai.dead&&!st.paused){const n=st.ff?12:1;for(let i=0;i<n&&!ai.dead;i++){o.ai(ai,S.diff,dt);ai.step(dt,true);lvl(ai,true);if(st.ff&&ai.score>me.score)break}}
   if(S.online){st.sendT-=dt;if(st.sendT<=0){st.sendT=.1;const p=me.pos();send({t:'rs',s:Math.floor(me.score),d:me.dead,x:p.x,y:p.y})}}
   if(me.dead)decide()},
- net(m){if(m.t==='rs'){rem.s=m.s;rem.d=m.d;rem.x=m.x;rem.y=m.y}},
+ net(m){if(m.t==='rs'){rem.s=m.s;rem.d=m.d;rem.x=m.x;rem.y=m.y}},dbg:()=>({me:Math.floor(me.score),rem:rem.s,dead:me.dead}),
  down(p){if(!st.paused&&st.ph==='play'&&!me.dead)o.down&&o.down(me,p)},move(p){o.move&&o.move(me,p)},up(p){o.up&&o.up(me,p)},
  key(c,d){if(!st.paused&&st.ph==='play')o.key&&o.key(me,c,d)},
  render(){o.draw(me,{ghost:ai||(S.online?rem:null),ai:!!ai,remote:S.online?rem:null});
