@@ -9,8 +9,8 @@
   const SOUND_CONFIG = {
     basePath: 'sounds/',
     bgm: {
-      menu: { file: 'bgm_menu.mp3', volume: 0.42 },   // 원본: Peaceful Garden (healing light piano)
-      game: { file: 'bgm_game.mp3', volume: 0.32 }    // 원본: First Light Particles
+      menu: { file: 'bgm_menu.mp3', volume: 0.20 },   // 원본: Peaceful Garden (healing light piano)
+      game: { file: 'bgm_game.mp3', volume: 0.20 }    // 원본: First Light Particles
     },
     sfx: {                                             // 원본: wooden crokinole disc sliding & clashing 편집
       shot:        { file: 'shot.mp3',         volume: 0.85 },

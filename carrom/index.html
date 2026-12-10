@@ -7,6 +7,15 @@
 <meta name="description" content="정통 캐롬(Carrom) 보드게임 - AI 대전, 한 기기 2인/4인 팀전, 온라인 대결">
 <meta property="og:title" content="CARROM · 캐롬 보드게임">
 <meta property="og:description" content="손가락으로 스트라이커를 튕겨 포켓에 넣는 정통 캐롬. 방 코드로 친구와 온라인 대결!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heonam5-create.github.io/death-survivor/carrom/">
+<meta property="og:image" content="https://heonam5-create.github.io/death-survivor/carrom/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CARROM 캐롬 보드게임 원목 보드">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://heonam5-create.github.io/death-survivor/carrom/og.jpg">
+<link rel="artifact-thumbnail" href="og.jpg">
 <title>CARROM · 캐롬</title>
 <meta name="claude:search" content="정통 인도 보드게임 캐롬을 원목 보드 위에서 즐기는 HTML5 게임. 스트라이커를 뒤로 당겨 튕겨서 흰색·검은색 원반과 빨간 퀸을 네 모서리 포켓에 넣는다. AI 3단계 대전, 한 기기 2인·4인 팀전, 방 코드 온라인 대결을 지원한다. Carrom board game, 캐롬보드.">
 <style>
@@ -22,17 +31,18 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
 body{background:radial-gradient(120% 90% at 50% 40%,#2a1b10 0%,#160e09 55%,#0c0805 100%)}
 button{font:inherit;color:inherit}
 #app{position:fixed;inset:0;display:grid;padding:calc(6px + var(--safe-t)) 8px calc(6px + var(--safe-b));gap:6px;
-  grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;grid-template-areas:"hud" "stage" "placer" "bar"}
-#hud{grid-area:hud;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;width:100%;max-width:100vw;overflow:hidden;grid-template-areas:"hud" "stage" "placer" "bar"}
+#hud{grid-area:hud;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;min-width:0}
+#app>*{min-width:0}
 .card{background:linear-gradient(180deg,rgba(43,29,19,.92),rgba(27,18,12,.92));border:1px solid var(--line);border-radius:12px;
   box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,235,200,.05)}
-.turn-card{flex:1 1 100%;display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:52px;transition:border-color .3s}
+.turn-card{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:52px;transition:border-color .3s}
 .turn-card.active{border-color:rgba(240,215,156,.65)}
 .turn-name{font-weight:700;font-size:16px;letter-spacing:.02em}
 .turn-sub{font-size:12.5px;color:var(--dim);margin-top:2px}
 .turn-sub b{color:var(--gold2);font-weight:600}
-.stats{flex:1 1 100%;display:grid;grid-template-columns:auto auto 1fr auto;gap:6px}
-.stat{display:flex;align-items:center;gap:7px;padding:6px 10px;font-size:13px;white-space:nowrap;min-height:38px}
+.stats{flex:1 1 100%;min-width:0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px}
+.stat{display:flex;align-items:center;gap:7px;padding:6px 10px;font-size:13px;white-space:nowrap;min-height:38px;min-width:0;overflow:hidden}
 .stat b{font-size:17px;font-variant-numeric:tabular-nums;transition:transform .25s}
 .stat b.bump{transform:scale(1.45);color:var(--gold2)}
 .stat .q{overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
@@ -41,7 +51,7 @@ button{font:inherit;color:inherit}
 .chip.black{background:radial-gradient(circle at 35% 30%,#5a4434,#2a1c14 60%,#100906)}
 .chip.queen{background:radial-gradient(circle at 35% 30%,#ef6a5d,#b3261e 60%,#6b100b)}
 .chip.big{width:30px;height:30px}
-#stage{grid-area:stage;position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+#stage{grid-area:stage;position:relative;min-height:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #boardWrap{position:relative}
 #cv{display:block;touch-action:none;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.6),0 2px 0 rgba(255,220,170,.06)}
 #power{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:46%;height:10px;border-radius:6px;
@@ -63,24 +73,45 @@ button{font:inherit;color:inherit}
 .toast.info{color:#e9dcc4;font-weight:600;font-size:13.5px}
 .toast.out{opacity:0;transform:translateY(-8px)}
 @keyframes tin{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-#placer{grid-area:placer;display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:54px}
+#placer{grid-area:placer;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:54px}
 #placer label{font-size:12px;color:var(--dim);white-space:nowrap}
 #placer.disabled{opacity:.45}
-input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;touch-action:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:44px;background:transparent;touch-action:none}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#4a3020,#7a5434,#4a3020);border:1px solid rgba(240,215,156,.25)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-17px;border-radius:50%;
   background:radial-gradient(circle at 38% 32%,#fffef8,#efe5cf 60%,#c3b18e);border:2px solid #8a6a3e;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#5a3c26}
 input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:#efe5cf;border:2px solid #8a6a3e}
-#bar{grid-area:bar;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;cursor:pointer;
+#bar{grid-area:bar;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;min-width:0;text-align:center;line-height:1.2;word-break:keep-all;cursor:pointer;
   background:linear-gradient(180deg,#2c1d13,#1c120b);border:1px solid var(--line);border-radius:12px;font-size:11.5px;color:var(--dim);transition:background .15s,color .15s}
 .bb svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .bb:active{background:#3a2718}
 .bb.off{opacity:.55}.bb.off svg{stroke:#8f7a5e}
 .bb .st{color:var(--gold2);font-weight:600}
+/* 좁은 폰 */
+@media (max-width:400px){
+  #app{padding-left:6px;padding-right:6px;gap:5px}
+  .stat{padding:5px 8px;gap:5px;font-size:12px}
+  .stat .lb{display:none}
+  .stat b{font-size:16px}
+  .turn-card{padding:6px 10px;min-height:46px}
+  .turn-name{font-size:15px}
+  .bb{font-size:10.5px;min-height:52px}
+  #placer{padding:4px 10px;min-height:48px}
+  #placer label{font-size:11px}
+}
+@media (max-width:340px){ #placer label{display:none} .bb svg{width:20px;height:20px} }
+/* 세로가 짧은 화면 */
+@media (max-height:700px) and (orientation:portrait){
+  .turn-card{min-height:44px;padding:5px 10px}
+  .stat{min-height:34px}
+  .bb{min-height:48px}
+  .bb svg{width:19px;height:19px}
+  #placer{min-height:46px}
+}
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
-  #app{grid-template-columns:minmax(190px,250px) 1fr minmax(170px,230px);grid-template-rows:1fr auto;
+  #app{grid-template-columns:clamp(140px,24vw,250px) minmax(0,1fr) clamp(130px,22vw,230px);grid-template-rows:minmax(0,1fr) auto;
     grid-template-areas:"hud stage bar" "hud stage placer";padding:calc(8px + var(--safe-t)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + var(--safe-b)) calc(8px + env(safe-area-inset-left,0px))}
   #hud{flex-direction:column;flex-wrap:nowrap;justify-content:center}
   .turn-card{flex:0 0 auto}
@@ -88,8 +119,26 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
   .stats .stat.queen-stat,.stats .stat.round-stat{grid-column:1 / -1}
   .stat .q{white-space:normal}
   #bar{grid-template-columns:1fr;align-content:center}
-  .bb{flex-direction:row;justify-content:flex-start;gap:10px;padding:0 14px;font-size:13px;min-height:52px}
+  .bb{flex-direction:row;justify-content:flex-start;gap:8px;padding:0 10px;font-size:13px;min-height:48px;text-align:left}
+  #placer label{display:block}
   #placer{flex-direction:column;align-items:stretch;gap:2px}
+}
+
+@media (orientation:landscape) and (min-aspect-ratio:5/4) and (max-height:440px){
+  #app{gap:5px;padding-top:calc(5px + var(--safe-t));padding-bottom:calc(5px + var(--safe-b))}
+  #hud{gap:5px}
+  .turn-card{min-height:40px;padding:5px 9px;gap:7px}
+  .turn-card .chip.big{width:22px;height:22px}
+  .turn-name{font-size:13.5px}.turn-sub{font-size:11px}
+  .stat{min-height:30px;padding:3px 8px;font-size:11.5px}
+  .stat b{font-size:14px}
+  #bar{gap:4px}
+  .bb{min-height:38px;font-size:11.5px;padding:0 8px;gap:6px}
+  .bb svg{width:17px;height:17px}
+  #placer{min-height:40px;padding:2px 8px}
+  #placer label{font-size:10.5px}
+  input[type=range]{height:36px}
+  input[type=range]::-webkit-slider-thumb{width:32px;height:32px;margin-top:-13px}
 }
 /* ---------- 오버레이 ---------- */
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;padding:16px;
@@ -155,8 +204,8 @@ select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(
       </div>
     </div>
     <div class="stats">
-      <div class="card stat"><span class="chip white"></span><span>흰색</span><b id="cntW">9</b></div>
-      <div class="card stat"><span class="chip black"></span><span>검은색</span><b id="cntB">9</b></div>
+      <div class="card stat"><span class="chip white"></span><span class="lb">흰색</span><b id="cntW">9</b></div>
+      <div class="card stat"><span class="chip black"></span><span class="lb">검은색</span><b id="cntB">9</b></div>
       <div class="card stat queen-stat"><span class="chip queen"></span><span class="q" id="queenTxt">퀸 미획득</span></div>
       <div class="card stat round-stat"><span id="roundTxt">라운드 1</span></div>
     </div>

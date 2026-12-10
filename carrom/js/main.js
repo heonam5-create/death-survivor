@@ -34,8 +34,9 @@
 
   function layout() {
     const st = $('stage');
-    const w = st.clientWidth, h = st.clientHeight;
-    const size = Math.max(200, Math.floor(Math.min(w, h)));
+    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+    const w = Math.min(st.clientWidth, vw - 12), h = st.clientHeight;
+    const size = Math.max(160, Math.floor(Math.min(w, h)));
     DPR = Math.min(window.devicePixelRatio || 1, 2.5);
     if (size === SIZE && cv.width === Math.round(size * DPR)) return;
     SIZE = size;
@@ -46,6 +47,8 @@
     buildSprites();
   }
   new ResizeObserver(() => layout()).observe($('stage'));
+  window.addEventListener('resize', () => layout());
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => layout());
   window.addEventListener('orientationchange', () => setTimeout(layout, 250));
 
   function rng32(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
