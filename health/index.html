@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리집 증상 도우미</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="우리집 증상 도우미">
+<meta property="og:title" content="우리집 증상 도우미 🩺">
+<meta property="og:description" content="증상을 입력하면 AI가 최신 의료정보를 검색해 의심 질환·진료과·치료·약 정보를 알려줘요 (가족용 참고)">
+<meta property="og:url" content="https://heonam5-create.github.io/death-survivor/health/">
+<meta property="og:image" content="https://heonam5-create.github.io/death-survivor/health/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--main:#0f766e;--main2:#14b8a6;--red:#dc2626;--orange:#ea580c;--yellow:#ca8a04;--green:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,var(--main),var(--main2));color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:8px 10px;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+label{font-size:14px;color:var(--sub);display:block;margin:10px 0 4px}
+textarea,input,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;background:var(--main);color:#fff;margin-top:14px}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#fff;color:var(--main);border:1px solid var(--main)}
+.btn.small{display:inline-block;width:auto;padding:9px 14px;font-size:14px;margin:6px 6px 0 0}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.urg{border-radius:16px;padding:16px;color:#fff;margin-bottom:14px}
+.urg b{font-size:19px;display:block;margin-bottom:4px}
+.u0{background:var(--red)}.u1{background:var(--orange)}.u2{background:var(--yellow)}.u3{background:var(--green)}
+ul{margin:4px 0;padding-left:20px}li{margin:4px 0}
+.cond{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.cond .t{font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#e0f2f1;color:var(--main);white-space:nowrap;font-weight:600}
+.tag.hi{background:#fee2e2;color:var(--red)}.tag.mid{background:#ffedd5;color:var(--orange)}
+.sub{color:var(--sub);font-size:14px}
+.drug{border-left:4px solid var(--main2);padding:6px 10px;margin:8px 0;background:#f8fafc;border-radius:0 10px 10px 0}
+.drug.rx{border-color:#8b5cf6}
+.src a{color:var(--main);word-break:break-all;font-size:13.5px}
+.loading{text-align:center;padding:30px 10px;color:var(--sub)}
+.spin{width:38px;height:38px;border:4px solid #ccfbf1;border-top-color:var(--main);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}
+@keyframes s{to{transform:rotate(360deg)}}
+.hist{border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer}
+.hist:last-child{border:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:720px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 30px}
+.member{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}
+.member div{flex:1}
+.hidden{display:none}
+a.map{color:#fff;background:#fee500;color:#191919;text-decoration:none;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.dep{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🩺 우리집 증상 도우미</h1>
+  <button id="btnHist">기록</button>
+  <button id="btnSet">설정</button>
+</header>
+
+<main>
+  <div class="card" id="setupCard" style="display:none">
+    <h2>👋 처음 한 번만 설정해 주세요</h2>
+    <p class="sub">이 앱은 Claude AI가 최신 의료정보를 웹에서 검색해서 답해요. 사용하려면 Claude API 키가 필요해요.</p>
+    <ol class="sub">
+      <li>PC에서 <b>console.anthropic.com</b> 가입 → 결제수단 등록(크레딧 충전)</li>
+      <li>API Keys → Create Key → 복사</li>
+      <li>아래 <b>설정</b>에 붙여넣기</li>
+    </ol>
+    <button class="btn" onclick="openSet()">설정 열기</button>
+  </div>
+
+  <div class="card">
+    <h2>👤 누구의 증상인가요?</h2>
+    <select id="who"></select>
+    <div class="row">
+      <div><label>나이</label><input id="age" inputmode="numeric" placeholder="예: 45"></div>
+      <div><label>성별</label><select id="sex"><option value="">선택</option><option>남</option><option>여</option></select></div>
+    </div>
+    <label>지병·복용 중인 약·알레르기·최근 검진 소견 (선택)</label>
+    <textarea id="hx" style="min-height:70px" placeholder="예: 경추 일자목, C5-7 협착증 의심, 신장 결석 의심 / 복용약 없음"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>🤒 어떤 증상인가요?</h2>
+    <textarea id="sym" placeholder="최대한 자세히 적어주세요.&#10;예: 뒷머리·정수리 근육이 당기면서 24시간 지끈거리는 두통. 2주째. 베개를 바꿔도 같음. 손발 저림은 거의 없음."></textarea>
+    <div class="chips" id="quick"></div>
+    <div class="row">
+      <div><label>언제부터?</label><select id="dur"><option value="">선택</option><option>오늘 갑자기</option><option>1~3일</option><option>1주 이내</option><option>1~4주</option><option>1~3개월</option><option>3개월 이상</option></select></div>
+      <div><label>아픈 정도</label><select id="sev"><option value="">선택</option><option>약함(1~3)</option><option>중간(4~6)</option><option>심함(7~8)</option><option>참기 힘듦(9~10)</option></select></div>
+    </div>
+    <button class="btn" id="go">🔍 최신 정보로 분석하기</button>
+    <p class="warn" style="margin-top:12px">⚠️ AI 참고 정보예요. 진단·처방을 대신하지 않아요. <b>갑작스러운 극심한 통증, 호흡곤란, 마비, 의식저하, 가슴 통증</b>이 있으면 바로 <b>119</b>에 전화하세요.</p>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<!-- 설정 -->
+<div class="modal" id="mSet"><div class="sheet">
+  <h2>⚙️ 설정</h2>
+  <label>Claude API 키 (이 휴대폰에만 저장돼요)</label>
+  <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off">
+  <label>AI 모델</label>
+  <select id="model">
+    <option value="claude-sonnet-5-5">Sonnet (추천 · 빠르고 저렴)</option>
+    <option value="claude-opus-5-5">Opus (가장 정확 · 비쌈)</option>
+    <option value="claude-haiku-5-5">Haiku (가장 빠름 · 가장 저렴)</option>
+  </select>
+  <label>한 번에 웹 검색 횟수 (많을수록 꼼꼼하지만 비용↑)</label>
+  <select id="maxs"><option>3</option><option selected>5</option><option>8</option></select>
+  <button class="btn" onclick="saveSet()">저장</button>
+
+  <h2 style="margin-top:24px">👨‍👩‍👧 가족 프로필</h2>
+  <p class="sub">자주 쓰는 사람을 저장해 두면 나이·지병이 자동으로 채워져요.</p>
+  <div id="members"></div>
+  <div class="row"><input id="mName" placeholder="이름/호칭"><input id="mAge" placeholder="나이" inputmode="numeric"><select id="mSex"><option value="">성별</option><option>남</option><option>여</option></select></div>
+  <textarea id="mHx" style="min-height:60px;margin-top:6px" placeholder="지병·복용약·알레르기·검진 소견"></textarea>
+  <button class="btn ghost" onclick="addMember()">+ 가족 추가</button>
+
+  <h2 style="margin-top:24px">📲 가족 휴대폰에 설정하기</h2>
+  <p class="sub">가족에게 보낼 링크예요. 열면 API 키가 그 휴대폰에 자동 저장돼요.</p>
+  <p class="warn">🔒 이 링크엔 API 키가 들어 있어요. <b>가족 1:1 대화방에만</b> 보내고, 단체방·SNS엔 절대 올리지 마세요.</p>
+  <button class="btn ghost" onclick="familyLink()">가족용 설정 링크 복사</button>
+  <button class="btn ghost" onclick="shareApp()">앱 링크만 공유 (키 없음)</button>
+  <button class="btn ghost" style="color:var(--red);border-color:var(--red)" onclick="if(confirm('저장된 기록을 모두 지울까요?')){localStorage.removeItem('hs_hist');toast('삭제했어요')}">기록 전체 삭제</button>
+  <button class="btn" style="background:#6b7280" onclick="closeM('mSet')">닫기</button>
+</div></div>
+
+<!-- 기록 -->
+<div class="modal" id="mHist"><div class="sheet">
+  <h2>📋 지난 기록</h2>
+  <div id="histList"></div>
+  <button class="btn" style="background:#6b7280" onclick="closeM('mHist')">닫기</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;font-size:14px';document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+
+// ---- 가족 설정 링크로 들어온 경우 키 저장
+(function(){const h=location.hash;if(h.startsWith('#k=')){const k=decodeURIComponent(h.slice(3));const s=LS.get('hs_set',{});s.key=k;LS.set('hs_set',s);history.replaceState(null,'',location.pathname);setTimeout(()=>toast('✅ 설정 완료! 바로 쓰시면 돼요'),300)}})();
+
+// ---- 빠른 증상 칩
+const QUICK=['발열','두통','어지럼증','기침','콧물','인후통','복통','설사','구토','가슴 통증','숨참','허리 통증','목 통증','관절 통증','손발 저림','두드러기','피로감','불면'];
+$('quick').innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join('');
+$('quick').onclick=e=>{if(e.target.classList.contains('chip')){e.target.classList.toggle('on')}};
+
+// ---- 설정
+function loadSet(){const s=LS.get('hs_set',{});$('key').value=s.key||'';$('model').value=s.model||'claude-sonnet-5-5';$('maxs').value=s.maxs||'5';$('setupCard').style.display=s.key?'none':'block'}
+function saveSet(){const s=LS.get('hs_set',{});s.key=$('key').value.trim();s.model=$('model').value;s.maxs=$('maxs').value;LS.set('hs_set',s);loadSet();toast('저장했어요');closeM('mSet')}
+function openSet(){loadSet();renderMembers();$('mSet').classList.add('on')}
+function closeM(id){$(id).classList.remove('on')}
+$('btnSet').onclick=openSet;
+$('btnHist').onclick=()=>{renderHist();$('mHist').classList.add('on')};
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('on')});
+
+function familyLink(){const k=LS.get('hs_set',{}).key;if(!k)return toast('먼저 API 키를 저장하세요');copy(location.origin+location.pathname+'#k='+encodeURIComponent(k),'설정 링크를 복사했어요. 카톡 1:1 대화에 붙여넣으세요')}
+function shareApp(){const u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'우리집 증상 도우미',url:u}).catch(()=>{});else copy(u,'링크를 복사했어요')}
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg)).catch(()=>{prompt('복사하세요',t)})}
+
+// ---- 가족 프로필
+function members(){return LS.get('hs_mem',[])}
+function renderMembers(){$('members').innerHTML=members().map((m,i)=>`<div class="member"><div><b>${esc(m.name)}</b> <span class="sub">${esc(m.age)}세 ${esc(m.sex)}</span><div class="sub">${esc(m.hx)}</div></div><button class="chip" onclick="delMember(${i})">삭제</button></div>`).join('')||'<p class="sub">아직 없어요</p>';renderWho()}
+function addMember(){const m={name:$('mName').value.trim(),age:$('mAge').value.trim(),sex:$('mSex').value,hx:$('mHx').value.trim()};if(!m.name)return toast('이름을 입력하세요');const a=members();a.push(m);LS.set('hs_mem',a);['mName','mAge','mHx'].forEach(i=>$(i).value='');$('mSex').value='';renderMembers()}
+function delMember(i){const a=members();a.splice(i,1);LS.set('hs_mem',a);renderMembers()}
+function renderWho(){const cur=$('who').value;$('who').innerHTML='<option value="">직접 입력</option>'+members().map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join('');$('who').value=cur&&members()[cur]?cur:''}
+$('who').onchange=()=>{const m=members()[$('who').value];if(m){$('age').value=m.age;$('sex').value=m.sex;$('hx').value=m.hx}};
+
+// ---- AI 호출
+const SYS=`당신은 한 가정이 개인적으로 참고용으로 쓰는 의료정보 도우미입니다. 사용자는 이것이 진단이나 처방이 아님을 알고 있습니다.
+반드시 web_search로 최신 한국 정보를 확인하세요. 우선 출처: 질병관리청 국가건강정보포털, 식약처 의약품안전나라/e약은요, 대한의학회·각 학회 진료지침, 서울아산병원·서울대병원·삼성서울병원 질환백과, 약학정보원, 그리고 필요시 UpToDate/NICE/Mayo Clinic 등 해외 공신력 자료.
+원칙:
+- 증상과 나이·성별·지병·검진 소견을 함께 고려해 가능성 높은 순으로 의심 질환을 제시하세요. 위험한 질환(놓치면 안 되는 것)은 가능성이 낮아도 포함하고 구분 포인트를 쓰세요.
+- 응급도를 가장 먼저 판단하세요. 응급 신호가 있으면 level을 "응급"으로.
+- 일반의약품은 성분명·대표 제품명·포장 라벨 기준 성인 일반 용법·주의사항(지병/복용약과의 상호작용 포함)을 쓰세요. 소아는 체중 기준 라벨 확인을 안내하고 임의 용량을 쓰지 마세요.
+- 전문의약품은 "의사 처방 필요"임을 전제로, 이 질환에 흔히 쓰이는 약 계열/성분과 용도를 참고용으로 쓰세요(용량은 쓰지 말 것).
+- 병원에서 받을 수 있는 치료·시술, 필요한 검사, 집에서 할 수 있는 관리법, 의사에게 물어볼 질문을 구체적으로.
+- 정보가 부족하면 followup_questions에 더 물어볼 것을 넣으세요.
+- 모든 내용은 한국어, 쉬운 말로.
+최종 답은 반드시 아래 JSON 하나만 \`\`\`json 코드블록으로 출력하세요(다른 설명 금지):
+{"urgency":{"level":"응급|빨리|일반|자가관리","reason":"한두 문장"},
+"summary":"전체 요약 2~3문장",
+"conditions":[{"name":"질환명(영문)","likelihood":"높음|중간|낮음","why":"이 증상과 맞는 이유","check":"구분/확인 방법"}],
+"departments":[{"name":"진료과명(카카오맵 검색어로 쓸 수 있게 예: 신경과)","reason":"이유"}],
+"tests":["받아볼 검사와 목적"],
+"treatments":[{"name":"치료/시술명","detail":"설명·효과·기간"}],
+"otc":[{"ingredient":"성분","products":"대표 제품명","usage":"라벨 기준 성인 용법","caution":"주의·금기·상호작용"}],
+"rx":[{"ingredient":"성분/계열","use":"용도","note":"부작용·주의"}],
+"selfcare":["집에서 할 수 있는 관리"],
+"redflags":["이 증상이 생기면 즉시 응급실"],
+"doctor_questions":["진료 때 물어볼 질문"],
+"followup_questions":["더 정확히 하려면 알려줄 것"]}`;
+
+let convo=[]; // 추가 질문용
+
+async function callClaude(messages){
+  const s=LS.get('hs_set',{});
+  if(!s.key){openSet();throw new Error('API 키를 먼저 설정해 주세요')}
+  let msgs=messages.slice(), all=[];
+  for(let turn=0;turn<4;turn++){
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':s.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:s.model||'claude-sonnet-5-5',max_tokens:8000,system:SYS,messages:msgs,
+        tools:[{type:'web_search_20250305',name:'web_search',max_uses:+(s.maxs||5),user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}}]})});
+    const j=await r.json();
+    if(!r.ok){const m=j?.error?.message||r.status;throw new Error(r.status===401?'API 키가 올바르지 않아요':(/credit|balance/i.test(m)?'API 크레딧이 부족해요 (console.anthropic.com에서 충전)':'오류: '+m))}
+    all=all.concat(j.content||[]);
+    if(j.stop_reason==='pause_turn'){msgs=msgs.concat([{role:'assistant',content:j.content}]);continue}
+    break;
+  }
+  return all;
+}
+
+function parse(blocks){
+  const text=blocks.filter(b=>b.type==='text').map(b=>b.text).join('');
+  const srcs=[];const seen=new Set();
+  blocks.forEach(b=>{
+    if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>{if(x.url&&!seen.has(x.url)){seen.add(x.url);srcs.push({url:x.url,title:x.title||x.url})}});
+    if(b.type==='text'&&b.citations)b.citations.forEach(c=>{if(c.url&&!seen.has(c.url)){seen.add(c.url);srcs.unshift({url:c.url,title:c.title||c.url})}});
+  });
+  let data=null;
+  const m=text.match(/```json\s*([\s\S]*?)```/)||text.match(/(\{[\s\S]*\})/);
+  if(m){try{data=JSON.parse(m[1])}catch(e){}}
+  return {data,text,srcs};
+}
+
+function buildPrompt(){
+  const chips=[...document.querySelectorAll('#quick .chip.on')].map(c=>c.textContent);
+  const who=$('who').value!==''?members()[$('who').value]?.name:'';
+  return `[환자 정보] ${who?'('+who+') ':''}나이: ${$('age').value||'미입력'} / 성별: ${$('sex').value||'미입력'}
+[지병·복용약·알레르기·검진 소견] ${$('hx').value||'없음/미입력'}
+[증상] ${$('sym').value} ${chips.length?'\n[체크한 증상] '+chips.join(', '):''}
+[기간] ${$('dur').value||'미입력'} / [강도] ${$('sev').value||'미입력'}
+오늘 날짜: ${new Date().toLocaleDateString('ko-KR')}`;
+}
+
+$('go').onclick=async()=>{
+  const sym=$('sym').value.trim();const chips=document.querySelectorAll('#quick .chip.on').length;
+  if(!sym&&!chips)return toast('증상을 입력해 주세요');
+  const p=buildPrompt();
+  convo=[{role:'user',content:p}];
+  await run(p,true);
+};
+
+async function run(label,fresh){
+  const out=$('out');$('go').disabled=true;
+  const ld=document.createElement('div');ld.className='card loading';ld.innerHTML='<div class="spin"></div>최신 의료정보를 검색하고 있어요…<br><span class="sub">보통 20초~1분 걸려요</span>';
+  if(fresh)out.innerHTML='';out.appendChild(ld);ld.scrollIntoView({behavior:'smooth'});
+  try{
+    const blocks=await callClaude(convo);
+    const res=parse(blocks);
+    ld.remove();
+    convo.push({role:'assistant',content:res.text||'(응답 없음)'});
+    const el=document.createElement('div');el.innerHTML=render(res);out.appendChild(el);
+    if(fresh){const h=LS.get('hs_hist',[]);h.unshift({t:Date.now(),q:label,res});LS.set('hs_hist',h.slice(0,50))}
+    if(!out.querySelector('#fu'))appendFollow();else out.appendChild(out.querySelector('#fuCard'));
+    el.scrollIntoView({behavior:'smooth'});
+  }catch(e){ld.innerHTML='❌ '+esc(e.message)+'<br><button class="btn small" onclick="this.closest(\'.card\').remove()">닫기</button>'}
+  $('go').disabled=false;
+}
+
+function appendFollow(){
+  const c=document.createElement('div');c.className='card';c.id='fuCard';
+  c.innerHTML='<h2>💬 추가로 물어보기</h2><textarea id="fu" style="min-height:70px" placeholder="예: 후두신경 차단술은 부작용 없어? / 타이레놀이랑 이부프로펜 중 뭐가 나아?"></textarea><button class="btn" id="fuGo">질문하기</button>';
+  $('out').appendChild(c);
+  $('fuGo').onclick=async()=>{const q=$('fu').value.trim();if(!q)return;$('fu').value='';
+    convo.push({role:'user',content:q+'\n(같은 JSON 형식으로 답하되, 질문과 관련된 항목 위주로 채우고 summary에 질문에 대한 직접적인 답을 쓰세요)'});
+    const qd=document.createElement('div');qd.className='card';qd.innerHTML='<b>🙋 '+esc(q)+'</b>';$('out').insertBefore(qd,c);
+    await run(q,false)};
+}
+
+function list(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
+function sec(icon,title,inner){return inner?`<div class="card"><h2>${icon} ${title}</h2>${inner}</div>`:''}
+function render({data:d,text,srcs}){
+  if(!d)return `<div class="card"><h2>📝 결과</h2><div style="white-space:pre-wrap">${esc(text)}</div></div>`+srcHtml(srcs);
+  const lv=d.urgency?.level||'일반';const uc={응급:'u0',빨리:'u1',일반:'u2',자가관리:'u3'}[lv]||'u2';
+  const ut={응급:'🚨 지금 바로 응급실 / 119',빨리:'⚠️ 1~2일 안에 병원 진료',일반:'🏥 가까운 시일 내 진료 권장',자가관리:'🏠 집에서 관리해 보고 지켜보기'}[lv]||lv;
+  let h=`<div class="urg ${uc}"><b>${ut}</b>${esc(d.urgency?.reason)}</div>`;
+  h+=sec('📌','요약',`<p style="margin:0">${esc(d.summary)}</p>`);
+  h+=sec('🔎','의심해 볼 수 있는 질환',(d.conditions||[]).map(c=>`<div class="cond"><div class="t"><span>${esc(c.name)}</span><span class="tag ${c.likelihood==='높음'?'hi':c.likelihood==='중간'?'mid':''}">가능성 ${esc(c.likelihood)}</span></div><div>${esc(c.why)}</div>${c.check?`<div class="sub">🔍 ${esc(c.check)}</div>`:''}</div>`).join(''));
+  h+=sec('🏥','가볼 진료과',(d.departments||[]).map(x=>`<div class="dep"><div><b>${esc(x.name)}</b><div class="sub">${esc(x.reason)}</div></div><a class="map" target="_blank" href="https://map.kakao.com/link/search/${encodeURIComponent(x.name)}">근처 찾기</a></div>`).join(''));
+  h+=sec('🧪','받아볼 만한 검사',list(d.tests));
+  h+=sec('💉','치료 방법',(d.treatments||[]).map(t=>`<div class="cond"><b>${esc(t.name)}</b><div>${esc(t.detail)}</div></div>`).join(''));
+  h+=sec('💊','약국에서 살 수 있는 약 (일반의약품)',(d.otc||[]).map(o=>`<div class="drug"><b>${esc(o.ingredient)}</b> <span class="sub">${esc(o.products)}</span><div>📏 ${esc(o.usage)}</div><div class="sub">⚠️ ${esc(o.caution)}</div></div>`).join('')+((d.otc||[]).length?'<p class="sub">복용 전 포장 라벨과 약사 상담을 꼭 확인하세요.</p>':''));
+  h+=sec('🩺','병원에서 쓸 수 있는 약 (처방 필요 · 참고용)',(d.rx||[]).map(o=>`<div class="drug rx"><b>${esc(o.ingredient)}</b><div>${esc(o.use)}</div><div class="sub">⚠️ ${esc(o.note)}</div></div>`).join(''));
+  h+=sec('🏠','집에서 할 수 있는 관리',list(d.selfcare));
+  h+=sec('🚨','이럴 땐 바로 응급실',list(d.redflags));
+  h+=sec('🗣️','의사에게 물어볼 질문',list(d.doctor_questions));
+  h+=sec('❓','더 정확히 알려면',list(d.followup_questions)+((d.followup_questions||[]).length?'<p class="sub">아래 "추가로 물어보기"에 답을 적어주세요.</p>':''));
+  return h+srcHtml(srcs);
+}
+function srcHtml(s){return s&&s.length?`<div class="card src"><h2>📚 참고한 최신 자료</h2>${s.slice(0,10).map(x=>`<div style="margin:6px 0">• <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>`).join('')}</div>`:''}
+
+function renderHist(){const h=LS.get('hs_hist',[]);$('histList').innerHTML=h.length?h.map((x,i)=>`<div class="hist" onclick="showHist(${i})"><b>${new Date(x.t).toLocaleString('ko-KR')}</b><div class="sub">${esc((x.q.match(/\[증상\] ([^\n]*)/)||[,''])[1].slice(0,60))}</div></div>`).join(''):'<p class="sub">아직 기록이 없어요</p>'}
+function showHist(i){const x=LS.get('hs_hist',[])[i];if(!x)return;closeM('mHist');convo=[{role:'user',content:x.q},{role:'assistant',content:x.res.text}];$('out').innerHTML=render(x.res);appendFollow();$('out').scrollIntoView({behavior:'smooth'})}
+
+loadSet();renderMembers();
+</script>
+</body>
+</html>
