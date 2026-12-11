@@ -40,3 +40,14 @@ Kenney "UI Pack – Space Expansion" and "Rolling Ball Assets" (CC0 1.0), suppli
 ## 소리 없는 경매 그래픽
 
 캐릭터·카드·버튼·배너·이펙트(assets/img/b): 프로젝트 소유자가 제공한 디자인 이미지에서 잘라 사용.
+
+
+## Sound update (2026-12) — files supplied by the project owner
+
+| Files | Source | Author | License |
+|---|---|---|---|
+| bgm/bgm_game.mp3 (in-game music, both games) | "Dark Retrowave Cyberpunk Loop" (file alexzavesa-dark-retrowave-cyberpunk-loop-595764.mp3, supplied by owner) — loudness-normalized to about −18 LUFS, 50 ms crossfade baked for a seamless loop | Alex Zavesa | As provided by the owner (Pixabay-style track) |
+| x_hurt_*, x_thud_*, x_clash_* (impactMetal_heavy/impactPlate_heavy), x_glass_*, x_reflect_*, x_block_* (impactBell_heavy), x_tap_*, x_place_* (impactGeneric_light) | Impact Sounds (Kenney) — supplied by owner | Kenney (kenney.nl) | CC0 1.0 |
+| x_laser_*, x_score_*, x_stop_*, x_bomb_*, x_boom_0, x_emp_* (forceField), x_door_open_*, x_door_close_* | Sci-Fi Sounds (Kenney) — supplied by owner | Kenney (kenney.nl) | CC0 1.0 |
+
+Main menu keeps bgm_menu.mp3 (calm synthwave) so the hub and gameplay sound different.
