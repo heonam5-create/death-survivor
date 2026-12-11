@@ -164,7 +164,7 @@ body{display:flex;align-items:center;justify-content:center;font-family:-apple-s
 <div id="setO" class="ov"><div class="sh"><h2>SOUND</h2>
  <div class="vol"><span>배경음악</span><input type="range" id="vB" min="0" max="100"><b id="vBt"></b><button class="vtg" id="mB">ON</button></div>
  <div class="vol"><span>효과음</span><input type="range" id="vS" min="0" max="100"><b id="vSt"></b><button class="vtg" id="mS">ON</button></div>
- <div style="margin-top:.8rem;font-size:1rem;color:#6b7392;text-align:center">게임 배경음: Dark Retrowave · 버전 12.11-S2</div><button class="btn ghost" id="setC">닫기</button></div></div>
+ <div style="margin-top:.8rem;font-size:1rem;color:#6b7392;text-align:center">소리 없는 경매 배경음: Dark Retrowave · 버전 12.11-S3</div><button class="btn ghost" id="setC">닫기</button></div></div>
 <div id="modal" class="ov"><div class="res"><h1 id="resT"></h1><div id="resD"></div><div id="resS"></div><button class="btn yl big" id="btnRe">재대결</button><div id="resW"></div><button class="btn ghost" id="btnHome">메인 허브로</button></div></div>
 <div id="toast"></div>
 <button id="set" class="pe">SND</button>
@@ -199,10 +199,11 @@ function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}
  const files=[...new Set(Object.values(SFXMAP).flat())];files.forEach(f=>loadBuf('sfx/'+f));BGM.kick()}
 async function loadBuf(path){if(BUF[path])return BUF[path];const p=(async()=>{const r=await fetch('assets/audio/'+path+'.mp3');if(!r.ok)throw new Error('missing');const ab=await r.arrayBuffer();return await new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no))})();BUF[path]=p;try{const b=await p;BUF[path]=b;return b}catch(e){delete BUF[path];return null}}
 ['pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,initAudio,{passive:true}));
-function sfx(k,rate=1,vol=1){try{if(!AC||!SFXMAP[k]||!VOL.sOn)return;const now=AC.currentTime;if(LAST[k]&&now-LAST[k]<.045)return;const ui=/^(click|select|open|back|toggle|tick|confirm|error)$/.test(k);if((ACTIVE[k]||0)>=(ui?3:4)||VOICES>=14)return;
- const L=SFXMAP[k].filter(f=>BUF['sfx/'+f]&&!BUF['sfx/'+f].then);if(!L.length)return;let f=L[Math.floor(Math.random()*L.length)];if(L.length>1&&f===LASTF[k])f=L[(L.indexOf(f)+1+Math.floor(Math.random()*(L.length-1)))%L.length];LASTF[k]=f;LAST[k]=now;
+const LEGACY={click:['ui_click'],stop:['a_stop'],rematch:['ui_click'],quit:['ui_back']};
+function sfx(k,rate=1,vol=1){try{if(!AC||!SFXMAP[k]||!VOL.sOn)return;const inB=G&&S.game==='B';const now=AC.currentTime;if(LAST[k]&&now-LAST[k]<.045)return;const ui=/^(click|select|open|back|toggle|tick|confirm|error)$/.test(k);if((ACTIVE[k]||0)>=(ui?3:4)||VOICES>=14)return;
+ const L=((!inB&&LEGACY[k])||SFXMAP[k]).filter(f=>BUF['sfx/'+f]&&!BUF['sfx/'+f].then);if(!L.length)return;let f=L[Math.floor(Math.random()*L.length)];if(L.length>1&&f===LASTF[k])f=L[(L.indexOf(f)+1+Math.floor(Math.random()*(L.length-1)))%L.length];LASTF[k]=f;LAST[k]=now;
  const crowd=1/(1+.14*Math.max(0,VOICES-4)),s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF['sfx/'+f];const fixed=k.startsWith('vo_')||k==='win'||k==='lose'||k==='rwin'||k==='rlose';s.playbackRate.value=rate*(fixed?1:1+(Math.random()-.5)*(ui?.04:.09));g.gain.value=vol*(SGAIN[k]||1)*crowd*(fixed?1:.92+Math.random()*.16);s.connect(g);g.connect(SG);
- ACTIVE[k]=(ACTIVE[k]||0)+1;VOICES++;s.onended=()=>{ACTIVE[k]--;VOICES--};s.start();if(SLAYER[k])sfx(SLAYER[k][0],rate,vol*SLAYER[k][1]);if(SHEAVY[k])BGM.dip()}catch(e){}}
+ ACTIVE[k]=(ACTIVE[k]||0)+1;VOICES++;s.onended=()=>{ACTIVE[k]--;VOICES--};s.start();if(SLAYER[k]&&inB)sfx(SLAYER[k][0],rate,vol*SLAYER[k][1]);if(SHEAVY[k]&&inB)BGM.dip()}catch(e){}}
 const BGM={cur:null,want:null,node:null,gain:null,base:1,
  play(n){this.want=n;this.base=n==='bgm_menu'?1:.6;if(AC)this.kick();else return;if(n===this.cur)this.unduck()},
  async kick(){const n=this.want;if(!AC||!n||n===this.cur)return;this.cur=n;const b=await loadBuf('bgm/'+n);if(!b||this.want!==n)return;
@@ -264,8 +265,8 @@ addEventListener('keyup',e=>{if(G&&G.key)G.key(e.code,false)});
 let tT;function toast(m,ms=2200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
 
 const GAMES={
- A:{n:'도박사의 심장박동',e:'💓',sub:'7.77초 블라인드 스톱워치 · 3판 2선승',card:'cardR',on:1,bgm:'bgm_game',make:makeA,desc:'목표 시간(5.00~9.99초)이 주어지고, 시작 2초 뒤 타이머가 ??.??로 꺼집니다.\n심장박동만 믿고 STOP! 목표 시간을 넘기면 그 즉시 탈락!\n넘기지 않고 목표에 더 가까운 쪽이 라운드 승리 (둘 다 탈락하면 무승부).'},
- B:{n:'소리 없는 경매',e:'⚔️',sub:'비밀 경매 → 공개 배치 → 시퀀스 전투 · 코어 4점',card:'cardB',on:1,bgm:'bgm_game',make:makeB,desc:'비밀 경매 → 비밀 배치 → 동시 공개 전투. 같은 골드로 상대 수를 읽어 이기는 전략 배치 게임.\n상성 한 줄: 돌격병 ▶ 방패 ▶ 구슬 ▶ 거울 ▶ 돌격병 (▶ = 이긴다)\n돌격병 3G · 파쇄구슬 2G · 거울 1G · 방패 1G · 폭탄 1G\n게임 시작 전에 자세한 게임 방법이 나와요.'}};
+ A:{n:'도박사의 심장박동',e:'💓',sub:'7.77초 블라인드 스톱워치 · 3판 2선승',card:'cardR',on:1,bgm:'bgm_tension',make:makeA,desc:'목표 시간(5.00~9.99초)이 주어지고, 시작 2초 뒤 타이머가 ??.??로 꺼집니다.\n심장박동만 믿고 STOP! 목표 시간을 넘기면 그 즉시 탈락!\n넘기지 않고 목표에 더 가까운 쪽이 라운드 승리 (둘 다 탈락하면 무승부).'},
+ B:{n:'소리 없는 경매',e:'⚔️',sub:'비밀 경매 → 공개 배치 → 시퀀스 전투 · 코어 4점',card:'cardB',on:1,bgm:'bgm_auction',make:makeB,desc:'비밀 경매 → 비밀 배치 → 동시 공개 전투. 같은 골드로 상대 수를 읽어 이기는 전략 배치 게임.\n상성 한 줄: 돌격병 ▶ 방패 ▶ 구슬 ▶ 거울 ▶ 돌격병 (▶ = 이긴다)\n돌격병 3G · 파쇄구슬 2G · 거울 1G · 방패 1G · 폭탄 1G\n게임 시작 전에 자세한 게임 방법이 나와요.'}};
 
 function recLine(k){const g=GS(k);return `플레이 ${g.w+g.l} · ${g.w}승 ${g.l}패`+(g.ow||g.ol?` · 온라인 ${g.ow||0}승 ${g.ol||0}패`:'')}
 function renderLobby(){$('#stats').innerHTML=`<div><b>${ST.w}</b>WIN</div><div><b>${ST.l}</b>LOSE</div><div><b>${ST.s}</b>STREAK</div><div><b>${ST.b}</b>BEST</div>`;
