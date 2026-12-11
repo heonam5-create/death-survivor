@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04141c">
 <title>THE DEEP — 심해 낚시 덱빌딩 보드게임</title>
 <meta name="description" content="다섯 해역으로 잠수해 생물을 잡고, 장비를 사고, 전설을 낚는 2~4인 덱빌딩 보드게임. 원작 Decklab (CC BY-NC 4.0) 한국어 디지털판.">
@@ -30,7 +30,11 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; height: 100%; background: var(--navy); color: var(--text); font-family: var(--serif); overscroll-behavior: none; }
-body { overflow: hidden; }
+body { overflow: hidden; touch-action: manipulation; }
+/* 핀치 확대·축소 중: 반복 애니메이션 멈춤, 흐림 효과 끔 → 부드럽게 */
+html.pinching *, html.pinching *::before, html.pinching *::after { animation-play-state: paused !important; transition: none !important; }
+html.pinching .modal-wrap { backdrop-filter: none; }
+#bg-particles, .bg-light { transform: translateZ(0); }
 button { font: inherit; color: inherit; cursor: pointer; }
 img { -webkit-user-drag: none; user-select: none; }
 .hidden { display: none !important; }
@@ -1357,16 +1361,21 @@ function glowOnce(el, cls = 'glow-once', ms = 1600) {
 function startParticles(canvas) {
   const c = canvas.getContext('2d');
   let w, h, dpr, parts = [];
+  let lastKey = '';
   const resize = () => {
+    const de = document.documentElement;
+    if ((window.visualViewport?.scale || 1) > 1.01 || de.classList.contains('pinching')) return; // 핀치 확대 중 무시
+    const cw = de.clientWidth, ch = de.clientHeight;
+    if (cw + 'x' + ch === lastKey) return; lastKey = cw + 'x' + ch;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    w = canvas.width = innerWidth * dpr; h = canvas.height = innerHeight * dpr;
-    const n = Math.round((innerWidth * innerHeight) / 9000);
+    w = canvas.width = cw * dpr; h = canvas.height = ch * dpr;
+    const n = Math.round((cw * ch) / 9000);
     parts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (0.4 + Math.random() * 1.6) * dpr, v: (0.05 + Math.random() * 0.25) * dpr, a: 0.08 + Math.random() * 0.35, p: Math.random() * 6 }));
   };
   resize(); addEventListener('resize', resize);
   let last = 0;
   const tick = (t) => {
-    if (document.hidden || reduceMotion()) { requestAnimationFrame(tick); return; }
+    if (document.hidden || reduceMotion() || document.documentElement.classList.contains('pinching')) { requestAnimationFrame(tick); return; }
     if (t - last > 33) {
       last = t;
       c.clearRect(0, 0, w, h);
@@ -1570,11 +1579,9 @@ class GameView {
     this.coverSeat = null;
     this.build();
     this.unsub = ctrl.subscribe((v) => this.update(v));
-    this.onResize = () => { clearTimeout(this.rzT); this.rzT = setTimeout(() => this.fit(), 80); };
-    window.addEventListener('resize', this.onResize);
-    window.visualViewport?.addEventListener('resize', this.onResize);
+
   }
-  destroy() { window.removeEventListener('resize', this.onResize); window.visualViewport?.removeEventListener('resize', this.onResize); this.unsub?.(); closeAllModals(); this.root.innerHTML = ''; }
+  destroy() { this.unsub?.(); closeAllModals(); this.root.innerHTML = ''; }
 
   build() {
     this.root.innerHTML = `
@@ -2084,8 +2091,13 @@ class GameView {
   // 휴대폰 한 화면에 모두 들어가도록 카드 크기를 화면 높이에 맞춰 계산
   fit() {
     const g = this.root.querySelector('.game'); if (!g || !this.view) return;
+    if ((window.visualViewport?.scale || 1) > 1.01 || document.documentElement.classList.contains('pinching')) return; // 확대 중에는 그대로
     const W = g.clientWidth, H = g.clientHeight;
-    if (window.innerWidth >= 900) { g.classList.remove('tight', 'tiny'); ['--cw-md', '--cw-hd', '--cw-sm', '--cw-lg', '--cw-pile'].forEach((k) => g.style.removeProperty(k)); return; }
+    // 같은 조건이면 다시 계산하지 않음
+    const key = [W, H, this.handCount, this.root.querySelector('.coach')?.offsetHeight || 0, this.$('#g-hint').offsetHeight, this.$('#g-actions').offsetHeight, this.coverSeat].join('|');
+    if (key === this.fitKey && !this.fitDirty) return;
+    this.fitKey = key; this.fitDirty = false;
+    if (document.documentElement.clientWidth >= 900) { g.classList.remove('tight', 'tiny'); ['--cw-md', '--cw-hd', '--cw-sm', '--cw-lg', '--cw-pile'].forEach((k) => g.style.removeProperty(k)); return; }
     const board = this.$('#g-board'), me = g.querySelector('.g-me');
     if (!H || !W) return;
     const n = Math.max(5, this.handCount || 5);
@@ -2774,7 +2786,7 @@ const app = {
     this.game = new GameView($('#screen-game'), ctrl, opts);
     ctrl.attach?.(this.game);
     this.show('screen-game');
-    syncViewport();
+    syncViewport(true);
     document.fonts?.ready.then(() => this.game?.fit());
     setTimeout(() => this.game?.fit(), 400);
   },
@@ -2991,14 +3003,26 @@ function showCredits() {
 
 // ---------------- 시작 ----------------
 // 실제로 보이는 화면 높이(주소창·툴바 제외)에 맞춘다
-function syncViewport() {
-  const vv = window.visualViewport;
-  const h = Math.round(vv ? vv.height : window.innerHeight);
-  document.documentElement.style.setProperty('--app-h', h + 'px');
+// 손가락 확대·축소(핀치) 중에는 레이아웃을 다시 계산하지 않는다 → 부드러운 확대/축소
+const isZoomed = () => (window.visualViewport?.scale || 1) > 1.01;
+let lastVp = '';
+function syncViewport(force) {
+  if (isZoomed() || document.documentElement.classList.contains('pinching')) return;
+  const de = document.documentElement;
+  const w = de.clientWidth, h = de.clientHeight; // 레이아웃 뷰포트(핀치 확대에 영향 없음)
+  const key = w + 'x' + h;
+  if (key === lastVp && force !== true) return;
+  lastVp = key;
+  de.style.setProperty('--app-h', h + 'px');
   app.game?.fit();
 }
-window.addEventListener('resize', syncViewport);
-window.visualViewport?.addEventListener('resize', syncViewport);
+let vpT;
+window.addEventListener('resize', () => { clearTimeout(vpT); vpT = setTimeout(syncViewport, 150); });
+// 두 손가락 제스처 동안 애니메이션 일시정지(다시 그리기 부담 줄임)
+window.addEventListener('touchstart', (e) => { if (e.touches.length >= 2) document.documentElement.classList.add('pinching'); }, { passive: true });
+const endPinch = (e) => { if (e.touches.length < 2 && document.documentElement.classList.contains('pinching')) { setTimeout(() => { document.documentElement.classList.remove('pinching'); syncViewport(); }, 120); } };
+window.addEventListener('touchend', endPinch, { passive: true });
+window.addEventListener('touchcancel', endPinch, { passive: true });
 window.addEventListener('orientationchange', () => setTimeout(syncViewport, 250));
 
 async function boot() {

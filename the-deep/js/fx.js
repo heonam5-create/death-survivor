@@ -96,16 +96,21 @@ export function glowOnce(el, cls = 'glow-once', ms = 1600) {
 export function startParticles(canvas) {
   const c = canvas.getContext('2d');
   let w, h, dpr, parts = [];
+  let lastKey = '';
   const resize = () => {
+    const de = document.documentElement;
+    if ((window.visualViewport?.scale || 1) > 1.01 || de.classList.contains('pinching')) return; // 핀치 확대 중 무시
+    const cw = de.clientWidth, ch = de.clientHeight;
+    if (cw + 'x' + ch === lastKey) return; lastKey = cw + 'x' + ch;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    w = canvas.width = innerWidth * dpr; h = canvas.height = innerHeight * dpr;
-    const n = Math.round((innerWidth * innerHeight) / 9000);
+    w = canvas.width = cw * dpr; h = canvas.height = ch * dpr;
+    const n = Math.round((cw * ch) / 9000);
     parts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (0.4 + Math.random() * 1.6) * dpr, v: (0.05 + Math.random() * 0.25) * dpr, a: 0.08 + Math.random() * 0.35, p: Math.random() * 6 }));
   };
   resize(); addEventListener('resize', resize);
   let last = 0;
   const tick = (t) => {
-    if (document.hidden || reduceMotion()) { requestAnimationFrame(tick); return; }
+    if (document.hidden || reduceMotion() || document.documentElement.classList.contains('pinching')) { requestAnimationFrame(tick); return; }
     if (t - last > 33) {
       last = t;
       c.clearRect(0, 0, w, h);

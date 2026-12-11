@@ -22,11 +22,9 @@ export class GameView {
     this.coverSeat = null;
     this.build();
     this.unsub = ctrl.subscribe((v) => this.update(v));
-    this.onResize = () => { clearTimeout(this.rzT); this.rzT = setTimeout(() => this.fit(), 80); };
-    window.addEventListener('resize', this.onResize);
-    window.visualViewport?.addEventListener('resize', this.onResize);
+
   }
-  destroy() { window.removeEventListener('resize', this.onResize); window.visualViewport?.removeEventListener('resize', this.onResize); this.unsub?.(); closeAllModals(); this.root.innerHTML = ''; }
+  destroy() { this.unsub?.(); closeAllModals(); this.root.innerHTML = ''; }
 
   build() {
     this.root.innerHTML = `
@@ -536,8 +534,13 @@ export class GameView {
   // 휴대폰 한 화면에 모두 들어가도록 카드 크기를 화면 높이에 맞춰 계산
   fit() {
     const g = this.root.querySelector('.game'); if (!g || !this.view) return;
+    if ((window.visualViewport?.scale || 1) > 1.01 || document.documentElement.classList.contains('pinching')) return; // 확대 중에는 그대로
     const W = g.clientWidth, H = g.clientHeight;
-    if (window.innerWidth >= 900) { g.classList.remove('tight', 'tiny'); ['--cw-md', '--cw-hd', '--cw-sm', '--cw-lg', '--cw-pile'].forEach((k) => g.style.removeProperty(k)); return; }
+    // 같은 조건이면 다시 계산하지 않음
+    const key = [W, H, this.handCount, this.root.querySelector('.coach')?.offsetHeight || 0, this.$('#g-hint').offsetHeight, this.$('#g-actions').offsetHeight, this.coverSeat].join('|');
+    if (key === this.fitKey && !this.fitDirty) return;
+    this.fitKey = key; this.fitDirty = false;
+    if (document.documentElement.clientWidth >= 900) { g.classList.remove('tight', 'tiny'); ['--cw-md', '--cw-hd', '--cw-sm', '--cw-lg', '--cw-pile'].forEach((k) => g.style.removeProperty(k)); return; }
     const board = this.$('#g-board'), me = g.querySelector('.g-me');
     if (!H || !W) return;
     const n = Math.max(5, this.handCount || 5);

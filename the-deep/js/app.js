@@ -35,7 +35,7 @@ const app = {
     this.game = new GameView($('#screen-game'), ctrl, opts);
     ctrl.attach?.(this.game);
     this.show('screen-game');
-    syncViewport();
+    syncViewport(true);
     document.fonts?.ready.then(() => this.game?.fit());
     setTimeout(() => this.game?.fit(), 400);
   },
@@ -252,14 +252,26 @@ function showCredits() {
 
 // ---------------- 시작 ----------------
 // 실제로 보이는 화면 높이(주소창·툴바 제외)에 맞춘다
-function syncViewport() {
-  const vv = window.visualViewport;
-  const h = Math.round(vv ? vv.height : window.innerHeight);
-  document.documentElement.style.setProperty('--app-h', h + 'px');
+// 손가락 확대·축소(핀치) 중에는 레이아웃을 다시 계산하지 않는다 → 부드러운 확대/축소
+const isZoomed = () => (window.visualViewport?.scale || 1) > 1.01;
+let lastVp = '';
+function syncViewport(force) {
+  if (isZoomed() || document.documentElement.classList.contains('pinching')) return;
+  const de = document.documentElement;
+  const w = de.clientWidth, h = de.clientHeight; // 레이아웃 뷰포트(핀치 확대에 영향 없음)
+  const key = w + 'x' + h;
+  if (key === lastVp && force !== true) return;
+  lastVp = key;
+  de.style.setProperty('--app-h', h + 'px');
   app.game?.fit();
 }
-window.addEventListener('resize', syncViewport);
-window.visualViewport?.addEventListener('resize', syncViewport);
+let vpT;
+window.addEventListener('resize', () => { clearTimeout(vpT); vpT = setTimeout(syncViewport, 150); });
+// 두 손가락 제스처 동안 애니메이션 일시정지(다시 그리기 부담 줄임)
+window.addEventListener('touchstart', (e) => { if (e.touches.length >= 2) document.documentElement.classList.add('pinching'); }, { passive: true });
+const endPinch = (e) => { if (e.touches.length < 2 && document.documentElement.classList.contains('pinching')) { setTimeout(() => { document.documentElement.classList.remove('pinching'); syncViewport(); }, 120); } };
+window.addEventListener('touchend', endPinch, { passive: true });
+window.addEventListener('touchcancel', endPinch, { passive: true });
 window.addEventListener('orientationchange', () => setTimeout(syncViewport, 250));
 
 async function boot() {

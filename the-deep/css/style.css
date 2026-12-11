@@ -11,7 +11,11 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; height: 100%; background: var(--navy); color: var(--text); font-family: var(--serif); overscroll-behavior: none; }
-body { overflow: hidden; }
+body { overflow: hidden; touch-action: manipulation; }
+/* 핀치 확대·축소 중: 반복 애니메이션 멈춤, 흐림 효과 끔 → 부드럽게 */
+html.pinching *, html.pinching *::before, html.pinching *::after { animation-play-state: paused !important; transition: none !important; }
+html.pinching .modal-wrap { backdrop-filter: none; }
+#bg-particles, .bg-light { transform: translateZ(0); }
 button { font: inherit; color: inherit; cursor: pointer; }
 img { -webkit-user-drag: none; user-select: none; }
 .hidden { display: none !important; }
