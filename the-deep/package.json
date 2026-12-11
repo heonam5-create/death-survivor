@@ -1,0 +1,18 @@
+{
+  "name": "the-deep-ko",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "THE DEEP (Decklab, CC BY-NC 4.0) 한국어 온라인 디지털판 — 비상업",
+  "license": "CC-BY-NC-4.0",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:sql": "node tests/sql-rls.check.mjs",
+    "build:edge": "node tools/build-edge.mjs",
+    "build:single": "node tools/build-single.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

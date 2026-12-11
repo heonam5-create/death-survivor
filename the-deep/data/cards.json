@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "game": "THE DEEP",
+    "designer": "Decklab (decklab.ai)",
+    "license": "CC BY-NC 4.0",
+    "source": "THE DEEP - rulebook booklet (A4).pdf / print and play (A4, duplex).pdf",
+    "note": "수치·개수는 룰북 표와 PnP 카드 이미지를 대조해 확인함. 한국어 문구는 원문 번역."
+  },
+  "endLegends": { "2": 3, "3": 2, "4": 2 },
+  "handSize": 5,
+  "marketSize": 5,
+  "legendsFaceUp": 3,
+  "zones": [
+    { "id": "zone_sunlight", "zone": 0, "name": "햇빛 구역", "en": "Sunlight zone", "depth": 0, "real": "0–200 m", "reach": "언제나 닿을 수 있음", "flavor": "식물이 자랄 만큼 햇빛이 드는 곳. 바다 생물 대부분이 여기 산다.", "color": "#2f6fae" },
+    { "id": "zone_twilight", "zone": 1, "name": "황혼 구역", "en": "Twilight zone", "depth": 2, "real": "200–1,000 m", "reach": "깊이 2로 도달", "flavor": "희미한 푸른빛만 닿는 깊이. 많은 생물이 스스로 빛을 낸다.", "color": "#2c4fa3" },
+    { "id": "zone_midnight", "zone": 2, "name": "자정 구역", "en": "Midnight zone", "depth": 4, "real": "1,000–4,000 m", "reach": "깊이 4로 도달", "flavor": "햇빛이 전혀 없다. 빛이라고는 생물들이 내는 빛뿐.", "color": "#4a3a8c" },
+    { "id": "zone_abyss", "zone": 3, "name": "심연", "en": "Abyss", "depth": 6, "real": "4,000–6,000 m", "reach": "깊이 6으로 도달", "flavor": "얼어붙을 듯 차가운 물, 위에서 짓누르는 바다 전체의 무게.", "color": "#5b2f78" },
+    { "id": "zone_trenches", "zone": 4, "name": "해구", "en": "Trenches", "depth": 8, "real": "6,000–11,000 m", "reach": "깊이 8로 도달", "flavor": "지구에서 가장 깊은 곳. 가장 깊은 곳은 거의 11km 아래다.", "color": "#1d1626" }
+  ],
+  "catches": [
+    { "id": "sardine", "zone": 0, "name": "정어리", "en": "Sardine", "strength": 1, "value": 1, "bait": { "depth": 1, "line": 1 }, "count": 3, "flavor": "안전을 위해 거대한 무리를 지어 헤엄친다." },
+    { "id": "mackerel", "zone": 0, "name": "고등어", "en": "Mackerel", "strength": 2, "value": 2, "bait": { "line": 2 }, "count": 3, "flavor": "등에 물결무늬 줄이 있는 빠른 헤엄꾼." },
+    { "id": "flying_fish", "zone": 0, "name": "날치", "en": "Flying fish", "strength": 2, "value": 2, "bait": { "depth": 2 }, "count": 2, "flavor": "지느러미를 펴고 수면 위를 200미터까지 활공할 수 있다." },
+    { "id": "mahi_mahi", "zone": 0, "name": "만새기", "en": "Mahi-mahi", "strength": 2, "value": 3, "bait": null, "count": 2, "flavor": "금빛, 초록빛, 푸른빛으로 번쩍인다." },
+
+    { "id": "lanternfish", "zone": 1, "name": "샛비늘치", "en": "Lanternfish", "strength": 2, "value": 2, "bait": { "depth": 1, "line": 2 }, "count": 3, "flavor": "지구에서 가장 흔한 물고기 중 하나." },
+    { "id": "hatchetfish", "zone": 1, "name": "앨퉁이", "en": "Hatchetfish", "strength": 3, "value": 3, "bait": { "depth": 2, "line": 1 }, "count": 2, "flavor": "배가 빛나서 아래의 사냥꾼이 그림자를 보지 못한다." },
+    { "id": "firefly_squid", "zone": 1, "name": "반딧불오징어", "en": "Firefly squid", "strength": 3, "value": 3, "bait": { "line": 3 }, "count": 2, "flavor": "작은 발광기가 밝은 파란빛으로 빛난다." },
+    { "id": "barreleye", "zone": 1, "name": "배럴아이", "en": "Barreleye", "strength": 3, "value": 4, "bait": null, "count": 1, "flavor": "머리가 투명해서, 그 머리를 통해 위를 올려다본다." },
+
+    { "id": "viperfish", "zone": 2, "name": "독사고기", "en": "Viperfish", "strength": 3, "value": 4, "bait": null, "count": 2, "flavor": "이빨이 너무 길어 입 안에 다 들어가지 않는다." },
+    { "id": "gulper_eel", "zone": 2, "name": "풍선장어", "en": "Gulper eel", "strength": 4, "value": 5, "bait": null, "count": 2, "flavor": "주머니 같은 거대한 입 때문에 펠리컨장어라고도 불린다." },
+    { "id": "anglerfish", "zone": 2, "name": "초롱아귀", "en": "Anglerfish", "strength": 4, "value": 6, "bait": null, "count": 2, "flavor": "빛나는 미끼를 늘어뜨려 먹잇감을 유혹한다." },
+    { "id": "fangtooth", "zone": 2, "name": "송곳니고기", "en": "Fangtooth", "strength": 4, "value": 5, "bait": null, "count": 2, "flavor": "몸 크기에 비해 바다에서 가장 큰 이빨을 가졌다." },
+
+    { "id": "grenadier", "zone": 3, "name": "꼬리민태", "en": "Grenadier", "strength": 4, "value": 6, "bait": null, "count": 2, "flavor": "길고 가는 꼬리 때문에 '쥐꼬리'라고도 불린다." },
+    { "id": "tripod_fish", "zone": 3, "name": "삼각대고기", "en": "Tripod fish", "strength": 5, "value": 7, "bait": null, "count": 2, "flavor": "긴 지느러미 세 개로 해저에 서서 먹이가 떠내려오길 기다린다." },
+    { "id": "dumbo_octopus", "zone": 3, "name": "덤보문어", "en": "Dumbo octopus", "strength": 5, "value": 8, "bait": null, "count": 2, "flavor": "코끼리 귀처럼 생긴 지느러미를 펄럭이며 헤엄친다." },
+    { "id": "cusk_eel", "zone": 3, "name": "첨치", "en": "Cusk-eel", "strength": 5, "value": 7, "bait": null, "count": 2, "flavor": "어떤 첨치는 거의 모든 물고기보다 깊은 곳에 산다." },
+
+    { "id": "supergiant_amphipod", "zone": 4, "name": "초거대 옆새우", "en": "Supergiant amphipod", "strength": 4, "value": 8, "bait": null, "count": 3, "flavor": "손보다 긴, 새우를 닮은 생물." },
+    { "id": "snailfish", "zone": 4, "name": "꼼치", "en": "Snailfish", "strength": 5, "value": 10, "bait": null, "count": 3, "flavor": "수심 8km 아래에서 촬영됐다. 어떤 물고기보다 깊다." }
+  ],
+  "legends": [
+    { "id": "sea_serpent", "zone": 1, "name": "바다뱀", "en": "Sea serpent", "strength": 9, "depth": 2, "flavor": "선원들은 봤다고 맹세했다. 어떤 목격담은 8미터 넘게 자라는 산갈치였을지도 모른다." },
+    { "id": "kraken", "zone": 2, "name": "크라켄", "en": "Kraken", "strength": 7, "depth": 4, "flavor": "섬으로 착각할 만큼 거대한 바다 괴물에 관한 선원들의 이야기에서." },
+    { "id": "lantern_queen", "zone": 2, "name": "등불 여왕", "en": "Lantern Queen", "strength": 7, "depth": 4, "flavor": "미끼의 빛이 자정 구역 전체를 밝히는 거대한 초롱아귀." },
+    { "id": "glass_giant", "zone": 3, "name": "유리 거인", "en": "Glass Giant", "strength": 5, "depth": 6, "flavor": "버스만 한 투명한 물고기. 오직 일렁임으로만 보인다." },
+    { "id": "old_ironjaw", "zone": 3, "name": "늙은 무쇠턱", "en": "Old Ironjaw", "strength": 6, "depth": 6, "flavor": "쇠못 같은 이빨을 가진 태고의 상어." },
+    { "id": "leviathan", "zone": 4, "name": "리바이어선", "en": "Leviathan", "strength": 4, "depth": 8, "flavor": "어떤 낚싯바늘로도 잡을 수 없었다는 고대 이야기 속 바다 괴물." }
+  ],
+  "starters": [
+    { "id": "oars", "name": "노", "en": "Oars", "depth": 1, "countPerPlayer": 4 },
+    { "id": "hand_line", "name": "손낚싯줄", "en": "Hand line", "line": 1, "countPerPlayer": 4 },
+    { "id": "spare_change", "name": "잔돈", "en": "Spare change", "coins": 1, "countPerPlayer": 2 }
+  ],
+  "basicGear": [
+    { "id": "lead_weights", "name": "납추", "en": "Lead weights", "cost": 2, "depth": 2, "count": 12 },
+    { "id": "strong_line", "name": "튼튼한 줄", "en": "Strong line", "cost": 2, "line": 2, "count": 12 }
+  ],
+  "specialGear": [
+    { "id": "tackle_box", "name": "태클 박스", "en": "Tackle box", "cost": 3, "depth": 1, "line": 1, "coins": 1, "count": 2 },
+    { "id": "deckhand", "name": "갑판원", "en": "Deckhand", "cost": 3, "draw": 2, "count": 2 },
+    { "id": "ice_box", "name": "아이스박스", "en": "Ice box", "cost": 3, "coins": 1, "rule": "icebox", "ruleText": "이번 턴에 파는 생물마다 1코인을 더 받는다.", "count": 2 },
+    { "id": "motorboat", "name": "모터보트", "en": "Motorboat", "cost": 4, "depth": 3, "count": 2 },
+    { "id": "braided_line", "name": "꼰 낚싯줄", "en": "Braided line", "cost": 4, "line": 3, "count": 2 },
+    { "id": "research_grant", "name": "연구 지원금", "en": "Research grant", "cost": 4, "coins": 3, "count": 2 },
+    { "id": "sonar", "name": "소나", "en": "Sonar", "cost": 5, "depth": 2, "draw": 1, "count": 2 },
+    { "id": "net", "name": "그물", "en": "Net", "cost": 5, "line": 1, "rule": "net", "ruleText": "이번 턴에 햇빛 또는 황혼 구역에서 생물을 한 번 더 잡을 수 있다.", "count": 2 },
+    { "id": "harpoon", "name": "작살", "en": "Harpoon", "cost": 6, "line": 4, "count": 2 },
+    { "id": "floodlight", "name": "투광등", "en": "Floodlight", "cost": 6, "depth": 2, "line": 2, "count": 2 },
+    { "id": "bathysphere", "name": "잠수구", "en": "Bathysphere", "cost": 9, "depth": 5, "count": 2 },
+    { "id": "submarine", "name": "잠수함", "en": "Submarine", "cost": 10, "depth": 4, "line": 2, "count": 2 }
+  ]
+}
