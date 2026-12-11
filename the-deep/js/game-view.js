@@ -366,7 +366,7 @@ export class GameView {
         case 'play': sfx('play'); if (e.gives?.coins) setTimeout(() => sfx('coin', { gain: 0.6 }), 120); break;
         case 'draw': sfx('draw'); break;
         case 'dive': sfx('dive'); this.diveFx(e.depth); break;
-        case 'sell': sfx('catch'); setTimeout(() => sfx('coin'), 380); popText(this.$('#st-coins'), `+${e.coins}`, 'coin'); break;
+        case 'sell': sfx('sell'); popText(this.$('#st-coins'), `+${e.coins}`, 'coin'); break;
         case 'bait': sfx('catch'); popText(e.p === me ? this.$('#my-discard') : this.$('#g-hand'), '미끼 보관', 'bait'); break;
         case 'reveal': setTimeout(() => sfx('discover', { gain: 0.6 }), 250); break;
         case 'zoneEmpty': { const col = this.$(`.zone-col[data-z="${e.zone}"]`); glowOnce(col, 'emptied', 1400); toast(`${zoneOf(e.zone).name}의 생물이 모두 사라졌습니다.`); break; }

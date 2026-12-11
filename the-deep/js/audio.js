@@ -3,7 +3,7 @@ import { settings, saveSettings } from './store.js';
 
 const SFX = {
   select: 0.5, click: 0.5, play: 0.9, draw: 0.6, dive: 0.8, discover: 0.6, catch: 0.8,
-  legend: 0.9, buy: 0.7, coin: 0.8, turn: 0.6, error: 0.5, scrap: 0.7, win: 0.8, lose: 0.7, deal: 0.75, shuffle: 0.8,
+  legend: 0.9, buy: 0.7, coin: 0.8, turn: 0.6, error: 0.5, scrap: 0.7, win: 0.8, lose: 0.7, deal: 0.75, shuffle: 0.8, sell: 0.6,
 };
 let ctx = null, sfxGain, bgmGain, buffers = {}, unlocked = false, bgm = null, bgmBuf = null, bgmLoading = null;
 const BGM_FILE = `assets/bgm/kaitei-no-iseki.mp3`;
