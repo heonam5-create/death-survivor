@@ -68,5 +68,29 @@ FL.Store = (function () {
   function exportStr() { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))); }
   function importStr(s) { const d = migrate(JSON.parse(decodeURIComponent(escape(atob(s.trim()))))); localStorage.setItem(KEY, JSON.stringify(d)); return true; }
 
-  return { KEY, SAVE_VERSION, newState, load, hasSave, start, save, tick, reset, exportStr, importStr, get state() { return state; } };
+  // ───── 수동 저장 슬롯 (자동 저장과 별도, 3칸) ─────
+  const SLOT_KEY = n => `fishingLegend.slot.${n}`;
+  const SLOTS = 3;
+  function slotInfo(n) {
+    try { const raw = localStorage.getItem(SLOT_KEY(n)); if (!raw) return null; const o = JSON.parse(raw); return o && o.data ? o : null; } catch (e) { return null; }
+  }
+  function summary(d) {
+    const r = FL.DATA.REGIONS.find(x => x.id === d.region) || FL.DATA.REGIONS[0];
+    return { level: d.level, gold: d.gold, region: r.name, day: d.day, dex: Object.keys(d.dex || {}).length, play: Math.round(d.playTime || 0), caught: (d.stats && d.stats.caught) || 0 };
+  }
+  function saveSlot(n) {
+    if (!state) return false;
+    try { localStorage.setItem(SLOT_KEY(n), JSON.stringify({ ts: Date.now(), v: SAVE_VERSION, sum: summary(state), data: state })); return true; }
+    catch (e) { console.warn('슬롯 저장 실패', e); return false; }
+  }
+  // 슬롯을 불러오면 자동 저장 데이터를 슬롯 내용으로 교체한 뒤 게임을 다시 시작한다
+  function loadSlot(n) {
+    const o = slotInfo(n); if (!o) return false;
+    try { const d = migrate(JSON.parse(JSON.stringify(o.data))); delete d._temp; localStorage.setItem(KEY, JSON.stringify(d)); return true; }
+    catch (e) { console.warn('슬롯 불러오기 실패', e); return false; }
+  }
+  function deleteSlot(n) { try { localStorage.removeItem(SLOT_KEY(n)); } catch (e) {} }
+  function anySlot() { for (let i = 1; i <= SLOTS; i++) if (slotInfo(i)) return true; return false; }
+
+  return { SLOTS, slotInfo, saveSlot, loadSlot, deleteSlot, anySlot, KEY, SAVE_VERSION, newState, load, hasSave, start, save, tick, reset, exportStr, importStr, get state() { return state; } };
 })();

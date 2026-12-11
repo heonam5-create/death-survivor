@@ -247,3 +247,5 @@ table.std tr.me { background: rgba(216,178,90,.2); color: var(--gold2); font-wei
 .qhead:first-child { margin-top: 2px; }
 .card.core { border-color: #c8902c; }
 .qchip { max-width: 100%; white-space: normal; text-align: right; line-height: 1.3; border-radius: 10px; color: var(--gold2); font-size: 12px !important; }
+
+#scr-hub .btn.small { font-size: 13px; padding: 5px 4px; }

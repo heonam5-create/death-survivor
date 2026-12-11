@@ -9,7 +9,7 @@ FL.UI = (function () {
   const rarName = (r, t) => `<span class="rar" style="color:${D.RARITY[r].color}">${t}</span>`;
   let cur = 'title', root, sub = {};
 
-  const SCREENS = ['title', 'hub', 'map', 'fish', 'equip', 'shop', 'dex', 'quest', 'ach', 'tour', 'boat', 'rank', 'settings'];
+  const SCREENS = ['title', 'hub', 'map', 'fish', 'equip', 'shop', 'dex', 'quest', 'ach', 'tour', 'boat', 'rank', 'settings', 'saves'];
   function init() {
     root = $('#screens');
     root.innerHTML = SCREENS.map(s => `<div class="scr" id="scr-${s}"></div>`).join('');
@@ -62,6 +62,7 @@ FL.UI = (function () {
         <div class="title-menu frame plain" style="padding:16px;background:rgba(8,16,36,.75)">
           ${has ? '<button class="btn gold" data-act="continue">계속하기</button>' : ''}
           <button class="btn" data-act="newgame">새 게임</button>
+          ${FL.Store.anySlot() ? '<button class="btn" data-act="go" data-to="saves">불러오기</button>' : ''}
           <button class="btn" data-act="go" data-to="settings">설정</button>
         </div><div class="ver">v${FL.VERSION}</div>`;
     },
@@ -83,7 +84,7 @@ FL.UI = (function () {
           <h3>${r.name}</h3><p>${pt.name} · 최대 수심 ${pt.depth}m · 체감 ${chalTag(r)}</p>${goalLine(r)}
           <button class="btn gold" style="width:80%;font-size:20px;min-height:56px" data-act="fish">낚시 시작</button></div>
         <div class="hub-grid">${tiles.map(t => `<button class="btn tile" data-act="go" data-to="${t[0]}">${icon(t[2])}${t[1]}${t[3] ? `<span class="badge">${t[3]}</span>` : ''}</button>`).join('')}</div>
-        <div style="display:flex;gap:10px;padding:0 12px"><button class="btn small" style="flex:1" data-act="go" data-to="shop" data-tab="sell">${''}어망 (${s.box.length}/${FL.Eco.boxCap()})</button><button class="btn small" style="flex:1" data-act="go" data-to="settings">설정</button><button class="btn small" style="flex:1" data-act="totitle">타이틀</button></div>`;
+        <div style="display:flex;gap:10px;padding:0 12px"><button class="btn small" style="flex:1" data-act="go" data-to="shop" data-tab="sell">${''}어망 (${s.box.length}/${FL.Eco.boxCap()})</button><button class="btn small" style="flex:1" data-act="go" data-to="saves">저장 슬롯</button><button class="btn small" style="flex:1" data-act="go" data-to="settings">설정</button><button class="btn small" style="flex:1" data-act="totitle">타이틀</button></div>`;
     },
     map() {
       const s = FL.S;
@@ -205,6 +206,19 @@ FL.UI = (function () {
         <div class="card"><h4>무게 TOP 10</h4>${tbl(r.weight, 'w')}</div><div class="card"><h4>가치 TOP 10</h4>${tbl(r.value, 'p')}</div>
         <div class="card"><p>현재는 이 기기에 저장되는 로컬 기록입니다. 온라인 랭킹은 서버 연동 시 추가할 수 있도록 데이터 구조가 분리되어 있습니다(js/ranking.js).</p></div>`);
     },
+    saves() {
+      const inGame = FL.S && !FL.S._temp;
+      const fmtT = sec => `${Math.floor(sec / 3600)}시간 ${Math.floor(sec / 60) % 60}분`;
+      const fmtD = ts => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+      let body = `<p class="muted">진행 상황은 항상 자동 저장됩니다. 저장 슬롯에 따로 보관해 두면 언제든 그 시점으로 돌아갈 수 있습니다.</p>`;
+      for (let n = 1; n <= FL.Store.SLOTS; n++) {
+        const o = FL.Store.slotInfo(n), m = o && o.sum;
+        body += `<div class="card ${o ? 'hl' : ''}"><div class="row"><h4>슬롯 ${n}</h4><span class="sp"></span><span class="muted">${o ? fmtD(o.ts) + ' 저장' : '비어 있음'}</span></div>
+          ${o ? `<p>Lv.${m.level} · ${m.region} · ${m.day}일차</p><p>골드 ${fmt(m.gold)} · 도감 ${m.dex}/${D.FISH_LIST.length} · 포획 ${fmt(m.caught)}마리 · 플레이 ${fmtT(m.play)}</p>` : '<p>저장된 기록이 없습니다.</p>'}
+          <div class="mbtns">${inGame ? `<button class="btn small gold" data-act="slotsave" data-n="${n}">여기에 저장</button>` : ''}<button class="btn small ${o ? '' : 'off'}" data-act="slotload" data-n="${n}">불러오기</button>${o ? `<button class="btn small red" data-act="slotdel" data-n="${n}">삭제</button>` : ''}</div></div>`;
+      }
+      return panel('저장 · 불러오기', body);
+    },
     settings() {
       const st = FL.S ? FL.S.settings : FL.Store.newState().settings;
       const tg = (k, v) => `<div class="toggle ${v ? 'on' : ''}" data-act="toggle" data-k="${k}"></div>`;
@@ -307,6 +321,9 @@ FL.UI = (function () {
       case 'import': try { FL.Store.importStr($('#saveTxt').value); toast('가져오기 완료'); FL.Main.startGame(false); } catch (err) { toast('올바르지 않은 데이터입니다'); } break;
       case 'reset': confirmBox('정말 모든 진행 상황을 삭제할까요? 되돌릴 수 없습니다.', () => confirmBox('마지막 확인: 초기화하시겠습니까?', () => { FL.Store.reset(); FL.S = null; location.reload(); })); break;
       case 'gounlock': { const r = FL.World.region(t.dataset.r); s.region = r.id; s.point = 0; FL.Store.save(true); closeModal(); show('fish'); break; }
+      case 'slotsave': { const n = +t.dataset.n; const doSave = () => { FL.Store.save(true); if (FL.Store.saveSlot(n)) { FL.Audio.sfx('buy'); toast(`슬롯 ${n}에 저장했습니다`, 'gold'); } else toast('저장에 실패했습니다 (저장 공간 부족)'); render('saves'); }; if (FL.Store.slotInfo(n)) confirmBox(`슬롯 ${n}의 기존 기록을 덮어쓸까요?`, doSave); else doSave(); break; }
+      case 'slotload': { const n = +t.dataset.n; if (!FL.Store.slotInfo(n)) break; confirmBox(`슬롯 ${n}을 불러올까요?<br><span class="muted">지금 진행 중인 자동 저장 기록은 슬롯 내용으로 바뀝니다. 필요하면 먼저 다른 슬롯에 저장하세요.</span>`, () => { if (FL.Store.loadSlot(n)) { FL.Main.startGame(false); toast(`슬롯 ${n}을 불러왔습니다`, 'gold'); } else toast('불러오기에 실패했습니다'); }); break; }
+      case 'slotdel': { const n = +t.dataset.n; confirmBox(`슬롯 ${n}을 삭제할까요?`, () => { FL.Store.deleteSlot(n); render('saves'); }); break; }
       case 'mclose': { const c = modalCbCancel; closeModal(); if (c) c(); break; }
       case 'mok': { const cb = modalCb; closeModal(); if (cb) cb(); break; }
       case 'keep': case 'sellnow': case 'release': resultChoice(a); break;
