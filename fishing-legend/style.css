@@ -54,8 +54,10 @@ button { font-family: var(--font); }
 .badge { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--red); color: #fff; font-size: 13px; line-height: 22px; text-align: center; border: 2px solid #fff; font-weight: 900; }
 
 /* ── 타이틀 ── */
-#scr-title { align-items: center; justify-content: space-between; padding: 7vh 20px 6vh; }
-.logo { text-align: center; margin-top: 2vh; }
+/* 타이틀: 하늘·낚시꾼·찌가 보이도록 로고와 메뉴를 수면 아래(물속 빈 공간)에 배치 */
+#scr-title { align-items: center; justify-content: flex-end; gap: 3.5vh; padding: 0 20px 6vh; }
+.logo { text-align: center; }
+@media (max-height: 640px) { #scr-title { gap: 2vh; padding-bottom: 3vh; } .logo .l1, .logo .l2 { font-size: 38px; } .title-menu .btn { min-height: 46px; } }
 .logo .l1, .logo .l2 {
   font-weight: 900; font-size: clamp(40px, 12vw, 64px); line-height: .95; letter-spacing: 2px; font-style: italic;
   background: linear-gradient(180deg, #fff8d0 0%, #ffd860 35%, #e09a20 60%, #8a4a08 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
