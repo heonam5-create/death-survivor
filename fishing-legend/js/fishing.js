@@ -48,7 +48,7 @@ FL.Fishing = (function () {
     S.fishes.length = 0; S.parts.length = 0; S.approacher = null; S.biteFish = null; S.fight = null; S.landing = null;
     S.hookDepth = 0; S.locked = false; S.phase = 'wait'; S.camY = S.camYT = 0; S.spawnT = 0;
     S.ropeA = new FL.Line.Rope(18); S.ropeB = new FL.Line.Rope(14); S.loose = false; S.lineJit = 0; S.rodLoad = 0;
-    S.weather = FL.World.weather(id);
+    S.weather = FL.World.weather(id); FL.Weather.snapTo(S.weather);
     for (let i = 0; i < 4; i++) spawn(true);
   }
 
@@ -62,6 +62,7 @@ FL.Fishing = (function () {
     let a = -0.95 + T * 0.55 + (S.phase === 'bite' ? 0.18 + Math.sin(S.t * 30) * 0.06 : 0) + S.bobber.twitch * 0.12;
     if (S.fight) a += Math.sin(S.t * 40) * T * 0.04;
     if (S.landing) a -= S.landing.lift * 0.5;
+    a += Math.sin(S.t * 2.7) * FL.Weather.wind * 0.03;   // 바람에 낚싯대가 미세하게 흔들림
     const len = 40;
     return { hx, hy, x: hx + Math.cos(a) * len, y: hy + Math.sin(a) * len, a };
   }
@@ -69,7 +70,7 @@ FL.Fishing = (function () {
     const pt = S.region.points[S.point];
     if (S.standY != null) return { x: 30, y: S.standY - 34, boat: null };
     const lvl = Math.max(1, FL.S.boat), b = P.boat(lvl);
-    const bob = Math.sin(S.t * 1.6) * (S.weather === 'storm' ? 2 : 0.8);
+    const bob = Math.sin(S.t * 1.6) * (0.8 + FL.Weather.wind * 1.6);
     const bx = 4, by = S.surfaceY - b.deckY - 1 + bob;
     return { x: bx + Math.round(b.width * 0.62) - 6, y: by + b.deckY - 33, boat: b, bx, by };
   }
@@ -109,6 +110,7 @@ FL.Fishing = (function () {
     part('ring', x, S.surfaceY, 0, 0, 1.0); part('ring', x, S.surfaceY, 0, 0, 1.4);
   }
 
+  function ripple(x, big) { part('ring', x, S.surfaceY, 0, 0, big ? 0.7 : 0.45); if (big && Math.random() < 0.3) part('drop', x, S.surfaceY - 1, (Math.random() - 0.5) * 12, -18 - Math.random() * 14, 0.3); }
   // ───── 입력 ─────
   function setReel(down) { S.reelDown = down; if (down && S.mode === 'play' && S.phase === 'wait') S.locked = false; }
   function action() {
@@ -212,7 +214,7 @@ FL.Fishing = (function () {
     }
     F.oppCD -= dt;
     // 힘 계산
-    const wk = D.WEATHERS[S.weather].force - (S.weather === 'storm' ? st.storm : 0);
+    const wk = D.WEATHERS[S.weather].force - (D.WEATHERS[S.weather].rough ? st.storm : 0);
     const Fz = sp.force * fish.sizeK * F.beh.f * (0.3 + 0.7 * Math.max(0, F.S)) * wk;
     F.fatigue = Math.min(0.3, F.time / 220) * (1 - st.fatigue * 1.4);
     const Pw = st.power * (1 - Math.max(0, F.fatigue));
@@ -362,7 +364,7 @@ FL.Fishing = (function () {
     delete f.size;
     const res = FL.Coll.register(f);
     const xp = FL.Coll.xpFor(Object.assign({ size: inst.size }, f));
-    if (S.weather === 'storm' && f.r >= 3) s.stats.stormEpic++;
+    if (D.WEATHERS[S.weather].rough && f.r >= 3) s.stats.stormEpic++;
     const info = { maxT: F.maxT, quality: F.quality, acts: F.acts, time: F.time, bait: FL.S.currentBait, slot: FL.World.slot(), weather: S.weather };
     // 신종 발견 보너스: 같은 낚시터에서 한 어종만 반복하기보다 새 어종을 찾아 나서도록 유도
     if (res.newSpecies) { const bonus = Math.max(50, Math.round(f.price * 0.8)); s.gold += bonus; s.stats.earned += bonus; res.bonus = bonus; }
@@ -422,8 +424,9 @@ FL.Fishing = (function () {
     // 입질: 톡톡 흔들리다가(nibble) 본신(bite)에서 물속으로 쏙 잠긴다
     const tgt = S.phase === 'bite' ? 9 + Math.sin(S.t * 22) * 1.5 : 0;
     bb.dip += (tgt - bb.dip) * Math.min(1, dt * (S.phase === 'bite' ? 14 : 6));
-    bb.sway = S.phase === 'bite' ? Math.sin(S.t * 31) * 1.2 : bb.twitch * Math.sin(S.t * 40) * 1.0;
+    bb.sway = (S.phase === 'bite' ? Math.sin(S.t * 31) * 1.2 : bb.twitch * Math.sin(S.t * 40) * 1.0) + Math.sin(S.t * 1.9) * FL.Weather.wind * 1.6;
     S.lineJit = S.phase === 'bite' ? 1.2 : S.lineJit * Math.pow(0.05, dt);
+    FL.Weather.update(dt, S);
     updateLine(dt);
     // 카메라
     let focus = S.surfaceY;
@@ -440,13 +443,6 @@ FL.Fishing = (function () {
       else if (p.type === 'rain') { p.x += p.vx * dt; p.y += p.vy * dt; if (p.y >= S.surfaceY) { p.life = 0; if (Math.random() < 0.3) part('ring', p.x, S.surfaceY, 0, 0, 0.5); } }
       else { p.x += p.vx * dt; p.y += p.vy * dt; }
     }
-    // 날씨 파티클
-    if (S.weather === 'rain' || S.weather === 'storm') {
-      const n = (S.weather === 'storm' ? 90 : 45) * dt; const snow = S.region.id === 'glacier';
-      for (let i = 0; i < n * (1 + Math.random()); i++) part('rain', Math.random() * (S.W + 40) - 20, S.camY - 5, snow ? -6 + Math.random() * 8 : -35, snow ? 25 : 260, 3, snow ? 1 : 0);
-    }
-    if (S.weather === 'storm' && Math.random() < dt * 0.12) { S.flashT = 0.35; setTimeout(() => FL.Audio.sfx('snap'), 400); }
-    S.flashT = Math.max(0, S.flashT - dt);
     if (Math.random() < dt * 4) part('mote', Math.random() * S.W, S.camY + S.surfaceY + Math.random() * S.H, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 6);
     if (Math.random() < dt * 1.5) part('bubble', Math.random() * S.W, S.worldH - 20 - Math.random() * 10, 0, -6 - Math.random() * 6, 20);
     S.shake = Math.max(0, S.shake - dt * 6);
@@ -456,7 +452,7 @@ FL.Fishing = (function () {
 
   function hudData() {
     const st = FL.Equip.stats(), F = S.fight;
-    const d = { phase: S.phase, depth: S.hookDepth, maxDepth: S.maxDepth, locked: S.locked, weather: S.weather };
+    const d = { phase: S.phase, depth: S.hookDepth, maxDepth: S.maxDepth, locked: S.locked, weather: S.weather, clim: FL.World.climate(S.region.id) };
     if (S.phase === 'wait') {
       d.status = S.hookDepth <= 0.05 ? '버튼을 누르고 있으면 줄이 내려갑니다' : S.approacher ? (S.approacher.state === 'nibble' ? '톡톡… 입질이 온다! 아직 기다리세요' : '물고기가 미끼에 다가옵니다…') : (S.locked ? '줄 고정됨 · 입질을 기다리는 중' : '손을 떼면 릴이 감깁니다');
       d.action = S.hookDepth > 0.2 ? (S.locked ? 'unlock' : 'lock') : null; d.actHot = false;
@@ -502,15 +498,15 @@ FL.Fishing = (function () {
       const T = S.fight ? S.fight.T : 0.6;
       // 장력이 낮을수록 줄이 길어져(느슨) 처지고, 높을수록 팽팽한 직선이 된다
       const slack = T < 0.3 ? (0.3 - T) * 0.5 : 0;
-      S.ropeA.step(dt, e.A.x, e.A.y, e.B.x, e.B.y, d * (1 + slack) * 0.995, { surface: surf });
+      S.ropeA.step(dt, e.A.x, e.A.y, e.B.x, e.B.y, d * (1 + slack) * 0.995, { surface: surf, wind: FL.Weather.wind });
       // 줄이 수면을 통과하는 지점에 잔물결
       S.ringT = (S.ringT || 0) - dt; const cx = S.ropeA.crossing(surf); if (cx != null && S.ringT <= 0) { part('ring', cx, surf, 0, 0, 0.7); S.ringT = S.fight && S.fight.beh.f > 1 ? 0.15 : 0.4; }
     } else if (e.m === 'loose') {
-      S.ropeA.step(dt, e.A.x, e.A.y, 0, 0, S.ropeA.len, { surface: surf });
+      S.ropeA.step(dt, e.A.x, e.A.y, 0, 0, S.ropeA.len, { surface: surf, wind: FL.Weather.wind });
     } else {
       if (rA.n !== 18) { S.ropeA = new FL.Line.Rope(18); }
       const d = Math.hypot(e.top.x - e.A.x, e.top.y - e.A.y);
-      S.ropeA.step(dt, e.A.x, e.A.y, e.top.x, e.top.y, d * 1.04 + 2, { surface: surf });
+      S.ropeA.step(dt, e.A.x, e.A.y, e.top.x, e.top.y, d * 1.04 + 2 + FL.Weather.wind * 3, { surface: surf, wind: FL.Weather.wind });
       if (e.bait) S.ropeB.step(dt, e.bot.x, e.bot.y, e.bait.x, e.bait.y, Math.hypot(e.bait.x - e.bot.x, e.bait.y - e.bot.y) + 0.5, { surface: surf });
       else S.ropeB.ok = false;
     }
@@ -545,24 +541,20 @@ FL.Fishing = (function () {
     g.drawImage(cur.canvas, 0, -cy);
     if (S.bgFrom && S.bgFade < 1) { g.globalAlpha = 1 - S.bgFade; g.drawImage(S.bgFrom.canvas, 0, -cy); g.globalAlpha = 1; }
     const night = S.time === 'night';
-    // 흐림·폭풍 하늘
-    if (S.weather !== 'clear' && sy > 0) {
-      const a = { cloudy: 0.25, rain: 0.35, storm: 0.5, fog: 0.15 }[S.weather] || 0;
-      g.fillStyle = S.weather === 'storm' ? `rgba(30,34,48,${a})` : `rgba(120,128,140,${a})`;
-      g.fillRect(0, 0, W, sy);
-    }
+    // 날씨: 하늘 조명·구름 이동·번개·무지개·나무 흔들림·눈 쌓임·먼 안개
+    FL.Weather.back(g, S, cur, cy);
     // 먼 수면 반짝임
     if (sy > 0) {
       g.fillStyle = night ? 'rgba(200,210,255,0.35)' : 'rgba(255,255,255,0.45)';
-      for (let i = 0; i < 14; i++) { const y = S.shoreY + 2 + ((i * 7) % Math.max(4, S.surfaceY - S.shoreY - 3)); const x = ((i * 53 + S.t * (8 + i)) % (W + 20)) - 10; g.fillRect(Math.round(x), y - cy, 3 + (i % 3), 1); }
+      for (let i = 0; i < 14; i++) { const y = S.shoreY + 2 + ((i * 7) % Math.max(4, S.surfaceY - S.shoreY - 3)); const x = ((i * 53 + S.t * (8 + i) * (1 + FL.Weather.wind * 2)) % (W + 20)) - 10; g.fillRect(Math.round(x), y - cy, 3 + (i % 3), 1); }
       if (S.region.id === 'valley') { g.fillStyle = 'rgba(255,255,255,0.6)'; for (let i = 0; i < 16; i++) { const x = Math.round(W * 0.48) - 6 + (i * 5) % 12; const y = S.shoreY * 0.25 + ((S.t * 40 + i * 13) % (S.shoreY * 0.75)); g.fillRect(x, Math.round(y) - cy, 1, 3); } }
     }
     // 수중 빛줄기
-    if (!night && S.region.id !== 'canyon') {
+    if (!night && S.region.id !== 'canyon' && FL.Weather.rayMul() > 0.12) {
       g.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 4; i++) {
         const x = ((i * 67 + Math.sin(S.t * 0.2 + i) * 18) % (W + 40)) - 20, len = 140 + i * 30;
-        const gr = g.createLinearGradient(0, sy, 0, sy + len); gr.addColorStop(0, S.region.id === 'golden' ? 'rgba(255,220,140,0.16)' : 'rgba(220,255,240,0.11)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        const gr = g.createLinearGradient(0, sy, 0, sy + len); const rm = FL.Weather.rayMul(); gr.addColorStop(0, S.region.id === 'golden' ? `rgba(255,220,140,${0.16 * rm})` : `rgba(220,255,240,${0.11 * rm})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = gr; g.beginPath(); g.moveTo(x, sy); g.lineTo(x + 10, sy); g.lineTo(x + 34, sy + len); g.lineTo(x + 18, sy + len); g.fill();
       }
       g.globalCompositeOperation = 'source-over';
@@ -586,10 +578,12 @@ FL.Fishing = (function () {
       g.fillStyle = gr; g.fillRect(0, Math.max(0, sy), W, H);
       if (FL.S.currentBait === 'glow' || S.region.id === 'canyon') { g.globalCompositeOperation = 'lighter'; const g2 = g.createRadialGradient(hp.x, hp.y - cy, 1, hp.x, hp.y - cy, 26); g2.addColorStop(0, 'rgba(90,255,220,0.35)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = g2; g.fillRect(hp.x - 30, hp.y - cy - 30, 60, 60); g.globalCompositeOperation = 'source-over'; }
     }
+    FL.Weather.underwater(g, S, cy);
     // 선착장/얼음 (연안)
     if (S.standY != null) {
       const yy = S.standY - cy;
       if (S.region.id === 'lake' || S.region.id === 'golden') { for (let x = 0; x < 62; x++) { g.fillStyle = x % 8 === 0 ? '#3a2614' : (x % 8 < 4 ? '#7a5434' : '#6a4628'); g.fillRect(x, yy, 1, 3); } g.fillStyle = '#2a1a0c'; g.fillRect(0, yy + 3, 62, 1); }
+      if (FL.Weather.snow > 0.05 && S.region.id !== 'glacier') { g.globalAlpha = Math.min(1, FL.Weather.snow); g.fillStyle = '#f4f8ff'; g.fillRect(0, yy - 1, 62, 1); g.fillStyle = '#dde8f4'; for (let x = 0; x < 62; x += 2) g.fillRect(x, yy, 1, 1); g.globalAlpha = 1; }
       if (S.region.id === 'glacier') { g.fillStyle = '#e8f4ff'; g.fillRect(0, yy, 80, 5); g.fillStyle = '#b8d4ec'; g.fillRect(0, yy + 3, 80, 2); g.fillStyle = '#ffffff'; g.fillRect(0, yy, 80, 1); }
     }
     // 낚시꾼·배
@@ -614,7 +608,7 @@ FL.Fishing = (function () {
     if (S.landing) S.landing.fish.draw(g, cy);
     // 수면 경계선
     if (sy > -4 && sy < H) {
-      const amp = S.weather === 'storm' ? 2 : 1;
+      const amp = FL.Weather.waveAmp();
       for (let x = 0; x < W; x++) { const y = sy + Math.round(Math.sin(x * 0.18 + S.t * 2.2) * amp * 0.8 + Math.sin(x * 0.05 - S.t) * amp * 0.6); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(x, y, 1, 1); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x, y + 1, 1, 2); }
     }
     // 파티클 (앞쪽)
@@ -626,10 +620,8 @@ FL.Fishing = (function () {
     }
     // 전투 표시: 물고기 방향 화살표와 예고 표시
     if (S.fight) drawFightMarks(cy);
-    // 안개
-    if (S.weather === 'fog') { for (let i = 0; i < 5; i++) { const y = S.shoreY - 18 + i * 12 - cy; g.fillStyle = `rgba(220,226,232,${0.16 + (i % 2) * 0.06})`; g.fillRect(0, y + Math.sin(S.t * 0.3 + i) * 3, W, 10); } g.fillStyle = 'rgba(200,210,220,0.14)'; g.fillRect(0, sy, W, H); }
-    if (S.weather === 'storm') { g.fillStyle = 'rgba(10,14,30,0.22)'; g.fillRect(0, 0, W, H); }
-    if (S.flashT > 0) { g.fillStyle = `rgba(255,255,255,${S.flashT * 1.6})`; g.fillRect(0, 0, W, H); }
+    // 날씨 전경: 비·눈·물안개·수면 안개·시야 흐림
+    FL.Weather.front(g, S, cy);
     // 깊이 눈금
     if (S.mode === 'play') drawDepthRuler(cy);
     renderLine(cy);
@@ -697,7 +689,7 @@ FL.Fishing = (function () {
   }
 
   return {
-    S, init, resize, setRegion, update, render, setReel, action, spawn,
+    S, ripple, init, resize, setRegion, update, render, setReel, action, spawn,
     depthY, yDepth, hookPos, baitAvailable, canAttract, onNibble, onBite, entryX, resetLine,
     get W() { return S.W; }, get H() { return S.H; },
   };
@@ -705,5 +697,5 @@ FL.Fishing = (function () {
 // Fish 클래스가 장면 속성(W, surfaceY 등)에 직접 접근하도록 연결
 (function () {
   const F = FL.Fishing, S = F.S;
-  ['depthY', 'yDepth', 'hookPos', 'baitAvailable', 'canAttract', 'onNibble', 'onBite'].forEach(k => { S[k] = F[k]; });
+  ['depthY', 'yDepth', 'hookPos', 'baitAvailable', 'canAttract', 'onNibble', 'onBite', 'ripple'].forEach(k => { S[k] = F[k]; });
 })();

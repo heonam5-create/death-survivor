@@ -44,10 +44,10 @@ FL.UI = (function () {
     const s = FL.S;
     return `<div class="topbar">
       <div class="chip">Lv.${s.level}</div>
-      <div class="chip grow">${icon(timeIcon())}${FL.World.clock()} · ${D.WEATHERS[FL.World.weather(s.region)].name}</div>
+      <div class="chip grow">${icon(timeIcon())}<span class="ell">${FL.World.clock()} · ${D.WEATHERS[FL.World.weather(s.region)].name} ${FL.World.climate(s.region).temp}°C</span></div>
       <div class="chip">${icon('coin')}<span class="g gold-v">${fmt(s.gold)}</span></div></div>`;
   }
-  function timeIcon() { const sl = FL.World.slot(); const w = FL.World.weather(FL.S.region); if (w === 'rain') return 'rain'; if (w === 'storm') return 'storm'; if (w === 'fog') return 'fog'; if (w === 'cloudy') return 'cloud'; return sl === 'night' ? 'moon' : 'sun'; }
+  function timeIcon() { const w = FL.World.weather(FL.S.region); const ic = D.WEATHERS[w].icon; return ic === 'sun' && FL.World.slot() === 'night' ? 'moon' : ic; }
   function panel(title, body, opts) {
     opts = opts || {};
     return `<div class="phead"><button class="btn" data-act="back">◀ 뒤로</button><span class="sp"></span><div class="chip">${icon('coin')}<span class="g gold-v">${fmt(FL.S.gold)}</span></div></div>
@@ -77,7 +77,7 @@ FL.UI = (function () {
       ];
       return `${topbar()}
         <div class="hub-head frame plain"><div class="lv">Lv<b>${s.level}</b></div>
-          <div style="flex:1;min-width:0"><div class="row"><b>낚시꾼</b><span class="sp"></span><span class="muted">${s.day}일차</span></div>
+          <div style="flex:1;min-width:0"><div class="row"><b>낚시꾼</b><span class="sp"></span><span class="muted">${FL.World.season()} · ${s.day}일차</span></div>
           <div class="bar" style="margin:6px 0 4px"><i style="width:${Math.min(100, s.xp / need * 100)}%"></i></div>
           <div class="row muted"><span>경험치 ${fmt(s.xp)} / ${fmt(need)}</span><span class="sp"></span><span>도감 ${FL.Coll.discoveredCount()}/${D.FISH_LIST.length}</span></div></div></div>
         <div class="hub-region frame"><div class="title-tab">현재 낚시터</div>
@@ -285,7 +285,7 @@ FL.UI = (function () {
   function onClick(e) {
     const t = e.target.closest('[data-act]'); if (!t) return;
     const a = t.dataset.act; const s = FL.S;
-    if (a !== 'selfish') FL.Audio.sfx('click');
+    if (a !== 'selfish') FL.Audio.sfx('menu');   // 메뉴 버튼: Kenney switch-7
     switch (a) {
       case 'back': show(FL.S && !FL.S._temp ? 'hub' : 'title'); break;
       case 'go': if (t.dataset.tab) sub.shop = t.dataset.tab; show(t.dataset.to); break;
@@ -419,7 +419,7 @@ FL.UI = (function () {
   function fishHud(d) {
     const s = FL.S, r = FL.World.region(s.region);
     setT('h-region', `${r.name} · ${r.points[s.point].name}`);
-    setT('h-time', `${icon(timeIcon())}${FL.World.clock()} ${D.WEATHERS[d.weather].name}`, true);
+    setT('h-time', `${icon(timeIcon())}<span class="ell">${FL.World.clock()} ${D.WEATHERS[d.weather].name}</span>`, true);
     setT('h-gold', fmt(s.gold));
     setT('h-status', d.status);
     const tr = FL.Quest.tracker(s.region);
@@ -448,7 +448,8 @@ FL.UI = (function () {
       info = `<div class="nm">${d.phase === 'bite' ? '입질!' : d.locked ? '줄 고정됨' : '대기 중'}</div>
         <div class="muted">줄 한계 ${Math.round(st.limit * st.absorb)} · 회수력 ${Math.round(st.power)}</div>
         <div class="muted">줄 길이 ${st.length}m · 보관함 ${s.box.length}/${FL.Eco.boxCap()}</div>
-        <div class="muted">${FL.World.slotName()} · ${D.WEATHERS[d.weather].name}${d.weather === 'storm' ? ' (난이도↑)' : ''}</div>`;
+        <div class="muted">${d.clim.season} ${FL.World.slotName()} · ${d.clim.temp}°C · 바람 ${d.clim.wind}m/s</div>
+        <div class="muted" style="color:#cfe0ff">${D.WEATHERS[d.weather].name}: ${D.WEATHERS[d.weather].desc}</div>`;
     }
     setT('h-info', info, true);
     const reelCap = d.phase === 'fight' ? (FL.Fishing.S.reelDown ? '줄 푸는 중' : '떼면 릴 감기') : '누르면 줄 내리기';

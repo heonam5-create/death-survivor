@@ -100,7 +100,7 @@ FL.Main = (function () {
     ['장비 MAX', () => { FL.Equip.SLOTS.forEach(k => FL.S.equip[k] = 10); FL.S.boat = 5; FL.World.checkUnlocks(); }],
     ['퀘스트 완료', () => { FL.DATA.QUESTS.forEach(q => { FL.S.quests[q.id] = { p: q.n || 1, done: true, claimed: true }; }); FL.World.checkUnlocks(); }],
     ['시간+3h', () => { FL.S.gameTime = (FL.S.gameTime + 180) % 1440; }],
-    ['날씨 변경', () => { const w = ['clear', 'cloudy', 'rain', 'storm', 'fog']; const c = FL.World.weather(FL.S.region); FL.World.forceWeather(FL.S.region, w[(w.indexOf(c) + 1) % 5]); }],
+    ['날씨 변경', () => { const w = Object.keys(FL.DATA.WEATHERS); const c = FL.World.weather(FL.S.region); FL.World.forceWeather(FL.S.region, w[(w.indexOf(c) + 1) % w.length]); }],
     ['즉시 입질', () => debugBite()],
     ['황금용 소환', () => debugBite('golddragon')],
     ['전투 승리', () => { const F = FL.Fishing.S.fight; if (F) { F.mx = 0.2; F.my = 0.3; F.S = 0; } }],

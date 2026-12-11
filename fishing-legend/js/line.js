@@ -24,7 +24,7 @@ FL.Line = (function () {
       const n = this.n; o = o || {};
       if (!this.ok) this.place(ax, ay, bx, by, 0);
       this.len = len;
-      const surf = o.surface, jit = o.jitter || 0;
+      const surf = o.surface, jit = o.jitter || 0, wind = (o.wind || 0) * (0.7 + 0.3 * Math.sin(performance.now() / 700));
       const dA = Math.pow(0.985, dt * 60), dW = Math.pow(0.80, dt * 60);
       const last = this.free ? n : n - 1;
       for (let i = 1; i < last; i++) {
@@ -32,7 +32,7 @@ FL.Line = (function () {
         const damp = w ? dW : dA, g = w ? 30 : 330;
         const vx = (this.x[i] - this.px[i]) * damp, vy = (this.y[i] - this.py[i]) * damp;
         this.px[i] = this.x[i]; this.py[i] = this.y[i];
-        this.x[i] += vx; this.y[i] += vy + g * dt * dt;
+        this.x[i] += vx + (w ? -wind * 4 : -wind * 60) * dt * dt; this.y[i] += vy + g * dt * dt;
         if (jit && i < n - 1) { this.x[i] += (Math.random() - 0.5) * jit; this.y[i] += (Math.random() - 0.5) * jit * 0.4; }
       }
       const seg = len / (n - 1);

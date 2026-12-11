@@ -527,6 +527,13 @@ FL.Pix = (function () {
       case 'rain': B.circle(6, 6, 3, hex('#9aa4b4')); B.circle(10, 5, 3, hex('#aab4c4')); B.rect(3, 6, 10, 3, hex('#9aa4b4')); for (let i = 0; i < 4; i++) B.set(4 + i * 3, 11 + (i & 1), hex('#60a8f0')), B.set(3 + i * 3, 13 + (i & 1), hex('#60a8f0')); break;
       case 'storm': B.circle(6, 5, 3, hex('#5a6070')); B.circle(10, 5, 4, hex('#6a7080')); B.rect(3, 5, 11, 3, hex('#5a6070')); [[8, 9], [7, 10], [8, 10], [6, 11], [7, 11], [8, 12], [7, 13]].forEach(p => B.set(p[0], p[1], hex('#ffe040'))); break;
       case 'fog': for (let y = 4; y < 14; y += 3) B.rect(2 + (y % 2), y, 12, 1, hex('#c8ccd4')); break;
+      case 'mist': B.circle(11, 5, 3, hex('#ffd890')); for (let y = 8; y < 15; y += 3) B.rect(1 + (y % 2) * 2, y, 13, 1, hex('#d8e4f0')); break;
+      case 'shower': B.circle(6, 5, 3, hex('#7a8494')); B.circle(10, 4, 4, hex('#8a94a4')); B.rect(3, 5, 11, 3, hex('#7a8494')); for (let i = 0; i < 5; i++) { B.set(3 + i * 2, 10, hex('#60a8f0')); B.set(2 + i * 2, 12, hex('#60a8f0')); B.set(3 + i * 2, 14, hex('#60a8f0')); } break;
+      case 'wind': for (let i = 0; i < 3; i++) { const y = 4 + i * 4; B.rect(2, y, 9 - i * 2, 1, hex('#c8dcf0')); B.set(11 - i * 2, y - 1, hex('#c8dcf0')); B.set(12 - i * 2, y - 2, hex('#c8dcf0')); } break;
+      case 'thunder': B.circle(6, 4, 3, hex('#4a5060')); B.circle(10, 4, 3, hex('#5a6070')); B.rect(3, 4, 10, 3, hex('#4a5060')); [[9, 7], [8, 8], [7, 9], [8, 9], [9, 9], [10, 9], [9, 10], [8, 11], [7, 12], [7, 13]].forEach(p => B.set(p[0], p[1], hex('#ffe040'))); break;
+      case 'snow': for (let i = -5; i <= 5; i++) { B.set(8 + i, 8, hex('#e8f4ff')); B.set(8, 8 + i, hex('#e8f4ff')); if (Math.abs(i) < 4) { B.set(8 + i, 8 + i, hex('#c8e0ff')); B.set(8 + i, 8 - i, hex('#c8e0ff')); } } break;
+      case 'blizzard': for (let i = -3; i <= 3; i++) { B.set(6 + i, 6, hex('#e8f4ff')); B.set(6, 6 + i, hex('#e8f4ff')); } for (let i = 0; i < 3; i++) B.rect(4 + i, 11 + i, 10 - i * 2, 1, hex('#a8c4e0')); B.set(12, 5, hex('#e8f4ff')); B.set(13, 8, hex('#e8f4ff')); break;
+      case 'rainbow': ['#ff5a5a', '#ffb040', '#ffe060', '#60d070', '#50a0ff'].forEach((c, k) => { for (let a = Math.PI; a <= Math.PI * 2; a += 0.08) B.set(Math.round(8 + Math.cos(a) * (6 - k)), Math.round(12 + Math.sin(a) * (6 - k)), hex(c)); }); break;
     }
     B.outline(0.45);
     c = B.canvas(); cache.set(key, c); return c;

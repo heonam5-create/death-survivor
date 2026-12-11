@@ -3,7 +3,7 @@
    assets/sounds/ 에 같은 이름의 .ogg/.mp3 파일을 넣고 FL.Audio.SLOTS 에 등록하면 합성음 대신 재생됩니다. */
 FL.Audio = (function () {
   let ctx = null, master, musicG, sfxG, noiseBuf;
-  const SLOTS = {}; // 예: SLOTS.catch = 'assets/sounds/catch.ogg'
+  const SLOTS = { menu: 'assets/sounds/click.wav' }; // 메뉴 버튼 클릭음: Kenney 'switch-7' (CC0). 다른 슬롯도 같은 방식으로 등록
   const buffers = {};
   let music = null, musicId = null;
   let reelNext = 0, tensionOsc = null, tensionG = null;
@@ -43,6 +43,7 @@ FL.Audio = (function () {
 
   const SFX = {
     click() { tone('square', 880, 660, 0.05, 0.08); },
+    menu() { tone('square', 880, 660, 0.05, 0.08); },   // click.wav 로드 전/실패 시 대체음
     lineOut() { noise(0.04, 0.12, 'highpass', 3000, null, null, 0.7); },
     reelTick() { tone('square', 1800 + Math.random() * 300, 1200, 0.018, 0.05); noise(0.02, 0.06, 'highpass', 5000); },
     nibble() { noise(0.12, 0.25, 'lowpass', 900, 300, null, 2); tone('sine', 420, 220, 0.1, 0.12); },
@@ -142,6 +143,58 @@ FL.Audio = (function () {
     if (!music) return; const m = music; music = null; m.stop = true; clearTimeout(m.timer);
     try { m.out.gain.cancelScheduledValues(T()); m.out.gain.setValueAtTime(m.out.gain.value, T()); m.out.gain.linearRampToValueAtTime(0, T() + (fade ? 0.8 : 0.05)); setTimeout(() => { try { m.ns.stop(); m.lfo.stop(); m.out.disconnect(); } catch (e) {} }, 1000); } catch (e) {}
   }
+  // ───── 날씨 환경음 (끊김 없이 크로스페이드되는 연속 레이어) ─────
+  let amb = null, birdNext = 0;
+  function makeAmb() {
+    const out = ctx.createGain(); out.gain.value = 1; out.connect(sfxG);
+    const layer = (type, freq, q) => {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true; src.start(0, Math.random() * 1.5);
+      const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7;
+      const g = ctx.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(out);
+      return { src, f, g };
+    };
+    amb = {
+      out,
+      wind: layer('bandpass', 420, 0.6),       // 바람
+      rain: layer('highpass', 2600, 0.5),      // 빗소리(고음)
+      rainLow: layer('lowpass', 700, 0.6),     // 굵은 빗소리
+      surf: layer('lowpass', 380, 0.8),        // 파도
+      howl: layer('bandpass', 900, 9),         // 눈보라 휘파람
+      v: { wind: 0, rain: 0, surf: 0, birds: 0, blizzard: 0 },
+    };
+  }
+  function ambience(p) {
+    if (!ctx) return;
+    if (!amb) makeAmb();
+    const t = T(), tc = 1.6; // 시간 상수: 부드러운 전환
+    amb.v = p;
+    const sv = (node, v) => node.g.gain.setTargetAtTime(v, t, tc);
+    const wob = Math.sin(t * 0.35) * 0.5 + 0.5;
+    sv(amb.wind, p.wind * 0.22 * (0.7 + 0.3 * wob));
+    amb.wind.f.frequency.setTargetAtTime(300 + p.wind * 500 + wob * 200, t, 0.8);
+    sv(amb.rain, p.rain * 0.16);
+    sv(amb.rainLow, Math.max(0, p.rain - 0.5) * 0.3);
+    sv(amb.surf, p.surf * 0.22 * (0.6 + 0.4 * Math.sin(t * 0.5)));
+    sv(amb.howl, p.blizzard * 0.06);
+    amb.howl.f.frequency.setTargetAtTime(700 + Math.sin(t * 0.7) * 300, t, 0.5);
+    // 새소리 (맑은 낮)
+    if (p.birds > 0.3 && t > birdNext && !(FL.S && FL.S.settings.muteSfx)) {
+      birdNext = t + 2 + Math.random() * 5;
+      const base = 2400 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) tone('sine', base * (1 + Math.random() * 0.2), base * 0.8, 0.07, 0.02 * p.birds, t + i * 0.11, amb.out);
+    }
+  }
+  // 천둥: 번개보다 늦게(거리만큼) 도착, 멀수록 낮고 작게
+  function thunder(vol, delay) {
+    if (!ctx || (FL.S && FL.S.settings.muteSfx)) return;
+    const t = T() + delay, v = Math.max(0.15, Math.min(1, vol));
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(900 * v + 200, t); f.frequency.exponentialRampToValueAtTime(90, t + 2.5);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * v, t + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.25 * v, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+    s.connect(f); f.connect(g); g.connect(sfxG); s.start(t, Math.random()); s.stop(t + 3.3);
+    if (v > 0.6) noise(0.12, 0.3 * v, 'highpass', 1800, null, t, 0.6);   // 가까운 번개의 날카로운 소리
+  }
   function vibrate(ms) { if (FL.S && FL.S.settings.vibrate && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
-  return { init, sfx, reel, lineOut, tension, playMusic, stopMusic, applySettings, vibrate, SLOTS, get ready() { return !!ctx; } };
+  return { ambience, thunder, init, sfx, reel, lineOut, tension, playMusic, stopMusic, applySettings, vibrate, SLOTS, get ready() { return !!ctx; } };
 })();

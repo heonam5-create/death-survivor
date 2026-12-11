@@ -19,13 +19,27 @@ FL.DATA = (function () {
     { id: 'evening', name: '저녁', from: 17, to: 20 },
     { id: 'night', name: '밤', from: 20, to: 29 },
   ];
+  // 날씨 12종. base: 어종 선호도(물고기 weather 표)를 찾을 때 대신 쓰는 기본 날씨
+  // bite: 입질 배율, force: 물고기 힘 배율, rough: 낚시복 폭풍 저항 적용, rare: 희귀 유인 보너스
+  // 장점과 단점이 함께 있도록 설계 (나쁜 날씨 = 무조건 좋은 물고기 X)
   const WEATHERS = {
-    clear: { name: '맑음', force: 1.0, bite: 1.0 },
-    cloudy: { name: '흐림', force: 1.0, bite: 1.1 },
-    rain: { name: '비', force: 1.05, bite: 1.2 },
-    storm: { name: '폭풍', force: 1.2, bite: 1.25 },
-    fog: { name: '안개', force: 1.0, bite: 1.05 },
+    clear: { name: '맑음', icon: 'sun', force: 1.0, bite: 1.0, wind: [1, 3], desc: '기본 출현 · 빛이 깊이 들어와 시야가 좋다' },
+    cloudy: { name: '흐림', icon: 'cloud', force: 1.0, bite: 1.1, wind: [3, 5], mid: 1.2, desc: '중형 어종(고급·희귀) 활동 증가' },
+    rain: { name: '약한 비', icon: 'rain', force: 1.03, bite: 1.15, wind: [3, 6], desc: '비를 좋아하는 어종 증가 · 입질 약간 증가' },
+    shower: { name: '소나기', icon: 'shower', base: 'rain', force: 1.08, bite: 1.25, wind: [5, 9], prefBoost: 1.25, desc: '입질 활발 · 물이 흐려지고 물고기 힘 증가' },
+    wind: { name: '강풍', icon: 'wind', base: 'cloudy', force: 1.05, bite: 1.0, wind: [10, 15], surface: 1.35, deep: 0.85, desc: '표층(얕은 곳) 어종 증가 · 찌와 줄이 흔들린다' },
+    storm: { name: '폭풍우', icon: 'storm', force: 1.2, bite: 1.0, wind: [15, 22], rough: 1, big: 1.45, small: 0.8, desc: '대형 어종 증가 · 물고기 힘↑ · 작은 어종 감소' },
+    thunder: { name: '천둥번개', icon: 'thunder', base: 'storm', force: 1.22, bite: 0.85, wind: [12, 18], rough: 1, rare: 0.25, desc: '희귀 어종 이벤트 · 번개에 물고기가 놀라 입질 감소' },
+    fog: { name: '안개', icon: 'fog', force: 1.0, bite: 1.05, wind: [0, 1], stealth: 1.6, desc: '은신성 어종(장어·메기·넙치류 등) 증가' },
+    mist: { name: '새벽 안개', icon: 'mist', base: 'fog', force: 1.0, bite: 1.15, wind: [0, 1], dawn: 1.45, desc: '새벽 활동 어종 증가 · 해가 뜨면 걷힌다' },
+    snow: { name: '눈', icon: 'snow', force: 1.0, bite: 0.9, wind: [2, 5], cold: 1.45, desc: '냉수성 어종 증가 · 전체 입질은 약간 감소' },
+    blizzard: { name: '폭설', icon: 'blizzard', base: 'snow', force: 1.15, bite: 0.75, wind: [18, 26], rough: 1, cold: 1.3, coldRare: 1.9, desc: '희귀 겨울 어종 이벤트 · 입질 크게 감소 · 시야 제한' },
+    rainbow: { name: '무지개', icon: 'rainbow', base: 'clear', force: 1.0, bite: 1.1, wind: [1, 3], rare: 0.3, desc: '비 갠 뒤 잠깐 · 희귀 어종 출현 보너스' },
   };
+  // 은신성 어종(안개) · 새벽 활동 어종(새벽 안개) · 냉수성 어종(눈·폭설)
+  const STEALTH = ['eel', 'catfish', 'snakehead', 'giantcat', 'mandarin', 'flounder', 'dodari', 'rockfish', 'halibut', 'angler', 'grouper', 'lenok'];
+  const COLD = ['masu', 'trout', 'lenok', 'kkeokji', 'cod', 'salmon', 'kingcrab', 'arcticchar', 'halibut', 'sablefish', 'blackporgy', 'hairtail'];
+  const SEASONS = ['봄', '여름', '가을', '겨울'];
 
   // 행동 패턴 키: run(좌우 도주) dive(급강하) circle(원형 회전) burst(순간 가속)
   // long(긴 저항) turn(방향 전환) rest(휴식) — 마지막 탈출(last)은 체력 저하 시 자동 발동
@@ -366,31 +380,31 @@ FL.DATA = (function () {
   // ───── 지역 ─────
   const REGIONS = [
     { id: 'lake', name: '초보자의 호수', lvl: 1, req: {}, diff: 1, tier: 0, music: 'lake',
-      weather: { clear: 5, cloudy: 3, rain: 2, storm: 0.5, fog: 1.5 },
+      weather: { clear: 5, cloudy: 3, rain: 2.5, shower: 1.2, wind: 1.5, storm: 0.6, thunder: 0.6, fog: 1.5, mist: 2, snow: 2.5 },
       points: [{ name: '나무 선착장', boat: 0, depth: 8, rare: 0 }, { name: '호수 한가운데', boat: 1, depth: 12, rare: 0.1 }],
       desc: '잔잔한 물결과 숲으로 둘러싸인 호수.', tagline: '모든 전설은 붕어 한 마리에서 시작된다', boss: 'snakehead' },
     { id: 'valley', name: '산속 계곡', lvl: 4, req: { rod: 2, quest: 'q_lake3' }, diff: 2, tier: 1, music: 'valley',
-      weather: { clear: 4, cloudy: 3, rain: 3, storm: 1, fog: 3 },
+      weather: { clear: 4, cloudy: 3, rain: 3, shower: 1.5, wind: 1.2, storm: 1, thunder: 0.8, fog: 2.5, mist: 3, snow: 3, blizzard: 0.4 },
       points: [{ name: '여울 바위', boat: 0, depth: 5, rare: 0 }, { name: '폭포 아래 소', boat: 1, depth: 8, rare: 0.12 }],
       desc: '폭포 소리가 울리는 차가운 계곡.', tagline: '번개처럼 빠른 계곡어, 타이밍이 전부다', boss: 'giantcat' },
     { id: 'harbor', name: '해안 항구', lvl: 8, req: { line: 3, quest: 'q_val3' }, diff: 3, tier: 2, music: 'harbor',
-      weather: { clear: 4, cloudy: 3, rain: 2, storm: 1.5, fog: 2 },
+      weather: { clear: 4, cloudy: 3, rain: 2, shower: 1.2, wind: 2.5, storm: 1.5, thunder: 0.7, fog: 2, mist: 0.8, snow: 1.5 },
       points: [{ name: '방파제', boat: 0, depth: 18, rare: 0 }, { name: '먼바다 어초', boat: 2, depth: 30, rare: 0.12 }],
       desc: '등대가 지키는 활기찬 항구.', tagline: '파도와 함께 오는 바다의 힘을 느껴라', boss: 'redbream' },
     { id: 'tropical', name: '열대 바다', lvl: 13, req: { boat: 2, reel: 5, quest: 'q_har4' }, diff: 4, tier: 3, music: 'tropical',
-      weather: { clear: 6, cloudy: 2, rain: 2, storm: 1.5, fog: 0.3 },
+      weather: { clear: 6, cloudy: 2, rain: 1.5, shower: 2.5, wind: 1.5, storm: 1.2, thunder: 1.2, fog: 0.2 },
       points: [{ name: '산호 해안', boat: 2, depth: 30, rare: 0 }, { name: '대양 심층', boat: 3, depth: 60, rare: 0.12 }],
       desc: '에메랄드빛 산호초와 거대 회유어의 바다.', tagline: '수백 킬로그램의 회유어와 벌이는 끈기의 승부', boss: 'bluemarlin' },
     { id: 'glacier', name: '북쪽 빙하', lvl: 19, req: { boat: 3, suit: 5, quest: 'q_tro4' }, diff: 5, tier: 4, music: 'glacier',
-      weather: { clear: 3, cloudy: 4, rain: 2, storm: 2, fog: 3 },
+      weather: { clear: 3, cloudy: 4, rain: 0.5, wind: 2, storm: 1, fog: 2.5, mist: 1, snow: 4, blizzard: 1.5 },
       points: [{ name: '유빙 가장자리', boat: 3, depth: 35, rare: 0 }, { name: '빙붕 아래', boat: 3, depth: 50, rare: 0.12 }],
       desc: '오로라가 춤추는 얼음의 바다.', tagline: '얼음 아래 문짝만 한 그림자가 움직인다', boss: 'halibut' },
     { id: 'canyon', name: '심해 협곡', lvl: 25, req: { boat: 4, line: 8, quest: 'q_gla4' }, diff: 6, tier: 5, music: 'canyon',
-      weather: { clear: 3, cloudy: 3, rain: 2, storm: 2.5, fog: 2 },
+      weather: { clear: 3, cloudy: 3, rain: 2, shower: 1, wind: 2, storm: 2.5, thunder: 1.5, fog: 2 },
       points: [{ name: '협곡 입구', boat: 4, depth: 120, rare: 0 }, { name: '해구 최심부', boat: 4, depth: 200, rare: 0.15 }],
       desc: '빛조차 닿지 않는 거대한 해저 협곡.', tagline: '발광 미끼 하나에 기대는 어둠 속 거인 사냥', boss: 'giantsquid' },
     { id: 'golden', name: '황금 바다', lvl: 31, req: { boat: 5, rod: 10, quest: 'q_can4' }, diff: 7, tier: 6, music: 'golden',
-      weather: { clear: 5, cloudy: 2, rain: 1, storm: 2, fog: 2 },
+      weather: { clear: 5, cloudy: 2, rain: 1, shower: 0.8, wind: 1, storm: 1.5, thunder: 1.2, fog: 1.5, mist: 1.5 },
       points: [{ name: '황금 수면', boat: 5, depth: 60, rare: 0 }, { name: '용의 심연', boat: 5, depth: 100, rare: 0.15 }],
       desc: '전설로만 전해지던 황금빛 바다.', tagline: '모든 낚시꾼의 끝, 황금용이 잠든 바다', boss: 'golddragon' },
   ];
@@ -417,7 +431,7 @@ FL.DATA = (function () {
     // 해안 항구 — 바다의 힘
     { id: 'h_variety', region: 'harbor', name: '방파제 데뷔', desc: '항구에서 서로 다른 어종 3종 낚기', t: 'distinct', n: 3, gold: 1800, xp: 260 },
     { id: 'h_hairtail', region: 'harbor', name: '은빛 칼', desc: '밤에 갈치 1마리 낚기', t: 'catch', fish: 'hairtail', slot: ['night', 'evening'], n: 1, gold: 2600, xp: 320, rb: { squid: 10 } },
-    { id: 'h_storm', region: 'harbor', name: '파도 속 농어', desc: '비 또는 폭풍 속에서 농어 1마리 낚기', t: 'catch', fish: 'seabass', weather: ['rain', 'storm'], n: 1, gold: 3200, xp: 360 },
+    { id: 'h_storm', region: 'harbor', name: '파도 속 농어', desc: '비 또는 폭풍 속에서 농어 1마리 낚기', t: 'catch', fish: 'seabass', weather: ['rain', 'shower', 'storm', 'thunder'], n: 1, gold: 3200, xp: 360 },
     { id: 'h_boat', region: 'harbor', name: '먼바다로', desc: '소형 어선 구매', t: 'boat', lvl: 2, gold: 2500, xp: 300 },
     { id: 'q_har4', region: 'harbor', core: 1, name: '바다의 여왕', desc: '참돔 1마리 낚기 (먼바다 어초·아침)', t: 'catch', fish: 'redbream', n: 1, gold: 6000, xp: 650, rb: { sardine: 6 } },
     // 열대 바다 — 회유 대물과 끈기
@@ -477,5 +491,5 @@ FL.DATA = (function () {
     golden: { name: '황금종', rate: 0.0015, rarity: 2, price: 5.0 },
   };
 
-  return { RARITY, SPAWN_W, TIMES, WEATHERS, FISH, FISH_LIST: F, BAITS, EQUIP, EQUIP_MAX, GRADE_NAMES, BOATS, REGIONS, QUESTS, ACHIEVEMENTS, VARIANTS };
+  return { STEALTH, COLD, SEASONS, RARITY, SPAWN_W, TIMES, WEATHERS, FISH, FISH_LIST: F, BAITS, EQUIP, EQUIP_MAX, GRADE_NAMES, BOATS, REGIONS, QUESTS, ACHIEVEMENTS, VARIANTS };
 })();
