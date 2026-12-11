@@ -127,7 +127,7 @@ body{display:flex;align-items:center;justify-content:center;font-family:-apple-s
 .arp .tg{font-size:1.3rem;color:#aab4d4;margin-bottom:1rem}.arp .tg b{color:var(--yl);font-family:var(--orb)}
 .arp .rw{display:grid;grid-template-columns:1fr auto auto;gap:1rem;align-items:center;background:rgba(255,255,255,.05);border-radius:1rem;padding:.9rem 1.2rem;margin-bottom:.6rem;text-align:left}
 .arp .rw span{font-size:1.35rem;font-weight:800}.arp .rw b{font-family:var(--orb);font-size:1.7rem}.arp .rw em{font-style:normal;font-family:var(--orb);font-size:1.15rem;color:#8f9bc2}
-.arp .rw.me span,.arp .rw.me b{color:#25f4ee}.arp .rw.op span,.arp .rw.op b{color:#ff8fb4}.arp .sc{margin:.8rem 0 1.2rem;font-size:1.3rem;color:#c9d0ea}.arp .sc b{font-family:var(--orb);color:#fff}
+.arp .rw b.bu{color:#ff2d75!important}.arp .rw.me span,.arp .rw.me b{color:#25f4ee}.arp .rw.op span,.arp .rw.op b{color:#ff8fb4}.arp .sc{margin:.8rem 0 1.2rem;font-size:1.3rem;color:#c9d0ea}.arp .sc b{font-family:var(--orb);color:#fff}
 .rulesp .r1{margin:1rem 0 .2rem;padding:1rem .8rem;border-radius:1.1rem;background:rgba(255,201,60,.1);border:.1rem solid rgba(255,201,60,.35);text-align:center;font-weight:900;font-size:1.45rem;color:#fff}.rulesp .r1 small{display:block;font-weight:600;font-size:1rem;color:#aab4d4;margin-top:.3rem}
 .rulesp{position:absolute;left:4%;right:4%;top:6.4rem;bottom:1.2rem;z-index:14;background:#0d1020;border:.1rem solid rgba(255,201,60,.35);border-radius:1.6rem;padding:1.4rem 1.5rem;overflow-y:auto;box-shadow:0 1.6rem 4rem rgba(0,0,0,.6);animation:pop .25s}
 .rulesp h3{font-size:1.75rem;color:#fff;margin-bottom:.6rem}.rulesp ol{padding-left:1.6rem;font-size:1.18rem;color:#c9d0ea;line-height:1.5}.rulesp ol b{color:var(--yl)}
@@ -263,7 +263,7 @@ addEventListener('keyup',e=>{if(G&&G.key)G.key(e.code,false)});
 let tT;function toast(m,ms=2200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
 
 const GAMES={
- A:{n:'도박사의 심장박동',e:'💓',sub:'7.77초 블라인드 스톱워치 · 3판 2선승',card:'cardR',on:1,bgm:'bgm_tension',make:makeA,desc:'목표 시간(5.00~9.99초)이 주어지고, 시작 2초 뒤 타이머가 ??.??로 꺼집니다.\n심장박동만 믿고 STOP! 목표에 더 가까운 쪽이 라운드 승리.'},
+ A:{n:'도박사의 심장박동',e:'💓',sub:'7.77초 블라인드 스톱워치 · 3판 2선승',card:'cardR',on:1,bgm:'bgm_tension',make:makeA,desc:'목표 시간(5.00~9.99초)이 주어지고, 시작 2초 뒤 타이머가 ??.??로 꺼집니다.\n심장박동만 믿고 STOP! 목표 시간을 넘기면 그 즉시 탈락!\n넘기지 않고 목표에 더 가까운 쪽이 라운드 승리 (둘 다 탈락하면 무승부).'},
  B:{n:'소리 없는 경매',e:'⚔️',sub:'비밀 경매 → 공개 배치 → 시퀀스 전투 · 코어 4점',card:'cardB',on:1,bgm:'bgm_action',make:makeB,desc:'비밀 경매 → 비밀 배치 → 동시 공개 전투. 같은 골드로 상대 수를 읽어 이기는 전략 배치 게임.\n상성 한 줄: 돌격병 ▶ 방패 ▶ 구슬 ▶ 거울 ▶ 돌격병 (▶ = 이긴다)\n돌격병 3G · 파쇄구슬 2G · 거울 1G · 방패 1G · 폭탄 1G\n게임 시작 전에 자세한 게임 방법이 나와요.'}};
 
 function recLine(k){const g=GS(k);return `플레이 ${g.w+g.l} · ${g.w}승 ${g.l}패`+(g.ow||g.ol?` · 온라인 ${g.ow||0}승 ${g.ol||0}패`:'')}
@@ -346,17 +346,17 @@ function makeA(){
  sb.addEventListener('pointerdown',e=>{e.preventDefault();press()});
  const el=()=>(performance.now()-st.t0)/1000;
  function newRound(tg){st.r++;st.pop=0;sfx('vo_round');st.tg=tg;st.stop=[null,null];st.ph='cd';st.T=3;st.cdl=4;st.win=-1;st.fx=0;bd.classList.remove('on');sb.disabled=true;sb.textContent='READY';
-  if(!S.online)st.ai=Math.max(.5,tg+gauss()*[.7,.25,.06][S.diff]);
+  if(!S.online){const sg=[.7,.28,.08][S.diff];st.ai=Math.max(.5,tg-sg*.9+gauss()*sg)}
   if(st.pS&&st.pS.r===st.r){st.stop[op]=st.pS.v;st.pS=null;bd.textContent='상대 정지 완료!';bd.classList.add('on')}}
  function hostRound(){const t=ri(500,999)/100;if(S.online)send({t:'aR',v:t,r:st.r+1});newRound(t)}
  function setStop(s,v){if(st.stop[s]!=null)return;st.stop[s]=v;if(s===op){bd.textContent='상대 정지 완료!';bd.classList.add('on');sfx('oppstop');if(!S.online&&Math.random()<.5)setTimeout(()=>showEmo(ri(0,3),false),300)}}
  function press(){if(st.ph!=='run'||st.stop[me]!=null)return;const v=el();setStop(me,v);if(S.online)send({t:'aS',v,r:st.r});sb.disabled=true;sb.textContent='정지! 결과 대기…';sfx('stop');shake(5);hitstop();burst(180,285,'#ff2d75',18,220)}
- function reveal(){st.ph='rv';st.rv=0;const d0=Math.abs(st.stop[me]-st.tg),d1=Math.abs(st.stop[op]-st.tg);st.win=d0<d1?me:d1<d0?op:-1;sb.textContent='공개!';sfx('reveal')}
+ function reveal(){st.ph='rv';st.rv=0;const b0=st.stop[me]>st.tg,b1=st.stop[op]>st.tg,d0=st.tg-st.stop[me],d1=st.tg-st.stop[op];st.win=b0&&b1?-1:b0?op:b1?me:d0<d1?me:d1<d0?op:-1;sb.textContent='공개!';sfx('reveal')}
  function showRes(){const s0=st.stop[me],s1=st.stop[op],d0=s0-st.tg,d1=s1-st.tg,f=v=>(v>=0?'+':'')+v.toFixed(3),over=st.w[0]>=2||st.w[1]>=2,R=st.win===me?['ROUND WIN!','w']:st.win===op?['ROUND LOSE','l']:['DRAW','d'];
   const box=$('#aRes');box.innerHTML=`<h3 class="${R[1]}">${R[0]}</h3><div class="tg">목표 <b>${st.tg.toFixed(2)}초</b></div>
-   <div class="rw me"><span>나</span><b>${s0.toFixed(3)}초</b><em>${f(d0)}</em></div><div class="rw op"><span>${S.opp}</span><b>${s1.toFixed(3)}초</b><em>${f(d1)}</em></div>
+   <div class="rw me"><span>나</span>${s0>st.tg?'<b class="bu">탈락</b><em>시간 초과</em>':`<b>${s0.toFixed(3)}초</b><em>${f(d0)}</em>`}</div><div class="rw op"><span>${S.opp}</span>${s1>st.tg?'<b class="bu">탈락</b><em>시간 초과</em>':`<b>${s1.toFixed(3)}초</b><em>${f(d1)}</em>`}</div>${s0>st.tg&&s1>st.tg?'<div class="tg">둘 다 탈락 — 무승부</div>':''}
    <div class="sc">스코어 <b>${st.w[me]} : ${st.w[op]}</b></div><button class="btn yl big" id="aResC">${over?'결과 보기':'닫기'}</button>`;box.style.display='';sfx('open');
-  $('#aResC').onclick=()=>{box.style.display='none';sfx('click');if(over){st.ph='end';finish(st.w[me]>=2,`${st.w[me]} : ${st.w[op]}\n마지막 라운드 내 오차 ${Math.abs(d0).toFixed(3)}s`)}else nextOrWait()}}
+  $('#aResC').onclick=()=>{box.style.display='none';sfx('click');if(over){st.ph='end';finish(st.w[me]>=2,`${st.w[me]} : ${st.w[op]}\n마지막 라운드 ${s0>st.tg?'시간 초과 탈락':'내 오차 '+(-d0).toFixed(3)+'s'}`)}else nextOrWait()}}
  function nextOrWait(){if(!S.online||NET.host)hostRound();else{st.ph='wait';if(st.pR!=null){const p=st.pR;st.pR=null;newRound(p)}}}
  return{
  update(dt){
@@ -364,7 +364,7 @@ function makeA(){
   else if(st.ph==='cd'){st.T-=dt;const n=Math.ceil(st.T);if(n!==st.cdl&&n>0){st.cdl=n;sfx('vo_'+n);sfx('tick',1.2,.6);shake(2)}if(st.T<=0){st.ph='run';st.t0=performance.now();sfx('vo_go');sb.disabled=st.stop[me]!=null;sb.textContent='STOP';st.hb=.1}}
   else if(st.ph==='run'){const e=el();st.el=e;st.hb-=dt;if(st.hb<=0){st.hb=Math.max(.32,.9-e*.06);if(e>2){sfx('heart',1+Math.min(e/10,1)*.12,.7+Math.min(e/10,.6)*.5);st.q.push(.25,-.15,1,-.55,.18,0,.08);st.amp=1;shake(1.2)}}
    if(!S.online&&st.stop[op]==null&&e>=st.ai)setStop(op,st.ai);
-   if(e>=15&&st.stop[me]==null)press();
+   if(e>st.tg){if(st.stop[me]==null){const v=e;setStop(me,v);if(S.online)send({t:'aS',v,r:st.r});sb.disabled=true;sb.textContent='탈락! 시간 초과';sfx('rlose');shake(10);flash(.3,'#ff2d75');ftext(180,285,'BUST!','#ff2d75',40)}if(!S.online&&st.stop[op]==null)setStop(op,e)}
    if(st.stop[0]!=null&&st.stop[1]!=null)reveal()}
   else if(st.ph==='rv'){st.rv+=dt;if(st.rv>1.1&&!st.fx){st.fx=1;if(st.win>=0){st.w[st.win]++;const mine=st.win===me;hitstop();shake(10);flash(.25,mine?'#25f4ee':'#ff2d75');starBurst(180,mine?465:80,8);sfx(mine?'rwin':'rlose')}else{ftext(180,285,'DRAW!','#ffd23f',34);sfx('vo_its_a_tie')}}
    if(st.rv>1.8&&!st.pop){st.pop=1;showRes()}}
@@ -383,8 +383,8 @@ function makeA(){
   if(st.ph==='cd'){const n=Math.ceil(st.T),f=st.T%1;drawImg('n'+clamp(n,0,9),cx,cy,43*(1+f*.6),66*(1+f*.6))}
   else if(st.ph==='run'){const e=st.el;if(st.stop[me]!=null){txt('??.??',cx,cy-8,44,'#ff2d75','center',18,900,mono);txt('정지 완료',cx,cy+30,14,'#fff')}else if(e<2)txt(e.toFixed(2),cx,cy,46,'#25f4ee','center',18,900,mono);else txt('??.??',cx+(Math.random()-.5)*2,cy,46,'#fff','center',18,900,mono)}
   else if(st.ph==='rv'){const a=Math.min(1,st.rv/1.05),s0=st.stop[me],s1=st.stop[op],d0=s0-st.tg,d1=s1-st.tg;
-   txt('나 '+(s0*a).toFixed(3),cx,cy-22,24,'#25f4ee','center',12,900,mono);txt(S.opp+' '+(s1*a).toFixed(3),cx,cy+18,17,'#ff2d75','center',10,900,mono);
-   if(st.rv>1.1){txt(`${d0>=0?'+':''}${d0.toFixed(3)}`,cx,cy-46,12,'#8ff');txt(`${d1>=0?'+':''}${d1.toFixed(3)}`,cx,cy+40,12,'#f8b');txt(st.win===me?'ROUND WIN!':st.win===op?'ROUND LOSE':'DRAW',cx,cy+R+34,22,st.win===me?'#25f4ee':st.win===op?'#ff2d75':'#ffd23f','center',14)}}
+   const B0=s0>st.tg,B1=s1>st.tg;txt('나 '+(B0&&a>=1?'BUST':(Math.min(s0,st.tg)*a).toFixed(3)),cx,cy-22,24,B0&&a>=1?'#ff2d75':'#25f4ee','center',12,900,mono);txt(S.opp+' '+(B1&&a>=1?'BUST':(Math.min(s1,st.tg)*a).toFixed(3)),cx,cy+18,17,'#ff2d75','center',10,900,mono);
+   if(st.rv>1.1){txt(s0>st.tg?'시간 초과':`-${(-d0).toFixed(3)}`,cx,cy-46,12,'#8ff');txt(s1>st.tg?'시간 초과':`-${(-d1).toFixed(3)}`,cx,cy+40,12,'#f8b');txt(st.win===me?'ROUND WIN!':st.win===op?'ROUND LOSE':'DRAW',cx,cy+R+34,22,st.win===me?'#25f4ee':st.win===op?'#ff2d75':'#ffd23f','center',14)}}
   else txt(st.ph==='wait'?'호스트 대기…':'READY',cx,cy,24,'#89a');
   ctx.save();ctx.strokeStyle='#ff2d75';ctx.shadowColor='#ff2d75';ctx.shadowBlur=10;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<st.ecg.length;i++){const x=20+i*(320/89),y=420-st.ecg[i]*30;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore()}}}
 
