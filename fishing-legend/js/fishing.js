@@ -8,7 +8,7 @@ FL.Fishing = (function () {
     fishes: [], parts: [], hookDepth: 0, locked: false, reelDown: false,
     phase: 'wait', approacher: null, biteFish: null, biteT: 0, biteWin: 1,
     fight: null, landing: null, failT: 0, t: 0, spawnT: 0, biteMult: 1,
-    flashT: 0, bobber: { dip: 0, vy: 0, twitch: 0, sway: 0 }, ropeA: null, ropeB: null, loose: false, lineJit: 0, rodLoad: 0, weather: 'clear', shake: 0, actCD: 0, hudT: 0, tutorial: null,
+    flashT: 0, bobber: { dip: 0, vy: 0, twitch: 0, sway: 0 }, ropeA: null, ropeB: null, loose: false, lineJit: 0, rodLoad: 0, castT: 0, weather: 'clear', shake: 0, actCD: 0, hudT: 0, tutorial: null,
   };
   let canvas, g, lc, lg;
 
@@ -55,9 +55,24 @@ FL.Fishing = (function () {
   // ───── 좌표 ─────
   const depthY = d => S.surfaceY + d * S.ppm;
   const yDepth = y => (y - S.surfaceY) / S.ppm;
+  // 상황에 맞는 낚시꾼 자세 (대기·던지기·릴 감기·힘겨루기·끌려감·들어올리기·확인)
+  function manPose() {
+    const breathe = Math.floor(S.t * 1.2) % 2;
+    if (S.mode !== 'play') return P.angler('idle', 0, 0, breathe);
+    if (S.castT > 0) return P.angler('cast', null, 0, 0, 1 - S.castT / 0.45);
+    if (S.landing) return S.landing.stage === 'hold' ? P.angler('inspect', 1, 0, breathe) : (S.landing.stage === 'rise' ? P.angler('fight', -2.5, S.t * 9, 0) : P.angler('lift', -3 + S.landing.lift, 0, 0));
+    if (S.fight) {
+      const T = S.fight.T;
+      if (T > 0.78) return P.angler('pulled', 2 + (T - 0.78) * 6, 0, 0);          // 큰 물고기에 끌려가는 상체
+      return P.angler('fight', -1 - T * 2.5, S.reelDown ? 0 : S.t * 10, 0);
+    }
+    if (S.phase === 'bite') return P.angler('idle', 1, 0, 0);
+    if (S.phase === 'wait' && !S.reelDown && !S.locked && S.hookDepth > 0) return P.angler('reel', 0, S.t * 7, breathe);
+    return P.angler('idle', 0, 0, breathe);
+  }
   function rodTip() {
-    const fm = fishermanPos(); const man = P.fisherman(0);
-    const hx = fm.x + man.hand[0], hy = fm.y + man.hand[1];
+    const fm = fishermanPos(); const man = manPose();
+    const hx = fm.x - 2 + man.hand[0], hy = fm.y + 34 - 36 + man.hand[1];
     const T = S.rodLoad;
     let a = -0.95 + T * 0.55 + (S.phase === 'bite' ? 0.18 + Math.sin(S.t * 30) * 0.06 : 0) + S.bobber.twitch * 0.12;
     if (S.fight) a += Math.sin(S.t * 40) * T * 0.04;
@@ -112,7 +127,7 @@ FL.Fishing = (function () {
 
   function ripple(x, big) { part('ring', x, S.surfaceY, 0, 0, big ? 0.7 : 0.45); if (big && Math.random() < 0.3) part('drop', x, S.surfaceY - 1, (Math.random() - 0.5) * 12, -18 - Math.random() * 14, 0.3); }
   // ───── 입력 ─────
-  function setReel(down) { S.reelDown = down; if (down && S.mode === 'play' && S.phase === 'wait') S.locked = false; }
+  function setReel(down) { if (down && !S.reelDown && S.mode === 'play' && S.phase === 'wait' && S.hookDepth < 0.1) S.castT = 0.45; S.reelDown = down; if (down && S.mode === 'play' && S.phase === 'wait') S.locked = false; }
   function action() {
     if (S.mode !== 'play' || S.actCD > 0) return;
     S.actCD = 0.25;
@@ -386,7 +401,7 @@ FL.Fishing = (function () {
   // ───── 업데이트 ─────
   function update(dt) {
     if (!S.region) return;
-    S.t += dt; S.actCD -= dt;
+    S.t += dt; S.actCD -= dt; if (S.castT > 0) S.castT = Math.max(0, S.castT - dt);
     // 시간대 변화 → 배경 크로스페이드
     const slot = FL.World.slot();
     if (slot !== S.time) { S.bgFrom = getBg(S.time); S.time = slot; getBg(slot); S.bgFade = 0; }
@@ -514,9 +529,10 @@ FL.Fishing = (function () {
   function renderLine(cy) {
     if (!lg || !S.ropeA) return;
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, lc.width, lc.height);
-    if (S.mode === 'play' && S.phase === 'fail' && S.failKind === 'snap' && S.failT < 0.9) return;
     const sx = lc.width / S.W, sy = lc.height / S.H;
     lg.setTransform(sx, 0, 0, sy, 0, 0);
+    drawAngler(cy);
+    if (S.mode === 'play' && S.phase === 'fail' && S.failKind === 'snap' && S.failT < 0.9) return;
     // 렌더 프레임 기준으로 끝점을 다시 고정 (낚싯대 끝·찌·물고기 입과 항상 일치)
     const e = lineEnds();
     if (e.m === 'fish') S.ropeA.pin(e.A.x, e.A.y, e.B.x, e.B.y);
@@ -529,6 +545,24 @@ FL.Fishing = (function () {
     const jit = S.lineJit + (S.fight && T > 0.75 ? (T - 0.75) * 3 : 0);
     FL.Line.draw(lg, ropes, cy, col, (1.5 * (S.dpr || 1)) / sx, jit);
     lg.shadowBlur = 0;
+  }
+
+  // 낚시꾼은 고밀도 스프라이트라 오버레이 캔버스(2배 해상도)에 그린다. 시간·날씨 조명을 같이 입힌다
+  let tintCv = null;
+  function drawAngler(cy) {
+    const fm = fishermanPos(), man = manPose();
+    const X = FL.Weather.X;
+    const light = ({ morning: 0.95, day: 1, evening: 0.8, night: 0.5 }[S.time] || 1) * (1 - (X.dark || 0) * 0.45);
+    if (!tintCv) tintCv = document.createElement('canvas');
+    if (tintCv.width !== man.width || tintCv.height !== man.height) { tintCv.width = man.width; tintCv.height = man.height; }
+    const t = tintCv.getContext('2d'); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, man.width, man.height); t.drawImage(man, 0, 0);
+    t.globalCompositeOperation = 'source-atop';
+    if (light < 0.99) { t.fillStyle = S.time === 'evening' ? `rgba(70,30,20,${1 - light})` : `rgba(12,18,42,${1 - light})`; t.fillRect(0, 0, man.width, man.height); }
+    const haze = (X.fog || 0) * 0.25 + (X.haze || 0) * 0.6 + (X.mist || 0) * 0.12;
+    if (haze > 0.01) { t.fillStyle = `rgba(205,214,226,${haze})`; t.fillRect(0, 0, man.width, man.height); }
+    const bl = FL.Weather.boltLight(); if (bl > 0.05) { t.fillStyle = `rgba(200,215,255,${bl * 0.3})`; t.fillRect(0, 0, man.width, man.height); }
+    lg.imageSmoothingEnabled = false;
+    lg.drawImage(tintCv, Math.round((fm.x - 2) * 2) / 2, Math.round((fm.y + 34 - 36 - cy) * 2) / 2, man.width / 2, man.height / 2);
   }
 
   // ───── 렌더링 ─────
@@ -589,8 +623,6 @@ FL.Fishing = (function () {
     // 낚시꾼·배
     const fm = fishermanPos();
     if (fm.boat) g.drawImage(fm.boat, Math.round(fm.bx), Math.round(fm.by - cy));
-    const man = P.fisherman(Math.floor(S.t * 1.5) % 2);
-    g.drawImage(man, Math.round(fm.x), Math.round(fm.y - cy));
     if (night || S.time === 'evening') { // 랜턴
       const lx = fm.x - 4, ly = fm.y + 22 - cy;
       g.fillStyle = '#3a2a1a'; g.fillRect(lx, ly, 3, 4); g.fillStyle = '#ffd070'; g.fillRect(lx + 1, ly + 1, 1, 2);
@@ -636,8 +668,8 @@ FL.Fishing = (function () {
       if (t < 0.6) { g.fillStyle = t < 0.2 ? '#4a3020' : '#8a5a32'; g.fillRect(Math.round(x), Math.round(y) + 1, 1, 1); }
     }
     // 릴
-    const rx = Math.round(x0 + (x1 - x0) * 0.12), ry = Math.round(y0 + (y1 - y0) * 0.12) + 2;
-    g.fillStyle = '#20242a'; g.fillRect(rx - 2, ry - 1, 5, 5); g.fillStyle = '#9aa8b4'; g.fillRect(rx - 1, ry, 3, 3); g.fillStyle = '#d0dae2'; g.fillRect(rx - 1, ry, 1, 1);
+    const rx = Math.round(x0 + (x1 - x0) * 0.06), ry = Math.round(y0 + (y1 - y0) * 0.06) + 2;
+    g.fillStyle = '#20242a'; g.fillRect(rx - 1, ry - 1, 4, 4); g.fillStyle = '#8a98a6'; g.fillRect(rx, ry, 2, 2); g.fillStyle = '#d0dae2'; g.fillRect(rx, ry, 1, 1);
     if (S.mode === 'play' && (S.fight ? !S.reelDown : !S.reelDown && S.hookDepth > 0 && !S.locked)) { g.fillStyle = '#e8c060'; const a = S.t * 20; g.fillRect(rx + Math.round(Math.cos(a) * 2), ry + 1 + Math.round(Math.sin(a) * 2), 1, 1); }
   }
   function drawBobber(x, y, sub) {

@@ -3,7 +3,7 @@
   --navy0: #060d1c; --navy: #0c1830; --navy2: #14284e; --navy3: #1d3868;
   --gold: #d8b25a; --gold2: #f6dc8e; --goldD: #8a6420; --goldDD: #3a2808;
   --text: #f5ecd6; --dim: #9fb0cc; --red: #ff5a4a; --green: #62d36a; --blue: #4aa8ff;
-  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: #02050c; color: var(--text); font-family: var(--font); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -250,3 +250,44 @@ table.std tr.me { background: rgba(216,178,90,.2); color: var(--gold2); font-wei
 
 #scr-hub .btn.small { font-size: 13px; padding: 5px 4px; }
 .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* ───── 글자 품질·넘침 방지 (전 화면 공통) ───── */
+html, body { font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+#app { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
+.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; white-space: normal; min-width: 0; max-width: 100%; }
+.tile { display: flex; }
+.chip { line-height: 1.25; min-width: 0; max-width: 100%; }
+.chip > span, .chip .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.row > *, .f-row > *, .topbar > * { min-width: 0; }
+.title-tab { max-width: calc(100% - 36px); overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.f-status { white-space: normal; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.f-info > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast { max-width: 92%; line-height: 1.35; overflow-wrap: anywhere; }
+.float { max-width: 92%; white-space: normal; text-align: center; line-height: 1.2; }
+.card h4 { line-height: 1.3; overflow-wrap: anywhere; }
+.card p, .muted { overflow-wrap: anywhere; }
+.res-name { line-height: 1.25; overflow-wrap: anywhere; padding: 0 4px; }
+.res-grid div { min-width: 0; line-height: 1.3; }
+.res-grid b { overflow-wrap: anywhere; font-size: clamp(14px, 4.4vw, 18px); }
+.act-btn { font-size: clamp(14px, 4.2vw, 17px); }
+.act-btn span { line-height: 1.15; white-space: normal; }
+.tag { display: inline-block; line-height: 1.35; white-space: nowrap; }
+table.std td, table.std th { word-break: keep-all; overflow-wrap: anywhere; }
+.mbtns .btn { min-width: 0; }
+/* 아이콘 대체: 폰트에 없는 특수문자 대신 CSS 도형 사용 */
+.tri { display: inline-block; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 9px solid currentColor; margin-right: 6px; flex: none; }
+.pip { display: inline-block; width: 8px; height: 8px; margin: 0 2px; transform: rotate(45deg); background: #2a3450; border: 1px solid var(--goldD); }
+.pip.on { background: var(--gold2); border-color: #fff2c0; }
+.stars { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; }
+@media (max-width: 360px) {
+  .btn { font-size: 14px; padding: 6px 8px; }
+  .chip { font-size: 12px; padding: 4px 7px; }
+  .tile { font-size: 12px; min-height: 68px; }
+  .title-tab { font-size: 15px; padding: 3px 16px 4px; }
+  .f-status { font-size: 13px; }
+  .reel-btn { width: 88px; height: 88px; }
+  .act-btn { width: 84px; min-height: 84px; }
+}
+.reg-card .lvtag { white-space: nowrap; flex: none; }
+#h-region { flex: 1 1 auto; }
+#h-time { flex: 0 1 auto; }

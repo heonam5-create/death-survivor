@@ -50,7 +50,7 @@ FL.UI = (function () {
   function timeIcon() { const w = FL.World.weather(FL.S.region); const ic = D.WEATHERS[w].icon; return ic === 'sun' && FL.World.slot() === 'night' ? 'moon' : ic; }
   function panel(title, body, opts) {
     opts = opts || {};
-    return `<div class="phead"><button class="btn" data-act="back">◀ 뒤로</button><span class="sp"></span><div class="chip">${icon('coin')}<span class="g gold-v">${fmt(FL.S.gold)}</span></div></div>
+    return `<div class="phead"><button class="btn" data-act="back"><i class="tri"></i>뒤로</button><span class="sp"></span><div class="chip">${icon('coin')}<span class="g gold-v">${fmt(FL.S.gold)}</span></div></div>
       <div class="panel-wrap"><div class="frame"><div class="title-tab">${title}</div>${opts.tabs || ''}<div class="scroll">${body}</div>${opts.foot || ''}</div></div>`;
   }
 
@@ -111,7 +111,7 @@ FL.UI = (function () {
       const cs = e.stats(lvl), ns = lvl < D.EQUIP_MAX ? e.stats(lvl + 1) : null;
       const chk = FL.Equip.canUpgrade(slot);
       const detail = `<div class="card hl"><div class="row">${icon(slot === 'bait' ? 'bait' : slot)}<div><h4 class="grade-${gr}">${FL.Equip.name(slot, lvl)}</h4><div class="muted">${D.GRADE_NAMES[gr]} 등급 · Lv.${lvl}/${D.EQUIP_MAX}</div></div></div>
-          <div class="stars" style="margin:6px 0">${'★'.repeat(lvl)}${'☆'.repeat(D.EQUIP_MAX - lvl)}</div>
+          <div class="stars" style="margin:6px 0">${'<i class="pip on"></i>'.repeat(lvl)}${'<i class="pip"></i>'.repeat(D.EQUIP_MAX - lvl)}</div>
           <div class="stat-line"><span>현재</span><span>${e.text(cs)}</span></div>
           ${ns ? `<div class="stat-line"><span>다음</span><b>${e.text(ns)}</b></div>` : '<div class="stat-line"><span>최대 강화 완료</span></div>'}
           ${ns ? `<div class="row" style="margin-top:10px"><div><div class="gold-t">${icon('coin')} ${fmt(FL.Equip.cost(slot, lvl))}</div><div class="muted">${chk.ok ? '강화 가능' : chk.why}</div></div><span class="sp"></span><button class="btn gold ${chk.ok ? '' : 'off'}" data-act="upgrade" data-s="${slot}">업그레이드</button></div>` : ''}
@@ -266,7 +266,7 @@ FL.UI = (function () {
   function fishRow(f, sel) {
     const sp = D.FISH[f.id], prot = FL.Eco.isProtected(f);
     return `<div class="card fish-row ${sel ? 'sel' : ''}" data-act="selfish" data-u="${f.uid}">
-      <div class="chk">${prot ? '' : sel ? '✓' : ''}</div>
+      <div class="chk">${prot ? '' : sel ? 'V' : ''}</div>
       <div class="pic"><img src="${P.fishURL(sp, f.v, Math.min(sp.sprite, 56))}"></div>
       <div class="sp" style="min-width:0"><div>${rarName(f.r, sp.name)}${f.v ? ` <span class="muted">${D.VARIANTS[f.v].name}</span>` : ''}</div><div class="muted">${fmtW(f.w)} · ${f.l}cm · ${FL.Eco.COND[f.cond].name}</div></div>
       <div style="text-align:right"><div class="gold-t">${fmt(f.price)}G</div><button class="btn small" style="min-height:30px;margin-top:3px" data-act="lockfish" data-u="${f.uid}">${prot ? (f.lock ? '잠금 해제' : '기록 보호') : '잠금'}</button></div></div>`;
@@ -395,7 +395,7 @@ FL.UI = (function () {
         <div class="chip grow" id="h-region"></div><div class="chip" id="h-time"></div><div class="chip">${icon('coin')}<span class="g gold-v" id="h-gold"></span></div></div>
         <div class="f-status" id="h-status"></div></div>
       <div class="f-tools"><div class="chip qchip" id="h-quest"></div><div class="chip" id="h-depth">수심 0m</div>
-        <div class="f-btns"><button class="btn" data-act="f-bait" id="h-bait">미끼</button><button class="btn" data-act="f-exit">◀ 나가기</button></div></div>
+        <div class="f-btns"><button class="btn" data-act="f-bait" id="h-bait">미끼</button><button class="btn" data-act="f-exit"><i class="tri"></i>나가기</button></div></div>
       <div class="f-fail frame" id="h-fail"></div>
       <div class="f-bottom frame plain">
         <div class="tension"><div class="lbl st-safe" id="h-tlbl">장력</div><div class="tgauge" id="h-tg"><div class="zones"></div><div class="fill" id="h-tfill"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:75%"></div><div class="tick" style="left:92%"></div></div></div>
@@ -418,7 +418,7 @@ FL.UI = (function () {
   function setT(id, v, html) { if (last[id] === v) return; last[id] = v; const e = document.getElementById(id); if (e) e[html ? 'innerHTML' : 'textContent'] = v; }
   function fishHud(d) {
     const s = FL.S, r = FL.World.region(s.region);
-    setT('h-region', `${r.name} · ${r.points[s.point].name}`);
+    setT('h-region', r.name);
     setT('h-time', `${icon(timeIcon())}<span class="ell">${FL.World.clock()} ${D.WEATHERS[d.weather].name}</span>`, true);
     setT('h-gold', fmt(s.gold));
     setT('h-status', d.status);
@@ -447,7 +447,7 @@ FL.UI = (function () {
       const st = FL.Equip.stats();
       info = `<div class="nm">${d.phase === 'bite' ? '입질!' : d.locked ? '줄 고정됨' : '대기 중'}</div>
         <div class="muted">줄 한계 ${Math.round(st.limit * st.absorb)} · 회수력 ${Math.round(st.power)}</div>
-        <div class="muted">줄 길이 ${st.length}m · 보관함 ${s.box.length}/${FL.Eco.boxCap()}</div>
+        <div class="muted">${r.points[s.point].name} · 보관함 ${s.box.length}/${FL.Eco.boxCap()}</div>
         <div class="muted">${d.clim.season} ${FL.World.slotName()} · ${d.clim.temp}°C · 바람 ${d.clim.wind}m/s</div>
         <div class="muted" style="color:#cfe0ff">${D.WEATHERS[d.weather].name}: ${D.WEATHERS[d.weather].desc}</div>`;
     }

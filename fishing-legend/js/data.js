@@ -1,6 +1,6 @@
 /* FISHING LEGEND — 게임 데이터 (로직과 분리된 순수 데이터) */
 window.FL = window.FL || {};
-FL.VERSION = '1.1.0';
+FL.VERSION = '1.2.0';
 
 FL.DATA = (function () {
   const RARITY = [

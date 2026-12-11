@@ -18,7 +18,7 @@ FL.Audio = (function () {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     applySettings();
-    Object.keys(SLOTS).forEach(k => fetch(SLOTS[k]).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => { buffers[k] = buf; }).catch(() => {}));
+    if (location.protocol !== 'file:') Object.keys(SLOTS).forEach(k => fetch(SLOTS[k]).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => { buffers[k] = buf; }).catch(() => {}));
     if (musicId) { const id = musicId; musicId = null; playMusic(id); }
   }
   function applySettings() {

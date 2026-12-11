@@ -474,6 +474,121 @@ FL.Pix = (function () {
     c = B.canvas(); c.hand = [18, 14 + breathe]; cache.set(key, c); return c;
   }
 
+  // ───── 낚시꾼 (고밀도 픽셀: 게임 픽셀의 2배 해상도, 2관절 IK 팔) ─────
+  // pose: idle | reel | cast | fight | pulled | lift | inspect, lean: 상체 기울기(+앞/-뒤), ph: 릴 회전 위상
+  const ANG = {
+    skin: hex('#dfa47a'), skinD: hex('#b07048'), skinL: hex('#f2c49c'), hair: hex('#3a2a1c'), beard: hex('#8a5e40'),
+    hat: hex('#7d6c44'), hatD: hex('#5a4c2e'), hatL: hex('#a08e60'), band: hex('#3a3020'),
+    shirt: hex('#6a88a8'), shirtD: hex('#4a6688'), shirtL: hex('#8aa8c4'),
+    vest: hex('#5c6c3a'), vestD: hex('#3c4826'), vestL: hex('#7a8a50'), strap: hex('#2e2a1e'),
+    pants: hex('#6c604a'), pantsD: hex('#4c4232'), pantsL: hex('#887a5e'),
+    boot: hex('#2f3c2a'), bootD: hex('#1d2718'), bootL: hex('#4a5a40'), sole: hex('#151515'),
+    glove: hex('#4c5054'), gloveD: hex('#2e3236'), gloveL: hex('#6c7278'), belt: hex('#3a2616'), buckle: hex('#d8b050'),
+  };
+  function ik(sx, sy, hx, hy, L1, L2) {
+    let dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy);
+    const mx = L1 + L2 - 0.3; if (d > mx) { hx = sx + dx / d * mx; hy = sy + dy / d * mx; dx = hx - sx; dy = hy - sy; d = mx; }
+    const a = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d || 1))));
+    const base = Math.atan2(dy, dx);
+    let e1 = [sx + Math.cos(base + a) * L1, sy + Math.sin(base + a) * L1], e2 = [sx + Math.cos(base - a) * L1, sy + Math.sin(base - a) * L1];
+    const e = e1[1] > e2[1] ? e1 : e2;          // 팔꿈치는 아래쪽으로
+    return { e, h: [hx, hy] };
+  }
+  function capsule(B, x0, y0, x1, y1, r, col, colD, colL) {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1;
+    for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) { if (xx * xx + yy * yy > r * r + 0.5) continue; let c = col; if (colD && (xx < -r * 0.35 || yy > r * 0.5)) c = colD; if (colL && xx > r * 0.3 && yy < 0) c = colL; B.set(Math.round(x + xx), Math.round(y + yy), c); } }
+  }
+  const POSES = {
+    idle: { h1: [35, 31], h2: [27, 37], lean: 0 },
+    reel: { h1: [35, 31], h2: [27, 37], lean: 0, spin: 1 },
+    cast: { h1: [35, 30], h2: [27, 36], lean: 1 },
+    fight: { h1: [37, 31], h2: [28, 36], lean: -2, spin: 1 },
+    pulled: { h1: [40, 34], h2: [32, 37], lean: 3 },
+    lift: { h1: [34, 21], h2: [29, 26], lean: -3 },
+    inspect: { h1: [33, 27], h2: [29, 30], lean: 1, look: 1 },
+  };
+  function angler(pose, lean, ph, breathe, castK) {
+    const P0 = POSES[pose] || POSES.idle;
+    lean = Math.round((lean != null ? lean : P0.lean) * 2) / 2;
+    const phI = P0.spin ? Math.round(((ph || 0) % (Math.PI * 2)) / (Math.PI / 4)) % 8 : 0;
+    const ck = pose === 'cast' ? Math.round((castK || 0) * 8) / 8 : 0;
+    const key = 'ang|' + pose + '|' + lean + '|' + phI + '|' + (breathe ? 1 : 0) + '|' + ck;
+    let c = cache.get(key); if (c) return c;
+    const W = 48, H = 72, B = new Buf(W, H), A = ANG;
+    const hipY = 41, topY = 4;
+    const ox = y => Math.round(lean * Math.max(0, Math.min(1, (hipY - y) / (hipY - topY))));
+    const by = breathe ? 1 : 0;   // 숨쉬기: 상체가 1단위 오르내림
+    // 손 위치
+    let h1 = P0.h1.slice(), h2 = P0.h2.slice();
+    if (P0.spin) { const a = phI * Math.PI / 4; h2 = [h2[0] + Math.cos(a) * 2.5, h2[1] + Math.sin(a) * 2.5]; }
+    if (pose === 'cast') { const t = ck; const a0 = -1.7, a1 = 0.2, a = a0 + (a1 - a0) * t; h1 = [24 + Math.cos(a) * 15, 21 + Math.sin(a) * 15]; h2 = [25 + Math.cos(a) * 8, 26 + Math.sin(a) * 8]; }
+    const S1 = [25 + ox(23), 23 + by], S2 = [15 + ox(23), 23 + by];
+    // 1) 뒤쪽 팔
+    const k2 = ik(S2[0], S2[1], h2[0], h2[1], 9.5, 9);
+    capsule(B, S2[0], S2[1], k2.e[0], k2.e[1], 2.6, A.shirtD, A.shirtD);
+    capsule(B, k2.e[0], k2.e[1], k2.h[0], k2.h[1], 2.2, A.shirtD, A.shirtD);
+    // 2) 다리 (뒤 → 앞)
+    const legs = [[17, 15, 13], [23, 26, 27]];
+    legs.forEach((L, i) => {
+      const hx = L[0], kx = L[1] + (lean > 1 && i ? 1 : 0), ax = L[2];
+      capsule(B, hx, hipY, kx, 52, 3, i ? A.pants : A.pantsD, A.pantsD, i ? A.pantsL : null);
+      capsule(B, kx, 52, ax, 61, 2.8, i ? A.pants : A.pantsD, A.pantsD, null);
+      // 장화
+      for (let y = 55; y <= 66; y++) for (let x = -3; x <= 3; x++) { const cx = Math.round(kx + (ax - kx) * Math.min(1, (y - 52) / 9)); B.set(cx + x, y, x < -1 ? A.bootD : x > 1 && i ? A.bootL : A.boot); }
+      for (let x = -3; x <= 6; x++) for (let y = 66; y <= 69; y++) B.set(ax + x, y, y === 69 ? A.sole : (x > 3 && y === 66 ? A.bootD : A.boot));
+      B.rect(ax - 3, 56, 7, 1, A.bootL);    // 장화 윗단
+      B.set(kx, 47, A.pantsD); B.set(kx + 1, 48, A.pantsD); // 무릎 주름
+    });
+    // 3) 몸통 (셔츠 + 조끼)
+    for (let y = 20 + by; y <= hipY; y++) {
+      const o = ox(y); const sh = y < 24 + by ? Math.round((24 + by - y) * 0.8) : 0;
+      for (let x = 13 + sh; x <= 27 - sh; x++) {
+        let c;
+        const vx = x - o;
+        if (vx >= 19 && vx <= 21) c = y < 26 + by ? A.shirtL : A.shirt;        // 앞섶 셔츠
+        else c = vx < 15 ? A.vestD : vx > 25 ? A.vestL : A.vest;
+        if ((vx === 16 || vx === 24) && y > 29 + by && y < 34 + by) c = A.vestD;  // 주머니
+        if ((vx >= 15 && vx <= 17 || vx >= 23 && vx <= 25) && y === 29 + by) c = A.vestL;
+        if (vx === 18 && y > 22 + by && y < hipY - 1) c = A.strap;
+        B.set(x + o, y, c);
+      }
+    }
+    for (let x = 13; x <= 27; x++) B.set(x + ox(hipY - 1), hipY - 1, A.belt);
+    B.set(21 + ox(hipY - 1), hipY - 1, A.buckle); B.set(22 + ox(hipY - 1), hipY - 1, A.buckle);
+    // 4) 목·머리
+    const hy = by, hox = ox(12);
+    B.rect(18 + ox(19), 17 + hy, 4, 4, A.skinD); B.rect(19 + ox(19), 17 + hy, 3, 3, A.skin);
+    for (let y = -6; y <= 6; y++) for (let x = -5; x <= 5; x++) {
+      if ((x * x) / 30 + (y * y) / 38 > 1) continue;
+      let c = x < -2 ? A.skinD : x > 2 && y < 2 ? A.skinL : A.skin;
+      if (y > 2 && x > -3) c = (hash(x, y, 9) < 0.45) ? A.beard : A.skinD;   // 수염
+      B.set(20 + hox + x, 12 + hy + y, c);
+    }
+    const look = P0.look ? 1 : 0;
+    B.set(26 + hox, 12 + hy + look, A.skin); B.set(26 + hox, 13 + hy + look, A.skinD);    // 코
+    B.set(23 + hox, 11 + hy + look, hex('#1a1410')); B.set(22 + hox, 10 + hy + look, A.hair); B.set(23 + hox, 10 + hy + look, A.hair); // 눈·눈썹
+    B.set(24 + hox, 15 + hy, A.skinD);                                                      // 입
+    B.rect(16 + hox, 11 + hy, 1, 3, A.skinD); B.set(17 + hox, 12 + hy, A.skinD);            // 귀
+    B.rect(15 + hox, 8 + hy, 2, 4, A.hair);                                                 // 뒷머리
+    // 5) 모자 (버킷햇)
+    const hoy = 3 + hy;
+    for (let y = 0; y <= 5; y++) for (let x = -6; x <= 6; x++) { if (y < 2 && Math.abs(x) > 5 - y) continue; B.set(20 + hox + x, hoy + y, x < -3 ? A.hatD : x > 2 ? A.hatL : A.hat); }
+    B.rect(14 + hox, hoy + 4, 13, 1, A.band);
+    for (let x = -9; x <= 10; x++) { const yy = hoy + 6 + (Math.abs(x) > 7 ? 1 : 0); B.set(20 + hox + x, yy, x < -4 ? A.hatD : A.hat); if (Math.abs(x) < 8) B.set(20 + hox + x, yy - 1 + 1, A.hat); }
+    // 6) 앞쪽 팔 (몸통 위)
+    const k1 = ik(S1[0], S1[1], h1[0], h1[1], 9.5, 9.5);
+    capsule(B, S1[0], S1[1], k1.e[0], k1.e[1], 2.7, A.shirt, A.shirtD, A.shirtL);
+    capsule(B, k1.e[0], k1.e[1], k1.h[0], k1.h[1], 2.3, A.shirt, A.shirtD, A.shirtL);
+    // 장갑 낀 손
+    [k2.h, k1.h].forEach((h, i) => { capsule(B, h[0], h[1], h[0] + 0.5, h[1] + 0.5, 2.2, i ? A.glove : A.gloveD, A.gloveD, i ? A.gloveL : null); });
+    B.outline(0.42);
+    c = B.canvas();
+    c.hand = [k1.h[0] / 2, k1.h[1] / 2];        // 게임 픽셀 기준 (낚싯대 손잡이)
+    c.reel = [k2.h[0] / 2, k2.h[1] / 2];
+    if (cache.size > 1600) cache.clear();
+    cache.set(key, c); return c;
+  }
+
   // ───── 배 ─────
   function boat(lvl) {
     const key = 'boat|' + lvl; let c = cache.get(key); if (c) return c;
@@ -545,5 +660,5 @@ FL.Pix = (function () {
     return u;
   }
 
-  return { Buf, hex, mix, shade, css, hash, vnoise, fbm, bayer, quant, fishSprite, silhouette, fisherman, boat, icon, iconURL, fishURL, SHAPES };
+  return { angler, Buf, hex, mix, shade, css, hash, vnoise, fbm, bayer, quant, fishSprite, silhouette, fisherman, boat, icon, iconURL, fishURL, SHAPES };
 })();
