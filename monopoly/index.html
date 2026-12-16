@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- `viewport-fit=cover` lets the page paint under a notch; the safe-area insets
+         that keep content out from under it are applied on `.app` in App.vue. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <!-- Safari on an iPhone has no fullscreen API. Added to the home screen,
+         these give it the same thing: the game runs with no browser chrome at
+         all. They do nothing in an ordinary tab. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#f2e9db" />
+    <title>모노폴리 온라인 — 카카오톡으로 4인 대전</title>
+    <meta
+      name="description"
+      content="링크 하나로 친구를 초대해 함께 즐기는 4인 온라인 모노폴리. 설치도 가입도 필요 없어요."
+    />
+    <!-- KakaoTalk, Messenger and friends build the link preview from these.
+         The image URL has to be absolute, so it comes from VITE_SITE_URL. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="모노폴리 온라인 — 같이 한판 해요!" />
+    <meta property="og:description" content="링크를 누르면 바로 참가! 최대 4명이 즐기는 온라인 모노폴리" />
+    <meta property="og:image" content="https://heonam5-create.github.io/death-survivor/monopoly/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://heonam5-create.github.io/death-survivor/monopoly/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script type="module" crossorigin src="./assets/index-BiduCT8U.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CxlQaF0L.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
