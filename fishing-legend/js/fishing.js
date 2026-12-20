@@ -8,7 +8,7 @@ FL.Fishing = (function () {
     fishes: [], parts: [], hookDepth: 0, locked: false, reelDown: false,
     phase: 'wait', approacher: null, biteFish: null, biteT: 0, biteWin: 1,
     fight: null, landing: null, failT: 0, t: 0, spawnT: 0, biteMult: 1,
-    flashT: 0, cast: null, castBonus: 1, castBonusT: 0, plunge: 0, hitstop: 0, bobber: { dip: 0, vy: 0, twitch: 0, sway: 0 }, ropeA: null, ropeB: null, loose: false, lineJit: 0, rodLoad: 0, castT: 0, weather: 'clear', shake: 0, actCD: 0, hudT: 0, tutorial: null,
+    flashT: 0, bobber: { dip: 0, vy: 0, twitch: 0, sway: 0 }, ropeA: null, ropeB: null, loose: false, lineJit: 0, rodLoad: 0, castT: 0, weather: 'clear', shake: 0, actCD: 0, hudT: 0, tutorial: null,
   };
   let canvas, g, lc, lg;
 
@@ -46,7 +46,7 @@ FL.Fishing = (function () {
     layout();
     S.time = FL.World.slot(); getBg(S.time); S.ground = S.bg[S.time].groundAt; S.shoreY = S.bg[S.time].shoreY;
     S.fishes.length = 0; S.parts.length = 0; S.approacher = null; S.biteFish = null; S.fight = null; S.landing = null;
-    S.hookDepth = 0; S.locked = false; S.phase = 'wait'; S.camY = S.camYT = 0; S.spawnT = 0; S.cast = null; S.plunge = 0; S.castBonus = 1; S.castBonusT = 0;
+    S.hookDepth = 0; S.locked = false; S.phase = 'wait'; S.camY = S.camYT = 0; S.spawnT = 0;
     S.ropeA = new FL.Line.Rope(18); S.ropeB = new FL.Line.Rope(14); S.loose = false; S.lineJit = 0; S.rodLoad = 0;
     S.weather = FL.World.weather(id); FL.Weather.snapTo(S.weather);
     for (let i = 0; i < 4; i++) spawn(true);
@@ -127,32 +127,9 @@ FL.Fishing = (function () {
 
   function ripple(x, big) { part('ring', x, S.surfaceY, 0, 0, big ? 0.7 : 0.45); if (big && Math.random() < 0.3) part('drop', x, S.surfaceY - 1, (Math.random() - 0.5) * 12, -18 - Math.random() * 14, 0.3); }
   // ───── 입력 ─────
-  function setReel(down) {
-    const was = S.reelDown; S.reelDown = down;
-    if (S.mode !== 'play' || S.phase !== 'wait') return;
-    if (down && !was && S.hookDepth < 0.1 && !S.cast) {
-      // 캐스팅 차지 시작: 게이지가 왕복하고, 손을 떼는 순간 던진다
-      S.cast = { power: 0, dir: 1, t: 0 }; S.locked = false; FL.Audio.sfx('castCharge');
-    } else if (!down && was && S.cast) doCast();
-    else if (down) S.locked = false;
-  }
-  function doCast() {
-    const p = S.cast ? S.cast.power : 50; S.cast = null; S.castT = 0.45; S.rodLoad = 0;
-    const perfect = p >= 68 && p <= 92, good = p >= 40 && p < 98;
-    S.castBonus = perfect ? 1.35 : good ? 1.15 : 1;
-    S.castBonusT = perfect ? 20 : good ? 15 : 0;
-    S.plunge = 1.2 + p / 100 * 2.6; S.locked = true;   // 캐스팅 후 자동 고정 (액션 버튼으로 해제, 릴 누르면 더 내림)   // 파워만큼 미끼가 빠르게 가라앉는다
-    S.bobber.sway = (p - 60) / 14;
-    splash(entryX(), S.surfaceY, perfect ? 16 : 8, perfect);
-    FL.Audio.sfx(perfect ? 'castPerfect' : 'cast'); FL.Audio.vibrate(perfect ? [25, 30, 45] : 20);
-    if (perfect) { S.flashT = 0.16; S.shake = Math.max(S.shake, 1.2); for (let i = 0; i < 14; i++) part('spark', entryX(), S.surfaceY - 4, (Math.random() - 0.5) * 70, -30 - Math.random() * 60, 0.5); }
-    FL.UI.float(perfect ? '퍼펙트 캐스팅! 입질 확률 UP' : good ? '좋은 캐스팅!' : '캐스팅…', perfect ? 'gold' : good ? 'good' : 'info');
-  }
+  function setReel(down) { if (down && !S.reelDown && S.mode === 'play' && S.phase === 'wait' && S.hookDepth < 0.1) S.castT = 0.45; S.reelDown = down; if (down && S.mode === 'play' && S.phase === 'wait') S.locked = false; }
   function action() {
-    if (S.mode !== 'play') return;
-    // 챔질·타이밍 액션은 쿨다운에 막히면 안 된다 (짧은 판정 창을 놓침)
-    const urgent = S.phase === 'bite' || (S.phase === 'fight' && S.fight && S.fight.window);
-    if (S.actCD > 0 && !urgent) return;
+    if (S.mode !== 'play' || S.actCD > 0) return;
     S.actCD = 0.25;
     if (S.phase === 'wait') {
       if (S.approacher && S.approacher.state === 'nibble') { // 너무 이른 챔질
@@ -184,14 +161,11 @@ FL.Fishing = (function () {
     else if (q < 0.7) { quality = 'good'; hold = 85; label = '챔질 성공'; }
     else { quality = 'late'; hold = 58; label = '늦은 챔질'; }
     FL.Audio.sfx('hook'); FL.Audio.vibrate(40);
-    if (quality === 'perfect') { S.hitstop = 0.13; S.flashT = 0.2; S.shake = Math.max(S.shake, 2); splash(entryX(), S.surfaceY, 18, true); for (let i = 0; i < 18; i++) part('spark', entryX(), S.surfaceY - 2, (Math.random() - 0.5) * 90, -20 - Math.random() * 80, 0.55); }
-    else if (quality === 'good') splash(entryX(), S.surfaceY, 8, false);
     FL.UI.float(label, quality === 'perfect' ? 'gold' : quality === 'late' ? 'warn' : 'good');
     startFight(f, quality, hold);
   }
   function missBite(reason) {
     const f = S.biteFish; S.biteFish = null; S.approacher = null;
-    FL.Audio.sfx('fail'); FL.Audio.vibrate(60);
     if (f) f.flee();
     fail('miss', reason || '입질을 놓쳤습니다');
   }
@@ -207,7 +181,7 @@ FL.Fishing = (function () {
       fish, quality, hold, T: 0.3, S: quality === 'perfect' ? 0.9 : 1, over: 0, slack: 0, time: 0,
       mx: (fish.x - ex) / S.ppm, my: Math.max(0.5, S.hookDepth), D: 0, startD: 0,
       beh: null, prev: null, window: null, lastDone: false, jump: 0, pool: 1 + Math.pow(sp.force * fish.sizeK, 0.8) * 0.13,
-      fatigue: 0, oppCD: 3, maxT: 0, acts: 0, combo: 0, comboT: 0, jumpCD: 2.5,
+      fatigue: 0, oppCD: 3, maxT: 0, acts: 0,
     };
     F.D = Math.hypot(F.mx, F.my); F.startD = F.D;
     F.beh = AI.nextBehavior(F); if (F.beh.type === 'last') F.lastDone = false;
@@ -231,7 +205,6 @@ FL.Fishing = (function () {
     else if (w.kind === 'counter') { F.S -= 0.1; F.hold = Math.min(100, F.hold + 10); F.beh.t = Math.min(F.beh.t, 0.4); FL.UI.float('완벽한 대응!', 'good'); }
     else if (w.kind === 'focus') { F.beh.f *= 0.5; F.S -= 0.05; FL.UI.float('집중! 버텨냈다', 'gold'); }
     else if (w.kind === 'reel') { const pull = Math.min(F.D * 0.18, 8); const k = (F.D - pull) / F.D; F.mx *= k; F.my *= k; F.S -= 0.03; FL.UI.float('릴 회수 보너스!', 'gold'); }
-    else if (w.kind === 'jump') { F.S -= 0.06; F.hold = Math.min(100, F.hold + 6); FL.Audio.sfx('jumpOk'); FL.UI.float('점프 대응 성공!', 'gold'); splash(F.fish.x, S.surfaceY, 12, true); }
     F.fish.flash = 0;
   }
   function updateFight(dt) {
@@ -246,7 +219,6 @@ FL.Fishing = (function () {
         const k = F.window.kind; F.window = null;
         if (k === 'release' && reeling) { F.T += 0.28; FL.UI.float('몸부림에 줄이 당겨진다!', 'bad'); }
         if (k === 'focus' && reeling) F.T += 0.18;
-        if (k === 'jump') { F.hold -= 8; S.shake = Math.max(S.shake, 2); FL.UI.float('점프에 바늘이 흔들린다!', 'bad'); }
       }
     }
     if (F.beh.t <= 0) {
@@ -258,9 +230,7 @@ FL.Fishing = (function () {
     F.oppCD -= dt;
     // 힘 계산
     const wk = D.WEATHERS[S.weather].force - (D.WEATHERS[S.weather].rough ? st.storm : 0);
-    // 2분 이상 끌면 물고기 힘이 서서히 빠진다 (장비 부족 시 교착 방지)
-    const tired = F.time > 120 ? Math.max(0.12, 1 - (F.time - 120) / 90) : 1;
-    const Fz = sp.force * fish.sizeK * F.beh.f * (0.3 + 0.7 * Math.max(0, F.S)) * wk * tired;
+    const Fz = sp.force * fish.sizeK * F.beh.f * (0.3 + 0.7 * Math.max(0, F.S)) * wk;
     F.fatigue = Math.min(0.3, F.time / 220) * (1 - st.fatigue * 1.4);
     const Pw = st.power * (1 - Math.max(0, F.fatigue));
     const C = st.limit * st.absorb;
@@ -296,20 +266,8 @@ FL.Fishing = (function () {
     if (F.D >= st.length) return lose('escape');
     if (F.beh.type === 'burst' || F.beh.type === 'turn' || F.beh.type === 'last') F.hold -= dt * 3.2 / st.hold;
     if (F.hold <= 0) return lose('hook');
-    // 텐션 컨트롤 콤보: 장력을 스위트존(0.45~0.75)에 유지하며 감으면 보너스
-    if (reeling && F.T >= 0.45 && F.T <= 0.75 && F.beh.type !== 'rest') {
-      F.comboT += dt;
-      if (Math.random() < dt * 8) part('spark', fish.x, fish.y - 4, (Math.random() - 0.5) * 30, -14 - Math.random() * 20, 0.4);
-      if (F.comboT >= 2.2) {
-        F.comboT = 0; F.combo++; F.S -= 0.045; F.hold = Math.min(100, F.hold + 3);
-        FL.Audio.sfx('combo'); FL.Audio.vibrate(20);
-        FL.UI.float(F.combo > 1 ? `텐션 컨트롤 x${F.combo}!` : '텐션 컨트롤!', 'gold');
-      }
-    } else F.comboT = Math.max(0, F.comboT - dt * 1.2);
-    F.jumpCD -= dt;
-    // 체력 (2분 이상 끌면 물고기가 지쳐 점점 빨리 닳는다 — 교착 방지)
-    const exhaust = F.time > 120 ? 1 + Math.min(2.5, (F.time - 120) / 45) : 1;
-    F.S -= dt * 0.3 * (0.3 + F.T * 1.4) * st.resist * (reeling ? 1.2 : 0.45) * exhaust / F.pool;
+    // 체력
+    F.S -= dt * 0.3 * (0.3 + F.T * 1.4) * st.resist * (reeling ? 1.2 : 0.45) / F.pool;
     if (F.beh.type === 'rest' && !reeling) F.S += dt * 0.02;
     F.S = Math.max(0, Math.min(1, F.S));
     FL.Audio.tension(F.T);
@@ -319,12 +277,7 @@ FL.Fishing = (function () {
     const tx = ex + Math.max(-ex + mg, Math.min(S.W - ex - mg, F.mx * S.ppm));
     const ty = depthY(F.my);
     // 수면 위 점프 연출
-    const canJump = AI.JUMPERS[sp.id] || sp.rarity >= 2 || fish.sizeK > 1.15;
-    if (F.my < 2.2 && F.beh.type === 'burst' && canJump && F.jump <= 0 && F.jumpCD <= 0) {
-      F.jump = 1; F.jumpCD = 5 + Math.random() * 4; FL.Audio.sfx('jump'); splash(tx, S.surfaceY, 14, true); S.shake = Math.max(S.shake, 1.4);
-      if (!F.window) openWindow(F, 'jump', 1.0);
-    }
-    if (F.beh.type === 'burst' && Math.random() < dt * 14) part('foam', fish.x - fish.dir * fish.L * 0.4, fish.y, -fish.dir * 22, (Math.random() - 0.5) * 10, 0.7);
+    if (F.my < 1.2 && F.beh.type === 'burst' && AI.JUMPERS[sp.id] && F.jump <= 0) { F.jump = 1; FL.Audio.sfx('surface'); splash(tx, S.surfaceY, 10, true); }
     let jy = 0;
     if (F.jump > 0) { F.jump -= dt * 1.4; jy = -Math.sin((1 - Math.max(0, F.jump)) * Math.PI) * 26; if (F.jump <= 0) splash(tx, S.surfaceY, 12, true); }
     fish.x += (tx - fish.x) * Math.min(1, dt * 8); fish.y += (ty + jy - fish.y) * Math.min(1, dt * 8);
@@ -440,7 +393,7 @@ FL.Fishing = (function () {
   // 포획 완료·실패 후 줄 정리: 물고기를 거두고 줄을 찌 상태로 되돌린다
   function resetLine() {
     if (S.landing) { const i = S.fishes.indexOf(S.landing.fish); if (i >= 0) S.fishes.splice(i, 1); S.landing = null; }
-    S.phase = 'wait'; S.hookDepth = 0; S.locked = false; S.biteFish = null; S.approacher = null; S.cast = null; S.plunge = 0;
+    S.phase = 'wait'; S.hookDepth = 0; S.locked = false; S.biteFish = null; S.approacher = null;
     S.loose = false; if (S.ropeA) { S.ropeA.free = false; S.ropeA.ok = false; S.ropeB.ok = false; }
     S.rodLoad = 0; S.lineJit = 0;
   }
@@ -454,21 +407,11 @@ FL.Fishing = (function () {
     if (slot !== S.time) { S.bgFrom = getBg(S.time); S.time = slot; getBg(slot); S.bgFade = 0; }
     if (S.bgFade < 1) S.bgFade = Math.min(1, S.bgFade + dt / 3);
     const w = FL.World.weather(S.region.id); if (w !== S.weather) S.weather = w;
-    if (S.castBonusT > 0) S.castBonusT -= dt; else S.castBonus = 1;
-    S.biteMult = FL.Equip.stats().bite * D.WEATHERS[S.weather].bite * S.castBonus;
-    if (S.flashT > 0) S.flashT -= dt;
-    if (S.hitstop > 0) { S.hitstop -= dt; dt *= 0.12; }   // 챔질 히트스톱: 순간 슬로모션
+    S.biteMult = FL.Equip.stats().bite * D.WEATHERS[S.weather].bite;
 
     if (S.mode === 'play') {
       if (S.phase === 'wait') {
-        if (S.cast) {
-          const c = S.cast; c.t += dt; c.power += c.dir * dt * 135;
-          if (c.power >= 100) { c.power = 100; c.dir = -1; } if (c.power <= 0) { c.power = 0; c.dir = 1; }
-          S.rodLoad = c.power / 100 * 0.55; S.castT = 0.45;
-          if (c.t > 2.4) doCast();   // 너무 오래 누르면 자동 캐스팅
-        } else if (S.plunge > 0 && S.hookDepth < S.maxDepth - 0.3) {
-          S.hookDepth = Math.min(S.maxDepth - 0.3, S.hookDepth + S.plunge * dt); S.plunge *= Math.pow(0.25, dt); if (S.plunge < 0.15) S.plunge = 0;
-        } else if (S.reelDown) {
+        if (S.reelDown) {
           const sp = 2.6 + S.maxDepth / 25;
           if (S.hookDepth < S.maxDepth - 0.3) { S.hookDepth = Math.min(S.maxDepth - 0.3, S.hookDepth + sp * dt); FL.Audio.lineOut(0.5, dt); if (S.hookDepth < 0.3) part('ring', entryX(), S.surfaceY, 0, 0, 0.6); }
         } else if (!S.locked && S.hookDepth > 0) {
@@ -513,7 +456,7 @@ FL.Fishing = (function () {
       if (p.type === 'drop') { p.vy += 220 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > S.surfaceY && p.vy > 0) { p.life = 0; } }
       else if (p.type === 'bubble') { p.y += p.vy * dt; p.x += Math.sin(S.t * 4 + p.max * 10) * 6 * dt; if (p.y < S.surfaceY) p.life = 0; }
       else if (p.type === 'rain') { p.x += p.vx * dt; p.y += p.vy * dt; if (p.y >= S.surfaceY) { p.life = 0; if (Math.random() < 0.3) part('ring', p.x, S.surfaceY, 0, 0, 0.5); } }
-      else { if (p.type === 'spark') p.vy += 160 * dt; if (p.type === 'foam') { p.vx *= Math.pow(0.1, dt); p.vy *= Math.pow(0.1, dt); } p.x += p.vx * dt; p.y += p.vy * dt; }
+      else { p.x += p.vx * dt; p.y += p.vy * dt; }
     }
     if (Math.random() < dt * 4) part('mote', Math.random() * S.W, S.camY + S.surfaceY + Math.random() * S.H, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 6);
     if (Math.random() < dt * 1.5) part('bubble', Math.random() * S.W, S.worldH - 20 - Math.random() * 10, 0, -6 - Math.random() * 6, 20);
@@ -524,9 +467,9 @@ FL.Fishing = (function () {
 
   function hudData() {
     const st = FL.Equip.stats(), F = S.fight;
-    const d = { phase: S.phase, depth: S.hookDepth, maxDepth: S.maxDepth, locked: S.locked, weather: S.weather, clim: FL.World.climate(S.region.id), castPower: S.cast ? S.cast.power : null, castBonusT: S.castBonusT, biteQ: S.phase === 'bite' ? Math.min(1, S.biteT / S.biteWin) : null, combo: F ? F.combo : 0, comboK: F ? Math.min(1, F.comboT / 2.2) : 0 };
+    const d = { phase: S.phase, depth: S.hookDepth, maxDepth: S.maxDepth, locked: S.locked, weather: S.weather, clim: FL.World.climate(S.region.id) };
     if (S.phase === 'wait') {
-      d.status = S.cast ? '파워 게이지가 황금 구간일 때 손을 떼세요!' : S.hookDepth <= 0.05 ? '릴 버튼을 눌렀다 떼면 캐스팅! 이후 누르고 있으면 줄이 내려갑니다' : S.approacher ? (S.approacher.state === 'nibble' ? '톡톡… 입질이 온다! 아직 기다리세요' : '물고기가 미끼에 다가옵니다…') : (S.locked ? '줄 고정됨 · 입질을 기다리는 중' : '손을 떼면 릴이 감깁니다');
+      d.status = S.hookDepth <= 0.05 ? '버튼을 누르고 있으면 줄이 내려갑니다' : S.approacher ? (S.approacher.state === 'nibble' ? '톡톡… 입질이 온다! 아직 기다리세요' : '물고기가 미끼에 다가옵니다…') : (S.locked ? '줄 고정됨 · 입질을 기다리는 중' : '손을 떼면 릴이 감깁니다');
       d.action = S.hookDepth > 0.2 ? (S.locked ? 'unlock' : 'lock') : null; d.actHot = false;
     } else if (S.phase === 'bite') { d.status = '입질! 지금 챔질하세요!'; d.action = 'strike'; d.actHot = true; d.win = 1 - S.biteT / S.biteWin; }
     else if (S.phase === 'fight') {
@@ -706,8 +649,6 @@ FL.Fishing = (function () {
       if (p.type === 'drop') { g.fillStyle = 'rgba(230,248,255,0.9)'; g.fillRect(px, py, 1, 2); }
       else if (p.type === 'ring') { const k = 1 - p.life / p.max; const r = Math.round(2 + k * 12); g.fillStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; g.fillRect(px - r, py, r * 2, 1); g.fillRect(px - r + 2, py - 1, r * 2 - 4, 1); }
       else if (p.type === 'rain') { g.fillStyle = p.c ? 'rgba(255,255,255,0.85)' : 'rgba(190,210,235,0.55)'; if (p.c) g.fillRect(px, py, 1, 1); else g.fillRect(px, py, 1, 3); }
-      else if (p.type === 'spark') { g.fillStyle = `rgba(255,226,120,${Math.max(0, p.life / p.max)})`; g.fillRect(px, py, 2, 2); }
-      else if (p.type === 'foam') { g.fillStyle = `rgba(235,250,255,${0.75 * Math.max(0, p.life / p.max)})`; g.fillRect(px, py, 2, 1); }
     }
     // 전투 표시: 물고기 방향 화살표와 예고 표시
     if (S.fight) drawFightMarks(cy);
@@ -716,11 +657,6 @@ FL.Fishing = (function () {
     // 깊이 눈금
     if (S.mode === 'play') drawDepthRuler(cy);
     renderLine(cy);
-    // 비네트 + 임팩트 플래시
-    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.72);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,6,16,0.34)');
-    g.fillStyle = vg; g.fillRect(0, 0, W, H);
-    if (S.flashT > 0) { g.fillStyle = `rgba(255,246,210,${Math.min(0.55, S.flashT * 2.6)})`; g.fillRect(0, 0, W, H); }
   }
   function drawRod(tip, cy) {
     const x0 = tip.hx, y0 = tip.hy - cy, x1 = tip.x, y1 = tip.y - cy;

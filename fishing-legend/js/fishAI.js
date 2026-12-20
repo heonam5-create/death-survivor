@@ -14,8 +14,8 @@ FL.FishAI = (function () {
     turn: { name: '방향 전환', f: 1.45, s: 1.6, dur: [0.7, 1.1], tele: 'counter' },
     last: { name: '마지막 탈출', f: 1.95, s: 1.7, dur: [2.2, 2.8], tele: 'focus' },
   };
-  const TELE_TEXT = { release: '강한 몸부림 직전! 줄 풀기', counter: '회전 직전! 대응', focus: '마지막 저항! 집중', reel: '지쳤다! 릴 회수', jump: '물고기가 점프한다! 대응' };
-  const ACT_LABEL = { release: '줄 풀기', counter: '대응', focus: '집중', reel: '릴 회수', jump: '점프 대응', strike: '챔질!', lock: '줄 고정', unlock: '고정 해제' };
+  const TELE_TEXT = { release: '강한 몸부림 직전! 줄 풀기', counter: '회전 직전! 대응', focus: '마지막 저항! 집중', reel: '지쳤다! 릴 회수' };
+  const ACT_LABEL = { release: '줄 풀기', counter: '대응', focus: '집중', reel: '릴 회수', strike: '챔질!', lock: '줄 고정', unlock: '고정 해제' };
 
   let uidc = 0;
   class Fish {

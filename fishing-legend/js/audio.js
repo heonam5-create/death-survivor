@@ -6,16 +6,13 @@ FL.Audio = (function () {
   const SLOTS = { menu: 'assets/sounds/click.wav' }; // 메뉴 버튼 클릭음: Kenney 'switch-7' (CC0). 다른 슬롯도 같은 방식으로 등록
   const buffers = {};
   let music = null, musicId = null;
-  let reelNext = 0, reelRate = 0, tensionOsc = null, tensionG = null;
+  let reelNext = 0, tensionOsc = null, tensionG = null;
 
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
-    master = ctx.createGain();
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.18;
-    master.connect(comp); comp.connect(ctx.destination);
+    master = ctx.createGain(); master.connect(ctx.destination);
     musicG = ctx.createGain(); musicG.connect(master);
     sfxG = ctx.createGain(); sfxG.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -48,7 +45,7 @@ FL.Audio = (function () {
     click() { tone('square', 880, 660, 0.05, 0.08); },
     menu() { tone('square', 880, 660, 0.05, 0.08); },   // click.wav 로드 전/실패 시 대체음
     lineOut() { noise(0.04, 0.12, 'highpass', 3000, null, null, 0.7); },
-    reelTick() { const r = reelRate; tone('square', 1500 + r * 900 + Math.random() * 220, 1100 + r * 500, 0.018, 0.04 + r * 0.03); noise(0.02, 0.05, 'highpass', 5000); },
+    reelTick() { tone('square', 1800 + Math.random() * 300, 1200, 0.018, 0.05); noise(0.02, 0.06, 'highpass', 5000); },
     nibble() { noise(0.12, 0.25, 'lowpass', 900, 300, null, 2); tone('sine', 420, 220, 0.1, 0.12); },
     bite() { const t = T(); noise(0.35, 0.5, 'lowpass', 1600, 200, t, 1.5); tone('triangle', 1320, 0, 0.12, 0.25, t); tone('triangle', 1760, 0, 0.18, 0.25, t + 0.1); },
     hook() { const t = T(); noise(0.18, 0.4, 'bandpass', 600, 3000, t, 1.2); tone('sawtooth', 160, 80, 0.15, 0.2, t + 0.05); },
@@ -68,13 +65,6 @@ FL.Audio = (function () {
     fail() { tone('sawtooth', 220, 110, 0.3, 0.15); },
     tension() { tone('sine', 2400, 2200, 0.05, 0.05); },
     surface() { noise(0.3, 0.45, 'lowpass', 2600, 500, null, 1); },
-    castCharge() { noise(0.5, 0.1, 'bandpass', 500, 2400, null, 2.5); },
-    cast() { const t = T(); noise(0.32, 0.4, 'bandpass', 900, 3400, t, 1.4); noise(0.4, 0.35, 'lowpass', 2000, 350, t + 0.18, 0.9); },
-    castPerfect() { const t = T(); noise(0.3, 0.45, 'bandpass', 900, 4200, t, 1.6); [1318, 1760, 2349].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.14, t + 0.16 + i * 0.06)); noise(0.5, 0.4, 'lowpass', 2600, 300, t + 0.2, 0.8); },
-    combo() { const t = T(); tone('triangle', 1175, 0, 0.1, 0.16, t); tone('triangle', 1568, 0, 0.14, 0.16, t + 0.07); noise(0.16, 0.14, 'highpass', 4200, null, t, 0.7); },
-    jump() { const t = T(); noise(0.45, 0.55, 'lowpass', 3000, 400, t, 0.8); tone('sine', 300, 720, 0.22, 0.12, t); },
-    jumpOk() { const t = T(); [988, 1318, 1760].forEach((f, i) => tone('triangle', f, 0, 0.14, 0.16, t + i * 0.05)); noise(0.3, 0.3, 'lowpass', 2200, 400, t, 0.9); },
-    creak() { const t = T(); tone('sawtooth', 180 + Math.random() * 160, 120, 0.09, 0.045, t); noise(0.06, 0.05, 'bandpass', 1400, 900, t, 6); },
   };
   function sfx(name) {
     if (!ctx || (FL.S && FL.S.settings.muteSfx)) return;
@@ -82,7 +72,7 @@ FL.Audio = (function () {
   }
   // 릴 감기 연속음 (rate: 0~1)
   function reel(rate, dt) {
-    if (!ctx || rate <= 0) return; reelRate = rate;
+    if (!ctx || rate <= 0) return;
     reelNext -= dt;
     if (reelNext <= 0) { sfx('reelTick'); reelNext = 0.11 - rate * 0.07; }
   }
@@ -97,7 +87,6 @@ FL.Audio = (function () {
       tensionOsc.connect(f); f.connect(tensionG); tensionG.connect(sfxG); tensionOsc.start();
     }
     const v = level > 0.55 ? Math.min(0.12, (level - 0.55) * 0.3) : 0;
-    if (level > 0.8 && Math.random() < 0.05) sfx('creak');   // 줄이 끊어지기 직전 삐걱이는 소리
     tensionG.gain.setTargetAtTime(v, T(), 0.05);
     tensionOsc.frequency.setTargetAtTime(500 + level * 900, T(), 0.05);
   }

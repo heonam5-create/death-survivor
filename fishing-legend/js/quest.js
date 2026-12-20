@@ -69,8 +69,7 @@ FL.Quest = (function () {
     FL.Store.save();
   }
   function claim(id) {
-    const q = D.QUESTS.find(x => x.id === id); if (!q) return false;
-    const qs = st(id);
+    const q = D.QUESTS.find(x => x.id === id), qs = st(id);
     if (!qs.done || qs.claimed) return false;
     qs.claimed = true; FL.S.gold += q.gold;
     if (q.rb) for (const b in q.rb) FL.S.baits[b] = (FL.S.baits[b] || 0) + q.rb[b];

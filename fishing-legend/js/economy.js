@@ -5,14 +5,11 @@ FL.Eco = (function () {
 
   function midWeight(sp) { return Math.sqrt(Math.max(0.001, sp.wt[0]) * sp.wt[1]); }
   function price(f) {
-    const sp = D.FISH[f.id]; if (!sp) return 1;
-    const reg = FL.World.region(sp.region);
-    const w = Number.isFinite(f.w) && f.w > 0 ? f.w : midWeight(sp);
-    const r = Math.max(0, Math.min(5, Math.floor(Number.isFinite(f.r) ? f.r : sp.rarity)));
-    let p = sp.price * Math.pow(w / midWeight(sp), 0.8);
-    p *= Math.pow(1.55, r - sp.rarity);
-    if (f.v && D.VARIANTS[f.v]) p *= D.VARIANTS[f.v].price;
-    p *= COND[Math.max(0, Math.min(2, f.cond == null ? 1 : f.cond))].m;
+    const sp = D.FISH[f.id], reg = FL.World.region(sp.region);
+    let p = sp.price * Math.pow(f.w / midWeight(sp), 0.8);
+    p *= Math.pow(1.55, f.r - sp.rarity);
+    if (f.v) p *= D.VARIANTS[f.v].price;
+    p *= COND[f.cond || 1].m;
     p *= 1 + reg.tier * 0.04;
     return Math.max(1, Math.round(p));
   }

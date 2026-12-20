@@ -48,7 +48,7 @@ button { font-family: var(--font); }
 .btn.red { background: linear-gradient(180deg, #a83a32, #6a1e1a); }
 .btn.green { background: linear-gradient(180deg, #3a8a4a, #1e5a2a); }
 .btn:disabled, .btn.off { filter: grayscale(.85) brightness(.65); cursor: default; }
-.btn.small { min-height: 40px; font-size: 14px; padding: 5px 10px; }
+.btn.small { min-height: 36px; font-size: 14px; padding: 5px 10px; }
 .btn.icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .btn img { width: 24px; height: 24px; }
 .badge { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--red); color: #fff; font-size: 13px; line-height: 22px; text-align: center; border: 2px solid #fff; font-weight: 900; }
@@ -120,7 +120,7 @@ button { font-family: var(--font); }
 .reg-card .info { flex: 1; min-width: 0; }
 .reg-card .lvtag { font-size: 12px; font-weight: 900; color: #2a1804; background: var(--gold2); padding: 1px 6px; border-radius: 2px; }
 .pts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-.pts .btn { min-height: 38px; font-size: 13px; padding: 3px 9px; }
+.pts .btn { min-height: 34px; font-size: 13px; padding: 3px 8px; }
 
 /* 장비 */
 .eq-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -155,7 +155,7 @@ button { font-family: var(--font); }
 .f-tools { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin: 6px 10px 0 0; max-width: 46%; }
 .f-tools .chip { font-size: 13px; padding: 4px 9px; }
 .f-btns { display: flex; gap: 6px; }
-.f-btns .btn { min-height: 42px; font-size: 13px; padding: 3px 10px; white-space: nowrap; }
+.f-btns .btn { min-height: 38px; font-size: 13px; padding: 3px 9px; white-space: nowrap; }
 .f-bottom { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 10px 10px 8px; }
 .tension { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .tension .lbl { width: 76px; font-size: 13px; font-weight: 900; text-align: center; padding: 2px 0; border-radius: 3px; }
@@ -228,7 +228,7 @@ button { font-family: var(--font); }
 .set-row { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px dashed #2a3a60; font-size: 15px; }
 .set-row .sp { flex: 1; }
 input[type=range] { width: 46%; accent-color: var(--gold); height: 28px; }
-.toggle { width: 58px; height: 34px; border-radius: 15px; background: #2a3448; border: 2px solid var(--goldD); position: relative; cursor: pointer; flex: none; }
+.toggle { width: 58px; height: 30px; border-radius: 15px; background: #2a3448; border: 2px solid var(--goldD); position: relative; cursor: pointer; flex: none; }
 .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #9aa; transition: .15s; }
 .toggle.on { background: #2a6a3a; border-color: var(--gold); } .toggle.on::after { left: 30px; background: var(--gold2); }
 textarea { width: 100%; height: 70px; background: #050a16; color: var(--text); border: 2px solid var(--goldD); font-size: 12px; }
@@ -291,39 +291,3 @@ table.std td, table.std th { word-break: keep-all; overflow-wrap: anywhere; }
 .reg-card .lvtag { white-space: nowrap; flex: none; }
 #h-region { flex: 1 1 auto; }
 #h-time { flex: 0 1 auto; }
-
-/* ───── 2026 폴리싱: 모바일·카카오톡 인앱 최적화 + 액션 게이지 ───── */
-html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
-#app { height: 100vh; height: -webkit-fill-available; height: 100dvh; width: min(100vw, calc(100dvh * 0.6)); box-shadow: 0 0 40px rgba(0,0,0,.8); }
-@supports not (height: 100dvh) { #app { width: min(100vw, calc(100vh * 0.6)); } }
-.topbar, .f-top { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
-.f-bottom { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
-.frame { border-radius: 10px; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-.btn { border-radius: 8px; }
-.btn:focus-visible { outline: 3px solid #fff2c0; outline-offset: 2px; }
-.chip { border-radius: 999px; }
-.card { border-radius: 8px; }
-.f-status { border-radius: 999px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
-.f-bottom { border-radius: 14px; }
-.reel-btn, .act-btn { -webkit-tap-highlight-color: transparent; }
-.act-btn { border-radius: 16px; }
-#loading { letter-spacing: 2px; animation: loadPulse 1.2s ease-in-out infinite; }
-@keyframes loadPulse { 50% { opacity: .55; } }
-
-/* 캐스팅·챔질·콤보 게이지 */
-.act-gauges { position: absolute; left: 10px; right: 10px; bottom: calc(158px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 6px; pointer-events: none; z-index: 5; }
-.gauge { display: none; align-items: center; gap: 8px; padding: 7px 10px; background: rgba(4,8,20,.78); border: 2px solid rgba(216,178,90,.85); border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.4); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-.gauge.on { display: flex; animation: gaugeIn .18s ease-out; }
-@keyframes gaugeIn { from { opacity: 0; transform: translateY(8px) scale(.97); } }
-.g-lbl { font-size: 12px; font-weight: 900; color: var(--gold2); white-space: nowrap; }
-.g-hint { font-size: 11px; font-weight: 800; color: #ffe9a8; white-space: nowrap; }
-.g-bar { flex: 1; height: 18px; position: relative; background: #040810; border: 2px solid #000; box-shadow: inset 0 0 0 1px var(--goldD); border-radius: 6px; overflow: hidden; }
-.g-bar.thin { height: 10px; }
-.g-zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, #ffe98a, #d8a030); opacity: .85; }
-.g-zone2 { position: absolute; top: 0; bottom: 0; background: rgba(98,211,106,.55); }
-.g-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #3a90e0, #7ad0ff); transition: width .03s linear; }
-.g-fill.sweet { background: linear-gradient(90deg, #ffd860, #fff2b0); box-shadow: 0 0 12px rgba(255,216,96,.9); }
-.g-fill.combo { background: linear-gradient(90deg, #ff9a3a, #ffe070); }
-.g-needle { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 6px #fff, 0 0 0 1px #000; }
-@media (max-height: 640px) { .act-gauges { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); } .g-hint { display: none; } }
-@media (prefers-reduced-motion: reduce) { .scr.on, .gauge.on, #loading { animation: none; } }
