@@ -328,6 +328,7 @@ FL.UI = (function () {
       case 'mok': { const cb = modalCb; closeModal(); if (cb) cb(); break; }
       case 'keep': case 'sellnow': case 'release': resultChoice(a); break;
       case 'f-bait': baitModal(); break;
+      case 'f-mute': { const st = s.settings, off = !(st.muteSfx && st.muteMusic); st.muteSfx = off; st.muteMusic = off; FL.Audio.applySettings(); FL.Store.save(); toast(off ? '소리를 껐습니다' : '소리를 켰습니다'); break; }
       case 'f-exit': if (FL.Fishing.S.phase === 'fight') { confirmBox('전투 중에 나가면 물고기를 놓칩니다. 나갈까요?', () => show('hub')); } else show('hub'); break;
     }
   }
@@ -395,8 +396,13 @@ FL.UI = (function () {
         <div class="chip grow" id="h-region"></div><div class="chip" id="h-time"></div><div class="chip">${icon('coin')}<span class="g gold-v" id="h-gold"></span></div></div>
         <div class="f-status" id="h-status"></div></div>
       <div class="f-tools"><div class="chip qchip" id="h-quest"></div><div class="chip" id="h-depth">수심 0m</div>
-        <div class="f-btns"><button class="btn" data-act="f-bait" id="h-bait">미끼</button><button class="btn" data-act="f-exit"><i class="tri"></i>나가기</button></div></div>
+        <div class="f-btns"><button class="btn" data-act="f-mute" id="h-mute">소리 켬</button><button class="btn" data-act="f-bait" id="h-bait">미끼</button><button class="btn" data-act="f-exit"><i class="tri"></i>나가기</button></div></div>
       <div class="f-fail frame" id="h-fail"></div>
+      <div class="act-gauges">
+        <div class="gauge" id="g-cast"><span class="g-lbl">캐스팅 파워</span><div class="g-bar"><div class="g-zone" style="left:68%;width:24%"></div><div class="g-fill" id="g-cast-fill"></div></div><span class="g-hint">황금 구간에서 떼기!</span></div>
+        <div class="gauge" id="g-bite"><span class="g-lbl">챔질 타이밍</span><div class="g-bar"><div class="g-zone" style="left:0;width:32%"></div><div class="g-zone2" style="left:32%;width:38%"></div><div class="g-needle" id="g-bite-needle"></div></div><span class="g-hint">황금 구간에서 챔질!</span></div>
+        <div class="gauge" id="g-combo"><span class="g-lbl" id="g-combo-lbl">텐션 컨트롤</span><div class="g-bar thin"><div class="g-fill combo" id="g-combo-fill"></div></div></div>
+      </div>
       <div class="f-bottom frame plain">
         <div class="tension"><div class="lbl st-safe" id="h-tlbl">장력</div><div class="tgauge" id="h-tg"><div class="zones"></div><div class="fill" id="h-tfill"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:75%"></div><div class="tick" style="left:92%"></div></div></div>
         <div class="f-row">
@@ -410,6 +416,10 @@ FL.UI = (function () {
     reel.addEventListener('pointerdown', e => { e.preventDefault(); FL.Audio.init(); ptrs.add(e.pointerId); try { reel.setPointerCapture(e.pointerId); } catch (x) {} upd(); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => reel.addEventListener(ev, e => { ptrs.delete(e.pointerId); upd(); }));
     FL.UI._reelUpd = upd; FL.UI._reelClear = () => { ptrs.clear(); upd(); };
+    setT('h-mute', (s.settings.muteSfx && s.settings.muteMusic) ? '소리 끔' : '소리 켬');
+    const gc = $('#g-cast'); if (gc) { gc.classList.toggle('on', d.castPower != null); if (d.castPower != null) { const f = $('#g-cast-fill'); f.style.width = d.castPower + '%'; f.classList.toggle('sweet', d.castPower >= 68 && d.castPower <= 92); } }
+    const gb = $('#g-bite'); if (gb) { gb.classList.toggle('on', d.biteQ != null); if (d.biteQ != null) $('#g-bite-needle').style.left = (d.biteQ * 100) + '%'; }
+    const gk = $('#g-combo'); if (gk) { const showK = d.phase === 'fight' && (d.comboK > 0.02 || d.combo > 0); gk.classList.toggle('on', !!showK); if (showK) { $('#g-combo-fill').style.width = (d.comboK * 100) + '%'; setT('g-combo-lbl', d.combo > 0 ? `텐션 컨트롤 x${d.combo}` : '텐션 컨트롤'); } }
     const act = $('#btn-act');
     act.addEventListener('pointerdown', e => { e.preventDefault(); FL.Audio.init(); act.classList.add('pressed'); FL.Fishing.action(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => act.addEventListener(ev, () => act.classList.remove('pressed')));

@@ -11,6 +11,8 @@ FL.Main = (function () {
     FL.Fishing.setRegion(FL.S.unlocked[FL.S.region] ? FL.S.region : 'lake', 0, 'demo');
     FL.UI.show('title');
     window.addEventListener('resize', onResize);
+    document.addEventListener('contextmenu', e => e.preventDefault());   // 카카오톡 인앱: 길게 눌러도 메뉴가 뜨지 않게
+    document.addEventListener('gesturestart', e => e.preventDefault());
     window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
     document.addEventListener('visibilitychange', () => { if (document.hidden) { FL.Store.save(true); FL.Fishing.setReel(false); } });
     window.addEventListener('beforeunload', () => { if (FL.S && !FL.S._temp) FL.Store.save(true); });
@@ -49,7 +51,7 @@ FL.Main = (function () {
     FL.Store.save(true);
     if (!s.tutorial) {
       s.tutorial = true;
-      FL.UI.confirmBox('<b>낚시 방법</b><br><br>① <b>릴 버튼을 누르고 있으면</b> 줄이 내려갑니다. 손을 떼면 릴이 감깁니다.<br>② 원하는 수심에서 <b>액션 버튼</b>으로 줄을 고정하세요.<br>③ 찌가 크게 잠기면 <b>「챔질!」</b>을 누르세요.<br>④ 전투 중에는 <b>떼면 감기, 누르면 줄 풀기</b>. 장력이 빨간 구간을 넘지 않게 하세요!<br>⑤ 물고기가 몸부림치기 직전 버튼이 빛나면 타이밍 액션!', () => {});
+      FL.UI.confirmBox('<b>낚시 방법</b><br><br>① <b>릴 버튼을 눌렀다 떼면 캐스팅!</b> 파워 게이지 황금 구간에서 떼면 입질 확률이 오릅니다.<br>② 이후 <b>누르고 있으면</b> 줄이 내려가고, 떼면 릴이 감깁니다. <b>액션 버튼</b>으로 줄 고정/해제.<br>③ 찌가 크게 잠기면 타이밍 게이지 황금 구간에서 <b>「챔질!」</b><br>④ 전투 중에는 <b>떼면 감기, 누르면 줄 풀기</b>. 장력을 노란 구간에 유지하면 텐션 컨트롤 보너스!<br>⑤ 물고기가 몸부림·점프하기 직전 버튼이 빛나면 타이밍 액션!', () => {});
     } else FL.UI.baitModal();
   }
   function leaveFishing() { playing = false; FL.Fishing.setReel(false); demoRegion(); FL.Store.save(true); }
