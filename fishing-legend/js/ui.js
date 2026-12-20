@@ -416,10 +416,6 @@ FL.UI = (function () {
     reel.addEventListener('pointerdown', e => { e.preventDefault(); FL.Audio.init(); ptrs.add(e.pointerId); try { reel.setPointerCapture(e.pointerId); } catch (x) {} upd(); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => reel.addEventListener(ev, e => { ptrs.delete(e.pointerId); upd(); }));
     FL.UI._reelUpd = upd; FL.UI._reelClear = () => { ptrs.clear(); upd(); };
-    setT('h-mute', (s.settings.muteSfx && s.settings.muteMusic) ? '소리 끔' : '소리 켬');
-    const gc = $('#g-cast'); if (gc) { gc.classList.toggle('on', d.castPower != null); if (d.castPower != null) { const f = $('#g-cast-fill'); f.style.width = d.castPower + '%'; f.classList.toggle('sweet', d.castPower >= 68 && d.castPower <= 92); } }
-    const gb = $('#g-bite'); if (gb) { gb.classList.toggle('on', d.biteQ != null); if (d.biteQ != null) $('#g-bite-needle').style.left = (d.biteQ * 100) + '%'; }
-    const gk = $('#g-combo'); if (gk) { const showK = d.phase === 'fight' && (d.comboK > 0.02 || d.combo > 0); gk.classList.toggle('on', !!showK); if (showK) { $('#g-combo-fill').style.width = (d.comboK * 100) + '%'; setT('g-combo-lbl', d.combo > 0 ? `텐션 컨트롤 x${d.combo}` : '텐션 컨트롤'); } }
     const act = $('#btn-act');
     act.addEventListener('pointerdown', e => { e.preventDefault(); FL.Audio.init(); act.classList.add('pressed'); FL.Fishing.action(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => act.addEventListener(ev, () => act.classList.remove('pressed')));
@@ -436,6 +432,10 @@ FL.UI = (function () {
     setT('h-quest', tr ? `${tr.q.core ? '[핵심] ' : '목표: '}${tr.q.name} ${FL.Quest.progressText(tr.q)}` : `${r.name} 목표 완료!`);
     setT('h-depth', `수심 ${(d.phase === 'fight' ? FL.Fishing.S.fight.my : d.depth).toFixed(1)}m / ${d.maxDepth}m`);
     setT('h-bait', `미끼: ${D.BAITS.find(b => b.id === s.currentBait).name}${s.currentBait === 'worm' ? '' : ' ' + (s.baits[s.currentBait] || 0)}`);
+    setT('h-mute', (s.settings.muteSfx && s.settings.muteMusic) ? '소리 끔' : '소리 켬');
+    const gc = $('#g-cast'); if (gc) { gc.classList.toggle('on', d.castPower != null); if (d.castPower != null) { const f = $('#g-cast-fill'); f.style.width = d.castPower + '%'; f.classList.toggle('sweet', d.castPower >= 68 && d.castPower <= 92); } }
+    const gb = $('#g-bite'); if (gb) { gb.classList.toggle('on', d.biteQ != null); if (d.biteQ != null) $('#g-bite-needle').style.left = (d.biteQ * 100) + '%'; }
+    const gk = $('#g-combo'); if (gk) { const showK = d.phase === 'fight' && (d.comboK > 0.02 || d.combo > 0); gk.classList.toggle('on', !!showK); if (showK) { $('#g-combo-fill').style.width = (d.comboK * 100) + '%'; setT('g-combo-lbl', d.combo > 0 ? `텐션 컨트롤 x${d.combo}` : '텐션 컨트롤'); } }
     const T = d.T || 0;
     let lab = '안전', cls = 'st-safe', col = '#3ad04a';
     if (d.phase === 'fight') { if (T >= 0.92) { lab = '파손 직전'; cls = 'st-crit'; col = '#ff2020'; } else if (T >= 0.75) { lab = '위험'; cls = 'st-danger'; col = '#ff7a20'; } else if (T >= 0.5) { lab = '주의'; cls = 'st-caution'; col = '#ffd030'; } }
