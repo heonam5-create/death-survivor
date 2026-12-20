@@ -48,7 +48,7 @@ button { font-family: var(--font); }
 .btn.red { background: linear-gradient(180deg, #a83a32, #6a1e1a); }
 .btn.green { background: linear-gradient(180deg, #3a8a4a, #1e5a2a); }
 .btn:disabled, .btn.off { filter: grayscale(.85) brightness(.65); cursor: default; }
-.btn.small { min-height: 36px; font-size: 14px; padding: 5px 10px; }
+.btn.small { min-height: 40px; font-size: 14px; padding: 5px 10px; }
 .btn.icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .btn img { width: 24px; height: 24px; }
 .badge { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--red); color: #fff; font-size: 13px; line-height: 22px; text-align: center; border: 2px solid #fff; font-weight: 900; }
@@ -120,7 +120,7 @@ button { font-family: var(--font); }
 .reg-card .info { flex: 1; min-width: 0; }
 .reg-card .lvtag { font-size: 12px; font-weight: 900; color: #2a1804; background: var(--gold2); padding: 1px 6px; border-radius: 2px; }
 .pts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-.pts .btn { min-height: 34px; font-size: 13px; padding: 3px 8px; }
+.pts .btn { min-height: 38px; font-size: 13px; padding: 3px 9px; }
 
 /* 장비 */
 .eq-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -155,7 +155,7 @@ button { font-family: var(--font); }
 .f-tools { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin: 6px 10px 0 0; max-width: 46%; }
 .f-tools .chip { font-size: 13px; padding: 4px 9px; }
 .f-btns { display: flex; gap: 6px; }
-.f-btns .btn { min-height: 38px; font-size: 13px; padding: 3px 9px; white-space: nowrap; }
+.f-btns .btn { min-height: 42px; font-size: 13px; padding: 3px 10px; white-space: nowrap; }
 .f-bottom { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 10px 10px 8px; }
 .tension { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .tension .lbl { width: 76px; font-size: 13px; font-weight: 900; text-align: center; padding: 2px 0; border-radius: 3px; }
@@ -228,7 +228,7 @@ button { font-family: var(--font); }
 .set-row { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px dashed #2a3a60; font-size: 15px; }
 .set-row .sp { flex: 1; }
 input[type=range] { width: 46%; accent-color: var(--gold); height: 28px; }
-.toggle { width: 58px; height: 30px; border-radius: 15px; background: #2a3448; border: 2px solid var(--goldD); position: relative; cursor: pointer; flex: none; }
+.toggle { width: 58px; height: 34px; border-radius: 15px; background: #2a3448; border: 2px solid var(--goldD); position: relative; cursor: pointer; flex: none; }
 .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #9aa; transition: .15s; }
 .toggle.on { background: #2a6a3a; border-color: var(--gold); } .toggle.on::after { left: 30px; background: var(--gold2); }
 textarea { width: 100%; height: 70px; background: #050a16; color: var(--text); border: 2px solid var(--goldD); font-size: 12px; }
