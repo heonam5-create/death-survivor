@@ -37,6 +37,40 @@ FL.Store = (function () {
     d.equip = Object.assign({}, base.equip, d.equip);
     d.stats = Object.assign({}, base.stats, d.stats);
     d.settings = Object.assign({}, base.settings, d.settings);
+    // 손상·조작된 저장 방어: 수치/범위/참조를 정상 범위로 되돌린다
+    const num = (v, fb) => (typeof v === 'number' && Number.isFinite(v) ? v : fb);
+    d.gold = Math.max(0, Math.floor(num(d.gold, base.gold)));
+    d.xp = Math.max(0, num(d.xp, 0));
+    d.level = Math.max(1, Math.min(60, Math.floor(num(d.level, 1))));
+    d.playTime = Math.max(0, num(d.playTime, 0));
+    d.day = Math.max(1, Math.floor(num(d.day, 1)));
+    d.gameTime = ((num(d.gameTime, 360) % 1440) + 1440) % 1440;
+    d.boat = Math.max(0, Math.min(5, Math.floor(num(d.boat, 0))));
+    d.uid = Math.max(1, Math.floor(num(d.uid, 1)));
+    for (const k in d.equip) d.equip[k] = Math.max(1, Math.min(10, Math.floor(num(d.equip[k], 1))));
+    for (const k in d.stats) d.stats[k] = num(d.stats[k], base.stats[k] || 0);
+    if (!FL.DATA.REGIONS.find(r => r.id === d.region)) { d.region = 'lake'; d.point = 0; }
+    const reg = FL.DATA.REGIONS.find(r => r.id === d.region);
+    d.point = Math.max(0, Math.min(reg.points.length - 1, Math.floor(num(d.point, 0))));
+    if (!d.unlocked || typeof d.unlocked !== 'object') d.unlocked = { lake: true };
+    d.unlocked.lake = true;
+    if (!FL.DATA.BAITS.find(b => b.id === d.currentBait)) d.currentBait = 'worm';
+    if (!d.baits || typeof d.baits !== 'object') d.baits = { worm: 99, paste: 10 };
+    if (!Array.isArray(d.box)) d.box = [];
+    d.box = d.box.filter(f => f && FL.DATA.FISH[f.id] && Number.isFinite(f.w) && Number.isFinite(f.price));
+    if (!d.dex || typeof d.dex !== 'object') d.dex = {};
+    if (!d.quests || typeof d.quests !== 'object') d.quests = {};
+    if (!d.achievements || typeof d.achievements !== 'object') d.achievements = {};
+    if (!d.visited || typeof d.visited !== 'object') d.visited = {};
+    if (!d.weather || typeof d.weather !== 'object') d.weather = {};
+    if (!d.records || !Array.isArray(d.records.weight) || !Array.isArray(d.records.value)) d.records = { weight: [], value: [] };
+    d.records.weight = d.records.weight.filter(e => e && FL.DATA.FISH[e.id]);
+    d.records.value = d.records.value.filter(e => e && FL.DATA.FISH[e.id]);
+    if (!d.tour || typeof d.tour !== 'object') d.tour = base.tour;
+    if (!Array.isArray(d.tour.history)) d.tour.history = [];
+    if (!Array.isArray(d.pendingUnlock)) d.pendingUnlock = [];
+    d.pendingUnlock = d.pendingUnlock.filter(id => FL.DATA.REGIONS.find(r => r.id === id));
+    delete d._temp;
     d.v = SAVE_VERSION;
     return d;
   }

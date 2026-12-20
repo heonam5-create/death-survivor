@@ -230,7 +230,7 @@ FL.UI = (function () {
         <div class="set-row">효과음 끄기<span class="sp"></span>${tg('muteSfx', st.muteSfx)}</div>
         <div class="set-row">진동<span class="sp"></span>${tg('vibrate', st.vibrate)}</div>
         <div class="set-row">디버그 모드<span class="sp"></span>${tg('debug', st.debug)}</div>
-        <div class="card" style="margin-top:10px"><h4>조작법</h4><p>터치/마우스: 릴 버튼을 누르고 있으면 줄이 풀리고, 떼면 감깁니다. 액션 버튼은 챔질·줄 고정·타이밍 액션에 사용합니다.</p><p>키보드: Space(누르고 있기) = 릴 버튼, Enter 또는 F = 액션, B = 미끼, Esc = 나가기</p></div>
+        <div class="card" style="margin-top:10px"><h4>조작법</h4><p>터치/마우스: 수면에서 릴 버튼을 눌렀다 떼면 캐스팅(파워 게이지 황금 구간에서 떼면 입질 확률 UP). 이후 누르고 있으면 줄이 내려가고, 떼면 릴이 감깁니다. 액션 버튼은 줄 고정/해제·챔질(타이밍 게이지)·전투 중 타이밍 액션에 사용합니다. 전투 중 장력을 노란 구간에 유지하면 텐션 컨트롤 보너스!</p><p>키보드: Space(누르고 있기) = 릴 버튼, Enter 또는 F = 액션, B = 미끼, Esc = 나가기</p></div>
         ${inGame ? `<div class="card"><h4>저장 데이터</h4><p>자동 저장됩니다 (버전 ${FL.Store.SAVE_VERSION}).</p><div class="mbtns"><button class="btn small" data-act="export">내보내기</button><button class="btn small" data-act="import">가져오기</button></div><textarea id="saveTxt" placeholder="내보낸 데이터를 붙여넣고 가져오기"></textarea>
         <button class="btn red" style="width:100%;margin-top:8px" data-act="reset">진행 상황 초기화</button></div>` : ''}
         <div class="card"><h4>사운드 출처·라이선스</h4><p>모든 효과음과 배경음은 Web Audio API로 게임 안에서 직접 합성한 자체 제작 음원이며 외부 음원을 사용하지 않습니다. 교체용 슬롯: assets/sounds/ (README 참고)</p><p>그래픽: 모든 픽셀아트는 코드로 생성한 자체 제작 에셋입니다.</p><p class="muted">FISHING LEGEND v${FL.VERSION}</p></div>`);
@@ -328,8 +328,8 @@ FL.UI = (function () {
       case 'mok': { const cb = modalCb; closeModal(); if (cb) cb(); break; }
       case 'keep': case 'sellnow': case 'release': resultChoice(a); break;
       case 'f-bait': baitModal(); break;
-      case 'f-mute': { const st = s.settings, off = !(st.muteSfx && st.muteMusic); st.muteSfx = off; st.muteMusic = off; FL.Audio.applySettings(); FL.Store.save(); toast(off ? '소리를 껐습니다' : '소리를 켰습니다'); break; }
-      case 'f-exit': if (FL.Fishing.S.phase === 'fight') { confirmBox('전투 중에 나가면 물고기를 놓칩니다. 나갈까요?', () => show('hub')); } else show('hub'); break;
+      case 'f-mute': { const st = s.settings, off = !(st.muteSfx && st.muteMusic); st.muteSfx = off; st.muteMusic = off; FL.Audio.applySettings(); FL.Store.save(); if (!off) FL.Audio.sfx('click'); toast(off ? '소리를 껐습니다' : '소리를 켰습니다'); break; }
+      case 'f-exit': if (FL.Fishing.S.phase === 'fight' || FL.Fishing.S.phase === 'landing') { confirmBox('지금 나가면 물고기를 놓칩니다. 나갈까요?', () => show('hub')); } else if (FL.Fishing.S.phase !== 'result') show('hub'); break;
     }
   }
   document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.set; if (k && FL.S) { FL.S.settings[k] = +e.target.value; FL.Audio.applySettings(); FL.Store.save(); } });
@@ -380,12 +380,12 @@ FL.UI = (function () {
   }
   function resultChoice(a) {
     if (!resultCtx) return; const { f, done } = resultCtx;
-    if (a === 'keep') { if (!FL.Eco.addToBox(f)) { toast('보관함이 가득 찼습니다'); return; } toast('보관함에 넣었습니다'); }
+    if (a === 'keep') { if (!FL.Eco.addToBox(f)) { toast('보관함이 가득 찼습니다'); return; } FL.Audio.sfx('click'); toast('보관함에 넣었습니다'); }
     else if (a === 'sellnow') {
       if (FL.Eco.isProtected(f) && !resultCtx.forced) { resultCtx.forced = true; const ctx = resultCtx; confirmBox('도감 최고 기록 물고기입니다. 판매해도 도감 기록(무게·길이)은 남지만 기록 물고기는 사라집니다. 판매할까요?', () => { resultCtx = ctx; const d = FL.S.dex[f.id]; if (d && d.recUid === f.uid) d.recUid = 0; resultChoice('sellnow'); }); modalCb && (modalCbCancel = () => { resultCtx = ctx; ctx.forced = false; showResult(f, ctx.res, ctx.xp, ctx.done); }); return; }
       FL.Eco.sellNow(f); toast(`판매 +${fmt(f.price)}G`, 'gold');
     }
-    else toast('물고기를 놓아주었습니다');
+    else { FL.Audio.sfx('splash'); toast('물고기를 놓아주었습니다'); }
     resultCtx = null; closeModal(); done();
   }
 

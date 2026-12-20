@@ -149,7 +149,10 @@ FL.Fishing = (function () {
     FL.UI.float(perfect ? '퍼펙트 캐스팅! 입질 확률 UP' : good ? '좋은 캐스팅!' : '캐스팅…', perfect ? 'gold' : good ? 'good' : 'info');
   }
   function action() {
-    if (S.mode !== 'play' || S.actCD > 0) return;
+    if (S.mode !== 'play') return;
+    // 챔질·타이밍 액션은 쿨다운에 막히면 안 된다 (짧은 판정 창을 놓침)
+    const urgent = S.phase === 'bite' || (S.phase === 'fight' && S.fight && S.fight.window);
+    if (S.actCD > 0 && !urgent) return;
     S.actCD = 0.25;
     if (S.phase === 'wait') {
       if (S.approacher && S.approacher.state === 'nibble') { // 너무 이른 챔질
@@ -188,6 +191,7 @@ FL.Fishing = (function () {
   }
   function missBite(reason) {
     const f = S.biteFish; S.biteFish = null; S.approacher = null;
+    FL.Audio.sfx('fail'); FL.Audio.vibrate(60);
     if (f) f.flee();
     fail('miss', reason || '입질을 놓쳤습니다');
   }
@@ -254,7 +258,9 @@ FL.Fishing = (function () {
     F.oppCD -= dt;
     // 힘 계산
     const wk = D.WEATHERS[S.weather].force - (D.WEATHERS[S.weather].rough ? st.storm : 0);
-    const Fz = sp.force * fish.sizeK * F.beh.f * (0.3 + 0.7 * Math.max(0, F.S)) * wk;
+    // 2분 이상 끌면 물고기 힘이 서서히 빠진다 (장비 부족 시 교착 방지)
+    const tired = F.time > 120 ? Math.max(0.12, 1 - (F.time - 120) / 90) : 1;
+    const Fz = sp.force * fish.sizeK * F.beh.f * (0.3 + 0.7 * Math.max(0, F.S)) * wk * tired;
     F.fatigue = Math.min(0.3, F.time / 220) * (1 - st.fatigue * 1.4);
     const Pw = st.power * (1 - Math.max(0, F.fatigue));
     const C = st.limit * st.absorb;
@@ -294,15 +300,16 @@ FL.Fishing = (function () {
     if (reeling && F.T >= 0.45 && F.T <= 0.75 && F.beh.type !== 'rest') {
       F.comboT += dt;
       if (Math.random() < dt * 8) part('spark', fish.x, fish.y - 4, (Math.random() - 0.5) * 30, -14 - Math.random() * 20, 0.4);
-      if (F.comboT >= 2.6) {
+      if (F.comboT >= 2.2) {
         F.comboT = 0; F.combo++; F.S -= 0.045; F.hold = Math.min(100, F.hold + 3);
         FL.Audio.sfx('combo'); FL.Audio.vibrate(20);
         FL.UI.float(F.combo > 1 ? `텐션 컨트롤 x${F.combo}!` : '텐션 컨트롤!', 'gold');
       }
-    } else F.comboT = Math.max(0, F.comboT - dt * 1.6);
+    } else F.comboT = Math.max(0, F.comboT - dt * 1.2);
     F.jumpCD -= dt;
-    // 체력
-    F.S -= dt * 0.3 * (0.3 + F.T * 1.4) * st.resist * (reeling ? 1.2 : 0.45) / F.pool;
+    // 체력 (2분 이상 끌면 물고기가 지쳐 점점 빨리 닳는다 — 교착 방지)
+    const exhaust = F.time > 120 ? 1 + Math.min(2.5, (F.time - 120) / 45) : 1;
+    F.S -= dt * 0.3 * (0.3 + F.T * 1.4) * st.resist * (reeling ? 1.2 : 0.45) * exhaust / F.pool;
     if (F.beh.type === 'rest' && !reeling) F.S += dt * 0.02;
     F.S = Math.max(0, Math.min(1, F.S));
     FL.Audio.tension(F.T);
@@ -517,7 +524,7 @@ FL.Fishing = (function () {
 
   function hudData() {
     const st = FL.Equip.stats(), F = S.fight;
-    const d = { phase: S.phase, depth: S.hookDepth, maxDepth: S.maxDepth, locked: S.locked, weather: S.weather, clim: FL.World.climate(S.region.id), castPower: S.cast ? S.cast.power : null, castBonusT: S.castBonusT, biteQ: S.phase === 'bite' ? Math.min(1, S.biteT / S.biteWin) : null, combo: F ? F.combo : 0, comboK: F ? Math.min(1, F.comboT / 2.6) : 0 };
+    const d = { phase: S.phase, depth: S.hookDepth, maxDepth: S.maxDepth, locked: S.locked, weather: S.weather, clim: FL.World.climate(S.region.id), castPower: S.cast ? S.cast.power : null, castBonusT: S.castBonusT, biteQ: S.phase === 'bite' ? Math.min(1, S.biteT / S.biteWin) : null, combo: F ? F.combo : 0, comboK: F ? Math.min(1, F.comboT / 2.2) : 0 };
     if (S.phase === 'wait') {
       d.status = S.cast ? '파워 게이지가 황금 구간일 때 손을 떼세요!' : S.hookDepth <= 0.05 ? '릴 버튼을 눌렀다 떼면 캐스팅! 이후 누르고 있으면 줄이 내려갑니다' : S.approacher ? (S.approacher.state === 'nibble' ? '톡톡… 입질이 온다! 아직 기다리세요' : '물고기가 미끼에 다가옵니다…') : (S.locked ? '줄 고정됨 · 입질을 기다리는 중' : '손을 떼면 릴이 감깁니다');
       d.action = S.hookDepth > 0.2 ? (S.locked ? 'unlock' : 'lock') : null; d.actHot = false;
