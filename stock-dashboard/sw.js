@@ -1,7 +1,7 @@
 // 주식 자동 분석 PWA 서비스 워커.
 // HTTPS(또는 localhost)로 호스팅했을 때만 등록된다. file:// 첨부 파일에서는 동작하지 않는다.
-const CACHE = "stock-analysis-v3";
-const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "stock-analysis-v4";
+const ASSETS = ["./report.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -21,15 +21,15 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // 대시보드는 매일 갱신되므로 네트워크 우선, 실패 시 캐시
-  if (url.pathname.endsWith("index.html") || event.request.mode === "navigate") {
+  if (url.pathname.endsWith("report.html") || event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
           const copy = resp.clone();
-          caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
+          caches.open(CACHE).then((cache) => cache.put("./report.html", copy));
           return resp;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match("./report.html"))
     );
     return;
   }
