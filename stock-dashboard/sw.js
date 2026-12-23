@@ -1,6 +1,6 @@
 // 주식 자동 분석 PWA 서비스 워커.
 // HTTPS(또는 localhost)로 호스팅했을 때만 등록된다. file:// 첨부 파일에서는 동작하지 않는다.
-const CACHE = "stock-analysis-v11";
+const CACHE = "stock-analysis-v12";
 const ASSETS = ["./report.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
