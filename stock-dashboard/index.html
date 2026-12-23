@@ -165,6 +165,16 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .live-status{margin-top:10px;font-size:13px;color:#9aa3b2;line-height:1.6}
 .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:6px}
 .live-dot.off{background:#f59e0b}
+.live-bar{margin:8px 0 2px;background:#fdf8ec;border:1.5px solid #d9cdb6;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.65;color:#4a4033}
+.live-bar b{color:#2a251e}
+.mkt-chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:4px}
+.mkt-open{background:#e6f2e4;color:#1d6b35;border:1px solid #a9cfa4}
+.mkt-closed{background:#e9e0cd;color:#6b5f4f;border:1px solid #d9cdb6}
+.session-chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;background:#e3ecf5;color:#175cd3;border:1px solid #aecbe8;vertical-align:middle}
+@keyframes priceFlashUp{0%{background:#f2b8a6}100%{background:transparent}}
+@keyframes priceFlashDown{0%{background:#b9d2ee}100%{background:transparent}}
+.price-flash-up{animation:priceFlashUp 1.2s ease-out;border-radius:8px}
+.price-flash-down{animation:priceFlashDown 1.2s ease-out;border-radius:8px}
 .holding{background:#141126;border:1px solid #3b2f63;border-radius:12px;padding:12px;margin:8px 0}
 .holding .h-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .holding .h-pnl{font-size:22px;font-weight:900}
@@ -179,9 +189,11 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .tp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .tp-title{font-size:17px;font-weight:800}
 .tp-live{font-size:12px;color:#667085}
-.tp-price{font-size:36px;font-weight:800;letter-spacing:-.5px;margin:4px 0 0}
+.tp-price{font-size:44px;font-weight:900;letter-spacing:-.5px;margin:4px 0 0;line-height:1.15}
 .tp-price small{font-size:15px;color:#667085}
-.tp-price [data-tp="change"]{font-size:18px}
+.tp-price [data-tp="change"]{font-size:22px;font-weight:800}
+.tp-price [data-tp="changeAmt"]{font-size:24px;font-weight:900}
+.tp-price .pick-chg{font-size:22px;font-weight:900}
 .tp-verdict{font-size:16px;font-weight:700;margin:6px 0 10px;line-height:1.5}
 .tp-grid{margin-top:0}
 .tp-pos{margin-top:12px;font-size:15px;line-height:1.6}
@@ -256,7 +268,8 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .chart-tabs button{background:none;border:0;color:#7d6f5a;font-size:15px;font-weight:700;
  padding:7px 12px;border-radius:999px;cursor:pointer;min-height:38px}
 .chart-tabs button.active{background:#e9e0cd;color:#2a251e}
-.chart-tabs .chart-refresh{margin-left:auto;font-size:13px;color:#7d6f5a;padding:7px 8px}
+.chart-tabs .chart-refresh{margin-left:auto;font-size:14px;font-weight:800;color:#175cd3;background:#e3ecf5;border:1.5px solid #aecbe8;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chart-refresh{font-size:14px;font-weight:800;color:#175cd3;background:#e3ecf5;border:1.5px solid #aecbe8;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;margin-top:8px}
 .chart-legend{display:flex;gap:10px;flex-wrap:wrap;color:#6b5f4f;font-size:12px;margin:0 2px 2px}
 .chart-legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
 .chart-legend .chart-asof{margin-left:auto;color:#8a7c66}
@@ -272,7 +285,7 @@ h1{font-size:22px;letter-spacing:-.3px}.gen{color:var(--sub)}
 .card h2,.sum-card h2,.best-card h2,.search-card h2,.small-card h2,.manual-card h2{font-size:19px;letter-spacing:-.3px}
 .sub,.reasons,.notice,.hold-sub,.rank-meta,.alloc-legend{color:var(--sub)!important}
 .reasons{color:#4a4033!important;font-size:14.5px}
-.price{font-size:34px;letter-spacing:-.5px}.up{color:var(--up)!important}.down{color:var(--down)!important}
+.price{font-size:40px;font-weight:900;letter-spacing:-.5px}.price .price-chg-amt{font-size:22px;font-weight:900}.price .price-chg-pct{font-size:20px;font-weight:800}.up{color:var(--up)!important}.down{color:var(--down)!important}
 .grid div,.sum-grid div,.rank-levels div{background:#efe7d6!important;border:1px solid var(--line)}
 .grid span,.sum-grid span,.rank-levels span{color:var(--sub)!important}
 .scorebar,.rank-scorebar{background:#e2d7c0!important}.scorebar .fill{background:var(--accent)!important}.rank-scorebar .fill{background:var(--up)!important}
@@ -319,7 +332,8 @@ button{min-height:48px}
 @media (min-width:641px){body{max-width:760px}}
 </style></head><body>
 <h1>📈 주식 자동 분석</h1>
-<div class="gen">2026-12-23 12:29 KST 생성 · 홈 화면에 추가하면 앱처럼 열 수 있어요</div>
+<div class="gen">2026-12-23 12:35 KST 생성 · 홈 화면에 추가하면 앱처럼 열 수 있어요</div>
+<div class="live-bar" id="liveBar">시세 연결 중…</div>
 
 <div class="sound-row">
   <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">🔊 효과음 켜짐</button>
@@ -342,7 +356,7 @@ button{min-height:48px}
 
     <section class="sum-card">
       <h2>🤖 Muse 투자 수익상태</h2>
-      <div class="sub">2026-12-23 12:29 KST 생성 기준 · 실시간이 아니며 매일 자동 분석 또는 재실행 시점 데이터입니다 ·
+      <div class="sub">2026-12-23 12:35 KST 생성 기준 · 실시간이 아니며 매일 자동 분석 또는 재실행 시점 데이터입니다 ·
       수익·매수 빨강 / 손실·매도 파랑</div><p class="sub">가상 자동매매 계좌 정보가 없습니다.</p></section>
 
     <section class="card sig-card"><h2>오늘의 신호 (스캔 61종목 기준)</h2>
@@ -358,7 +372,7 @@ button{min-height:48px}
 
     <section class="best-card">
       <h2>🏆 12월 매수 추천 베스트 10</h2>
-      <div class="sub">2026-12-23 12:29 KST 기준 · 스캔 61종목
+      <div class="sub">2026-12-23 12:35 KST 기준 · 스캔 61종목
       (관심종목 + 가상 후보군 + 국내 주요 대형주) · 데이터 기준일 2026-12-23</div>
       
         <div class="rank-row">
@@ -375,7 +389,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:69%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="018260.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="018260.KS" data-lazy-chart="018260.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/018260.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="018260.KS" data-lazy-chart="018260.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="018260.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/018260.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>245,117원~261,317원</b></div>
               <div><span>목표가</span><b class="up">313,500원</b></div>
@@ -397,7 +411,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:67%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="051910.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="051910.KS" data-lazy-chart="051910.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/051910.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="051910.KS" data-lazy-chart="051910.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="051910.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/051910.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>237,625원~247,475원</b></div>
               <div><span>목표가</span><b class="up">290,500원</b></div>
@@ -419,7 +433,7 @@ button{min-height:48px}
               매수 자리 접근</div>
             <div class="rank-scorebar"><div class="fill" style="width:66%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="028050.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="028050.KS" data-lazy-chart="028050.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/028050.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="028050.KS" data-lazy-chart="028050.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="028050.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/028050.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>69,455원~71,600원</b></div>
               <div><span>목표가</span><b class="up">73,800원</b></div>
@@ -441,7 +455,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:66%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="003550.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="003550.KS" data-lazy-chart="003550.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/003550.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="003550.KS" data-lazy-chart="003550.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="003550.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/003550.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>98,402원~101,722원</b></div>
               <div><span>목표가</span><b class="up">114,786원</b></div>
@@ -463,7 +477,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:65%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="207940.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="207940.KS" data-lazy-chart="207940.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/207940.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="207940.KS" data-lazy-chart="207940.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="207940.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/207940.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>1,353,183원~1,394,608원</b></div>
               <div><span>목표가</span><b class="up">1,543,357원</b></div>
@@ -485,7 +499,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:65%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="272210.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="272210.KS" data-lazy-chart="272210.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/272210.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="272210.KS" data-lazy-chart="272210.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="272210.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/272210.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>62,410원~65,405원</b></div>
               <div><span>목표가</span><b class="up">78,957원</b></div>
@@ -507,7 +521,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:59%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="138040.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="138040.KS" data-lazy-chart="138040.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/138040.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="138040.KS" data-lazy-chart="138040.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="138040.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/138040.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>125,696원~128,871원</b></div>
               <div><span>목표가</span><b class="up">139,200원</b></div>
@@ -529,7 +543,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:58%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="267260.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="267260.KS" data-lazy-chart="267260.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/267260.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="267260.KS" data-lazy-chart="267260.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="267260.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/267260.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>495,048원~521,160원</b></div>
               <div><span>목표가</span><b class="up">618,607원</b></div>
@@ -551,7 +565,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:58%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="010130.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="010130.KS" data-lazy-chart="010130.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/010130.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="010130.KS" data-lazy-chart="010130.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="010130.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/010130.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>903,426원~941,876원</b></div>
               <div><span>목표가</span><b class="up">1,110,000원</b></div>
@@ -573,7 +587,7 @@ button{min-height:48px}
               눌림 매수 대기</div>
             <div class="rank-scorebar"><div class="fill" style="width:56%"></div></div>
             <div class="rank-tag-row"><button type="button" class="tag-btn" data-tag-toggle="012330.KS" aria-pressed="false" title="관심 태그를 켜면 차트가 보입니다">☆ 관심태그</button></div>
-            <div data-tag-chart="012330.KS" data-lazy-chart="012330.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/012330.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+            <div data-tag-chart="012330.KS" data-lazy-chart="012330.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="012330.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/012330.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
             <div class="rank-levels">
               <div><span>매수 구간</span><b>364,039원~380,164원</b></div>
               <div><span>목표가</span><b class="up">457,500원</b></div>
@@ -633,7 +647,9 @@ button{min-height:48px}
       <h2>🖐️ 수동 가상투자 (전 종목 직접 매수·매도)</h2>
       <div class="sub">자동매매 계좌와 <b>별도 계좌</b>입니다. 위 검색에서 국내·미국
       전 종목을 찾아 "가상투자" 버튼을 누르면 이 카드에 매수·매도 패널이 열립니다.
-      시세는 TradingView scanner 공개 데이터로 <b>60초마다 자동 갱신</b>됩니다(거래소 공식
+      시세는 TradingView scanner 공개 데이터로 <b>15초마다 자동 갱신</b>되며, 미국 종목은
+      프리마켓·애프터마켓 가격까지 반영합니다(한국 종목은 소스에 장외 가격이 없어 정규장 가격만 표시).
+      장이 닫혀 있으면 가격이 안 바뀌는 게 정상입니다(거래소 공식
       실시간 피드가 아니며 지연·차단될 수 있고, 그때는 내장 최신값/마지막 조회값으로 표시합니다).
       미국 종목은 환율 1달러 = 1,337.4원(생성 시점 조회, 2026-12-23 기준,
       기준)으로 원화 환산합니다. 수수료·슬리피지 각 0.05% 반영,
@@ -685,10 +701,11 @@ button{min-height:48px}
           </div>
           
           <div class="price">341.54 <small>USD</small>
-            <span class="down">-0.14%</span></div>
+            <span class="price-chg-amt down">-0.47</span>
+            <span class="price-chg-pct down">(-0.14%)</span></div>
           <div class="score-row"><span>점수</span><strong style="color:#9ca3af">45</strong><span class="sub">/ 100</span></div>
           <div class="scorebar"><div class="fill" style="width:45%;background:#9ca3af"></div></div>
-          <div data-tag-chart="AAPL" data-lazy-chart="AAPL" data-currency="USD" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://charts2.finviz.com/chart.ashx?t=AAPL&amp;ty=c&amp;ta=1&amp;p=d&amp;s=l" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+          <div data-tag-chart="AAPL" data-lazy-chart="AAPL" data-currency="USD" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="AAPL">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://charts2.finviz.com/chart.ashx?t=AAPL&amp;ty=c&amp;ta=1&amp;p=d&amp;s=l" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
           
           <div class="trade-panel" data-trade-panel="AAPL"
                data-name="Apple" data-currency="USD"
@@ -698,7 +715,10 @@ button{min-height:48px}
             <div class="tp-head"><span class="tp-title">매수·매도 자리</span>
               <span class="tp-live" data-tp="live">시세 갱신 중…</span></div>
             <div class="tp-price"><span data-tp="price">341.54</span>
-              <small>USD</small> <span data-tp="change" class="down">-0.14%</span></div>
+              <small>USD</small>
+              <span data-tp="changeAmt" class="down">-0.47</span>
+              <span data-tp="change" class="down">(-0.14%)</span></div>
+            <div class="sub">전일 대비 등락 금액 · 등락률</div>
             <div class="tp-verdict" data-tp="verdict">지금 가격은 매수 구간 위입니다 · 관망, 눌림 시 검토</div>
             <div class="grid tp-grid">
               <div><span>신경망 상승확률</span><b>53%</b></div>
@@ -727,8 +747,8 @@ button{min-height:48px}
             <div class="order-est" data-tp="estimate"></div>
             <div class="manual-msg" data-tp="msg"></div>
             <p class="sub">체결가는 갱신된 현재가 기준(수수료·슬리피지 각 0.05% 반영)인 가상 거래입니다.
-            시세는 60초마다 갱신되며 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
-            예약 주문은 60초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
+            시세는 15초마다 갱신되며 미국 종목은 프리마켓·애프터마켓 가격까지 반영합니다. 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
+            예약 주문은 15초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
           </div>
           <div class="grid">
             <div><span>MA5</span><b>335.32</b></div>
@@ -750,13 +770,14 @@ button{min-height:48px}
           </div>
           
           <div class="price">86.34 <small>USD</small>
-            <span class="down">-6.00%</span></div>
+            <span class="price-chg-amt down">-5.51</span>
+            <span class="price-chg-pct down">(-6.00%)</span></div>
           <div class="score-row"><span>점수</span><strong style="color:#9ca3af">48</strong><span class="sub">/ 100</span></div>
           <div class="scorebar"><div class="fill" style="width:48%;background:#9ca3af"></div></div>
           
 <div class="chart-wrap" data-chart-symbol="SNDK" data-tag-chart="SNDK" data-currency="USD">
   <div class="stock-chart-box">
-    <div class="chart-tabs"><button type="button" data-period="intra">당일</button><button type="button" data-period="day" class="active">일봉</button><button type="button" data-period="week">주봉</button><button type="button" data-period="month">월봉</button><button type="button" data-period="all">전체</button><button type="button" class="chart-refresh" data-refresh="1">새로고침</button></div>
+    <div class="chart-tabs"><button type="button" data-period="intra">당일</button><button type="button" data-period="day" class="active">일봉</button><button type="button" data-period="week">주봉</button><button type="button" data-period="month">월봉</button><button type="button" data-period="all">전체</button><button type="button" class="chart-refresh" data-refresh="1">🔄 차트 새로고침</button></div>
     <div class="chart-legend"><span>이동평균선</span><span><i style="background:#00b8a9"></i>5</span><span><i style="background:#7c5cff"></i>20</span><span><i style="background:#3b82f6"></i>60</span><span><i style="background:#22a06b"></i>120</span><span><i style="background:#e03131"></i>종가</span><span class="chart-asof">2026-12-22 종가</span></div>
     <div class="chart-svg-box"><svg class="stock-svg" viewBox="0 0 680 440" role="img" aria-label="가격 차트"><rect x="0" y="0" width="680" height="440" fill="#f6f0e3"/><line x1="8" y1="278.0" x2="594" y2="278.0" stroke="#e3d8c2"/><text x="602" y="282.0" fill="#7d6f5a" font-size="13">-3.93</text><line x1="8" y1="215.0" x2="594" y2="215.0" stroke="#e3d8c2"/><text x="602" y="219.0" fill="#7d6f5a" font-size="13">74.86</text><line x1="8" y1="152.0" x2="594" y2="152.0" stroke="#e3d8c2"/><text x="602" y="156.0" fill="#7d6f5a" font-size="13">153.65</text><line x1="8" y1="89.0" x2="594" y2="89.0" stroke="#e3d8c2"/><text x="602" y="93.0" fill="#7d6f5a" font-size="13">232.44</text><line x1="8" y1="26.0" x2="594" y2="26.0" stroke="#e3d8c2"/><text x="602" y="30.0" fill="#7d6f5a" font-size="13">311.23</text><rect x="7.2" y="370.4" width="1.7" height="25.6" fill="#f04438" opacity="0.85"/><rect x="9.5" y="375.7" width="1.7" height="20.3" fill="#f04438" opacity="0.85"/><rect x="11.8" y="383.6" width="1.7" height="12.4" fill="#f04438" opacity="0.85"/><rect x="14.2" y="382.8" width="1.7" height="13.2" fill="#f04438" opacity="0.85"/><rect x="16.5" y="383.0" width="1.7" height="13.0" fill="#2f6fed" opacity="0.85"/><rect x="18.8" y="382.6" width="1.7" height="13.4" fill="#2f6fed" opacity="0.85"/><rect x="21.2" y="380.5" width="1.7" height="15.5" fill="#2f6fed" opacity="0.85"/><rect x="23.5" y="386.2" width="1.7" height="9.8" fill="#2f6fed" opacity="0.85"/><rect x="25.8" y="370.0" width="1.7" height="26.0" fill="#f04438" opacity="0.85"/><rect x="28.2" y="373.0" width="1.7" height="23.0" fill="#2f6fed" opacity="0.85"/><rect x="30.5" y="339.1" width="1.7" height="56.9" fill="#f04438" opacity="0.85"/><rect x="32.8" y="361.1" width="1.7" height="34.9" fill="#f04438" opacity="0.85"/><rect x="35.2" y="345.8" width="1.7" height="50.2" fill="#2f6fed" opacity="0.85"/><rect x="37.5" y="350.6" width="1.7" height="45.4" fill="#f04438" opacity="0.85"/><rect x="39.8" y="361.7" width="1.7" height="34.3" fill="#f04438" opacity="0.85"/><rect x="42.2" y="370.6" width="1.7" height="25.4" fill="#f04438" opacity="0.85"/><rect x="44.5" y="370.5" width="1.7" height="25.5" fill="#2f6fed" opacity="0.85"/><rect x="46.9" y="362.8" width="1.7" height="33.2" fill="#f04438" opacity="0.85"/><rect x="49.2" y="359.2" width="1.7" height="36.8" fill="#f04438" opacity="0.85"/><rect x="51.5" y="354.1" width="1.7" height="41.9" fill="#f04438" opacity="0.85"/><rect x="53.9" y="345.9" width="1.7" height="50.1" fill="#f04438" opacity="0.85"/><rect x="56.2" y="347.7" width="1.7" height="48.3" fill="#f04438" opacity="0.85"/><rect x="58.5" y="346.6" width="1.7" height="49.4" fill="#2f6fed" opacity="0.85"/><rect x="60.9" y="364.5" width="1.7" height="31.5" fill="#2f6fed" opacity="0.85"/><rect x="63.2" y="363.1" width="1.7" height="32.9" fill="#f04438" opacity="0.85"/><rect x="65.5" y="357.3" width="1.7" height="38.7" fill="#f04438" opacity="0.85"/><rect x="67.9" y="342.0" width="1.7" height="54.0" fill="#f04438" opacity="0.85"/><rect x="70.2" y="300.0" width="1.7" height="96.0" fill="#f04438" opacity="0.85"/><rect x="72.5" y="328.5" width="1.7" height="67.5" fill="#f04438" opacity="0.85"/><rect x="74.9" y="322.8" width="1.7" height="73.2" fill="#f04438" opacity="0.85"/><rect x="77.2" y="328.0" width="1.7" height="68.0" fill="#2f6fed" opacity="0.85"/><rect x="79.5" y="331.0" width="1.7" height="65.0" fill="#2f6fed" opacity="0.85"/><rect x="81.9" y="346.0" width="1.7" height="50.0" fill="#f04438" opacity="0.85"/><rect x="84.2" y="360.1" width="1.7" height="35.9" fill="#2f6fed" opacity="0.85"/><rect x="86.5" y="358.7" width="1.7" height="37.3" fill="#2f6fed" opacity="0.85"/><rect x="88.9" y="348.0" width="1.7" height="48.0" fill="#f04438" opacity="0.85"/><rect x="91.2" y="341.7" width="1.7" height="54.3" fill="#f04438" opacity="0.85"/><rect x="93.5" y="340.6" width="1.7" height="55.4" fill="#2f6fed" opacity="0.85"/><rect x="95.9" y="351.1" width="1.7" height="44.9" fill="#2f6fed" opacity="0.85"/><rect x="98.2" y="337.1" width="1.7" height="58.9" fill="#f04438" opacity="0.85"/><rect x="100.5" y="350.0" width="1.7" height="46.0" fill="#f04438" opacity="0.85"/><rect x="102.9" y="356.1" width="1.7" height="39.9" fill="#f04438" opacity="0.85"/><rect x="105.2" y="352.4" width="1.7" height="43.6" fill="#f04438" opacity="0.85"/><rect x="107.6" y="324.7" width="1.7" height="71.3" fill="#2f6fed" opacity="0.85"/><rect x="109.9" y="352.5" width="1.7" height="43.5" fill="#2f6fed" opacity="0.85"/><rect x="112.2" y="340.5" width="1.7" height="55.5" fill="#f04438" opacity="0.85"/><rect x="114.6" y="353.3" width="1.7" height="42.7" fill="#2f6fed" opacity="0.85"/><rect x="116.9" y="354.9" width="1.7" height="41.1" fill="#2f6fed" opacity="0.85"/><rect x="119.2" y="347.8" width="1.7" height="48.2" fill="#2f6fed" opacity="0.85"/><rect x="121.6" y="359.4" width="1.7" height="36.6" fill="#f04438" opacity="0.85"/><rect x="123.9" y="359.8" width="1.7" height="36.2" fill="#2f6fed" opacity="0.85"/><rect x="126.2" y="358.2" width="1.7" height="37.8" fill="#2f6fed" opacity="0.85"/><rect x="128.6" y="346.3" width="1.7" height="49.7" fill="#f04438" opacity="0.85"/><rect x="130.9" y="353.5" width="1.7" height="42.5" fill="#f04438" opacity="0.85"/><rect x="133.2" y="358.9" width="1.7" height="37.1" fill="#f04438" opacity="0.85"/><rect x="135.6" y="355.5" width="1.7" height="40.5" fill="#2f6fed" opacity="0.85"/><rect x="137.9" y="351.9" width="1.7" height="44.1" fill="#f04438" opacity="0.85"/><rect x="140.2" y="350.5" width="1.7" height="45.5" fill="#f04438" opacity="0.85"/><rect x="142.6" y="361.3" width="1.7" height="34.7" fill="#f04438" opacity="0.85"/><rect x="144.9" y="347.5" width="1.7" height="48.5" fill="#f04438" opacity="0.85"/><rect x="147.2" y="346.1" width="1.7" height="49.9" fill="#f04438" opacity="0.85"/><rect x="149.6" y="340.9" width="1.7" height="55.1" fill="#2f6fed" opacity="0.85"/><rect x="151.9" y="342.2" width="1.7" height="53.8" fill="#2f6fed" opacity="0.85"/><rect x="154.2" y="361.9" width="1.7" height="34.1" fill="#2f6fed" opacity="0.85"/><rect x="156.6" y="347.6" width="1.7" height="48.4" fill="#2f6fed" opacity="0.85"/><rect x="158.9" y="351.4" width="1.7" height="44.6" fill="#2f6fed" opacity="0.85"/><rect x="161.3" y="356.9" width="1.7" height="39.1" fill="#f04438" opacity="0.85"/><rect x="163.6" y="347.9" width="1.7" height="48.1" fill="#2f6fed" opacity="0.85"/><rect x="165.9" y="347.5" width="1.7" height="48.5" fill="#f04438" opacity="0.85"/><rect x="168.3" y="343.6" width="1.7" height="52.4" fill="#f04438" opacity="0.85"/><rect x="170.6" y="355.1" width="1.7" height="40.9" fill="#f04438" opacity="0.85"/><rect x="172.9" y="366.0" width="1.7" height="30.0" fill="#f04438" opacity="0.85"/><rect x="175.3" y="362.2" width="1.7" height="33.8" fill="#2f6fed" opacity="0.85"/><rect x="177.6" y="356.4" width="1.7" height="39.6" fill="#f04438" opacity="0.85"/><rect x="179.9" y="355.6" width="1.7" height="40.4" fill="#f04438" opacity="0.85"/><rect x="182.3" y="364.7" width="1.7" height="31.3" fill="#f04438" opacity="0.85"/><rect x="184.6" y="348.5" width="1.7" height="47.5" fill="#f04438" opacity="0.85"/><rect x="186.9" y="349.5" width="1.7" height="46.5" fill="#2f6fed" opacity="0.85"/><rect x="189.3" y="357.8" width="1.7" height="38.2" fill="#2f6fed" opacity="0.85"/><rect x="191.6" y="363.5" width="1.7" height="32.5" fill="#f04438" opacity="0.85"/><rect x="193.9" y="335.8" width="1.7" height="60.2" fill="#f04438" opacity="0.85"/><rect x="196.3" y="369.5" width="1.7" height="26.5" fill="#2f6fed" opacity="0.85"/><rect x="198.6" y="372.0" width="1.7" height="24.0" fill="#2f6fed" opacity="0.85"/><rect x="200.9" y="359.7" width="1.7" height="36.3" fill="#f04438" opacity="0.85"/><rect x="203.3" y="367.2" width="1.7" height="28.8" fill="#2f6fed" opacity="0.85"/><rect x="205.6" y="368.7" width="1.7" height="27.3" fill="#f04438" opacity="0.85"/><rect x="207.9" y="365.5" width="1.7" height="30.5" fill="#f04438" opacity="0.85"/><rect x="210.3" y="362.9" width="1.7" height="33.1" fill="#2f6fed" opacity="0.85"/><rect x="212.6" y="369.4" width="1.7" height="26.6" fill="#f04438" opacity="0.85"/><rect x="214.9" y="360.6" width="1.7" height="35.4" fill="#f04438" opacity="0.85"/><rect x="217.3" y="341.8" width="1.7" height="54.2" fill="#f04438" opacity="0.85"/><rect x="219.6" y="354.1" width="1.7" height="41.9" fill="#f04438" opacity="0.85"/><rect x="222.0" y="347.5" width="1.7" height="48.5" fill="#f04438" opacity="0.85"/><rect x="224.3" y="346.5" width="1.7" height="49.5" fill="#f04438" opacity="0.85"/><rect x="226.6" y="357.9" width="1.7" height="38.1" fill="#2f6fed" opacity="0.85"/><rect x="229.0" y="347.8" width="1.7" height="48.2" fill="#f04438" opacity="0.85"/><rect x="231.3" y="357.3" width="1.7" height="38.7" fill="#2f6fed" opacity="0.85"/><rect x="233.6" y="355.8" width="1.7" height="40.2" fill="#2f6fed" opacity="0.85"/><rect x="236.0" y="368.8" width="1.7" height="27.2" fill="#2f6fed" opacity="0.85"/><rect x="238.3" y="369.7" width="1.7" height="26.3" fill="#2f6fed" opacity="0.85"/><rect x="240.6" y="363.1" width="1.7" height="32.9" fill="#f04438" opacity="0.85"/><rect x="243.0" y="363.4" width="1.7" height="32.6" fill="#2f6fed" opacity="0.85"/><rect x="245.3" y="364.8" width="1.7" height="31.2" fill="#f04438" opacity="0.85"/><rect x="247.6" y="374.6" width="1.7" height="21.4" fill="#f04438" opacity="0.85"/><rect x="250.0" y="363.8" width="1.7" height="32.2" fill="#f04438" opacity="0.85"/><rect x="252.3" y="373.4" width="1.7" height="22.6" fill="#2f6fed" opacity="0.85"/><rect x="254.6" y="365.7" width="1.7" height="30.3" fill="#f04438" opacity="0.85"/><rect x="257.0" y="371.6" width="1.7" height="24.4" fill="#f04438" opacity="0.85"/><rect x="259.3" y="372.5" width="1.7" height="23.5" fill="#f04438" opacity="0.85"/><rect x="261.6" y="375.5" width="1.7" height="20.5" fill="#f04438" opacity="0.85"/><rect x="264.0" y="373.3" width="1.7" height="22.7" fill="#f04438" opacity="0.85"/><rect x="266.3" y="379.4" width="1.7" height="16.6" fill="#2f6fed" opacity="0.85"/><rect x="268.6" y="368.1" width="1.7" height="27.9" fill="#f04438" opacity="0.85"/><rect x="271.0" y="371.3" width="1.7" height="24.7" fill="#2f6fed" opacity="0.85"/><rect x="273.3" y="364.8" width="1.7" height="31.2" fill="#2f6fed" opacity="0.85"/><rect x="275.6" y="376.8" width="1.7" height="19.2" fill="#f04438" opacity="0.85"/><rect x="278.0" y="358.0" width="1.7" height="38.0" fill="#f04438" opacity="0.85"/><rect x="280.3" y="371.7" width="1.7" height="24.3" fill="#2f6fed" opacity="0.85"/><rect x="282.7" y="363.7" width="1.7" height="32.3" fill="#f04438" opacity="0.85"/><rect x="285.0" y="368.0" width="1.7" height="28.0" fill="#f04438" opacity="0.85"/><rect x="287.3" y="374.5" width="1.7" height="21.5" fill="#f04438" opacity="0.85"/><rect x="289.7" y="373.5" width="1.7" height="22.5" fill="#2f6fed" opacity="0.85"/><rect x="292.0" y="374.5" width="1.7" height="21.5" fill="#2f6fed" opacity="0.85"/><rect x="294.3" y="367.4" width="1.7" height="28.6" fill="#f04438" opacity="0.85"/><rect x="296.7" y="372.6" width="1.7" height="23.4" fill="#f04438" opacity="0.85"/><rect x="299.0" y="365.8" width="1.7" height="30.2" fill="#2f6fed" opacity="0.85"/><rect x="301.3" y="371.6" width="1.7" height="24.4" fill="#2f6fed" opacity="0.85"/><rect x="303.7" y="360.7" width="1.7" height="35.3" fill="#f04438" opacity="0.85"/><rect x="306.0" y="356.4" width="1.7" height="39.6" fill="#2f6fed" opacity="0.85"/><rect x="308.3" y="369.6" width="1.7" height="26.4" fill="#2f6fed" opacity="0.85"/><rect x="310.7" y="369.1" width="1.7" height="26.9" fill="#f04438" opacity="0.85"/><rect x="313.0" y="370.1" width="1.7" height="25.9" fill="#2f6fed" opacity="0.85"/><rect x="315.3" y="355.3" width="1.7" height="40.7" fill="#2f6fed" opacity="0.85"/><rect x="317.7" y="374.5" width="1.7" height="21.5" fill="#2f6fed" opacity="0.85"/><rect x="320.0" y="361.9" width="1.7" height="34.1" fill="#2f6fed" opacity="0.85"/><rect x="322.3" y="367.7" width="1.7" height="28.3" fill="#f04438" opacity="0.85"/><rect x="324.7" y="364.7" width="1.7" height="31.3" fill="#f04438" opacity="0.85"/><rect x="327.0" y="370.1" width="1.7" height="25.9" fill="#f04438" opacity="0.85"/><rect x="329.3" y="363.4" width="1.7" height="32.6" fill="#2f6fed" opacity="0.85"/><rect x="331.7" y="373.4" width="1.7" height="22.6" fill="#f04438" opacity="0.85"/><rect x="334.0" y="351.2" width="1.7" height="44.8" fill="#2f6fed" opacity="0.85"/><rect x="336.4" y="355.1" width="1.7" height="40.9" fill="#2f6fed" opacity="0.85"/><rect x="338.7" y="349.5" width="1.7" height="46.5" fill="#2f6fed" opacity="0.85"/><rect x="341.0" y="366.5" width="1.7" height="29.5" fill="#f04438" opacity="0.85"/><rect x="343.4" y="362.5" width="1.7" height="33.5" fill="#f04438" opacity="0.85"/><rect x="345.7" y="371.3" width="1.7" height="24.7" fill="#f04438" opacity="0.85"/><rect x="348.0" y="366.1" width="1.7" height="29.9" fill="#f04438" opacity="0.85"/><rect x="350.4" y="363.0" width="1.7" height="33.0" fill="#2f6fed" opacity="0.85"/><rect x="352.7" y="346.1" width="1.7" height="49.9" fill="#2f6fed" opacity="0.85"/><rect x="355.0" y="333.5" width="1.7" height="62.5" fill="#2f6fed" opacity="0.85"/><rect x="357.4" y="338.6" width="1.7" height="57.4" fill="#2f6fed" opacity="0.85"/><rect x="359.7" y="338.8" width="1.7" height="57.2" fill="#f04438" opacity="0.85"/><rect x="362.0" y="346.3" width="1.7" height="49.7" fill="#2f6fed" opacity="0.85"/><rect x="364.4" y="361.4" width="1.7" height="34.6" fill="#f04438" opacity="0.85"/><rect x="366.7" y="361.6" width="1.7" height="34.4" fill="#f04438" opacity="0.85"/><rect x="369.0" y="357.6" width="1.7" height="38.4" fill="#2f6fed" opacity="0.85"/><rect x="371.4" y="351.1" width="1.7" height="44.9" fill="#2f6fed" opacity="0.85"/><rect x="373.7" y="363.3" width="1.7" height="32.7" fill="#2f6fed" opacity="0.85"/><rect x="376.0" y="370.5" width="1.7" height="25.5" fill="#f04438" opacity="0.85"/><rect x="378.4" y="373.9" width="1.7" height="22.1" fill="#f04438" opacity="0.85"/><rect x="380.7" y="367.7" width="1.7" height="28.3" fill="#f04438" opacity="0.85"/><rect x="383.0" y="344.2" width="1.7" height="51.8" fill="#f04438" opacity="0.85"/><rect x="385.4" y="346.7" width="1.7" height="49.3" fill="#f04438" opacity="0.85"/><rect x="387.7" y="353.7" width="1.7" height="42.3" fill="#f04438" opacity="0.85"/><rect x="390.0" y="352.3" width="1.7" height="43.7" fill="#2f6fed" opacity="0.85"/><rect x="392.4" y="357.8" width="1.7" height="38.2" fill="#2f6fed" opacity="0.85"/><rect x="394.7" y="369.1" width="1.7" height="26.9" fill="#f04438" opacity="0.85"/><rect x="397.1" y="378.2" width="1.7" height="17.8" fill="#2f6fed" opacity="0.85"/><rect x="399.4" y="363.1" width="1.7" height="32.9" fill="#2f6fed" opacity="0.85"/><rect x="401.7" y="374.8" width="1.7" height="21.2" fill="#2f6fed" opacity="0.85"/><rect x="404.1" y="375.0" width="1.7" height="21.0" fill="#f04438" opacity="0.85"/><rect x="406.4" y="375.2" width="1.7" height="20.8" fill="#2f6fed" opacity="0.85"/><rect x="408.7" y="376.9" width="1.7" height="19.1" fill="#f04438" opacity="0.85"/><rect x="411.1" y="341.2" width="1.7" height="54.8" fill="#f04438" opacity="0.85"/><rect x="413.4" y="368.5" width="1.7" height="27.5" fill="#2f6fed" opacity="0.85"/><rect x="415.7" y="375.0" width="1.7" height="21.0" fill="#f04438" opacity="0.85"/><rect x="418.1" y="375.6" width="1.7" height="20.4" fill="#f04438" opacity="0.85"/><rect x="420.4" y="357.2" width="1.7" height="38.8" fill="#f04438" opacity="0.85"/><rect x="422.7" y="369.7" width="1.7" height="26.3" fill="#2f6fed" opacity="0.85"/><rect x="425.1" y="373.5" width="1.7" height="22.5" fill="#f04438" opacity="0.85"/><rect x="427.4" y="375.5" width="1.7" height="20.5" fill="#2f6fed" opacity="0.85"/><rect x="429.7" y="374.0" width="1.7" height="22.0" fill="#2f6fed" opacity="0.85"/><rect x="432.1" y="373.5" width="1.7" height="22.5" fill="#2f6fed" opacity="0.85"/><rect x="434.4" y="379.9" width="1.7" height="16.1" fill="#2f6fed" opacity="0.85"/><rect x="436.7" y="378.6" width="1.7" height="17.4" fill="#2f6fed" opacity="0.85"/><rect x="439.1" y="376.1" width="1.7" height="19.9" fill="#f04438" opacity="0.85"/><rect x="441.4" y="354.3" width="1.7" height="41.7" fill="#f04438" opacity="0.85"/><rect x="443.7" y="371.5" width="1.7" height="24.5" fill="#2f6fed" opacity="0.85"/><rect x="446.1" y="365.7" width="1.7" height="30.3" fill="#f04438" opacity="0.85"/><rect x="448.4" y="377.9" width="1.7" height="18.1" fill="#2f6fed" opacity="0.85"/><rect x="450.7" y="376.7" width="1.7" height="19.3" fill="#2f6fed" opacity="0.85"/><rect x="453.1" y="378.8" width="1.7" height="17.2" fill="#f04438" opacity="0.85"/><rect x="455.4" y="380.4" width="1.7" height="15.6" fill="#2f6fed" opacity="0.85"/><rect x="457.8" y="382.0" width="1.7" height="14.0" fill="#f04438" opacity="0.85"/><rect x="460.1" y="381.8" width="1.7" height="14.2" fill="#f04438" opacity="0.85"/><rect x="462.4" y="374.4" width="1.7" height="21.6" fill="#f04438" opacity="0.85"/><rect x="464.8" y="376.8" width="1.7" height="19.2" fill="#2f6fed" opacity="0.85"/><rect x="467.1" y="380.7" width="1.7" height="15.3" fill="#2f6fed" opacity="0.85"/><rect x="469.4" y="380.7" width="1.7" height="15.3" fill="#2f6fed" opacity="0.85"/><rect x="471.8" y="374.5" width="1.7" height="21.5" fill="#f04438" opacity="0.85"/><rect x="474.1" y="374.1" width="1.7" height="21.9" fill="#2f6fed" opacity="0.85"/><rect x="476.4" y="382.9" width="1.7" height="13.1" fill="#2f6fed" opacity="0.85"/><rect x="478.8" y="375.4" width="1.7" height="20.6" fill="#2f6fed" opacity="0.85"/><rect x="481.1" y="376.3" width="1.7" height="19.7" fill="#2f6fed" opacity="0.85"/><rect x="483.4" y="378.5" width="1.7" height="17.5" fill="#2f6fed" opacity="0.85"/><rect x="485.8" y="364.9" width="1.7" height="31.1" fill="#2f6fed" opacity="0.85"/><rect x="488.1" y="375.0" width="1.7" height="21.0" fill="#2f6fed" opacity="0.85"/><rect x="490.4" y="376.0" width="1.7" height="20.0" fill="#f04438" opacity="0.85"/><rect x="492.8" y="380.6" width="1.7" height="15.4" fill="#2f6fed" opacity="0.85"/><rect x="495.1" y="379.7" width="1.7" height="16.3" fill="#f04438" opacity="0.85"/><rect x="497.4" y="371.6" width="1.7" height="24.4" fill="#2f6fed" opacity="0.85"/><rect x="499.8" y="377.4" width="1.7" height="18.6" fill="#2f6fed" opacity="0.85"/><rect x="502.1" y="380.3" width="1.7" height="15.7" fill="#f04438" opacity="0.85"/><rect x="504.4" y="379.4" width="1.7" height="16.6" fill="#f04438" opacity="0.85"/><rect x="506.8" y="374.3" width="1.7" height="21.7" fill="#f04438" opacity="0.85"/><rect x="509.1" y="376.1" width="1.7" height="19.9" fill="#2f6fed" opacity="0.85"/><rect x="511.4" y="355.0" width="1.7" height="41.0" fill="#2f6fed" opacity="0.85"/><rect x="513.8" y="371.2" width="1.7" height="24.8" fill="#2f6fed" opacity="0.85"/><rect x="516.1" y="375.9" width="1.7" height="20.1" fill="#f04438" opacity="0.85"/><rect x="518.5" y="368.9" width="1.7" height="27.1" fill="#2f6fed" opacity="0.85"/><rect x="520.8" y="323.9" width="1.7" height="72.1" fill="#2f6fed" opacity="0.85"/><rect x="523.1" y="354.3" width="1.7" height="41.7" fill="#f04438" opacity="0.85"/><rect x="525.5" y="363.2" width="1.7" height="32.8" fill="#f04438" opacity="0.85"/><rect x="527.8" y="363.6" width="1.7" height="32.4" fill="#2f6fed" opacity="0.85"/><rect x="530.1" y="357.5" width="1.7" height="38.5" fill="#f04438" opacity="0.85"/><rect x="532.5" y="364.9" width="1.7" height="31.1" fill="#2f6fed" opacity="0.85"/><rect x="534.8" y="367.2" width="1.7" height="28.8" fill="#2f6fed" opacity="0.85"/><rect x="537.1" y="366.5" width="1.7" height="29.5" fill="#2f6fed" opacity="0.85"/><rect x="539.5" y="359.1" width="1.7" height="36.9" fill="#2f6fed" opacity="0.85"/><rect x="541.8" y="365.7" width="1.7" height="30.3" fill="#2f6fed" opacity="0.85"/><rect x="544.1" y="359.9" width="1.7" height="36.1" fill="#2f6fed" opacity="0.85"/><rect x="546.5" y="358.5" width="1.7" height="37.5" fill="#2f6fed" opacity="0.85"/><rect x="548.8" y="362.6" width="1.7" height="33.4" fill="#f04438" opacity="0.85"/><rect x="551.1" y="367.4" width="1.7" height="28.6" fill="#2f6fed" opacity="0.85"/><rect x="553.5" y="359.5" width="1.7" height="36.5" fill="#2f6fed" opacity="0.85"/><rect x="555.8" y="367.3" width="1.7" height="28.7" fill="#f04438" opacity="0.85"/><rect x="558.1" y="353.6" width="1.7" height="42.4" fill="#f04438" opacity="0.85"/><rect x="560.5" y="355.6" width="1.7" height="40.4" fill="#f04438" opacity="0.85"/><rect x="562.8" y="361.1" width="1.7" height="34.9" fill="#2f6fed" opacity="0.85"/><rect x="565.1" y="351.3" width="1.7" height="44.7" fill="#f04438" opacity="0.85"/><rect x="567.5" y="350.4" width="1.7" height="45.6" fill="#f04438" opacity="0.85"/><rect x="569.8" y="361.3" width="1.7" height="34.7" fill="#2f6fed" opacity="0.85"/><rect x="572.2" y="369.3" width="1.7" height="26.7" fill="#2f6fed" opacity="0.85"/><rect x="574.5" y="361.2" width="1.7" height="34.8" fill="#f04438" opacity="0.85"/><rect x="576.8" y="367.2" width="1.7" height="28.8" fill="#2f6fed" opacity="0.85"/><rect x="579.2" y="368.9" width="1.7" height="27.1" fill="#f04438" opacity="0.85"/><rect x="581.5" y="366.0" width="1.7" height="30.0" fill="#f04438" opacity="0.85"/><rect x="583.8" y="367.6" width="1.7" height="28.4" fill="#2f6fed" opacity="0.85"/><rect x="586.2" y="364.7" width="1.7" height="31.3" fill="#f04438" opacity="0.85"/><rect x="588.5" y="363.2" width="1.7" height="32.8" fill="#f04438" opacity="0.85"/><rect x="590.8" y="355.9" width="1.7" height="40.1" fill="#2f6fed" opacity="0.85"/><rect x="593.2" y="367.8" width="1.7" height="28.2" fill="#2f6fed" opacity="0.85"/><polyline points="8.0,367.9 10.3,369.2 12.7,370.2 15.0,371.3 17.3,375.7 19.7,376.6 22.0,377.0 24.3,377.8 26.7,377.7 29.0,378.0 31.3,376.1 33.7,375.4 36.0,373.6 38.4,372.1 40.7,371.2 43.0,371.4 45.4,370.8 47.7,370.0 50.0,369.1 52.4,368.2 54.7,366.9 57.0,365.5 59.4,363.7 61.7,362.8 64.0,361.8 66.4,360.5 68.7,358.6 71.0,354.3 73.4,352.2 75.7,349.7 78.0,349.1 80.4,347.6 82.7,347.6 85.0,348.1 87.4,348.0 89.7,346.8 92.0,345.4 94.4,344.3 96.7,343.9 99.1,343.0 101.4,343.2 103.7,343.7 106.1,344.0 108.4,342.0 110.7,341.4 113.1,340.6 115.4,341.2 117.7,343.9 120.1,344.9 122.4,346.7 124.7,348.3 127.1,349.6 129.4,349.7 131.7,349.3 134.1,349.3 136.4,349.7 138.7,350.2 141.1,350.7 143.4,351.2 145.7,351.8 148.1,351.6 150.4,350.8 152.7,350.3 155.1,352.1 157.4,351.9 159.8,352.4 162.1,352.6 164.4,352.3 166.8,352.3 169.1,351.5 171.4,351.2 173.8,351.6 176.1,352.4 178.4,352.6 180.8,352.4 183.1,352.9 185.4,352.7 187.8,352.6 190.1,352.5 192.4,353.3 194.8,352.8 197.1,354.2 199.4,355.7 201.8,355.6 204.1,356.5 206.4,357.4 208.8,357.8 211.1,358.6 213.5,359.7 215.8,360.5 218.1,359.9 220.5,359.3 222.8,358.5 225.1,358.0 227.5,358.2 229.8,357.3 232.1,357.7 234.5,358.1 236.8,358.6 239.1,358.9 241.5,360.3 243.8,360.0 246.1,359.6 248.5,360.4 250.8,360.2 253.1,360.4 255.5,360.4 257.8,360.9 260.1,361.0 262.5,361.8 264.8,363.3 267.1,364.6 269.5,365.6 271.8,366.9 274.2,367.2 276.5,368.7 278.8,368.7 281.2,369.5 283.5,369.3 285.8,369.2 288.2,369.7 290.5,370.2 292.8,370.7 295.2,370.4 297.5,370.8 299.8,370.4 302.2,370.7 304.5,370.2 306.8,369.4 309.2,369.1 311.5,368.9 313.8,368.4 316.2,367.8 318.5,367.9 320.8,367.8 323.2,367.3 325.5,367.7 327.8,367.6 330.2,367.6 332.5,367.9 334.9,366.7 337.2,365.8 339.5,364.5 341.9,364.5 344.2,364.0 346.5,364.2 348.9,364.0 351.2,364.1 353.5,363.6 355.9,361.8 358.2,360.2 360.5,358.7 362.9,358.2 365.2,357.6 367.5,357.5 369.9,357.0 372.2,356.4 374.5,356.0 376.9,356.4 379.2,356.4 381.5,357.2 383.9,356.7 386.2,356.5 388.5,355.9 390.9,355.4 393.2,354.7 395.6,354.9 397.9,355.6 400.2,356.5 402.6,358.5 404.9,360.4 407.2,362.2 409.6,363.7 411.9,362.7 414.2,363.0 416.6,363.9 418.9,365.1 421.2,364.8 423.6,364.8 425.9,364.8 428.2,365.2 430.6,366.7 432.9,368.0 435.2,369.3 437.6,370.6 439.9,371.5 442.2,370.8 444.6,370.5 446.9,370.6 449.3,370.7 451.6,370.8 453.9,371.0 456.3,371.2 458.6,373.2 460.9,373.9 463.3,373.9 465.6,373.9 467.9,375.1 470.3,375.6 472.6,375.7 474.9,375.6 477.3,376.1 479.6,376.1 481.9,376.0 484.3,376.0 486.6,375.4 488.9,376.4 491.3,376.7 493.6,377.4 495.9,377.5 498.3,377.2 500.6,377.2 502.9,377.2 505.3,377.0 507.6,376.7 510.0,376.7 512.3,375.7 514.6,375.2 517.0,374.9 519.3,374.7 521.6,372.2 524.0,370.7 526.3,370.1 528.6,369.5 531.0,368.4 533.3,368.4 535.6,368.1 538.0,367.6 540.3,366.5 542.6,365.8 545.0,365.2 547.3,364.3 549.6,363.4 552.0,362.8 554.3,362.1 556.6,361.6 559.0,361.5 561.3,360.8 563.6,360.0 566.0,359.1 568.3,360.5 570.7,360.8 573.0,361.1 575.3,361.0 577.7,361.5 580.0,361.7 582.3,361.6 584.7,361.7 587.0,362.0 589.3,361.8 591.7,361.6 594.0,362.1" fill="none" stroke="#7c5cff" stroke-width="1.4" opacity="0.8"/><text x="602" y="352.0" fill="#7d6f5a" font-size="13">163.7M</text><text x="602" y="304.0" fill="#7d6f5a" font-size="13">327.5M</text><text x="10" y="294" fill="#6b5f4f" font-size="12">거래량(20)</text><polyline points="8.0,262.5 10.3,262.4 12.7,262.2 15.0,262.0 17.3,261.9 19.7,261.7 22.0,261.5 24.3,261.4 26.7,261.2 29.0,261.0 31.3,260.7 33.7,260.5 36.0,260.2 38.4,259.9 40.7,259.7 43.0,259.4 45.4,259.1 47.7,258.8 50.0,258.5 52.4,258.1 54.7,257.7 57.0,257.4 59.4,257.0 61.7,256.6 64.0,256.3 66.4,255.9 68.7,255.5 71.0,255.0 73.4,254.5 75.7,254.0 78.0,253.5 80.4,253.1 82.7,252.6 85.0,252.2 87.4,251.7 89.7,251.3 92.0,250.8 94.4,250.3 96.7,249.9 99.1,249.4 101.4,248.9 103.7,248.4 106.1,247.9 108.4,247.4 110.7,246.9 113.1,246.4 115.4,246.0 117.7,245.5 120.1,245.1 122.4,244.7 124.7,244.3 127.1,243.9 129.4,243.5 131.7,243.0 134.1,242.6 136.4,242.1 138.7,241.7 141.1,241.2 143.4,240.7 145.7,240.1 148.1,239.6 150.4,239.0 152.7,238.6 155.1,238.1 157.4,237.6 159.8,237.2 162.1,236.8 164.4,236.4 166.8,236.0 169.1,235.5 171.4,235.0 173.8,234.5 176.1,234.1 178.4,233.5 180.8,232.9 183.1,232.3 185.4,231.7 187.8,231.0 190.1,230.4 192.4,229.7 194.8,229.1 197.1,228.5 199.4,227.9 201.8,227.2 204.1,226.6 206.4,226.0 208.8,225.2 211.1,224.6 213.5,223.8 215.8,223.1 218.1,222.3 220.5,221.5 222.8,220.5 225.1,219.6 227.5,218.7 229.8,217.6 232.1,216.5 234.5,215.5 236.8,214.5 239.1,213.6 241.5,212.6 243.8,211.6 246.1,210.6 248.5,209.7 250.8,208.6 253.1,207.5 255.5,206.4 257.8,205.2 260.1,204.0 262.5,202.8 264.8,201.5 267.1,200.3 269.5,198.9 271.8,197.6 274.2,196.6 276.5,195.4 278.8,194.2 281.2,193.0 283.5,191.6 285.8,190.1 288.2,188.5 290.5,187.1 292.8,185.7 295.2,184.0 297.5,182.4 299.8,180.9 302.2,179.5 304.5,177.8 306.8,176.3 309.2,174.8 311.5,173.2 313.8,171.8 316.2,170.6 318.5,169.5 320.8,168.5 323.2,167.3 325.5,166.1 327.8,164.9 330.2,163.8 332.5,162.7 334.9,161.8 337.2,161.0 339.5,160.3 341.9,159.5 344.2,158.6 346.5,157.7 348.9,156.8 351.2,156.1 353.5,155.6 355.9,155.3 358.2,154.9 360.5,154.3 362.9,153.8 365.2,153.2 367.5,152.5 369.9,151.9 372.2,151.3 374.5,150.8 376.9,150.3 379.2,149.8 381.5,149.1 383.9,148.4 386.2,147.6 388.5,146.6 390.9,145.8 393.2,145.1 395.6,144.3 397.9,143.4 400.2,142.7 402.6,141.9 404.9,141.2 407.2,140.4 409.6,139.6 411.9,138.8 414.2,138.1 416.6,137.3 418.9,136.6 421.2,135.7 423.6,134.9 425.9,134.0 428.2,133.2 430.6,132.5 432.9,131.8 435.2,131.1 437.6,130.4 439.9,129.5 442.2,128.6 444.6,127.6 446.9,126.5 449.3,125.6 451.6,124.7 453.9,123.8 456.3,123.0 458.6,122.2 460.9,121.5 463.3,120.7 465.6,120.0 467.9,119.4 470.3,118.8 472.6,118.1 474.9,117.6 477.3,117.0 479.6,116.5 481.9,116.1 484.3,115.7 486.6,115.4 488.9,115.2 491.3,114.9 493.6,114.6 495.9,114.4 498.3,114.3 500.6,114.3 502.9,114.5 505.3,114.5 507.6,114.5 510.0,114.7 512.3,115.0 514.6,115.3 517.0,115.6 519.3,115.9 521.6,116.4 524.0,116.8 526.3,117.2 528.6,117.7 531.0,118.1 533.3,118.6 535.6,119.2 538.0,119.8 540.3,120.5 542.6,121.3 545.0,122.1 547.3,123.0 549.6,124.0 552.0,124.9 554.3,125.7 556.6,126.5 559.0,127.3 561.3,128.0 563.6,129.0 566.0,130.0 568.3,131.1 570.7,132.1 573.0,133.1 575.3,134.3 577.7,135.7 580.0,136.7 582.3,137.7 584.7,139.1 587.0,140.3 589.3,141.3 591.7,142.6 594.0,143.7" fill="none" stroke="#22a06b" stroke-width="1.5" stroke-linejoin="round"/><polyline points="8.0,255.8 10.3,255.6 12.7,255.4 15.0,255.1 17.3,254.9 19.7,254.7 22.0,254.5 24.3,254.3 26.7,254.1 29.0,253.8 31.3,253.5 33.7,253.1 36.0,252.7 38.4,252.3 40.7,251.9 43.0,251.5 45.4,251.1 47.7,250.7 50.0,250.2 52.4,249.7 54.7,249.2 57.0,248.6 59.4,248.1 61.7,247.6 64.0,247.2 66.4,246.6 68.7,246.1 71.0,245.4 73.4,244.7 75.7,243.9 78.0,243.2 80.4,242.7 82.7,242.1 85.0,241.6 87.4,241.2 89.7,240.6 92.0,239.9 94.4,239.3 96.7,238.8 99.1,238.2 101.4,237.5 103.7,236.7 106.1,236.0 108.4,235.3 110.7,234.6 113.1,233.9 115.4,233.2 117.7,232.5 120.1,231.9 122.4,231.2 124.7,230.7 127.1,230.2 129.4,229.5 131.7,228.9 134.1,228.2 136.4,227.5 138.7,226.8 141.1,225.9 143.4,225.1 145.7,224.2 148.1,223.3 150.4,222.5 152.7,221.8 155.1,221.0 157.4,220.3 159.8,219.7 162.1,219.1 164.4,218.5 166.8,217.9 169.1,217.2 171.4,216.6 173.8,216.0 176.1,215.4 178.4,214.7 180.8,213.9 183.1,213.2 185.4,212.2 187.8,211.3 190.1,210.5 192.4,209.8 194.8,209.1 197.1,208.4 199.4,207.7 201.8,206.8 204.1,206.1 206.4,205.3 208.8,204.4 211.1,203.7 213.5,203.0 215.8,202.4 218.1,201.4 220.5,200.2 222.8,198.9 225.1,197.5 227.5,196.2 229.8,194.6 232.1,193.1 234.5,191.7 236.8,190.3 239.1,188.9 241.5,187.6 243.8,186.5 246.1,185.3 248.5,184.1 250.8,182.5 253.1,181.2 255.5,179.6 257.8,178.0 260.1,176.2 262.5,174.3 264.8,172.3 267.1,170.4 269.5,168.3 271.8,166.4 274.2,164.9 276.5,163.2 278.8,161.5 281.2,160.0 283.5,158.0 285.8,156.0 288.2,153.8 290.5,151.6 292.8,149.5 295.2,147.1 297.5,144.4 299.8,142.1 302.2,140.0 304.5,137.0 306.8,134.6 309.2,132.4 311.5,129.7 313.8,127.6 316.2,125.8 318.5,124.2 320.8,123.0 323.2,121.5 325.5,120.0 327.8,118.4 330.2,117.1 332.5,115.7 334.9,114.5 337.2,113.7 339.5,112.9 341.9,112.3 344.2,111.2 346.5,110.1 348.9,109.2 351.2,108.5 353.5,108.2 355.9,108.2 358.2,108.5 360.5,108.4 362.9,108.7 365.2,108.9 367.5,108.8 369.9,109.1 372.2,109.6 374.5,110.0 376.9,110.4 379.2,110.6 381.5,110.7 383.9,110.3 386.2,109.9 388.5,109.2 390.9,109.1 393.2,109.0 395.6,108.9 397.9,108.9 400.2,109.2 402.6,109.5 404.9,110.0 407.2,110.4 409.6,110.9 411.9,111.3 414.2,111.3 416.6,111.4 418.9,111.6 421.2,111.4 423.6,111.7 425.9,112.0 428.2,112.7 430.6,113.3 432.9,114.0 435.2,115.1 437.6,116.3 439.9,116.9 442.2,117.1 444.6,118.1 446.9,118.4 449.3,118.8 451.6,119.7 453.9,120.1 456.3,120.1 458.6,120.2 460.9,120.0 463.3,119.9 465.6,120.1 467.9,120.5 470.3,120.5 472.6,120.6 474.9,120.6 477.3,120.3 479.6,120.1 481.9,119.9 484.3,120.2 486.6,120.6 488.9,121.1 491.3,121.2 493.6,121.1 495.9,120.6 498.3,120.2 500.6,120.3 502.9,120.2 505.3,120.2 507.6,120.2 510.0,120.2 512.3,120.4 514.6,120.6 517.0,120.8 519.3,121.2 521.6,122.1 524.0,123.3 526.3,124.5 528.6,126.1 531.0,127.1 533.3,128.2 535.6,129.4 538.0,130.7 540.3,131.9 542.6,133.0 545.0,134.3 547.3,135.7 549.6,137.0 552.0,138.6 554.3,140.1 556.6,141.6 559.0,143.0 561.3,144.6 563.6,146.3 566.0,147.9 568.3,149.4 570.7,150.9 573.0,152.3 575.3,153.6 577.7,155.0 580.0,156.5 582.3,158.4 584.7,160.2 587.0,162.1 589.3,163.9 591.7,165.6 594.0,167.3" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linejoin="round"/><polyline points="8.0,253.2 10.3,253.0 12.7,252.9 15.0,252.7 17.3,252.6 19.7,252.5 22.0,252.3 24.3,252.1 26.7,251.7 29.0,251.4 31.3,250.8 33.7,250.2 36.0,249.6 38.4,248.9 40.7,248.2 43.0,247.2 45.4,246.3 47.7,245.3 50.0,244.3 52.4,243.1 54.7,241.8 57.0,240.5 59.4,239.3 61.7,238.2 64.0,237.1 66.4,235.7 68.7,234.2 71.0,232.5 73.4,230.5 75.7,228.4 78.0,227.2 80.4,226.1 82.7,224.8 85.0,223.8 87.4,223.0 89.7,222.0 92.0,220.8 94.4,219.7 96.7,218.8 99.1,218.1 101.4,217.5 103.7,216.7 106.1,215.8 108.4,214.9 110.7,214.2 113.1,213.5 115.4,213.1 117.7,212.9 120.1,213.4 122.4,213.8 124.7,213.9 127.1,214.2 129.4,214.2 131.7,214.0 134.1,213.5 136.4,213.4 138.7,213.2 141.1,212.8 143.4,212.2 145.7,211.4 148.1,210.7 150.4,210.4 152.7,210.2 155.1,209.9 157.4,209.6 159.8,209.9 162.1,210.0 164.4,210.2 166.8,209.9 169.1,209.4 171.4,208.7 173.8,207.7 176.1,207.1 178.4,206.3 180.8,205.3 183.1,204.2 185.4,202.7 187.8,201.5 190.1,200.7 192.4,199.8 194.8,199.1 197.1,198.1 199.4,197.1 201.8,195.7 204.1,194.4 206.4,192.5 208.8,190.2 211.1,188.1 213.5,185.9 215.8,183.9 218.1,181.5 220.5,178.8 222.8,175.3 225.1,172.2 227.5,169.8 229.8,166.2 232.1,163.2 234.5,160.7 236.8,157.9 239.1,155.6 241.5,153.2 243.8,151.1 246.1,148.7 248.5,146.6 250.8,143.6 253.1,141.1 255.5,138.5 257.8,135.6 260.1,132.7 262.5,129.7 264.8,126.8 267.1,124.5 269.5,122.4 271.8,120.7 274.2,119.6 276.5,119.2 278.8,118.7 281.2,117.7 283.5,115.5 285.8,112.6 288.2,109.1 290.5,105.8 292.8,102.9 295.2,98.9 297.5,95.3 299.8,92.9 302.2,91.2 304.5,87.5 306.8,85.3 309.2,83.5 311.5,80.9 313.8,79.4 316.2,79.8 318.5,79.9 320.8,79.6 323.2,79.1 325.5,78.1 327.8,76.7 330.2,77.8 332.5,78.9 334.9,81.3 337.2,84.2 339.5,87.3 341.9,91.2 344.2,94.6 346.5,96.5 348.9,98.0 351.2,102.5 353.5,106.5 355.9,111.3 358.2,117.6 360.5,121.3 362.9,124.0 365.2,126.3 367.5,127.2 369.9,129.1 372.2,132.1 374.5,135.6 376.9,137.8 379.2,140.2 381.5,141.6 383.9,141.0 386.2,139.6 388.5,137.6 390.9,137.4 393.2,137.6 395.6,137.6 397.9,136.8 400.2,135.7 402.6,133.8 404.9,131.4 407.2,130.4 409.6,129.0 411.9,127.6 414.2,127.1 416.6,126.1 418.9,124.6 421.2,122.0 423.6,119.5 425.9,117.0 428.2,115.2 430.6,114.7 432.9,115.2 435.2,116.4 437.6,117.0 439.9,116.7 442.2,115.8 444.6,114.9 446.9,113.0 449.3,111.3 451.6,110.0 453.9,108.6 456.3,107.4 458.6,106.6 460.9,105.6 463.3,104.4 465.6,103.6 467.9,103.8 470.3,104.2 472.6,104.5 474.9,104.9 477.3,105.2 479.6,105.5 481.9,105.8 484.3,106.3 486.6,107.4 488.9,109.9 491.3,111.9 493.6,114.5 495.9,116.7 498.3,119.1 500.6,121.8 502.9,124.1 505.3,126.2 507.6,127.9 510.0,130.2 512.3,133.1 514.6,136.2 517.0,138.9 519.3,142.1 521.6,146.1 524.0,149.9 526.3,152.9 528.6,156.0 531.0,158.1 533.3,160.4 535.6,162.5 538.0,165.3 540.3,168.1 542.6,171.1 545.0,173.7 547.3,176.7 549.6,179.4 552.0,182.9 554.3,186.9 556.6,190.2 559.0,192.3 561.3,193.9 563.6,196.0 566.0,197.1 568.3,197.0 570.7,197.6 573.0,198.4 575.3,199.0 577.7,200.5 580.0,201.7 582.3,202.7 584.7,203.5 587.0,203.8 589.3,203.8 591.7,203.9 594.0,203.4" fill="none" stroke="#7c5cff" stroke-width="1.5" stroke-linejoin="round"/><polyline points="8.0,253.4 10.3,252.6 12.7,251.9 15.0,251.0 17.3,250.4 19.7,250.3 22.0,250.3 24.3,250.4 26.7,249.9 29.0,249.4 31.3,247.3 33.7,245.1 36.0,243.1 38.4,241.1 40.7,238.8 43.0,238.0 45.4,237.3 47.7,235.8 50.0,235.1 52.4,233.8 54.7,231.6 57.0,229.3 59.4,228.0 61.7,226.8 64.0,226.3 66.4,225.7 68.7,225.0 71.0,223.0 73.4,219.1 75.7,214.8 78.0,213.7 80.4,212.9 82.7,212.5 85.0,214.1 87.4,217.2 89.7,216.9 92.0,215.8 94.4,215.3 96.7,215.1 99.1,213.9 101.4,213.5 103.7,213.1 106.1,212.3 108.4,211.4 110.7,210.7 113.1,210.1 115.4,210.4 117.7,211.3 120.1,212.8 122.4,213.5 124.7,215.2 127.1,217.4 129.4,218.0 131.7,216.9 134.1,215.8 136.4,214.7 138.7,212.0 141.1,209.7 143.4,207.7 145.7,205.7 148.1,202.7 150.4,201.7 152.7,201.7 155.1,202.1 157.4,203.6 159.8,207.0 162.1,208.9 164.4,211.5 166.8,212.8 169.1,212.5 171.4,210.5 173.8,208.4 176.1,205.6 178.4,202.7 180.8,199.5 183.1,196.5 185.4,191.9 187.8,187.3 190.1,185.1 192.4,183.7 194.8,182.3 197.1,183.1 199.4,183.9 201.8,182.2 204.1,181.9 206.4,180.5 208.8,177.4 211.1,175.4 213.5,173.7 215.8,170.4 218.1,166.5 220.5,162.8 222.8,154.7 225.1,147.8 227.5,142.9 229.8,135.4 232.1,129.6 234.5,128.7 236.8,127.9 239.1,127.1 241.5,130.2 243.8,134.5 246.1,135.8 248.5,136.9 250.8,133.8 253.1,132.3 255.5,127.2 257.8,123.1 260.1,118.1 262.5,115.0 264.8,109.4 267.1,106.9 269.5,102.0 271.8,99.7 274.2,102.4 276.5,104.8 278.8,106.2 281.2,109.9 283.5,107.5 285.8,99.1 288.2,89.8 290.5,82.9 292.8,76.6 295.2,70.5 297.5,64.6 299.8,67.5 302.2,69.1 304.5,61.5 306.8,63.4 309.2,67.9 311.5,61.7 313.8,59.3 316.2,71.1 318.5,78.0 320.8,86.7 323.2,97.6 325.5,101.1 327.8,97.7 330.2,99.1 332.5,96.3 334.9,98.5 337.2,107.5 339.5,118.7 341.9,124.3 344.2,127.7 346.5,128.0 348.9,124.0 351.2,122.4 353.5,124.7 355.9,134.5 358.2,146.2 360.5,152.8 362.9,157.2 365.2,157.0 367.5,150.4 369.9,143.7 372.2,144.1 374.5,144.2 376.9,145.2 379.2,148.3 381.5,148.4 383.9,143.1 386.2,134.5 388.5,123.5 390.9,116.4 393.2,111.9 395.6,110.5 397.9,111.4 400.2,117.2 402.6,120.1 404.9,121.5 407.2,123.8 409.6,126.1 411.9,124.6 414.2,123.5 416.6,122.4 418.9,121.0 421.2,115.9 423.6,112.5 425.9,107.9 428.2,105.1 430.6,103.6 432.9,107.3 435.2,111.5 437.6,116.4 439.9,117.9 442.2,114.8 444.6,110.5 446.9,103.3 449.3,97.4 451.6,94.6 453.9,94.9 456.3,96.0 458.6,99.1 460.9,100.7 463.3,100.0 465.6,101.1 467.9,101.3 470.3,102.7 472.6,103.6 474.9,107.2 477.3,110.0 479.6,114.3 481.9,117.9 484.3,123.6 486.6,127.9 488.9,133.6 491.3,135.9 493.6,138.2 495.9,138.7 498.3,141.4 500.6,142.6 502.9,145.0 505.3,146.2 507.6,145.6 510.0,144.3 512.3,146.0 514.6,149.6 517.0,153.2 519.3,160.5 521.6,171.0 524.0,177.3 526.3,181.1 528.6,186.4 531.0,187.6 533.3,185.0 535.6,184.0 538.0,185.5 540.3,186.8 542.6,190.8 545.0,194.4 547.3,199.5 549.6,201.6 552.0,205.1 554.3,208.8 556.6,210.3 559.0,208.6 561.3,207.6 563.6,205.7 566.0,201.3 568.3,198.5 570.7,198.4 573.0,199.0 575.3,198.5 577.7,201.0 580.0,203.7 582.3,204.5 584.7,205.6 587.0,205.9 589.3,204.1 591.7,203.0 594.0,202.1" fill="none" stroke="#00b8a9" stroke-width="1.5" stroke-linejoin="round"/><polyline points="8.0,251.1 10.3,250.8 12.7,250.4 15.0,249.9 17.3,249.9 19.7,250.4 22.0,250.8 24.3,251.1 26.7,247.3 29.0,247.5 31.3,239.9 33.7,239.5 36.0,241.4 38.4,237.1 40.7,235.9 43.0,235.9 45.4,236.1 47.7,234.0 50.0,233.5 52.4,229.6 54.7,224.8 57.0,224.5 59.4,227.5 61.7,227.8 64.0,226.7 66.4,222.1 68.7,221.0 71.0,217.3 73.4,208.4 75.7,205.3 78.0,216.4 80.4,217.3 82.7,215.1 85.0,216.5 87.4,220.7 89.7,215.0 92.0,211.9 94.4,212.2 96.7,215.8 99.1,214.8 101.4,212.8 103.7,209.9 106.1,208.2 108.4,211.0 110.7,211.6 113.1,209.7 115.4,211.4 117.7,213.0 120.1,218.3 122.4,215.0 124.7,218.3 127.1,222.1 129.4,216.0 131.7,213.0 134.1,209.3 136.4,213.0 138.7,208.7 141.1,204.5 143.4,202.9 145.7,199.5 148.1,197.7 150.4,203.9 152.7,204.6 155.1,204.6 157.4,207.1 159.8,214.6 162.1,213.3 164.4,217.6 166.8,211.4 169.1,205.6 171.4,204.7 173.8,202.4 176.1,203.8 178.4,196.8 180.8,189.7 183.1,189.7 185.4,179.7 187.8,180.5 190.1,185.7 192.4,183.0 194.8,182.8 197.1,183.6 199.4,184.6 201.8,177.0 204.1,181.7 206.4,175.9 208.8,167.9 211.1,174.7 213.5,168.5 215.8,165.3 218.1,156.2 220.5,149.3 222.8,134.3 225.1,133.9 227.5,140.9 229.8,118.7 232.1,120.2 234.5,129.7 236.8,130.2 239.1,136.7 241.5,134.2 243.8,141.6 246.1,136.6 248.5,135.7 250.8,120.7 253.1,127.1 255.5,116.0 257.8,115.9 260.1,110.8 262.5,105.4 264.8,98.8 267.1,103.3 269.5,91.8 271.8,99.0 274.2,119.0 276.5,110.7 278.8,110.3 281.2,110.6 283.5,86.8 285.8,76.9 288.2,64.2 290.5,75.8 292.8,79.1 295.2,56.5 297.5,47.6 299.8,78.6 302.2,83.5 304.5,41.5 306.8,65.9 309.2,69.9 311.5,47.6 313.8,71.7 316.2,100.4 318.5,100.5 320.8,113.2 323.2,102.2 325.5,89.1 327.8,83.4 330.2,107.5 332.5,99.2 334.9,113.4 337.2,133.8 339.5,139.4 341.9,135.8 344.2,116.0 346.5,115.0 348.9,113.9 351.2,131.3 353.5,147.1 355.9,165.3 358.2,173.3 360.5,146.9 362.9,153.4 365.2,146.1 367.5,132.2 369.9,139.9 372.2,149.1 374.5,153.7 376.9,151.1 379.2,147.8 381.5,140.5 383.9,122.1 386.2,110.8 388.5,96.3 390.9,112.4 393.2,118.0 395.6,114.9 397.9,115.3 400.2,125.6 402.6,126.9 404.9,125.0 407.2,126.4 409.6,126.4 411.9,118.3 414.2,121.2 416.6,119.6 418.9,119.4 421.2,100.9 423.6,101.1 425.9,98.5 428.2,105.7 430.6,111.6 432.9,119.7 435.2,121.8 437.6,122.9 439.9,113.5 442.2,95.8 444.6,98.3 446.9,86.2 449.3,93.3 451.6,99.6 453.9,97.2 456.3,103.7 458.6,102.0 460.9,101.0 463.3,96.2 465.6,102.9 467.9,104.5 470.3,108.9 472.6,105.7 474.9,114.0 477.3,116.8 479.6,126.2 481.9,126.7 484.3,134.6 486.6,135.4 488.9,145.0 491.3,137.8 493.6,138.4 495.9,137.1 498.3,148.8 500.6,151.1 502.9,149.4 505.3,144.4 507.6,134.4 510.0,141.9 512.3,159.8 514.6,167.4 517.0,162.3 519.3,171.2 521.6,194.3 524.0,191.4 526.3,186.2 528.6,188.9 531.0,177.1 533.3,181.2 535.6,186.4 538.0,194.0 540.3,195.2 542.6,197.3 545.0,199.4 547.3,211.5 549.6,204.7 552.0,212.5 554.3,216.0 556.6,206.6 559.0,203.0 561.3,199.8 563.6,202.8 566.0,194.0 568.3,192.9 570.7,202.2 573.0,203.2 575.3,200.2 577.7,206.5 580.0,206.4 582.3,205.9 584.7,209.1 587.0,201.3 589.3,197.7 591.7,201.0 594.0,201.4" fill="none" stroke="#e03131" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><line x1="8" y1="201.4" x2="594" y2="201.4" stroke="#e03131" stroke-dasharray="3 3" opacity="0.55"/><circle cx="594.0" cy="201.4" r="4" fill="#e03131"/><rect x="597" y="189.4" width="80" height="24" rx="4" fill="#f04438"/><text x="637.0" y="206.4" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">91.85</text><text x="308.5" y="33.5" fill="#f04438" font-size="13" font-weight="600" text-anchor="start">최고 291.88 (26.06.25.)</text><text x="28.3" y="267.1" fill="#2f6fed" font-size="13" font-weight="600" text-anchor="start">최저 29.67 (25.12.31.)</text><text x="8.0" y="428" fill="#7d6f5a" font-size="13" text-anchor="start">25.12</text><text x="155.1" y="428" fill="#7d6f5a" font-size="13" text-anchor="middle">26.03</text><text x="302.2" y="428" fill="#7d6f5a" font-size="13" text-anchor="middle">26.06</text><text x="446.9" y="428" fill="#7d6f5a" font-size="13" text-anchor="middle">26.09</text><text x="594.0" y="428" fill="#7d6f5a" font-size="13" text-anchor="end">26.12</text></svg></div>
     <div class="chart-live-status">데이터 2025-02-13~2026-12-21</div>
@@ -772,7 +793,10 @@ button{min-height:48px}
             <div class="tp-head"><span class="tp-title">매수·매도 자리</span>
               <span class="tp-live" data-tp="live">시세 갱신 중…</span></div>
             <div class="tp-price"><span data-tp="price">86.34</span>
-              <small>USD</small> <span data-tp="change" class="down">-6.00%</span></div>
+              <small>USD</small>
+              <span data-tp="changeAmt" class="down">-5.51</span>
+              <span data-tp="change" class="down">(-6.00%)</span></div>
+            <div class="sub">전일 대비 등락 금액 · 등락률</div>
             <div class="tp-verdict" data-tp="verdict">지금 가격은 매수 구간 안입니다 · 관망, 눌림 시 검토</div>
             <div class="grid tp-grid">
               <div><span>신경망 상승확률</span><b>53%</b></div>
@@ -801,8 +825,8 @@ button{min-height:48px}
             <div class="order-est" data-tp="estimate"></div>
             <div class="manual-msg" data-tp="msg"></div>
             <p class="sub">체결가는 갱신된 현재가 기준(수수료·슬리피지 각 0.05% 반영)인 가상 거래입니다.
-            시세는 60초마다 갱신되며 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
-            예약 주문은 60초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
+            시세는 15초마다 갱신되며 미국 종목은 프리마켓·애프터마켓 가격까지 반영합니다. 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
+            예약 주문은 15초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
           </div>
           <div class="grid">
             <div><span>MA5</span><b>91.81</b></div>
@@ -824,10 +848,11 @@ button{min-height:48px}
           </div>
           
           <div class="price">183,700 <small>KRW</small>
-            <span class="up">+2.68%</span></div>
+            <span class="price-chg-amt up">+4,800</span>
+            <span class="price-chg-pct up">(+2.68%)</span></div>
           <div class="score-row"><span>점수</span><strong style="color:#f59e0b">40</strong><span class="sub">/ 100</span></div>
           <div class="scorebar"><div class="fill" style="width:40%;background:#f59e0b"></div></div>
-          <div data-tag-chart="005930.KS" data-lazy-chart="005930.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/005930.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+          <div data-tag-chart="005930.KS" data-lazy-chart="005930.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="005930.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/005930.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
           
           <div class="trade-panel" data-trade-panel="005930.KS"
                data-name="삼성전자" data-currency="KRW"
@@ -837,7 +862,10 @@ button{min-height:48px}
             <div class="tp-head"><span class="tp-title">매수·매도 자리</span>
               <span class="tp-live" data-tp="live">시세 갱신 중…</span></div>
             <div class="tp-price"><span data-tp="price">183,700</span>
-              <small>KRW</small> <span data-tp="change" class="up">+2.68%</span></div>
+              <small>KRW</small>
+              <span data-tp="changeAmt" class="up">+4,800</span>
+              <span data-tp="change" class="up">(+2.68%)</span></div>
+            <div class="sub">전일 대비 등락 금액 · 등락률</div>
             <div class="tp-verdict" data-tp="verdict">지금 가격은 매수 구간 위입니다 · 관망, 눌림 시 검토</div>
             <div class="grid tp-grid">
               <div><span>신경망 상승확률</span><b>47%</b></div>
@@ -866,8 +894,8 @@ button{min-height:48px}
             <div class="order-est" data-tp="estimate"></div>
             <div class="manual-msg" data-tp="msg"></div>
             <p class="sub">체결가는 갱신된 현재가 기준(수수료·슬리피지 각 0.05% 반영)인 가상 거래입니다.
-            시세는 60초마다 갱신되며 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
-            예약 주문은 60초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
+            시세는 15초마다 갱신되며 미국 종목은 프리마켓·애프터마켓 가격까지 반영합니다. 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
+            예약 주문은 15초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
           </div>
           <div class="grid">
             <div><span>MA5</span><b>181,060</b></div>
@@ -889,10 +917,11 @@ button{min-height:48px}
           </div>
           
           <div class="price">1,206,000 <small>KRW</small>
-            <span class="up">+2.03%</span></div>
+            <span class="price-chg-amt up">+24,000</span>
+            <span class="price-chg-pct up">(+2.03%)</span></div>
           <div class="score-row"><span>점수</span><strong style="color:#9ca3af">45</strong><span class="sub">/ 100</span></div>
           <div class="scorebar"><div class="fill" style="width:45%;background:#9ca3af"></div></div>
-          <div data-tag-chart="000660.KS" data-lazy-chart="000660.KS" data-currency="KRW" style="display:none"><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/000660.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
+          <div data-tag-chart="000660.KS" data-lazy-chart="000660.KS" data-currency="KRW" style="display:none"><div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="000660.KS">🔄 차트 새로고침</button></div><div class="lazy-chart-box"></div><img class="ext-chart" alt="차트" data-src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/000660.png" style="width:100%;border-radius:12px;background:#fdf8ec;margin-top:10px"><p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. 브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>
           
           <div class="trade-panel" data-trade-panel="000660.KS"
                data-name="SK하이닉스" data-currency="KRW"
@@ -902,7 +931,10 @@ button{min-height:48px}
             <div class="tp-head"><span class="tp-title">매수·매도 자리</span>
               <span class="tp-live" data-tp="live">시세 갱신 중…</span></div>
             <div class="tp-price"><span data-tp="price">1,206,000</span>
-              <small>KRW</small> <span data-tp="change" class="up">+2.03%</span></div>
+              <small>KRW</small>
+              <span data-tp="changeAmt" class="up">+24,000</span>
+              <span data-tp="change" class="up">(+2.03%)</span></div>
+            <div class="sub">전일 대비 등락 금액 · 등락률</div>
             <div class="tp-verdict" data-tp="verdict">지금 가격은 매수 구간 안입니다 · 관망, 눌림 시 검토</div>
             <div class="grid tp-grid">
               <div><span>신경망 상승확률</span><b>48%</b></div>
@@ -931,8 +963,8 @@ button{min-height:48px}
             <div class="order-est" data-tp="estimate"></div>
             <div class="manual-msg" data-tp="msg"></div>
             <p class="sub">체결가는 갱신된 현재가 기준(수수료·슬리피지 각 0.05% 반영)인 가상 거래입니다.
-            시세는 60초마다 갱신되며 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
-            예약 주문은 60초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
+            시세는 15초마다 갱신되며 미국 종목은 프리마켓·애프터마켓 가격까지 반영합니다. 거래소 공식 실시간 피드가 아니라 지연될 수 있어요.
+            예약 주문은 15초 시세 갱신 때 조건을 확인해 체결되며, 어플이 닫혀 있으면 체결 체크가 안 됩니다. 신경망 확률과 매수·매도 자리는 참고 구간일 뿐 수익을 보장하지 않습니다.</p>
           </div>
           <div class="grid">
             <div><span>MA5</span><b>1,216,800</b></div>
@@ -1004,7 +1036,7 @@ button{min-height:48px}
 백테스트는 과거 성과로 미래 수익을 보장하지 않습니다. 모의투자는 가상 자금 시뮬레이션이며 실제 주문이 아닙니다.
 실전 투자 결정과 책임은 본인에게 있습니다.</p>
 </div>
-<script type="application/json" id="chartData">{"SNDK": {"dates": ["2025-02-13", "2025-02-14", "2025-02-18", "2025-02-19", "2025-02-20", "2025-02-21", "2025-02-24", "2025-02-25", "2025-02-26", "2025-02-27", "2025-02-28", "2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06", "2025-03-07", "2025-03-10", "2025-03-11", "2025-03-12", "2025-03-13", "2025-03-14", "2025-03-17", "2025-03-18", "2025-03-19", "2025-03-20", "2025-03-21", "2025-03-24", "2025-03-25", "2025-03-26", "2025-03-27", "2025-03-28", "2025-03-31", "2025-04-01", "2025-04-02", "2025-04-03", "2025-04-04", "2025-04-07", "2025-04-08", "2025-04-09", "2025-04-10", "2025-04-11", "2025-04-14", "2025-04-15", "2025-04-16", "2025-04-17", "2025-04-21", "2025-04-22", "2025-04-23", "2025-04-24", "2025-04-25", "2025-04-28", "2025-04-29", "2025-04-30", "2025-05-01", "2025-05-02", "2025-05-05", "2025-05-06", "2025-05-07", "2025-05-08", "2025-05-09", "2025-05-12", "2025-05-13", "2025-05-14", "2025-05-15", "2025-05-16", "2025-05-19", "2025-05-20", "2025-05-21", "2025-05-22", "2025-05-23", "2025-05-27", "2025-05-28", "2025-05-29", "2025-05-30", "2025-06-02", "2025-06-03", "2025-06-04", "2025-06-05", "2025-06-06", "2025-06-09", "2025-06-10", "2025-06-11", "2025-06-12", "2025-06-13", "2025-06-16", "2025-06-17", "2025-06-18", "2025-06-20", "2025-06-23", "2025-06-24", "2025-06-25", "2025-06-26", "2025-06-27", "2025-06-30", "2025-07-01", "2025-07-02", "2025-07-03", "2025-07-07", "2025-07-08", "2025-07-09", "2025-07-10", "2025-07-11", "2025-07-14", "2025-07-15", "2025-07-16", "2025-07-17", "2025-07-18", "2025-07-21", "2025-07-22", "2025-07-23", "2025-07-24", "2025-07-25", "2025-07-28", "2025-07-29", "2025-07-30", "2025-07-31", "2025-08-01", "2025-08-04", "2025-08-05", "2025-08-06", "2025-08-07", "2025-08-08", "2025-08-11", "2025-08-12", "2025-08-13", "2025-08-14", "2025-08-15", "2025-08-18", "2025-08-19", "2025-08-20", "2025-08-21", "2025-08-22", "2025-08-25", "2025-08-26", "2025-08-27", "2025-08-28", "2025-08-29", "2025-09-02", "2025-09-03", "2025-09-04", "2025-09-05", "2025-09-08", "2025-09-09", "2025-09-10", "2025-09-11", "2025-09-12", "2025-09-15", "2025-09-16", "2025-09-17", "2025-09-18", "2025-09-19", "2025-09-22", "2025-09-23", "2025-09-24", "2025-09-25", "2025-09-26", "2025-09-29", "2025-09-30", "2025-10-01", "2025-10-02", "2025-10-03", "2025-10-06", "2025-10-07", "2025-10-08", "2025-10-09", "2025-10-10", "2025-10-13", "2025-10-14", "2025-10-15", "2025-10-16", "2025-10-17", "2025-10-20", "2025-10-21", "2025-10-22", "2025-10-23", "2025-10-24", "2025-10-27", "2025-10-28", "2025-10-29", "2025-10-30", "2025-10-31", "2025-11-03", "2025-11-04", "2025-11-05", "2025-11-06", "2025-11-07", "2025-11-10", "2025-11-11", "2025-11-12", "2025-11-13", "2025-11-14", "2025-11-17", "2025-11-18", "2025-11-19", "2025-11-20", "2025-11-21", "2025-11-24", "2025-11-25", "2025-11-26", "2025-11-28", "2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-05", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-26", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-01", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21"], "closes": [4.5, 4.5813, 5.8938, 5.75, 6.0325, 6.2962, 6.075, 6.02, 5.8225, 5.645, 5.8562, 6.2888, 6.0862, 6.0588, 5.8125, 6.375, 6.625, 6.52, 6.305, 6.055, 6.8525, 6.9563, 7.0525, 7.0413, 7.0262, 6.745, 6.6238, 6.525, 6.5775, 6.61, 6.1213, 5.9513, 6.0138, 5.9587, 4.7825, 3.7638, 3.935, 4.0437, 4.5725, 3.8844, 3.9962, 4.1937, 4.1537, 4.0037, 3.9113, 3.7262, 3.7025, 3.795, 4.0363, 4.1062, 4.0338, 4.1175, 4.0138, 4.0738, 4.3, 4.3263, 4.2288, 4.3713, 4.5825, 4.7175, 5.1588, 5.25, 5.2413, 5.0675, 5.055, 4.8475, 5.0225, 4.825, 4.73, 4.66, 4.7725, 4.8225, 4.825, 4.7112, 4.6663, 4.83, 4.9775, 4.89, 4.8938, 5.2275, 5.1988, 5.0287, 5.1625, 5.3125, 5.5262, 5.5113, 5.8275, 5.8225, 5.8688, 5.9175, 5.9062, 5.93, 5.8938, 5.6687, 5.62, 5.7762, 5.8012, 5.6525, 5.7712, 5.775, 5.8688, 5.7613, 5.31, 5.34, 5.17, 5.19, 5.2737, 5.2013, 5.17, 5.375, 5.2575, 5.31, 5.2362, 5.3663, 5.4237, 5.365, 5.1663, 5.3137, 5.2413, 5.2625, 5.0862, 5.5425, 5.4212, 5.8538, 5.8762, 5.835, 5.5675, 5.69, 5.5725, 5.55, 5.6875, 5.7962, 5.8475, 5.9187, 6.055, 6.3587, 6.5588, 6.3837, 6.6262, 7.8125, 8.5688, 8.8119, 8.8138, 9.24, 10.5375, 10.7662, 11.2612, 11.4438, 11.7463, 12.3588, 12.7762, 12.865, 13.3, 12.4788, 11.7863, 12.14, 14.1875, 14.025, 15.14, 15.5175, 16.0513, 15.1462, 15.1187, 16.485, 16.21, 14.6138, 16.8263, 15.9113, 18.0375, 18.0338, 17.52, 18.505, 18.6612, 18.3687, 20.8813, 23.27, 22.0613, 21.9412, 25.545, 24.4775, 24.9163, 25.8762, 24.3213, 27.0625, 25.9613, 29.935, 33.4938, 33.9475, 35.3875, 30.4463, 31.77, 33.235, 30.6162, 30.745, 24.495, 25.0338, 28.37, 27.5625, 26.88, 27.91, 26.2712, 25.6688, 24.2975, 26.6637, 28.5588, 28.1838, 27.4325, 29.1075, 30.2013, 25.7725, 25.2337, 26.1637, 25.8538, 27.4325, 29.7013, 30.1313, 30.6125, 31.26, 31.2563, 30.5312, 30.0275, 29.6725, 34.405, 34.26, 43.7038, 44.195, 41.8175, 47.1763, 48.6587, 48.7262, 48.4762, 51.155, 51.7025, 56.64, 62.6613, 62.93, 59.2287, 58.85, 60.1787, 65.9538, 67.4125, 72.0312, 83.155, 86.9388, 73.0687, 72.025, 74.7438, 72.925, 67.705, 74.9175, 78.7862, 78.32, 73.8238, 75.05, 77.6363, 81.2462, 83.3112, 79.815, 79.0475, 81.4875, 79.42, 77.385, 70.6762, 74.8825, 70.6988, 65.9163, 73.5912, 77.3613, 81.9287, 77.3525, 82.7025, 87.9538, 90.0212, 94.2113, 96.5113, 88.7138, 87.8112, 87.81, 84.7325, 75.3962, 76.9788, 71.5625, 79.4175, 86.5912, 87.6988, 90.5788, 88.85, 97.6125, 106.4463, 106.4713, 119.0625, 118.0575, 111.465, 114.9337, 115.1237, 114.1275, 112.9362, 122.3838, 116.5537, 123.7375, 133.775, 125.2937, 133.0262, 137.0638, 148.375, 156.9825, 175.79, 176.2475, 167.495, 195.2925, 193.445, 181.5025, 180.9037, 172.84, 175.9512, 166.6263, 172.9113, 174.07, 192.78, 184.8362, 198.6938, 198.7425, 205.205, 211.8725, 220.1788, 214.545, 228.9375, 219.96, 194.915, 205.25, 205.8175, 205.4037, 235.1888, 247.5125, 263.4825, 248.9438, 244.85, 273.0938, 284.2162, 245.45, 239.3075, 291.875, 261.3387, 256.2987, 284.2162, 254.0275, 218.125, 218.0538, 202.2125, 215.8975, 232.2838, 239.49, 209.2462, 219.7275, 201.875, 176.385, 169.3525, 173.8687, 198.675, 199.9088, 201.2912, 179.57, 159.7787, 137.0125, 126.9863, 159.995, 151.8537, 161.0038, 178.4525, 168.8125, 157.3225, 151.5262, 154.74, 158.8813, 168.0363, 191.0137, 205.1387, 223.3562, 203.2225, 196.1087, 200.0775, 199.51, 186.64, 185.0963, 187.4212, 185.6187, 185.6225, 195.8375, 192.1087, 194.175, 194.3737, 217.5, 217.2487, 220.5213, 211.5737, 204.1687, 193.9987, 191.3619, 189.9962, 201.7988, 223.9775, 220.83, 235.88, 227.0712, 219.2025, 222.225, 214.1113, 216.22, 217.4863, 223.4612, 214.9987, 213.02, 207.5575, 211.5525, 201.1825, 197.7275, 185.9162, 185.2912, 175.4175, 174.3537, 162.4125, 171.39, 170.6725, 172.2775, 157.6163, 154.7538, 156.9475, 163.105, 175.5963, 166.2563, 143.8613, 134.385, 140.815, 129.675, 100.8037, 104.3825, 110.8138, 107.4987, 122.2113, 117.1825, 110.6263, 101.1387, 99.655, 97.0275, 94.395, 79.24, 87.71, 77.95, 73.61, 85.36, 89.83, 93.87, 90.07, 101.12, 102.46, 90.83, 89.6, 93.42, 85.43, 85.59, 86.2, 82.25, 92.01, 96.55, 92.32, 91.85], "volumes": [2952800, 1941600, 3556000, 1765600, 3569600, 10016800, 270788000, 65591200, 67112000, 77408800, 61710400, 38504000, 48597600, 40574400, 33258400, 62604000, 41790400, 25227200, 17420000, 28379200, 38780800, 23445600, 20698400, 20165600, 21615200, 50977600, 28502400, 24632000, 9939200, 12944800, 31898400, 16907200, 16924800, 13802400, 58976000, 91428800, 49908800, 47836800, 44812800, 33227200, 38848000, 32818400, 15494400, 18568000, 16457600, 20635200, 23069600, 22001600, 20724000, 10576800, 11368000, 11087200, 18576800, 15281600, 17549600, 15950400, 13660800, 29120000, 39752000, 16313600, 42995200, 17493600, 14627200, 15446400, 17060000, 14123200, 14051200, 14529600, 14119200, 9863200, 11288000, 8446400, 12015200, 43996800, 12968000, 10352000, 14884000, 43648000, 87644000, 87922400, 32450400, 31134400, 16416000, 22047200, 23214400, 23319200, 26811200, 38101600, 14332800, 13924800, 18863200, 27596800, 28992000, 24276800, 23147200, 28075200, 11532800, 19568800, 18777600, 12600800, 13874400, 9936000, 43895200, 19185600, 18707200, 18320800, 13428800, 17393600, 14773600, 17766400, 10776800, 6953600, 6810400, 9620800, 10678400, 14793600, 13294400, 12320000, 11383200, 12430400, 17657600, 28132000, 24760000, 25636000, 18788000, 28394400, 60153600, 20333600, 18983200, 12214400, 14418400, 17666400, 10544800, 20622400, 17160800, 23355200, 33824000, 16187200, 13517600, 81512000, 72400000, 46952800, 26914400, 32424000, 81339200, 45133600, 71850400, 50336800, 56248000, 75535200, 51679200, 61537600, 62680000, 99274400, 84554400, 51344000, 99483200, 91318400, 97899200, 75627200, 81549600, 79711200, 52756800, 57387200, 28492000, 62881600, 66378400, 56628800, 71768800, 50126400, 66238400, 53008800, 33423200, 60070400, 72091200, 85224800, 89884000, 73126400, 74920000, 58732000, 55365600, 85008000, 78406400, 82690400, 83221600, 164416800, 122211200, 97447200, 109842400, 186199200, 155715200, 113692000, 131471200, 96046400, 212727200, 160488000, 110391200, 117444800, 344007200, 106940000, 82247200, 88766400, 78945600, 97332000, 67610400, 69680000, 50392000, 48723200, 60980000, 96665600, 50120000, 53107200, 65858400, 79392800, 87400000, 69307200, 42445600, 45140800, 44429600, 45649600, 52936000, 33443200, 88834400, 78500800, 193997600, 119088800, 171235200, 154825600, 116831200, 86548800, 86900000, 113172800, 125624000, 142979200, 170920000, 164860000, 168488800, 107481600, 112124800, 131890400, 184082400, 327456800, 230126400, 249705600, 232060800, 221804000, 170618400, 122325600, 127232000, 163781600, 185275200, 189123200, 153145600, 200780800, 156812800, 136008000, 148555200, 243266400, 148492000, 189381600, 145665600, 140159200, 164268000, 124914400, 123468800, 128871200, 169644000, 145065600, 126526400, 138272800, 150455200, 155250400, 118256800, 165304800, 170131200, 188068800, 183400800, 116290400, 164949600, 152190400, 133473600, 164009600, 165480000, 178581600, 139551200, 102189600, 115252000, 135191200, 137868800, 106750400, 161875200, 158572000, 130156800, 110815200, 205245600, 90428000, 81967200, 123979200, 98180800, 93142400, 104040000, 112952000, 90801600, 120706400, 185014400, 142824000, 165345600, 168912800, 129946400, 164540800, 132134400, 137108000, 92949600, 89708800, 112090400, 111235200, 106474400, 73129600, 109968800, 77256800, 103357600, 83153600, 80032800, 70008800, 77453600, 56746400, 95077600, 84148000, 106312000, 65514400, 129772800, 82896000, 110075200, 95408800, 73251200, 76708000, 73460000, 97426400, 79820800, 102946400, 83370400, 120241600, 134936800, 90008000, 91634400, 88452000, 138769600, 73313600, 116246400, 96388800, 106874400, 88181600, 111205600, 77047200, 152660800, 139599200, 158487200, 100576000, 114367200, 84312800, 102055200, 112648800, 170204800, 213017600, 195928800, 195189600, 169412800, 118074400, 117482400, 130958400, 153293600, 111629600, 86967200, 75302400, 96437600, 176755200, 168002400, 144300800, 149205600, 130241600, 91676800, 60612000, 112259200, 72258400, 71748800, 70834400, 65131200, 187030400, 93838400, 71516800, 69511200, 132456000, 89597600, 76599200, 69896800, 74971200, 76693600, 54991200, 59353600, 67844000, 142307200, 83541600, 103416800, 61856000, 65853600, 58734400, 53297600, 47704000, 48419200, 73744800, 65532000, 52020000, 52237600, 73335200, 74856000, 44854400, 70431200, 67202400, 59670400, 106238400, 71637600, 68283200, 52639200, 55712800, 83318400, 63388000, 53711200, 56495200, 74089600, 67868800, 139756800, 84559200, 68403200, 92328000, 245780800, 142109600, 111870400, 110371200, 131228000, 106097600, 98096000, 100515200, 125916800, 103507200, 123196800, 127860900, 114032600, 97538200, 124401200, 97928200, 144638500, 137634200, 119081700, 152484700, 155570800, 118468500, 90911100, 118597400, 98351600, 92347400, 102207100, 96785400, 106734700, 111867800, 136893600, 96314800], "currency": "USD"}}</script><script type="application/json" id="intradayData">{"SNDK": {"points": [84.48, 85.365, 84.955, 84.93, 85.09, 86.1373, 85.695, 85.59, 85.61, 86.2, 85.9899, 85.7883, 85.37, 85.46, 85.6752, 86.15, 85.8199, 85.52, 85.7915, 85.8514, 85.47, 85.2773, 85.25, 85.36, 85.445, 85.5532, 85.8606, 85.8519, 85.925, 85.8001, 85.315, 85.4984, 85.545, 85.315, 85.045, 84.765, 85.1, 85.02, 85.225, 85.39, 85.195, 85.115, 85.14, 84.8051, 84.81, 84.96, 85.1499, 85.4014, 85.3803, 85.7695, 86.17, 85.92, 86.07, 86.08, 86.0899, 86.18, 86.14, 86.115, 86.155, 86.1899, 86.335, 86.43, 86.18, 85.89, 85.825, 85.53, 85.575, 85.42, 85.165, 85.245, 85.545, 85.88, 85.94, 85.905, 86.265, 86.0999, 85.805, 86.38, 86.34], "asof": "2026-12-23 06:00 KST", "source": "cache"}}</script>
+<script type="application/json" id="chartData">{"SNDK": {"dates": ["2025-02-13", "2025-02-14", "2025-02-18", "2025-02-19", "2025-02-20", "2025-02-21", "2025-02-24", "2025-02-25", "2025-02-26", "2025-02-27", "2025-02-28", "2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06", "2025-03-07", "2025-03-10", "2025-03-11", "2025-03-12", "2025-03-13", "2025-03-14", "2025-03-17", "2025-03-18", "2025-03-19", "2025-03-20", "2025-03-21", "2025-03-24", "2025-03-25", "2025-03-26", "2025-03-27", "2025-03-28", "2025-03-31", "2025-04-01", "2025-04-02", "2025-04-03", "2025-04-04", "2025-04-07", "2025-04-08", "2025-04-09", "2025-04-10", "2025-04-11", "2025-04-14", "2025-04-15", "2025-04-16", "2025-04-17", "2025-04-21", "2025-04-22", "2025-04-23", "2025-04-24", "2025-04-25", "2025-04-28", "2025-04-29", "2025-04-30", "2025-05-01", "2025-05-02", "2025-05-05", "2025-05-06", "2025-05-07", "2025-05-08", "2025-05-09", "2025-05-12", "2025-05-13", "2025-05-14", "2025-05-15", "2025-05-16", "2025-05-19", "2025-05-20", "2025-05-21", "2025-05-22", "2025-05-23", "2025-05-27", "2025-05-28", "2025-05-29", "2025-05-30", "2025-06-02", "2025-06-03", "2025-06-04", "2025-06-05", "2025-06-06", "2025-06-09", "2025-06-10", "2025-06-11", "2025-06-12", "2025-06-13", "2025-06-16", "2025-06-17", "2025-06-18", "2025-06-20", "2025-06-23", "2025-06-24", "2025-06-25", "2025-06-26", "2025-06-27", "2025-06-30", "2025-07-01", "2025-07-02", "2025-07-03", "2025-07-07", "2025-07-08", "2025-07-09", "2025-07-10", "2025-07-11", "2025-07-14", "2025-07-15", "2025-07-16", "2025-07-17", "2025-07-18", "2025-07-21", "2025-07-22", "2025-07-23", "2025-07-24", "2025-07-25", "2025-07-28", "2025-07-29", "2025-07-30", "2025-07-31", "2025-08-01", "2025-08-04", "2025-08-05", "2025-08-06", "2025-08-07", "2025-08-08", "2025-08-11", "2025-08-12", "2025-08-13", "2025-08-14", "2025-08-15", "2025-08-18", "2025-08-19", "2025-08-20", "2025-08-21", "2025-08-22", "2025-08-25", "2025-08-26", "2025-08-27", "2025-08-28", "2025-08-29", "2025-09-02", "2025-09-03", "2025-09-04", "2025-09-05", "2025-09-08", "2025-09-09", "2025-09-10", "2025-09-11", "2025-09-12", "2025-09-15", "2025-09-16", "2025-09-17", "2025-09-18", "2025-09-19", "2025-09-22", "2025-09-23", "2025-09-24", "2025-09-25", "2025-09-26", "2025-09-29", "2025-09-30", "2025-10-01", "2025-10-02", "2025-10-03", "2025-10-06", "2025-10-07", "2025-10-08", "2025-10-09", "2025-10-10", "2025-10-13", "2025-10-14", "2025-10-15", "2025-10-16", "2025-10-17", "2025-10-20", "2025-10-21", "2025-10-22", "2025-10-23", "2025-10-24", "2025-10-27", "2025-10-28", "2025-10-29", "2025-10-30", "2025-10-31", "2025-11-03", "2025-11-04", "2025-11-05", "2025-11-06", "2025-11-07", "2025-11-10", "2025-11-11", "2025-11-12", "2025-11-13", "2025-11-14", "2025-11-17", "2025-11-18", "2025-11-19", "2025-11-20", "2025-11-21", "2025-11-24", "2025-11-25", "2025-11-26", "2025-11-28", "2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-05", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-26", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-01", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21"], "closes": [4.5, 4.5813, 5.8938, 5.75, 6.0325, 6.2962, 6.075, 6.02, 5.8225, 5.645, 5.8562, 6.2888, 6.0862, 6.0588, 5.8125, 6.375, 6.625, 6.52, 6.305, 6.055, 6.8525, 6.9563, 7.0525, 7.0413, 7.0262, 6.745, 6.6238, 6.525, 6.5775, 6.61, 6.1213, 5.9513, 6.0138, 5.9587, 4.7825, 3.7638, 3.935, 4.0437, 4.5725, 3.8844, 3.9962, 4.1937, 4.1537, 4.0037, 3.9113, 3.7262, 3.7025, 3.795, 4.0363, 4.1062, 4.0338, 4.1175, 4.0138, 4.0738, 4.3, 4.3263, 4.2288, 4.3713, 4.5825, 4.7175, 5.1588, 5.25, 5.2413, 5.0675, 5.055, 4.8475, 5.0225, 4.825, 4.73, 4.66, 4.7725, 4.8225, 4.825, 4.7112, 4.6663, 4.83, 4.9775, 4.89, 4.8938, 5.2275, 5.1988, 5.0287, 5.1625, 5.3125, 5.5262, 5.5113, 5.8275, 5.8225, 5.8688, 5.9175, 5.9062, 5.93, 5.8938, 5.6687, 5.62, 5.7762, 5.8012, 5.6525, 5.7712, 5.775, 5.8688, 5.7613, 5.31, 5.34, 5.17, 5.19, 5.2737, 5.2013, 5.17, 5.375, 5.2575, 5.31, 5.2362, 5.3663, 5.4237, 5.365, 5.1663, 5.3137, 5.2413, 5.2625, 5.0862, 5.5425, 5.4212, 5.8538, 5.8762, 5.835, 5.5675, 5.69, 5.5725, 5.55, 5.6875, 5.7962, 5.8475, 5.9187, 6.055, 6.3587, 6.5588, 6.3837, 6.6262, 7.8125, 8.5688, 8.8119, 8.8138, 9.24, 10.5375, 10.7662, 11.2612, 11.4438, 11.7463, 12.3588, 12.7762, 12.865, 13.3, 12.4788, 11.7863, 12.14, 14.1875, 14.025, 15.14, 15.5175, 16.0513, 15.1462, 15.1187, 16.485, 16.21, 14.6138, 16.8263, 15.9113, 18.0375, 18.0338, 17.52, 18.505, 18.6612, 18.3687, 20.8813, 23.27, 22.0613, 21.9412, 25.545, 24.4775, 24.9163, 25.8762, 24.3213, 27.0625, 25.9613, 29.935, 33.4938, 33.9475, 35.3875, 30.4463, 31.77, 33.235, 30.6162, 30.745, 24.495, 25.0338, 28.37, 27.5625, 26.88, 27.91, 26.2712, 25.6688, 24.2975, 26.6637, 28.5588, 28.1838, 27.4325, 29.1075, 30.2013, 25.7725, 25.2337, 26.1637, 25.8538, 27.4325, 29.7013, 30.1313, 30.6125, 31.26, 31.2563, 30.5312, 30.0275, 29.6725, 34.405, 34.26, 43.7038, 44.195, 41.8175, 47.1763, 48.6587, 48.7262, 48.4762, 51.155, 51.7025, 56.64, 62.6613, 62.93, 59.2287, 58.85, 60.1787, 65.9538, 67.4125, 72.0312, 83.155, 86.9388, 73.0687, 72.025, 74.7438, 72.925, 67.705, 74.9175, 78.7862, 78.32, 73.8238, 75.05, 77.6363, 81.2462, 83.3112, 79.815, 79.0475, 81.4875, 79.42, 77.385, 70.6762, 74.8825, 70.6988, 65.9163, 73.5912, 77.3613, 81.9287, 77.3525, 82.7025, 87.9538, 90.0212, 94.2113, 96.5113, 88.7138, 87.8112, 87.81, 84.7325, 75.3962, 76.9788, 71.5625, 79.4175, 86.5912, 87.6988, 90.5788, 88.85, 97.6125, 106.4463, 106.4713, 119.0625, 118.0575, 111.465, 114.9337, 115.1237, 114.1275, 112.9362, 122.3838, 116.5537, 123.7375, 133.775, 125.2937, 133.0262, 137.0638, 148.375, 156.9825, 175.79, 176.2475, 167.495, 195.2925, 193.445, 181.5025, 180.9037, 172.84, 175.9512, 166.6263, 172.9113, 174.07, 192.78, 184.8362, 198.6938, 198.7425, 205.205, 211.8725, 220.1788, 214.545, 228.9375, 219.96, 194.915, 205.25, 205.8175, 205.4037, 235.1888, 247.5125, 263.4825, 248.9438, 244.85, 273.0938, 284.2162, 245.45, 239.3075, 291.875, 261.3387, 256.2987, 284.2162, 254.0275, 218.125, 218.0538, 202.2125, 215.8975, 232.2838, 239.49, 209.2462, 219.7275, 201.875, 176.385, 169.3525, 173.8687, 198.675, 199.9088, 201.2912, 179.57, 159.7787, 137.0125, 126.9863, 159.995, 151.8537, 161.0038, 178.4525, 168.8125, 157.3225, 151.5262, 154.74, 158.8813, 168.0363, 191.0137, 205.1387, 223.3562, 203.2225, 196.1087, 200.0775, 199.51, 186.64, 185.0963, 187.4212, 185.6187, 185.6225, 195.8375, 192.1087, 194.175, 194.3737, 217.5, 217.2487, 220.5213, 211.5737, 204.1687, 193.9987, 191.3619, 189.9962, 201.7988, 223.9775, 220.83, 235.88, 227.0712, 219.2025, 222.225, 214.1113, 216.22, 217.4863, 223.4612, 214.9987, 213.02, 207.5575, 211.5525, 201.1825, 197.7275, 185.9162, 185.2912, 175.4175, 174.3537, 162.4125, 171.39, 170.6725, 172.2775, 157.6163, 154.7538, 156.9475, 163.105, 175.5963, 166.2563, 143.8613, 134.385, 140.815, 129.675, 100.8037, 104.3825, 110.8138, 107.4987, 122.2113, 117.1825, 110.6263, 101.1387, 99.655, 97.0275, 94.395, 79.24, 87.71, 77.95, 73.61, 85.36, 89.83, 93.87, 90.07, 101.12, 102.46, 90.83, 89.6, 93.42, 85.43, 85.59, 86.2, 82.25, 92.01, 96.55, 92.32, 91.85], "volumes": [2952800, 1941600, 3556000, 1765600, 3569600, 10016800, 270788000, 65591200, 67112000, 77408800, 61710400, 38504000, 48597600, 40574400, 33258400, 62604000, 41790400, 25227200, 17420000, 28379200, 38780800, 23445600, 20698400, 20165600, 21615200, 50977600, 28502400, 24632000, 9939200, 12944800, 31898400, 16907200, 16924800, 13802400, 58976000, 91428800, 49908800, 47836800, 44812800, 33227200, 38848000, 32818400, 15494400, 18568000, 16457600, 20635200, 23069600, 22001600, 20724000, 10576800, 11368000, 11087200, 18576800, 15281600, 17549600, 15950400, 13660800, 29120000, 39752000, 16313600, 42995200, 17493600, 14627200, 15446400, 17060000, 14123200, 14051200, 14529600, 14119200, 9863200, 11288000, 8446400, 12015200, 43996800, 12968000, 10352000, 14884000, 43648000, 87644000, 87922400, 32450400, 31134400, 16416000, 22047200, 23214400, 23319200, 26811200, 38101600, 14332800, 13924800, 18863200, 27596800, 28992000, 24276800, 23147200, 28075200, 11532800, 19568800, 18777600, 12600800, 13874400, 9936000, 43895200, 19185600, 18707200, 18320800, 13428800, 17393600, 14773600, 17766400, 10776800, 6953600, 6810400, 9620800, 10678400, 14793600, 13294400, 12320000, 11383200, 12430400, 17657600, 28132000, 24760000, 25636000, 18788000, 28394400, 60153600, 20333600, 18983200, 12214400, 14418400, 17666400, 10544800, 20622400, 17160800, 23355200, 33824000, 16187200, 13517600, 81512000, 72400000, 46952800, 26914400, 32424000, 81339200, 45133600, 71850400, 50336800, 56248000, 75535200, 51679200, 61537600, 62680000, 99274400, 84554400, 51344000, 99483200, 91318400, 97899200, 75627200, 81549600, 79711200, 52756800, 57387200, 28492000, 62881600, 66378400, 56628800, 71768800, 50126400, 66238400, 53008800, 33423200, 60070400, 72091200, 85224800, 89884000, 73126400, 74920000, 58732000, 55365600, 85008000, 78406400, 82690400, 83221600, 164416800, 122211200, 97447200, 109842400, 186199200, 155715200, 113692000, 131471200, 96046400, 212727200, 160488000, 110391200, 117444800, 344007200, 106940000, 82247200, 88766400, 78945600, 97332000, 67610400, 69680000, 50392000, 48723200, 60980000, 96665600, 50120000, 53107200, 65858400, 79392800, 87400000, 69307200, 42445600, 45140800, 44429600, 45649600, 52936000, 33443200, 88834400, 78500800, 193997600, 119088800, 171235200, 154825600, 116831200, 86548800, 86900000, 113172800, 125624000, 142979200, 170920000, 164860000, 168488800, 107481600, 112124800, 131890400, 184082400, 327456800, 230126400, 249705600, 232060800, 221804000, 170618400, 122325600, 127232000, 163781600, 185275200, 189123200, 153145600, 200780800, 156812800, 136008000, 148555200, 243266400, 148492000, 189381600, 145665600, 140159200, 164268000, 124914400, 123468800, 128871200, 169644000, 145065600, 126526400, 138272800, 150455200, 155250400, 118256800, 165304800, 170131200, 188068800, 183400800, 116290400, 164949600, 152190400, 133473600, 164009600, 165480000, 178581600, 139551200, 102189600, 115252000, 135191200, 137868800, 106750400, 161875200, 158572000, 130156800, 110815200, 205245600, 90428000, 81967200, 123979200, 98180800, 93142400, 104040000, 112952000, 90801600, 120706400, 185014400, 142824000, 165345600, 168912800, 129946400, 164540800, 132134400, 137108000, 92949600, 89708800, 112090400, 111235200, 106474400, 73129600, 109968800, 77256800, 103357600, 83153600, 80032800, 70008800, 77453600, 56746400, 95077600, 84148000, 106312000, 65514400, 129772800, 82896000, 110075200, 95408800, 73251200, 76708000, 73460000, 97426400, 79820800, 102946400, 83370400, 120241600, 134936800, 90008000, 91634400, 88452000, 138769600, 73313600, 116246400, 96388800, 106874400, 88181600, 111205600, 77047200, 152660800, 139599200, 158487200, 100576000, 114367200, 84312800, 102055200, 112648800, 170204800, 213017600, 195928800, 195189600, 169412800, 118074400, 117482400, 130958400, 153293600, 111629600, 86967200, 75302400, 96437600, 176755200, 168002400, 144300800, 149205600, 130241600, 91676800, 60612000, 112259200, 72258400, 71748800, 70834400, 65131200, 187030400, 93838400, 71516800, 69511200, 132456000, 89597600, 76599200, 69896800, 74971200, 76693600, 54991200, 59353600, 67844000, 142307200, 83541600, 103416800, 61856000, 65853600, 58734400, 53297600, 47704000, 48419200, 73744800, 65532000, 52020000, 52237600, 73335200, 74856000, 44854400, 70431200, 67202400, 59670400, 106238400, 71637600, 68283200, 52639200, 55712800, 83318400, 63388000, 53711200, 56495200, 74089600, 67868800, 139756800, 84559200, 68403200, 92328000, 245780800, 142109600, 111870400, 110371200, 131228000, 106097600, 98096000, 100515200, 125916800, 103507200, 123196800, 127860900, 114032600, 97538200, 124401200, 97928200, 144638500, 137634200, 119081700, 152484700, 155570800, 118468500, 90911100, 118597400, 98351600, 92347400, 102207100, 96785400, 106734700, 111867800, 136893600, 96314800], "currency": "USD"}}</script><script type="application/json" id="intradayData">{"SNDK": {"points": [84.48, 85.365, 84.955, 84.93, 85.09, 86.1373, 85.695, 85.59, 85.61, 86.21, 85.9899, 85.7883, 85.37, 85.46, 85.6752, 86.15, 85.8199, 85.52, 85.7915, 85.8514, 85.47, 85.2773, 85.25, 85.36, 85.445, 85.5532, 85.8606, 85.8519, 85.925, 85.8001, 85.315, 85.4984, 85.545, 85.315, 85.045, 84.765, 85.1, 85.02, 85.225, 85.39, 85.195, 85.115, 85.14, 84.8051, 84.81, 84.96, 85.1499, 85.4014, 85.3803, 85.7695, 86.17, 85.92, 86.07, 86.08, 86.0899, 86.18, 86.14, 86.115, 86.155, 86.1899, 86.335, 86.43, 86.18, 85.89, 85.825, 85.53, 85.575, 85.42, 85.165, 85.245, 85.545, 85.88, 85.94, 85.905, 86.265, 86.09, 85.805, 86.38, 86.34], "asof": "2026-12-23 06:00 KST", "source": "cache"}}</script>
 <script>
 (function(){
 "use strict";
@@ -1206,7 +1238,8 @@ function tabsHTML(hasIntra){
     '<button type="button" data-period="day" class="active">일봉</button>'+
     '<button type="button" data-period="week">주봉</button>'+
     '<button type="button" data-period="month">월봉</button>'+
-    '<button type="button" data-period="all">전체</button></div>';
+    '<button type="button" data-period="all">전체</button>'+
+    '<button type="button" class="chart-refresh" data-refresh="1">🔄 차트 새로고침</button></div>';
 }
 function periodLabel(data,period){
   var names={day:"일봉(최근 1년)",week:"주봉(최근 4년)",month:"월봉",all:"전체"};
@@ -1214,7 +1247,7 @@ function periodLabel(data,period){
   return (names[period]||period)+" · 데이터 "+d[0]+"~"+d[d.length-1];
 }
 /* 임의의 컨테이너에 증권 앱 스타일 차트(탭 포함)를 그린다 */
-window.renderStockChart=function(box,data,currency,hasIntra,onPeriod){
+window.renderStockChart=function(box,data,currency,hasIntra,onPeriod,symbol){
   if(!box)return;
   box.innerHTML='<div class="stock-chart-box">'+tabsHTML(hasIntra)+legendHTML("")+
     '<div class="chart-svg-box">'+svgFor(data,"day",currency)+'</div>'+
@@ -1229,6 +1262,24 @@ window.renderStockChart=function(box,data,currency,hasIntra,onPeriod){
       box.querySelector(".chart-live-status").textContent=periodLabel(data,period);
     };
   });
+  var rb=box.querySelector("[data-refresh]");
+  if(rb)rb.onclick=function(){
+    var st=box.querySelector(".chart-live-status");
+    if(st)st.textContent="차트 새로고침 중…";
+    var done=function(ok){
+      var active=box.querySelector("[data-period].active");
+      var period=active?active.getAttribute("data-period"):"day";
+      if(period!=="intra")box.querySelector(".chart-svg-box").innerHTML=svgFor(data,period,currency);
+      if(st)st.textContent=(ok?"차트 새로고침 완료 ":"새로고침 실패, 기존 차트 표시 중 ")+
+        new Date().toLocaleTimeString("ko-KR",{hour12:false});
+    };
+    if(symbol&&window.__refreshSymbolQuote)
+      window.__refreshSymbolQuote(symbol).then(function(q){
+        if(q&&q.price>0&&data.closes.length)data.closes[data.closes.length-1]=q.price;
+        done(true);
+      }).catch(function(){done(false);});
+    else done(true);
+  };
 };
 /* 검색 추가 종목 카드용 (기존 호환): closes 배열 또는 data 객체 */
 window.drawStockChart=function(canvas,dataOrCloses,range){
@@ -1254,6 +1305,17 @@ function intraData(points){
 }
 function refreshLive(wrap,symbol,state){
   var status=wrap.querySelector(".chart-live-status");
+  if(status)status.textContent="차트 새로고침 중…";
+  if(window.__refreshSymbolQuote){
+    return window.__refreshSymbolQuote(symbol).then(function(q){
+      if(status)status.textContent="차트 새로고침 완료 "+new Date().toLocaleTimeString("ko-KR",{hour12:false})+
+        " · 라이브 가격 "+Number(q.price).toLocaleString("ko-KR")+" (지연 가능)";
+      return true;
+    }).catch(function(){
+      if(status)status.textContent="새로고침 실패, 기존 차트 표시 중 "+new Date().toLocaleTimeString("ko-KR",{hour12:false});
+      return false;
+    });
+  }
   var url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=1d&interval=5m";
   return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
     var res=j.chart.result[0],q=res.indicators.quote[0],pts=[];
@@ -1312,7 +1374,7 @@ function tryLazyChart(container){
     var note=container.querySelector(".ext-chart-note");
     if(img)img.style.display="none";
     if(note)note.style.display="none";
-    if(box)window.renderStockChart(box,data,currency,false);
+    if(box)window.renderStockChart(box,data,currency,false,null,symbol);
   }).catch(function(){/* 외부 차트 이미지 폴백 유지 */});
 }
 function initCharts(){
@@ -1365,7 +1427,7 @@ function initCharts(){
             var wrap=card.querySelector("[data-tag-chart]");
             var box=card.querySelector(".custom-chart-box");
             if(wrap&&box&&wrap.style.display!=="none"){
-              window.renderStockChart(box,entry.data,entry.data.currency||"KRW",false);
+              window.renderStockChart(box,entry.data,entry.data.currency||"KRW",false,null,sym);
               entry.rendered=1;
             }
           });
@@ -1380,8 +1442,26 @@ function initCharts(){
       if(!active||active.getAttribute("data-period")!=="intra")return; /* 분봉 볼 때만 직접 조회 시도 */
       refreshLive(wrap,wrap.getAttribute("data-chart-symbol"),state);
     });
-  },60000);
+  },15000);
 }
+document.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-chart-refresh]"):null;
+  if(!btn)return;
+  var sym=btn.getAttribute("data-chart-refresh");
+  var box=btn.closest("[data-lazy-chart]")||btn.parentNode;
+  btn.textContent="🔄 새로고침 중…";
+  var img=box?box.querySelector("img.ext-chart"):null;
+  if(img&&img.getAttribute("data-src"))
+    img.setAttribute("src",img.getAttribute("data-src")+"?t="+Date.now());
+  if(sym)delete lazyTried[sym];
+  var finish=function(ok){
+    btn.textContent="🔄 차트 새로고침";
+    if(box&&window.__tryLazyCharts)window.__tryLazyCharts();
+  };
+  if(sym&&window.__refreshSymbolQuote)
+    window.__refreshSymbolQuote(sym).then(function(){finish(true);}).catch(function(){finish(false);});
+  else finish(true);
+});
 window.__tryLazyCharts=function(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-lazy-chart]"),tryLazyChart);
 };
@@ -1809,7 +1889,7 @@ function applyTags(){if(window.__applyChartTags)window.__applyChartTags();if(win
 function fallbackHTML(w){
   return chartImgHTML(w)+
     '<p class="reasons">차트 이미지는 위와 같아요. 다만 브라우저에서 숫자 시세를 직접 가져오지 못해(데이터 제공처의 CORS 제한) 가격·점수는 자동 표시가 안 돼요. '+
-    '내 투자 탭 수동 가상투자에서는 시세가 60초마다 자동 갱신되며, 이 종목도 가상 매수·매도가 가능합니다. '+
+    '내 투자 탭 수동 가상투자에서는 시세가 15초마다 자동 갱신되며, 이 종목도 가상 매수·매도가 가능합니다. '+
     '이 종목은 관심종목에 저장됐고, 매일 자동 분석에 포함하려면 아래 설정을 config.json의 watchlist에 추가해 달라고 Muse에게 말하거나 직접 넣어 주세요.</p>'+
     '<button class="copy-btn" data-copy="'+esc(configSnippet(w))+'">config 설정 복사</button>';
 }
@@ -1868,7 +1948,7 @@ function renderCustom(){
       window.__customChartData[w.symbol]={data:chartData,rendered:0};
       var cbox=body.querySelector(".custom-chart-box");
       if(cbox&&window.renderStockChart&&isTagged(w.symbol)){
-        window.renderStockChart(cbox,chartData,w.currency,false);
+        window.renderStockChart(cbox,chartData,w.currency,false,null,w.symbol);
         window.__customChartData[w.symbol].rendered=1;
       }
     }).catch(function(){body.innerHTML=fallbackHTML(w);bindCopy(body);applyTags();});
@@ -1933,7 +2013,57 @@ var TV_LEGACY_KEY = "tvSymbolMapV1";
 var TAGS_KEY = "stockDashboard.chartTags";
 var TAGS_LEGACY_KEY = "chartTagsV1";
 var FEE = 0.0005, SLIP = 0.0005;
-var REFRESH_MS = 60000;
+var REFRESH_MS = 15000;
+var lastRefreshAt=null,nextRefreshAt=Date.now()+REFRESH_MS,refreshing=false;
+var statusOk=null,statusText="시세 연결 중…";
+function timeStr(d){function z(n){return ("0"+n).slice(-2);}return z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds());}
+function zonedNow(tz){
+  try{
+    var parts=new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+    var o={};parts.forEach(function(x){o[x.type]=x.value;});
+    return {day:o.weekday,mins:(parseInt(o.hour,10)%24)*60+parseInt(o.minute,10)};
+  }catch(e){var d=new Date();return {day:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()],mins:d.getHours()*60+d.getMinutes()};}
+}
+function isWeekday(d){return ["Mon","Tue","Wed","Thu","Fri"].indexOf(d)>=0;}
+/* 미국장 세션(ET): 프리 04:00~09:30, 정규 09:30~16:00, 애프터 16:00~20:00, 그 외 마감 */
+function usSession(){
+  var z=zonedNow("America/New_York");
+  if(!isWeekday(z.day))return "closed";
+  if(z.mins>=240&&z.mins<570)return "pre";
+  if(z.mins>=570&&z.mins<960)return "regular";
+  if(z.mins>=960&&z.mins<1200)return "post";
+  return "closed";
+}
+function krOpen(){var z=zonedNow("Asia/Seoul");return isWeekday(z.day)&&z.mins>=540&&z.mins<930;}
+var SESSION_LABEL={pre:"프리마켓",regular:"정규장",post:"애프터마켓",closed:"장 마감(애프터마켓 마감가)"};
+function marketChipsHtml(){
+  var kr=krOpen(),us=usSession();
+  return '<span class="mkt-chip '+(kr?"mkt-open":"mkt-closed")+'">🇰🇷 한국장 '+(kr?"개장":"마감")+'</span>'+
+    '<span class="mkt-chip '+(us!=="closed"?"mkt-open":"mkt-closed")+'">🇺🇸 미국장 '+SESSION_LABEL[us]+'</span>';
+}
+function liveBarHtml(){
+  var remain=Math.max(0,Math.ceil((nextRefreshAt-Date.now())/1000));
+  var closedNote=(!krOpen()&&usSession()==="closed")
+    ?" 지금은 한국·미국 모두 장 마감이라 가격이 안 바뀌는 게 정상이에요."
+    :(usSession()==="closed"?" 미국장은 마감이라 미국 종목 가격은 애프터마켓 마감가로 고정돼요.":"");
+  return '<span class="live-dot'+(statusOk===false?" off":"")+'"></span><b>'+esc(statusText)+'</b><br>'+
+    marketChipsHtml()+
+    ' 마지막 갱신 '+(lastRefreshAt?timeStr(lastRefreshAt):"—")+
+    ' · 다음 갱신 <b>'+remain+'초</b> 후 (15초마다)'+esc(closedNote);
+}
+function updateLiveBar(){
+  var bar=$("liveBar");if(bar)bar.innerHTML=liveBarHtml();
+  var st=$("manualLiveStatus");
+  if(st)st.innerHTML='<span class="live-dot'+(statusOk===false?" off":"")+'"></span>'+esc(statusText)+
+    ' · 마지막 갱신 '+(lastRefreshAt?timeStr(lastRefreshAt):"—")+
+    ' · 다음 갱신 '+Math.max(0,Math.ceil((nextRefreshAt-Date.now())/1000))+'초 후';
+}
+function flashEl(el,dir){
+  if(!el||!dir)return;
+  el.classList.remove("price-flash-up","price-flash-down");
+  void el.offsetWidth;
+  el.classList.add(dir>0?"price-flash-up":"price-flash-down");
+}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function won(v){return Math.round(v).toLocaleString("ko-KR")+"원";}
@@ -2042,7 +2172,7 @@ function fetchQuote(item){
   function attempt(i){
     if(i>=cands.length)return Promise.reject(new Error("no quote"));
     var url="https://scanner.tradingview.com/symbol?symbol="+encodeURIComponent(cands[i])+
-            "&fields=close,change,currency";
+            "&fields=close,change,currency,premarket_close,premarket_change,postmarket_close,postmarket_change";
     return fetch(url).then(function(r){
       if(!r.ok)throw new Error(r.status);
       return r.json();
@@ -2050,7 +2180,22 @@ function fetchQuote(item){
       if(!j||!(j.close>0))throw new Error("empty");
       var c=tvCache();c[item.symbol]=cands[i];
       try{var raw=JSON.stringify(c);localStorage.setItem(TV_KEY,raw);localStorage.setItem(TV_LEGACY_KEY,raw);}catch(e){}
-      return {price:j.close,change:(typeof j.change==="number"?j.change:null),tv:cands[i]};
+      /* 장외 시간에는 프리/애프터마켓 가격을 현재가로 쓴다(미국 종목만 값이 온다).
+         마감 시간대에는 가장 최근 애프터마켓 마감가를 쓴다. */
+      var sess=usSession(),price=j.close,session="regular";
+      var chg=(typeof j.change==="number"?j.change:null);
+      var prevClose=(chg!=null&&chg>-100)?j.close/(1+chg/100):null;
+      function ext(v,label){
+        if(typeof v==="number"&&v>0){price=v;session=label;
+          if(prevClose)chg=(v/prevClose-1)*100;}
+      }
+      if(sess==="pre")ext(j.premarket_close,"pre");
+      else if(sess==="post")ext(j.postmarket_close,"post");
+      else if(sess==="closed")ext(j.postmarket_close,"closed");
+      return {price:price,change:chg,session:session,regularClose:j.close,
+              premarketClose:(typeof j.premarket_close==="number"?j.premarket_close:null),
+              postmarketClose:(typeof j.postmarket_close==="number"?j.postmarket_close:null),
+              tv:cands[i]};
     }).catch(function(){return attempt(i+1);});
   }
   return attempt(0);
@@ -2171,10 +2316,21 @@ function openOrderConfirm(est,onOk){
   modal.onclick=function(e){if(e.target===modal){closeSheet();pendingOrder=null;}};
 }
 
+/* 차트 새로고침 버튼용: 그 종목 시세만 즉시 다시 불러와 차트·수익률까지 갱신 */
+window.__refreshSymbolQuote=function(sym){
+  var item=itemFor(sym);
+  return fetchQuote(item).then(function(q){
+    applyQuote(item,q);
+    lastRefreshAt=new Date();
+    setStatus(true,"시세 연결됨 (프리·애프터마켓 포함, 지연 가능)");
+    render();renderReserves();
+    return q;
+  });
+};
 window.__manualTest={doBuy:doBuy,doSell:doSell,newState:newState,estimateTrade:estimateTrade,
                      tvCandidates:tvCandidates,fetchQuote:fetchQuote,addReserve:addReserve,
                      checkReserves:checkReserves,loadReserves:loadReserves,cancelReserve:cancelReserve,
-                     reserveBuyLocked:reserveBuyLocked,balanceBoardHtml:balanceBoardHtml};
+                     reserveBuyLocked:reserveBuyLocked,balanceBoardHtml:balanceBoardHtml,usSession:usSession,krOpen:krOpen,refreshQuotes:refreshQuotes};
 
 
 /* ---- 지정가 예약 주문 (매수: 지정가 이하, 매도: 지정가 이상에서 체결) ---- */
@@ -2249,7 +2405,7 @@ function renderReserves(){
   var list=loadReserves();
   var head='<h3>⏰ 예약 주문 ('+list.length+'건)</h3>'+
     '<p class="sub">예약 매수는 현재가가 지정가 이하로 내려오면, 예약 매도는 지정가 이상으로 오르면 '+
-    '60초 시세 갱신 때 자동 체결됩니다. <b>어플이 닫혀 있으면 체결 체크가 안 되니</b>, '+
+    '15초 시세 갱신 때 자동 체결됩니다. <b>어플이 닫혀 있으면 체결 체크가 안 되니</b>, '+
     '체결을 원할 때는 어플을 열어 두세요. 가상 거래이며 실제 주문이 아닙니다.</p>';
   if(!list.length){
     box.innerHTML=head+'<p class="reasons">예약 중인 주문이 없습니다. 종목 패널에서 원하는 가격을 입력해 예약해 보세요.</p>';
@@ -2406,18 +2562,31 @@ function chartImg(item){
     (on?"★ 관심태그":"☆ 관심태그")+'</button></div>'+
     '<div data-tag-chart="'+esc(item.symbol)+'" data-lazy-chart="'+esc(item.symbol)+
     '" data-currency="'+esc(item.currency)+'" style="display:'+(on?"":"none")+'">'+
+    '<div style="text-align:right"><button type="button" class="chart-refresh" data-chart-refresh="'+esc(item.symbol)+'">🔄 차트 새로고침</button></div>'+
     '<div class="lazy-chart-box"></div>'+
     '<img class="ext-chart" alt="'+esc(item.name)+' 차트" data-src="'+esc(src)+'">'+
     '<p class="ext-chart-note">내장 데이터가 없어 외부 차트 이미지(일봉)로 표시됩니다. '+
     '브라우저 직접 조회가 되면 일봉·주봉·월봉·전체 차트로 바뀝니다.</p></div>';
 }
 function setStatus(ok,text){
-  if(statusEl)statusEl.innerHTML='<span class="live-dot'+(ok?"":" off")+'"></span>'+esc(text);
+  statusOk=ok;statusText=text;updateLiveBar();
 }
 function applyQuote(item,q){
-  livePrices[item.symbol]={price:q.price,change:q.change,at:nowStr()};
+  var prev=livePrices[item.symbol]?livePrices[item.symbol].price
+           :(PRICES[item.symbol]?PRICES[item.symbol].price:null);
+  var dir=(prev!=null&&q.price!==prev)?(q.price>prev?1:-1):0;
+  livePrices[item.symbol]={price:q.price,change:q.change,at:nowStr(),session:q.session||"regular"};
   if(window.__updateChartLivePrice)window.__updateChartLivePrice(item.symbol,q.price);
-  renderPanels();renderPick();
+  renderPanels();renderPick();render();
+  if(dir){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-trade-panel="'+item.symbol+'"] [data-tp="price"]'),
+      function(el){flashEl(el,dir);});
+    var card=document.querySelector('.stock-card[data-symbol="'+item.symbol+'"] .price');
+    if(card)flashEl(card,dir);
+    if(pickedItem&&pickedItem.symbol===item.symbol)flashEl($("pickPrice"),dir);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-holding-symbol="'+item.symbol+'"] .pos-cell b'),
+      function(el){flashEl(el,dir);});
+  }
   checkReserves(item.symbol,q.price);
   if(state){
     state.lastPrices[item.symbol]={price:q.price,currency:item.currency,at:nowStr(),source:"TradingView"};
@@ -2446,8 +2615,8 @@ function fillPrice(){
       asofEl.textContent="시세 갱신 "+livePrices[item.symbol].at+" · TradingView scanner · "+item.currency+
         (q.change!=null?" · 전일 대비 "+pct(q.change):"");
     }
-    setStatus(true,"시세 연결됨 · 60초마다 자동 갱신 · 마지막 갱신 "+nowStr()+
-      " (거래소 공식 실시간 피드가 아니며 지연될 수 있어요)");
+    lastRefreshAt=new Date();
+    setStatus(true,"시세 연결됨 (프리·애프터마켓 포함, 지연 가능)");
     render();updateManualEstimate();
   }).catch(function(){
     if(sel&&sel.value===item.symbol){
@@ -2455,10 +2624,13 @@ function fillPrice(){
         ?"시세 조회 실패 — 내장 최신값(기준 "+emb.asof+")으로 표시 중. 직접 수정도 가능해요. ("+item.currency+")"
         :"시세 조회 실패 — 위 차트를 보고 현재가를 직접 입력해 주세요. ("+item.currency+")";
     }
-    setStatus(false,"시세 조회 실패 · 내장/마지막 조회값으로 표시 중 · 60초마다 재시도");
+    setStatus(false,"시세 조회 실패 · 내장/마지막 조회값으로 표시 중");
   });
 }
 function refreshQuotes(){
+  if(refreshing)return;
+  refreshing=true;
+  nextRefreshAt=Date.now()+REFRESH_MS;
   var targets={},items=[];
   var cur=currentItem();targets[cur.symbol]=cur;
   if(pickedItem)targets[pickedItem.symbol]=pickedItem;
@@ -2470,6 +2642,7 @@ function refreshQuotes(){
   if(state)Object.keys(state.positions).forEach(function(sym){targets[sym]=itemFor(sym);});
   loadReserves().forEach(function(o){targets[o.symbol]=itemFor(o.symbol);});
   Object.keys(targets).forEach(function(s){items.push(targets[s]);});
+  if(!items.length){refreshing=false;return;}
   var ok=0,done=0;
   items.forEach(function(item){
     fetchQuote(item).then(function(q){
@@ -2482,10 +2655,11 @@ function refreshQuotes(){
     }).catch(function(){}).then(function(){
       done++;
       if(done===items.length){
-        if(ok>0)setStatus(true,"시세 연결됨 · 60초마다 자동 갱신 · 마지막 갱신 "+nowStr()+
-          " (거래소 공식 실시간 피드가 아니며 지연될 수 있어요)");
-        else setStatus(false,"시세 조회 실패 · 내장/마지막 조회값으로 표시 중 · 60초마다 재시도");
-        render();
+        refreshing=false;
+        if(ok>0){lastRefreshAt=new Date();
+          setStatus(true,"시세 연결됨 (프리·애프터마켓 포함, 지연 가능)");}
+        else setStatus(false,"시세 조회 실패 · 내장/마지막 조회값으로 표시 중");
+        render();renderReserves();
       }
     });
   });
@@ -2509,7 +2683,11 @@ function renderPanel(panel){
   if(price!=null){
     set("price",fmtNative(price,currency));
     var chg=live&&live.change!=null?live.change:null;
-    if(chg!=null)set("change",pct(chg),chg>=0?"up":"down");
+    if(chg!=null){
+      set("change","("+pct(chg)+")",chg>=0?"up":"down");
+      var prevC=chg>-100?price/(1+chg/100):price,amtC=price-prevC;
+      set("changeAmt",(amtC>=0?"+":"-")+fmtNative(Math.abs(amtC),currency),chg>=0?"up":"down");
+    }
     var lo=Number(panel.getAttribute("data-buy-low")),hi=Number(panel.getAttribute("data-buy-high"));
     var target=Number(panel.getAttribute("data-target")),stop=Number(panel.getAttribute("data-stop"));
     var where,advice;
@@ -2519,8 +2697,21 @@ function renderPanel(panel){
     set("verdict","지금 가격은 "+where+"입니다. "+advice+
       " · 목표까지 "+pct((target/price-1)*100)+" · 손절까지 "+pct((stop/price-1)*100));
   }
-  set("live",live?("● 시세 갱신 "+live.at+" · 60초마다 자동 갱신 · 지연 가능")
+  set("live",live?("● "+SESSION_LABEL[live.session||"regular"]+" 가격 · 시세 갱신 "+live.at+" · 15초마다 자동 갱신 · 지연 가능")
                   :"시세 갱신 중… (내장 최신값 표시)");
+  /* 카드 상단 큰 가격도 라이브 값으로 바꾼다(예전에는 생성 시점 값으로 고정돼 있었다) */
+  var cardPrice=document.querySelector('.stock-card[data-symbol="'+sym+'"] .price');
+  if(cardPrice&&price!=null){
+    if(cardPrice.childNodes[0])cardPrice.childNodes[0].textContent=fmtNative(price,currency)+" ";
+    if(live&&live.change!=null){
+      var prev2=live.change>-100?price/(1+live.change/100):price,amt2=price-prev2;
+      var amtEl=cardPrice.querySelector(".price-chg-amt"),pctEl=cardPrice.querySelector(".price-chg-pct");
+      if(amtEl){amtEl.textContent=(amt2>=0?"+":"-")+fmtNative(Math.abs(amt2),currency);
+        amtEl.className="price-chg-amt "+cls(live.change);}
+      if(pctEl){pctEl.textContent="("+pct(live.change)+")";
+        pctEl.className="price-chg-pct "+cls(live.change);}
+    }
+  }
   var posEl=panel.querySelector('[data-tp="pos"]');
   if(posEl){
     var p=state&&state.positions[sym];
@@ -2675,7 +2866,7 @@ function render(){
     var val=lastKrw*p.shares;hv+=val;
     var pnlAmt=val-p.cost_basis;unreal+=pnlAmt;
     var pnl=p.cost_basis?(val/p.cost_basis-1)*100:0;
-    rows.push('<div class="holding"><div class="h-head"><span><b style="font-size:18px">'+esc(p.name)+'</b> '+
+    rows.push('<div class="holding" data-holding-symbol="'+esc(sym)+'"><div class="h-head"><span><b style="font-size:18px">'+esc(p.name)+'</b> '+
       '<span class="sub">'+esc(sym)+' · '+p.shares+'주 보유</span></span></div>'+
       posSummaryHtml(p,cur.price).replace(/^<b>가상 보유 중<\/b> \d+주/,"")+
       '<div class="sub" style="margin-top:6px">'+esc(cur.src)+'</div>'+
@@ -2822,8 +3013,10 @@ function renderPick(){
   var priceEl=$("pickPrice"),posEl=$("pickPos");
   if(priceEl)priceEl.innerHTML=price!=null
     ? fmtNative(price,item.currency)+' <small>'+esc(item.currency)+'</small>'+
-      (live&&live.change!=null?' <span class="'+cls(live.change)+'">'+pct(live.change)+'</span>':'')+
-      '<div class="tp-live">'+(live?('● 시세 갱신 '+live.at+' · 60초마다 자동 갱신 · 지연 가능'):'내장 최신값 · 시세 갱신 중…')+'</div>'
+      (live&&live.change!=null?' <span class="pick-chg '+cls(live.change)+'">'+
+        (function(){var pv=live.change>-100?price/(1+live.change/100):price,am=price-pv;
+          return (am>=0?"+":"-")+fmtNative(Math.abs(am),item.currency)+" ("+pct(live.change)+")";})()+'</span>':'')+
+      '<div class="tp-live">'+(live?('● '+SESSION_LABEL[live.session||"regular"]+' 가격 · 시세 갱신 '+live.at+' · 15초마다 자동 갱신 · 지연 가능'):'내장 최신값 · 시세 갱신 중…')+'</div>'
     : '시세 조회 중…';
   if(posEl){
     var pos=state&&state.positions[item.symbol];
@@ -2954,8 +3147,10 @@ bindPanels();
 fillPrice();
 render();
 renderReserves();
+updateLiveBar();
 refreshQuotes();
 setInterval(function(){if(!document.hidden)refreshQuotes();},REFRESH_MS);
+setInterval(updateLiveBar,1000);
 /* 검색으로 종목이 추가되면 선택 목록 갱신 */
 if(sel)setInterval(function(){
   var before=sel.options.length;
