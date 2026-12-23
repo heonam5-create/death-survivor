@@ -6,6 +6,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="주식분석">
+<meta name="description" content="국내·미국 주식 자동 분석, 신경망 매수·매도 자리, 가상투자로 수익률까지 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="주식 자동 분석">
+<meta property="og:title" content="주식 자동 분석">
+<meta property="og:description" content="국내·미국 주식 자동 분석, 신경망 매수·매도 자리, 가상투자로 수익률까지 확인하세요.">
+<meta property="og:url" content="https://heonam5-create.github.io/death-survivor/stock-dashboard/">
+<meta property="og:image" content="https://heonam5-create.github.io/death-survivor/stock-dashboard/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="주식 자동 분석">
+<meta name="twitter:description" content="국내·미국 주식 자동 분석, 신경망 매수·매도 자리, 가상투자로 수익률까지 확인하세요.">
+<meta name="twitter:image" content="https://heonam5-create.github.io/death-survivor/stock-dashboard/og-image.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2720%27%20fill%3D%27%230f1420%27/%3E%3Cpolyline%20points%3D%2712%2C72%2036%2C48%2054%2C60%2088%2C24%27%20fill%3D%27none%27%20stroke%3D%27%2322c55e%27%20stroke-width%3D%279%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -154,7 +167,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 .live-dot.off{background:#f59e0b}
 .holding{background:#141126;border:1px solid #3b2f63;border-radius:12px;padding:12px;margin:8px 0}
 .holding .h-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.holding .h-pnl{font-size:18px;font-weight:800}
+.holding .h-pnl{font-size:22px;font-weight:900}
 .holding .h-btns{display:flex;gap:8px;margin-top:8px}
 .holding .h-btns button{flex:1;border:none;border-radius:10px;padding:11px;font-size:15px;font-weight:800;cursor:pointer;min-height:46px;color:#fff;background:#2563eb}
 .holding .h-btns button.ghost{background:#232c42}
@@ -227,7 +240,7 @@ button{min-height:48px}
 .amount-presets button,.copy-btn,.btn-reset{background:#eef2f6!important;color:#344054!important;border:1px solid var(--line)!important}
 .chip{background:#eef2f6!important;color:#344054!important}
 .chip-buy{background:var(--up)!important;color:#fff!important}.chip-sell{background:var(--down)!important;color:#fff!important}.chip-hold{background:#667085!important;color:#fff!important}
-.sum-big{font-size:40px;letter-spacing:-.5px}.equity-big{font-size:34px}
+.sum-big{font-size:40px;letter-spacing:-.5px}.equity-big{font-size:38px;font-weight:900}
 .asset-curve{background:#f8f9fb!important}.alloc-bar{background:#eaecf0!important}.alloc-cash{background:#98a2b3!important}.alloc-hold{background:var(--up)!important}
 .sig-buy{background:#fef3f2!important;border:1px solid #fecdca!important}.sig-sell{background:#eff4ff!important;border:1px solid #b2ccff!important}
 .sig-box .t{color:#344054!important}.sig-box .rep{color:var(--sub)!important}
@@ -250,7 +263,7 @@ button{min-height:48px}
 @media (min-width:641px){body{max-width:760px}}
 </style></head><body>
 <h1>📈 주식 자동 분석</h1>
-<div class="gen">2026-12-23 11:57 KST 생성 · 홈 화면에 추가하면 앱처럼 열 수 있어요</div>
+<div class="gen">2026-12-23 11:59 KST 생성 · 홈 화면에 추가하면 앱처럼 열 수 있어요</div>
 <nav class="tab-nav" id="tabNav">
   <button type="button" class="tab-btn active" data-tab="mine">내 투자</button>
   <button type="button" class="tab-btn" data-tab="muse">Muse 투자</button>
@@ -269,7 +282,7 @@ button{min-height:48px}
 
     <section class="sum-card">
       <h2>🤖 Muse 투자 수익상태</h2>
-      <div class="sub">2026-12-23 11:57 KST 생성 기준 · 실시간이 아니며 매일 자동 분석 또는 재실행 시점 데이터입니다 ·
+      <div class="sub">2026-12-23 11:59 KST 생성 기준 · 실시간이 아니며 매일 자동 분석 또는 재실행 시점 데이터입니다 ·
       수익·매수 빨강 / 손실·매도 파랑</div>
       <div class="sum-sec"><h3>🤖 가상 자동매매 계좌 (초기 100,000원)</h3>
         <p class="reasons"><b>⏸ 동결 상태</b> — 가상 투자금을 정하기 전까지 새 가상 매수를 하지 않습니다. 아래 금액 입력에서 정하면 그 금액으로 새로 시작합니다.</p>
@@ -310,7 +323,7 @@ button{min-height:48px}
 
     <section class="best-card">
       <h2>🏆 12월 매수 추천 베스트 10</h2>
-      <div class="sub">2026-12-23 11:57 KST 기준 · 스캔 61종목
+      <div class="sub">2026-12-23 11:59 KST 기준 · 스캔 61종목
       (관심종목 + 가상 후보군 + 국내 주요 대형주) · 데이터 기준일 2026-12-23</div>
       
         <div class="rank-row">
@@ -2410,7 +2423,7 @@ function render(){
   }).join("");
   bodyEl.innerHTML=
      '<div class="sub" style="font-weight:800">내 수익률 · 총 평가금액</div>'+
-    '<div class="equity-big">'+won(equity)+' <span class="'+cls(ret)+'" style="font-size:18px">'+signedWon(equity-state.initial)+' ('+pct(ret)+')</span></div>'+
+    '<div class="equity-big">'+won(equity)+' <span class="'+cls(ret)+'" style="font-size:24px;font-weight:900">'+signedWon(equity-state.initial)+' ('+pct(ret)+')</span></div>'+
     '<div class="sub">시작 금액 '+won(state.initial)+' · 적용 환율 1달러 = '+Number(fx).toLocaleString("ko-KR")+'원</div>'+
     equityCurve(equity)+
     '<div class="manual-totals">'+
