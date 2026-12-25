@@ -1,7 +1,7 @@
 // 실시간 가상 주식 매매 PWA 서비스 워커.
 // GitHub Pages 배포 폴더에는 index.html만 있으므로 report.html을 캐시하면
 // 설치가 404로 실패해 옛 서비스 워커가 계속 남는다. 반드시 index.html을 쓴다.
-const CACHE = "stock-analysis-v82";
+const CACHE = "stock-analysis-v83";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./og-image.png"];
 
 self.addEventListener("install", (event) => {
