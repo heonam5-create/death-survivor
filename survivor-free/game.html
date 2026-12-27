@@ -3823,6 +3823,19 @@ function mouseWorld() {
           G.camY + ((mouseAim.y - rect.top) / h * H - H / 2) / S];
 }
 function mouseTarget(range) {
+  const sa = window.__stickAim;
+  if (sa && sa.on && P && G.state === 'play') {
+    const reach = Math.max(25, range - 4);
+    let best = null, bd = Infinity;
+    for (const e of enemies) {
+      if (e.dead || e.obj) continue;
+      const ex = e.x - P.x, ey = e.y - P.y, d = Math.hypot(ex, ey);
+      if (d > reach + (e.r || 0) || d >= bd) continue;
+      if (Math.abs(Math.atan2(Math.sin(Math.atan2(ey, ex) - sa.a), Math.cos(Math.atan2(ey, ex) - sa.a))) < 0.2) { best = e; bd = d; }
+    }
+    const far = Math.min(reach, 220);
+    return best || { x: P.x + Math.cos(sa.a) * far, y: P.y + Math.sin(sa.a) * far, r: 0, hp: 1, maxHp: 1, dead: false, manualCursor: true };
+  }
   if (!mouseAim.enabled || !mouseAim.active || !P || G.state !== 'play') return null;
   const [mx, my] = mouseWorld();
   const dx = mx - P.x, dy = my - P.y, len = Math.hypot(dx, dy);
@@ -11207,5 +11220,48 @@ body.up-open #upPanel .up-x{width:44px;height:36px;font-size:18px}
 #upPanel.mini.on .up-head{min-height:46px;font-size:18px}
 #upPanel.mini .up-title{display:none}
 </style>
+<style>
+#aimBtn{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(128px + env(safe-area-inset-top));z-index:40;display:none;min-width:84px;min-height:40px;padding:6px 10px;border-radius:12px;border:2px solid #ffd54f;background:rgba(14,10,30,.82);color:#ffe57f;font:900 13px sans-serif;touch-action:none}
+#aimStick{position:fixed;right:calc(74px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;z-index:8;display:none;border:3px solid rgba(255,138,101,.8);background:rgba(120,30,20,.25);touch-action:none}
+#aimStick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:rgba(255,138,101,.85);pointer-events:none;font:normal 24px/46px sans-serif;text-align:center}
+#aimDot{position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid #ff8a65;border-radius:50%;z-index:6;pointer-events:none;display:none}
+</style>
+<button type="button" id="aimBtn"></button>
+<div id="aimStick"><i>🎯</i></div>
+<div id="aimDot"></div>
+<script>
+/* 터치 화면용 수동 조준 */
+(function(){
+  const sa = window.__stickAim = { on: false, a: 0 };
+  try { sa.on = localStorage.getItem('ds_free_manualAim') === '1'; } catch (e) {}
+  const btn = document.getElementById('aimBtn'), st = document.getElementById('aimStick'), knob = st.firstElementChild, dot = document.getElementById('aimDot');
+  const touch = () => (window.matchMedia && matchMedia('(pointer:coarse)').matches) || 'ontouchstart' in window;
+  const label = () => { const en = document.documentElement.lang === 'en'; btn.textContent = sa.on ? (en ? '🎯 Manual aim' : '🎯 수동 조준') : (en ? '🤖 Auto aim' : '🤖 자동 조준'); };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); sa.on = !sa.on; try { localStorage.setItem('ds_free_manualAim', sa.on ? '1' : '0'); } catch (x) {} label(); });
+  let id = null;
+  const move = e => {
+    const r = st.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy); if (d < 6) return;
+    sa.a = Math.atan2(dy, dx); const k = Math.min(d, 34) / d; knob.style.transform = 'translate(' + dx * k + 'px,' + dy * k + 'px)';
+  };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (id !== null) return; id = e.pointerId; try { st.setPointerCapture(id); } catch (x) {} move(e); });
+  st.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+  const end = e => { if (e.pointerId === id) id = null; };   // 손을 떼도 마지막 방향으로 계속 발사
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('lostpointercapture', end);
+  (function tick(){
+    requestAnimationFrame(tick);
+    const ui = document.getElementById('gameUI');
+    const vis = touch() && !!(P && G.state === 'play' && ui && ui.classList.contains('on') && !window.__upPause && !document.querySelector('.scr.on'));
+    btn.style.display = vis ? 'block' : 'none';
+    st.style.display = dot.style.display = vis && sa.on ? 'block' : 'none';
+    if (!vis) { id = null; return; }
+    label();
+    if (sa.on) {
+      const r = cv.getBoundingClientRect();
+      dot.style.transform = 'translate(' + (r.left + ((P.x + Math.cos(sa.a) * 110 - G.camX) * S + W / 2) / W * r.width) + 'px,' + (r.top + ((P.y + Math.sin(sa.a) * 110 - G.camY) * S + H / 2) / H * r.height) + 'px)';
+    }
+  })();
+})();
+</script>
 </body>
 </html>
