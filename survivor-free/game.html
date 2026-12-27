@@ -11015,6 +11015,7 @@ function v82Layout(force){
   V82.side=side;
   const g=side==='r'?R:Lg;
   v82Panel.classList.toggle('side-l',side==='l');
+  if(mini&&v82Panel.dataset.placed)return;
   v82Panel.style.top=Math.round(g.t+3)+'px';
   v82Panel.style.maxHeight=Math.max(40,Math.round(g.h-6))+'px';
   if(side==='r'){v82Panel.style.right=Math.round((touch?54:8)+sR)+'px';v82Panel.style.left='auto';}
@@ -11246,6 +11247,35 @@ body.up-open #upPanel .up-x{width:44px;height:36px;font-size:18px}
   st.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
   const end = e => { if (e.pointerId === id) id = null; };   // 손을 떼도 마지막 방향으로 계속 발사
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('lostpointercapture', end);
+  /* 버튼끼리 겹치지 않게 자리 잡기: 조준 원(핵 버튼 위) → 조준 버튼 → 강화 아이콘 */
+  let lastLay = 0;
+  const shown = el => { const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return null; const c = getComputedStyle(el); return c.display === 'none' || c.visibility === 'hidden' ? null : r; };
+  const hit = (x, y, w, h, list) => list.some(r => x < r.right + 6 && x + w > r.left - 6 && y < r.bottom + 6 && y + h > r.top - 6);
+  const put = (el, x, y) => { el.style.setProperty('left', Math.round(x) + 'px', 'important'); el.style.setProperty('top', Math.round(y) + 'px', 'important'); el.style.setProperty('right', 'auto', 'important'); el.style.setProperty('bottom', 'auto', 'important'); };
+  function layout(){
+    const up = document.getElementById('upPanel'), vw = innerWidth, vh = innerHeight;
+    const mini = up && up.classList.contains('on') && up.classList.contains('mini') && !window.__upPause;
+    if (up && !mini && up.dataset.placed) { ['left', 'top', 'right', 'bottom'].forEach(k => up.style.removeProperty(k)); delete up.dataset.placed; }
+    const lang = document.getElementById('languageToolbar'), pb = document.getElementById('bPause');
+    const lr = lang && shown(lang), pr = pb && shown(pb);
+    if (lr && pr && hit(pr.left, pr.top, pr.width, pr.height, [lr])) put(pb, pr.left, lr.bottom + 8);   // 일시정지 ↔ 언어 버튼 겹침 방지
+    const used = [...document.querySelectorAll('#gameUI button, #languageToolbar')].filter(e => !(up && up.contains(e))).map(shown).filter(Boolean);
+    const nuke = shown(document.getElementById('bNuke')), pause = shown(document.getElementById('bPause'));
+    if (sa.on && id === null && st.style.display !== 'none') {
+      const w = st.offsetWidth, h = st.offsetHeight, x0 = Math.min(vw - w - 4, nuke ? nuke.left + nuke.width / 2 - w / 2 : vw - w - 8), y0 = (nuke ? nuke.top : vh - 110) - h - 10;
+      let found = null;
+      for (let dx = 0; !found && dx <= vw * 0.7; dx += 12) for (let y = y0; y >= 56; y -= 8) if (!hit(x0 - dx, y, w, h, used)) { found = [x0 - dx, y]; break; }
+      put(st, ...(found || [x0, y0]));
+    }
+    if (sa.on) { const r = shown(st); if (r) used.push(r); }
+    const column = (el, from) => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      for (let x = vw - w - 8; x >= 8; x -= 12) for (let y = from; y + h <= vh * 0.75; y += 6) if (!hit(x, y, w, h, used)) { put(el, x, y); used.push({ left: x, top: y, right: x + w, bottom: y + h }); return; }
+    };
+    const from = pause ? pause.bottom + 8 : 110;
+    if (shown(btn)) column(btn, from);
+    if (mini) { column(up, from); up.dataset.placed = '1'; }
+  }
   (function tick(){
     requestAnimationFrame(tick);
     const ui = document.getElementById('gameUI');
@@ -11254,6 +11284,7 @@ body.up-open #upPanel .up-x{width:44px;height:36px;font-size:18px}
     st.style.display = dot.style.display = vis && sa.on ? 'block' : 'none';
     if (!vis) { id = null; return; }
     label();
+    const now = performance.now(); if (now - lastLay > 150) { lastLay = now; layout(); }
     if (sa.on) {
       const r = cv.getBoundingClientRect();
       dot.style.transform = 'translate(' + (r.left + ((P.x + Math.cos(sa.a) * 110 - G.camX) * S + W / 2) / W * r.width) + 'px,' + (r.top + ((P.y + Math.sin(sa.a) * 110 - G.camY) * S + H / 2) / H * r.height) + 'px)';
