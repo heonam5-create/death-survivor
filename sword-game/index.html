@@ -52,9 +52,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #aid{min-height:52px;font-size:15px;border-radius:18px;background:linear-gradient(180deg,#5a3a22,#33200f);border:1px solid #c39a4e;color:#ffe9b0;box-shadow:inset 0 1px 0 rgba(255,220,150,.4),0 4px 0 #1c1005}
 #stats{display:flex;justify-content:space-between;padding:0 6px;color:var(--mu);font-size:13px;white-space:nowrap}
 #stats b{color:var(--tx)}
-#msg,#cb{position:absolute;left:0;right:0;text-align:center;pointer-events:none;z-index:2}
-#msg{top:24%;font-size:30px;font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.85)}
-#cb{top:104px;display:none}#ct{font-size:14px;font-weight:900;color:var(--gold);text-shadow:0 2px 8px #000}
+#msg,#cb{position:absolute;pointer-events:none;z-index:3}
+#msg{left:12px;bottom:46px;max-width:46%;text-align:left;font-size:26px;font-weight:900;line-height:1.15;text-shadow:0 3px 14px rgba(0,0,0,.85)}
+#msg:not(:empty){background:rgba(10,9,8,.72);border:1px solid rgba(217,178,106,.45);border-radius:14px;padding:6px 12px}
+#cb{top:12px;left:12px;display:none;text-align:left}#ct{display:inline-block;font-size:13px;font-weight:900;color:var(--gold);background:rgba(10,9,8,.72);border:1px solid rgba(217,178,106,.45);border-radius:999px;padding:5px 12px;text-shadow:0 2px 8px #000}
 .slam{animation:s .3s}@keyframes s{from{transform:scale(1.7);opacity:0}}
 #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:rgba(12,13,18,.96);border:1px solid var(--ln);border-radius:16px;padding:11px 18px;display:none;z-index:9;width:max-content;max-width:92%;text-align:center}
 #modal{position:fixed;inset:0;background:rgba(4,5,8,.72);display:none;align-items:center;justify-content:center;z-index:5;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -81,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v4.9</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v5.0</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -214,7 +215,7 @@ anim={t:0,hit:0,n:3,gap:.34,old:l,res,nl};$('go').disabled=$('sell').disabled=$(
 // ===== v4.9: 스크린샷 비율 + 배경 선 제거 + 강한 타격감 + 검 확대/망치 축소 + 깔끔한 검 디자인 (깨끗한 실루엣, 색상+보석으로만 개성) =====
 const c=$('cv').getContext('2d');let VW=900,VH=900,swordY=565,swordS=1;
 function fitCanvas(){const v=$('view'),w=v.clientWidth||360,h=v.clientHeight||360,d=Math.min(2,window.devicePixelRatio||1);$('cv').width=Math.round(w*d);$('cv').height=Math.round(h*d);VW=900;VH=Math.max(520,900*h/w)}
-function placeSword(l){swordS=Math.min(1.6,Math.max(.62,(VH-235)/(SPEC[l][5]+150)));swordY=VH-92-150*swordS}
+function placeSword(l){swordS=Math.min(1.6,Math.max(.55,(VH-380)/(SPEC[l][5]+150)));swordY=VH-92-150*swordS}
 addEventListener('resize',fitCanvas);fitCanvas();
 let anim=null,shake=0,stop=0,time=0,last=0,show=S.l,msgT=0,rings=[],sparks=[],flash=0;
 function burst(n,power,col){const ix=450,iy=swordY-205*swordS;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(180+Math.random()*520)*power;sparks.push({x:ix,y:iy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-140,life:.35+Math.random()*.45,t:0,col:col||(Math.random()<.3?'#ffffff':'#ffd98a'),w:2+Math.random()*3})}}
