@@ -81,7 +81,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v4.7</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v4.8</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -211,7 +211,7 @@ else{res='파괴';nl=0;S.br++}
 S.l=nl;const up=nl>l;S.combo=up?S.combo+1:0;if(nl>l)S.first[nl]=S.first[nl]||new Date().toLocaleDateString('ko-KR');save();
 anim={t:0,hit:0,n:3,gap:.34,old:l,res,nl};$('go').disabled=$('sell').disabled=$('prot').disabled=true};
 
-// ===== v4.7: 대장간 배경 전체 채움 + 검 확대/망치 축소 + 깔끔한 검 디자인 (깨끗한 실루엣, 색상+보석으로만 개성) =====
+// ===== v4.8: 깔끔한 배경 + 검 확대/망치 축소 + 깔끔한 검 디자인 (깨끗한 실루엣, 색상+보석으로만 개성) =====
 const c=$('cv').getContext('2d');let VW=900,VH=900,swordY=565,swordS=1;
 function fitCanvas(){const v=$('view'),w=v.clientWidth||360,h=v.clientHeight||360,d=Math.min(2,window.devicePixelRatio||1);$('cv').width=Math.round(w*d);$('cv').height=Math.round(h*d);VW=900;VH=Math.max(520,900*h/w)}
 function placeSword(l){swordS=Math.min(1.6,Math.max(.62,(VH-235)/(SPEC[l][5]+150)));swordY=VH-92-150*swordS}
@@ -268,72 +268,30 @@ c.beginPath();c.arc(0,134,16+Math.min(8,l*.3),0,7);c.fillStyle=A;c.fill();c.stro
 gem(0,134,l>=20?9:7,l>=25?'#ffffff':A);
 c.restore()}
 function scene(){placeSword(show);const H=VH,acc=SPEC[show][2];
-// ===== 정적 대장간 배경 (떠다니는 빛/입자 없음) =====
-const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#241b14');g.addColorStop(.55,'#17120e');g.addColorStop(1,'#0e0b09');
+// ===== v4.8: 깔끔한 배경 (은은한 그라데이션 + 아치 윤곽 + 받침만) =====
+const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#211913');g.addColorStop(.55,'#16110d');g.addColorStop(1,'#0e0b09');
 c.fillStyle=g;c.fillRect(0,0,900,H);
-// 벽돌 벽 (은은하게)
-c.strokeStyle='rgba(255,214,170,.055)';c.lineWidth=2;
-for(let y=34;y<H-140;y+=44){c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke();
-for(let x=((y/44)%2)*55;x<900;x+=110){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+44);c.stroke()}}
-// 양옆 아치 창문 (정적인 따뜻한 빛)
-const wTop=H*.045,wBot=H*.56,wArc=wTop+64;
-for(const cx of[104,796]){const wg=c.createLinearGradient(0,wTop,0,wBot);wg.addColorStop(0,'#f7c873');wg.addColorStop(.6,'#c97e35');wg.addColorStop(1,'#7a441c');
-c.fillStyle=wg;c.strokeStyle='#0b0806';c.lineWidth=5;c.beginPath();
-c.moveTo(cx-58,wBot);c.lineTo(cx-58,wArc);c.arc(cx,wArc,58,Math.PI,0);c.lineTo(cx+58,wBot);c.closePath();c.fill();c.stroke();
-c.strokeStyle='rgba(43,26,14,.85)';c.lineWidth=7;c.beginPath();c.moveTo(cx,wTop+6);c.lineTo(cx,wBot);c.moveTo(cx-58,H*.30);c.lineTo(cx+58,H*.30);c.moveTo(cx-58,H*.44);c.lineTo(cx+58,H*.44);c.stroke();
-c.strokeStyle='rgba(217,178,106,.5)';c.lineWidth=3;c.beginPath();c.moveTo(cx-70,wBot+12);c.lineTo(cx-70,wArc);c.arc(cx,wArc,70,Math.PI,0);c.lineTo(cx+70,wBot+12);c.stroke()}
-// 중앙 아치 벽감 + 등급색 후광 (정적)
+// 등급색 후광 (정적, 은은하게)
 const halo=c.createRadialGradient(450,swordY-230*swordS,40,450,swordY-230*swordS,430);
-halo.addColorStop(0,acc+'38');halo.addColorStop(.55,acc+'14');halo.addColorStop(1,acc+'00');
+halo.addColorStop(0,acc+'30');halo.addColorStop(.55,acc+'10');halo.addColorStop(1,acc+'00');
 c.fillStyle=halo;c.fillRect(0,0,900,H);
-const archR=Math.min(330,Math.max(260,H*.44));
-c.fillStyle='rgba(10,8,7,.55)';c.beginPath();c.arc(450,H-150,archR,Math.PI,0);c.lineTo(450+archR,H-150);c.lineTo(450-archR,H-150);c.closePath();c.fill();
-c.strokeStyle='rgba(217,178,106,.55)';c.lineWidth=4;c.beginPath();c.arc(450,H-150,archR,Math.PI,0);c.lineTo(450+archR,H-150);c.stroke();
-c.strokeStyle='rgba(217,178,106,.22)';c.lineWidth=2.5;c.beginPath();c.arc(450,H-150,archR-26,Math.PI,0);c.lineTo(450+archR-26,H-150);c.stroke();
-// 아치 기둥 + 주두
-for(const px of[128,772]){const pg2=c.createLinearGradient(px-26,0,px+26,0);pg2.addColorStop(0,'#241c16');pg2.addColorStop(.5,'#3d2f23');pg2.addColorStop(1,'#1c1510');
-c.fillStyle=pg2;c.fillRect(px-26,H*.30,52,H*.70-150);c.fillStyle='#4a3826';c.fillRect(px-36,H*.30-22,72,26);c.fillRect(px-36,H-176,72,26);
-c.strokeStyle='rgba(217,178,106,.35)';c.lineWidth=2;c.strokeRect(px-36,H*.30-22,72,26);c.strokeRect(px-36,H-176,72,26)}
-// 기둥 안쪽 깃발 배너 (문양 없이 단순하게)
-for(const bx of[196,704]){const bTop=H*.10,bBot=H*.52;c.fillStyle='#5e1f26';c.strokeStyle='#2a0e12';c.lineWidth=3;c.beginPath();
-c.moveTo(bx-40,bTop);c.lineTo(bx+40,bTop);c.lineTo(bx+40,bBot);c.lineTo(bx,bBot+34);c.lineTo(bx-40,bBot);c.closePath();c.fill();c.stroke();
-c.strokeStyle='rgba(217,178,106,.75)';c.lineWidth=3;c.strokeRect(bx-31,bTop+9,62,bBot-bTop-26);
-gem(bx,(bTop+bBot)/2,13,'#e6c887')}
-// 양옆 선반: 항아리와 주괴 상자 (검·망치 소품 없음)
-for(const sx of[28,722]){c.fillStyle='#2c2119';c.fillRect(sx,H-300,150,14);c.fillRect(sx+12,H-286,12,34);c.fillRect(sx+126,H-286,12,34)}
-for(const jx of[66,116]){c.fillStyle='#4a3428';c.strokeStyle='#17100b';c.lineWidth=3;c.beginPath();
-c.moveTo(jx-20,H-300);c.quadraticCurveTo(jx-30,H-348,jx-13,H-372);c.lineTo(jx+13,H-372);c.quadraticCurveTo(jx+30,H-348,jx+20,H-300);c.closePath();c.fill();c.stroke();
-c.fillStyle='#6b4a34';c.fillRect(jx-15,H-382,30,12)}
-c.fillStyle='#3a2a1e';c.strokeStyle='#17100b';c.lineWidth=3;c.fillRect(738,H-362,118,62);c.strokeRect(738,H-362,118,62);
-c.strokeStyle='rgba(217,178,106,.35)';c.lineWidth=2.5;c.beginPath();c.moveTo(738,H-331);c.lineTo(856,H-331);c.moveTo(797,H-362);c.lineTo(797,H-300);c.stroke();
-for(let i=0;i<3;i++){const ix=758+i*38;c.fillStyle='#8d97a9';c.beginPath();c.moveTo(ix-15,H-362);c.lineTo(ix-9,H-380);c.lineTo(ix+9,H-380);c.lineTo(ix+15,H-362);c.closePath();c.fill();
-c.fillStyle='rgba(255,255,255,.45)';c.fillRect(ix-9,H-380,18,4)}
-// 바닥 석재 타일 + 러너
-const fg=c.createLinearGradient(0,H-150,0,H);fg.addColorStop(0,'#241b14');fg.addColorStop(1,'#120d0a');
+// 중앙 아치 윤곽 (위 잘림 없이 전체 안에)
+const archR=Math.max(220,Math.min(330,H-180));
+c.fillStyle='rgba(10,8,7,.35)';c.beginPath();c.arc(450,H-150,archR,Math.PI,0);c.lineTo(450+archR,H-150);c.lineTo(450-archR,H-150);c.closePath();c.fill();
+c.strokeStyle='rgba(217,178,106,.45)';c.lineWidth=3.5;c.beginPath();c.arc(450,H-150,archR,Math.PI,0);c.lineTo(450+archR,H-150);c.stroke();
+c.strokeStyle='rgba(217,178,106,.16)';c.lineWidth=2;c.beginPath();c.arc(450,H-150,archR-24,Math.PI,0);c.lineTo(450+archR-24,H-150);c.stroke();
+// 바닥 (단순한 경계선 + 옅은 그라데이션)
+const fg=c.createLinearGradient(0,H-150,0,H);fg.addColorStop(0,'rgba(36,27,20,0)');fg.addColorStop(1,'#120d0a');
 c.fillStyle=fg;c.fillRect(0,H-150,900,150);
-c.strokeStyle='rgba(255,214,170,.09)';c.lineWidth=2;
-for(const y of[H-112,H-72,H-30]){c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()}
-for(let i=-4;i<=4;i++){c.beginPath();c.moveTo(450+i*74,H-150);c.lineTo(450+i*150,H);c.stroke()}
-c.fillStyle='rgba(94,31,38,.5)';c.beginPath();c.moveTo(356,H-150);c.lineTo(544,H-150);c.lineTo(612,H);c.lineTo(288,H);c.closePath();c.fill();
-c.strokeStyle='rgba(217,178,106,.4)';c.lineWidth=3;c.beginPath();c.moveTo(356,H-150);c.lineTo(288,H);c.moveTo(544,H-150);c.lineTo(612,H);c.stroke();
-// 왼쪽 물통 배럴 + 오른쪽 모루
-c.save();c.translate(96,H-96);const bw=c.createLinearGradient(-52,0,52,0);bw.addColorStop(0,'#33241a');bw.addColorStop(.5,'#5a4030');bw.addColorStop(1,'#2a1c12');
-c.fillStyle=bw;c.strokeStyle='#120d09';c.lineWidth=3;c.beginPath();c.moveTo(-44,-64);c.quadraticCurveTo(-56,0,-44,64);c.lineTo(44,64);c.quadraticCurveTo(56,0,44,-64);c.closePath();c.fill();c.stroke();
-c.fillStyle='#1d2c38';c.beginPath();c.ellipse(0,-64,44,11,0,0,7);c.fill();c.strokeStyle='rgba(159,228,255,.4)';c.lineWidth=2;c.beginPath();c.ellipse(0,-64,32,7,0,0,7);c.stroke();
-c.strokeStyle='#15100c';c.lineWidth=7;for(const y of[-34,0,34]){c.beginPath();c.moveTo(-50,y);c.quadraticCurveTo(0,y+10,50,y);c.stroke()}c.restore();
-c.save();c.translate(796,H-92);c.fillStyle='#2c2119';c.fillRect(-58,34,116,34);
-const ag=c.createLinearGradient(0,-52,0,36);ag.addColorStop(0,'#9aa5b8');ag.addColorStop(.5,'#5d6579');ag.addColorStop(1,'#39404f');
-c.fillStyle=ag;c.strokeStyle='#0e1016';c.lineWidth=3;c.beginPath();
-c.moveTo(-92,-34);c.lineTo(-30,-44);c.lineTo(66,-44);c.lineTo(66,-16);c.lineTo(24,-8);c.lineTo(18,34);c.lineTo(-34,34);c.lineTo(-40,-8);c.lineTo(-70,-16);c.closePath();c.fill();c.stroke();
-c.fillStyle='rgba(255,255,255,.4)';c.fillRect(-28,-44,92,6);c.restore();
-// 받침대
-c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.ellipse(450,H-62,250,26,0,0,7);c.fill();
-const pg=c.createLinearGradient(0,H-132,0,H-58);pg.addColorStop(0,'#3a2f24');pg.addColorStop(1,'#1e1712');
-c.fillStyle=pg;c.strokeStyle='rgba(217,178,106,.35)';c.lineWidth=2;
-c.beginPath();c.moveTo(268,H-108);c.lineTo(632,H-108);c.lineTo(672,H-62);c.lineTo(228,H-62);c.closePath();c.fill();c.stroke();
-c.fillStyle='#4a3a2a';c.beginPath();c.roundRect(300,H-138,300,32,8);c.fill();c.stroke();
-c.fillStyle='rgba(230,200,135,.9)';c.fillRect(300,H-138,300,4);
-for(const gx of[330,450,570])gem(gx,H-84,8,acc)}
+c.strokeStyle='rgba(217,178,106,.18)';c.lineWidth=2;c.beginPath();c.moveTo(0,H-150);c.lineTo(900,H-150);c.stroke();
+// 받침대 (단순하게)
+c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(450,H-62,240,24,0,0,7);c.fill();
+const pg=c.createLinearGradient(0,H-132,0,H-58);pg.addColorStop(0,'#372c21');pg.addColorStop(1,'#1c1611');
+c.fillStyle=pg;c.strokeStyle='rgba(217,178,106,.3)';c.lineWidth=2;
+c.beginPath();c.moveTo(278,H-108);c.lineTo(622,H-108);c.lineTo(660,H-62);c.lineTo(240,H-62);c.closePath();c.fill();c.stroke();
+c.fillStyle='#463627';c.beginPath();c.roundRect(308,H-138,284,32,8);c.fill();c.stroke();
+c.fillStyle='rgba(230,200,135,.85)';c.fillRect(308,H-138,284,4);
+gem(450,H-84,8,acc)}
 function hammer(k){ // k: 0 대기 ~ 1 타격
 const ang=-.5+k*1.05;c.save();c.translate(672,swordY-250*swordS);c.rotate(ang);c.scale(.7,.7);
 c.fillStyle='#5a4030';c.strokeStyle=OUT;c.lineWidth=3;c.beginPath();c.roundRect(-13,-30,26,300,11);c.fill();c.stroke();
