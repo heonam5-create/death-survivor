@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v5.0</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v5.1</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -299,7 +299,7 @@ if(anim.hit<anim.n&&anim.t>=(anim.hit+1)*anim.gap){anim.hit++;stop=.07;shake=13+
 rings.push({r:14,a:.95});rings.push({r:4,a:.8,fast:1});burst(26+anim.hit*8,.8+anim.hit*.18);sfx('anvil',anim.hit-1)}
 if(anim.hit>=anim.n&&anim.t>anim.n*anim.gap+.22){const{res,nl,old}=anim;show=nl;const up=nl>old,br=res=='파괴';
 $('msg').textContent=res+(nl!=old?` +${nl}`:'');$('msg').style.color=br?'#ff5d73':up?'#ffe58a':'#cfe0ff';msgT=1.6;
-shake=br?20:up?15:9;flash=up?.85:.55;rings.push({r:22,a:1,big:1});rings.push({r:8,a:.85,fast:1});burst(br?60:up?52:26,br?1.3:up?1.15:.75,br?'#ff9aa8':null);
+shake=br?20:up?15:9;flash=up?.85:.55;rings.push({r:22,a:1,big:1});rings.push({r:8,a:.85,fast:1});
 sfx(res=='대성공!'?'crit':up?'success':br?'break':res.startsWith('방어')?'defend':nl<old?'down':'keep');anim=null;busy=false;
 if(up){comboEnd=S.combo>2?Math.min(Date.now()+12000,Math.max(comboEnd,Date.now())+2500):Date.now()+6000;
 if(S.combo>1){const n=S.combo;$('ct').textContent=n+' COMBO · '+(n>=7?'GODLIKE CHAIN! +30%':n>=5?'OVERDRIVE! +20%':n>=3?'BLAZING FORGE! +10%':'COMBO TIME!');$('cb').style.display='block';$('ct').className='';void $('ct').offsetWidth;$('ct').className='slam';sfx('coin')}}else comboEnd=0;
