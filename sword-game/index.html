@@ -37,21 +37,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #odds b{display:block;font-size:17px;line-height:1.25}
 #price{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:7px;color:var(--mu);white-space:nowrap}
 #price b{color:var(--gold);font-size:15px}
-#prot{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 16px;min-height:64px;border-radius:16px;background:var(--pn)}
-#prot span{min-width:0}#prot small{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#prot i{width:54px;height:32px;border-radius:99px;background:#333849;position:relative;flex:none;transition:background .15s}
-#prot i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:4px;left:4px;transition:left .18s}
-#prot.on{border-color:var(--gold2)}#prot.on i{background:var(--gold)}#prot.on i:after{left:26px}
-#go{background:linear-gradient(180deg,#e6c887,#c39a4e);color:#241a08;border:1px solid #e6c887;border-radius:20px;font-size:23px;font-weight:900;padding:12px;min-height:74px;box-shadow:0 6px 18px rgba(217,178,106,.25);letter-spacing:.04em}
+#prot{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 16px;min-height:66px;border-radius:18px;color:#e8ddc8;background:linear-gradient(180deg,#3a2f22,#241c14 55%,#191310);border:1px solid #8a6a35;box-shadow:inset 0 1px 0 rgba(255,220,150,.35),inset 0 -3px 0 rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.45)}
+#prot span{min-width:0}#prot small{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b8a888}
+#prot i{width:58px;height:34px;border-radius:99px;background:linear-gradient(180deg,#171310,#2b2118);border:1px solid #6e5426;position:relative;flex:none;transition:background .15s;box-shadow:inset 0 2px 5px rgba(0,0,0,.8)}
+#prot i:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8e6,#d9b26a 55%,#8a6a35);top:3px;left:3px;transition:left .18s;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+#prot.on{border-color:#e6c887;background:linear-gradient(180deg,#4d3a1e,#2e2113 55%,#1d150c)}#prot.on i{background:linear-gradient(180deg,#a97f3d,#6e5426)}#prot.on i:after{left:27px}
+#go{position:relative;background:linear-gradient(180deg,#ffe9b0,#e6c887 28%,#c39a4e 62%,#8a6a35);color:#2a1c05;border:2px solid #f0d79a;border-radius:20px;font-size:24px;font-weight:900;padding:12px;min-height:78px;letter-spacing:.05em;text-shadow:0 1px 0 rgba(255,255,255,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -5px 0 rgba(90,60,15,.65),0 8px 20px rgba(217,178,106,.30),0 4px 0 #5a4318}
+#go:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(90,60,15,.65),0 3px 10px rgba(217,178,106,.25),0 1px 0 #5a4318}
 #go small{display:block;color:#57431a;font-size:12px;font-weight:800}
-.sub button{min-height:58px;font-size:16px;border-radius:16px}
-#aid{min-height:58px;font-size:15px}
+.sub button{min-height:62px;font-size:16px;border-radius:18px;color:#f0e6d2;background:linear-gradient(180deg,#4a4238,#2c2620 55%,#1c1814);border:1px solid #7a6438;box-shadow:inset 0 1px 0 rgba(255,225,170,.30),inset 0 -4px 0 rgba(0,0,0,.55),0 4px 0 #100d0a,0 7px 14px rgba(0,0,0,.4)}
+.sub button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,225,170,.25),inset 0 -2px 0 rgba(0,0,0,.55),0 1px 0 #100d0a}
+#sell{border-color:#8a6a35}
+#aid{min-height:60px;font-size:15px;border-radius:18px;background:linear-gradient(180deg,#5a3a22,#33200f);border:1px solid #c39a4e;color:#ffe9b0;box-shadow:inset 0 1px 0 rgba(255,220,150,.4),0 4px 0 #1c1005}
 #stats{display:flex;justify-content:space-between;padding:0 6px;color:var(--mu);font-size:12px;white-space:nowrap}
 #stats b{color:var(--tx)}
 #msg,#cb{position:absolute;left:0;right:0;text-align:center;pointer-events:none;z-index:2}
 #msg{top:12%;font-size:30px;font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.85)}
 #cb{top:2px;display:none}#ct{font-size:14px;font-weight:900;color:var(--gold);text-shadow:0 2px 8px #000}
-#tm{height:3px;background:var(--gold);border-radius:99px;margin:3px auto}
 .slam{animation:s .3s}@keyframes s{from{transform:scale(1.7);opacity:0}}
 #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:rgba(12,13,18,.96);border:1px solid var(--ln);border-radius:16px;padding:11px 18px;display:none;z-index:9;width:max-content;max-width:92%;text-align:center}
 #modal{position:fixed;inset:0;background:rgba(4,5,8,.72);display:none;align-items:center;justify-content:center;z-index:5;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -71,14 +73,14 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <div class="row top"><div id="brand">검 강화<small>SWORD EVOLUTION</small></div><div class="pills"><div id="gold"></div><div id="scr"></div></div></div>
 <div class="row" id="menu"></div>
 <div id="stage"><span id="lv"></span><span id="nm"></span><small id="sub"></small>
-<div id="view"><canvas id="cv" width="900" height="900" aria-label="단계마다 진화하는 검"></canvas><div id="msg"></div><div id="cb"><div id="ct"></div><div id="tm"></div></div></div>
+<div id="view"><canvas id="cv" width="900" height="900" aria-label="단계마다 진화하는 검"></canvas><div id="msg"></div><div id="cb"><div id="ct"></div></div></div>
 <div id="hint">강화할수록 검의 형태가 진화합니다</div></div>
 <div class="card"><div id="bar"></div><div id="odds"></div><div id="price"></div></div>
 <button id="prot"></button>
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v4.1</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v4.2</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -90,7 +92,7 @@ const PRICE=[FEE];{let tot=0,prev=0;T.forEach(([c,s,,d,x,n],i)=>{s/=100;d/=100;x
 const TIER=[[0,'철제','#aab4c4'],[5,'강철','#d5e4f5'],[10,'미스릴','#63e6d2'],[15,'흑요석','#9b6bff'],[20,'용린','#ff6b5a'],[25,'천상','#ffe58a'],[29,'신화','#ff8df0']];
 const NAMES='녹슨 검,손질한 철검,단단한 강철검,벼린 장검,기사의 검,담금질 강철검,백련검,명장의 검,은월검,서리검,미스릴검,청광검,요정왕의 검,청광 성검,흑요석검,그림자 흑요검,심연의 대검,밤의 지배자,공허 절단자,혈월검,용린검,화룡의 송곳니,역린의 대검,패룡검,용제의 심판,천상의 검,성운의 검,천뢰신검,창천의 계시,신화 여명검,절대검 · 만월'.split(',');
 const tier=l=>TIER.filter(t=>l>=t[0]).pop();
-const fresh=()=>({g:100000,s:2,l:0,on:false,half:false,mute:false,vol:.6,bgm:1,bgmVol:.5,ev:false,combo:0,best:0,try:0,ok:0,crit:0,br:0,earn:0,first:{},aid:0});
+const fresh=()=>({g:100000,s:2,l:0,on:false,half:false,mute:false,vol:.6,ev:false,combo:0,best:0,try:0,ok:0,crit:0,br:0,earn:0,first:{},aid:0});
 let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem('swordlegend')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('swordlegend',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id),f=n=>Math.round(n).toLocaleString('ko-KR');
@@ -163,41 +165,7 @@ else if(k=='coin'){ // 코인: 동전 짤랑 (고음 금속 2연타)
 [2349,3136].forEach((hz,i)=>{metal(t+i*.055,hz,v*.13,.7)});
 noise(t,.04,v*.05,'highpass',9000,1)}
 else if(k=='click'){tone(1500*rnd(),t,.045,'sine',v*.07,980);noise(t,.015,v*.035,'highpass',6500,1)}}
-document.addEventListener('pointerdown',e=>{startBgm();if(e.target.closest&&e.target.closest('button')&&e.target.id!='go')sfx('click')},true);
-// ===== 배경음악 3곡 (WebAudio 합성, 외부 파일 없음) =====
-const BGM=[
-{name:'잔잔한 대장간',bpm:72,wave:'triangle',pad:'sine',cut:1400,mel:.16,padV:.05,
- chords:[[48,52,55,59],[45,48,52,57],[41,45,48,53],[43,47,50,55]],
- arp:[72,76,79,76,74,79,81,79,69,72,76,72,74,79,76,74]},
-{name:'웅장한 판타지',bpm:84,wave:'sawtooth',pad:'triangle',cut:900,mel:.07,padV:.075,
- chords:[[38,50,53,57],[34,46,50,53],[41,53,57,60],[36,48,52,55]],
- arp:[62,65,69,65,62,60,58,60,57,60,65,60,64,67,64,60]},
-{name:'신비로운 밤',bpm:60,wave:'sine',pad:'sine',cut:2000,mel:.15,padV:.045,
- chords:[[45,52,57,60],[41,48,53,57],[43,50,55,59],[40,47,52,56]],
- arp:[69,0,76,0,72,0,79,76,77,0,72,0,74,0,71,0]}];
-let bgmGain=null,bgmTimer=0,bgmStep=0,bgmNext=0,bgmOn=false;
-const mf=m=>440*Math.pow(2,(m-69)/12);
-function bgmNote(m,t,dur,type,vol,cut){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
-o.type=type;o.frequency.setValueAtTime(mf(m),t);f.type='lowpass';f.frequency.value=cut;
-g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.4,dur*.3));
-g.gain.linearRampToValueAtTime(0,t+dur);o.connect(f);f.connect(g);g.connect(bgmGain);o.start(t);o.stop(t+dur+.05)}
-function bgmSchedule(){const tr=BGM[S.bgm-1];if(!tr)return;const spb=60/tr.bpm/2; // 8분음표
-while(bgmNext<AC.currentTime+.6){const bar=Math.floor(bgmStep/8)%4,st=bgmStep%8,ch=tr.chords[bar];
-if(st==0){ch.forEach(m=>bgmNote(m,bgmNext,spb*8.4,tr.pad,tr.padV,tr.cut));
-bgmNote(ch[0]-12,bgmNext,spb*8.4,'sine',tr.padV*1.1,500)}
-const mn=tr.arp[(bar*8+st)%tr.arp.length];
-if(mn)bgmNote(mn,bgmNext,spb*1.9,tr.wave,tr.mel,tr.cut);
-if(S.bgm==2&&st%4==0)bgmNote(ch[1]+12,bgmNext,spb*3.6,'triangle',.05,tr.cut);
-bgmStep++;bgmNext+=spb}}
-function startBgm(){if(bgmOn||!S.bgm||S.mute)return;try{AC=AC||new AudioContext();AC.resume();
-if(!bgmGain){bgmGain=AC.createGain();bgmGain.connect(AC.destination)}
-bgmGain.gain.setValueAtTime((S.bgmVol??.5)*.9,AC.currentTime);
-bgmStep=0;bgmNext=AC.currentTime+.08;bgmOn=true;bgmSchedule();
-bgmTimer=setInterval(bgmSchedule,240)}catch(e){}}
-function stopBgm(){if(bgmTimer)clearInterval(bgmTimer);bgmTimer=0;bgmOn=false;
-if(bgmGain&&AC)try{bgmGain.gain.linearRampToValueAtTime(0,AC.currentTime+.25)}catch(e){}}
-function applyBgm(){stopBgm();if(S.bgm&&!S.mute)setTimeout(startBgm,60)}
-function setBgm(n){S.bgm=n;save();applyBgm();panel(4)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button')&&e.target.id!='go')sfx('click')},true);
 let tt;function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',1800)}
 function ui(){const l=S.l,r=T[l],t=tier(l);S.best=Math.max(S.best,l);
 $('gold').textContent='💰 '+f(S.g)+' G';$('scr').textContent='🛡️ '+S.s;
@@ -226,7 +194,7 @@ if(i==1){const R=[['전설의 대장장이',24],['흑철 장인',19],['은빛 �
 if(i==2){const r=T[S.l];let h='<h3>확률표</h3>성공 시 6% 대성공(+2)<br>';if(r)h+=`지금 팔면 <b>${f(price(S.l))}</b> G<br>+${S.l+1} 판매가 <b>${f(price(S.l+1))}</b> G<br>1회 비용 ${f(r[0])} G, 방어 ${r[5]}장(파괴 시 ${f(r[5]*SCROLL)} G)<br>평균 ${(100/r[1]).toFixed(1)}회 시도당 1회 성공`;
 open(h+'<table><tr><th>단계<th>비용<th>성공<th>유지<th>하락<th>파괴<th>방어<th>판매가</tr>'+T.map((a,k)=>`<tr class="${k==S.l?'on':''}"><td>+${k}→${k+1}<td>${f(a[0])}<td>${a[1]}<td>${a[2]}<td>${a[3]}<td>${a[4]}<td>${a[5]||'-'}<td>${Intl.NumberFormat('ko',{notation:'compact'}).format(PRICE[k])}`).join('')+'</table>')}
 if(i==3)open('<h3>도감</h3>'+NAMES.map((n,k)=>k==0||S.first[k]?`<span style="color:${tier(k)[2]}">🏅 +${k} ${n}</span> <small>${S.first[k]||''}</small>`:`<small>🔒 +${k} ???</small>`).join('<br>'));
-if(i==4)open('<h3>설정</h3>'+[['mute','음소거'],['ev','대장간 경매 타임'],['half','+20 이상 방어 시 50% 하락']].map(([k,n])=>`<button onclick="S.${k}=!S.${k};if(!S.ev)auction=null;applyBgm();ui();panel(4)">${n}: ${S[k]?'켜짐':'꺼짐'}</button>`).join('<br>')+`<br><b>배경음악</b><br>`+['끄기',...BGM.map(t=>t.name)].map((n,i)=>`<button onclick="setBgm(${i})" style="${(S.bgm||0)==i?'border-color:var(--gold);color:var(--gold)':''}">${(S.bgm||0)==i?'♪ ':''}${n}</button>`).join('')+`<br>배경음악 크기<input type="range" min="0" max="1" step=".1" value="${S.bgmVol??.5}" onchange="S.bgmVol=+this.value;save();if(bgmGain&&AC)bgmGain.gain.setValueAtTime(S.bgmVol*.9,AC.currentTime)"><br>효과음 크기<input type="range" min="0" max="1" step=".1" value="${S.vol}" onchange="S.vol=+this.value;save()">`+'<br><button onclick="if(this.dataset.c){S=fresh();auction=null;ui();shut()}else{this.dataset.c=1;this.textContent=\'한 번 더 누르면 모두 삭제\'}">기록 초기화</button>')}
+if(i==4)open('<h3>설정</h3>'+[['mute','음소거'],['ev','대장간 경매 타임'],['half','+20 이상 방어 시 50% 하락']].map(([k,n])=>`<button onclick="S.${k}=!S.${k};if(!S.ev)auction=null;ui();panel(4)">${n}: ${S[k]?'켜짐':'꺼짐'}</button>`).join('<br>')+`<br>효과음 크기<input type="range" min="0" max="1" step=".1" value="${S.vol}" onchange="S.vol=+this.value;save()">`+'<br><button onclick="if(this.dataset.c){S=fresh();auction=null;ui();shut()}else{this.dataset.c=1;this.textContent=\'한 번 더 누르면 모두 삭제\'}">기록 초기화</button>')}
 addEventListener('keydown',e=>{const k={Space:'go',KeyS:'sell',KeyP:'prot'}[e.code];if(k&&e.target.tagName!='INPUT'&&$('modal').style.display!='flex'){e.preventDefault();if(!e.repeat)$(k).click()}});
 $('menu').innerHTML=['📈 스탯','🏆 랭킹','확률','📖 도감','⚙️ 설정'].map((n,i)=>i==2?'':`<button onclick="panel(${i})">${n}</button>`).join('');
 $('go').onclick=()=>{if(busy)return;const l=S.l,r=T[l];if(!r)return;
@@ -442,7 +410,7 @@ c.restore();
 if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent=''}
 const left=comboEnd-Date.now();if(busy)comboEnd+=dt*1000;
 if(left<=0&&!busy&&S.combo){S.combo=0;ui()}
-$('cb').style.opacity=Math.min(1,Math.max(0,left/600));$('tm').style.width=Math.max(0,left/120)+'%';
+$('cb').style.opacity=Math.min(1,Math.max(0,left/600));
 if(!anim)show=S.l}
 let next=Date.now()+40000;
 setInterval(()=>{const n=Date.now();if(auction&&n>auction.end){auction=null;next=n+40000}
