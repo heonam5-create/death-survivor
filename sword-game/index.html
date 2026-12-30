@@ -81,7 +81,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #closeX{min-width:96px;min-height:52px;font-size:16px;border-radius:16px;background:var(--pn2);border-color:var(--gold2);color:var(--gold)}
 #box{overflow:auto;padding:16px 18px calc(20px + env(safe-area-inset-bottom,0px));line-height:1.8;-webkit-overflow-scrolling:touch}
 #box h3{color:var(--gold);margin-bottom:6px}
-#box button{margin:6px 6px 0 0;padding:12px 16px;min-height:52px;font-size:14px}input{width:100%;height:48px;accent-color:var(--gold)}
+#box button{margin:6px 6px 0 0;padding:12px 16px;min-height:52px;font-size:14px}#box button:disabled{opacity:.42}input{width:100%;height:48px;accent-color:var(--gold)}
 table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.06)}tr.on td{color:var(--gold);font-weight:800}
 #ver{text-align:center;color:#646b80;font-size:10px;letter-spacing:.14em}
 @media(max-height:720px){#app{gap:4px;padding:5px 10px calc(8px + env(safe-area-inset-bottom,0px))}#lv{font-size:24px}#nm{font-size:14px}#sub{font-size:11px}#hint{font-size:11px}button{padding:8px 3px;min-height:44px}#menu button{min-height:42px}.sub button{min-height:44px}#prot{min-height:46px}#go{font-size:18px;padding:6px;min-height:54px}#odds b{font-size:13px}#odds{margin:2px 0}.card{padding:5px 12px}#prot{padding:6px 14px}#gold,#scr{padding:4px 10px;font-size:13px}#stats{font-size:11px}#ct{font-size:11px;padding:4px 8px}#cb{top:8px;right:8px}}
@@ -98,7 +98,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v6.6</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v6.7</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -229,10 +229,10 @@ $('sell').onclick=()=>{if(busy||!S.l)return;const p=price(S.l);if(S.l>=10&&$('se
 S.g+=p-FEE;S.earn+=p-FEE;S.l=0;delete $('sell').dataset.ok;sfx('coin');toast(`+${f(p)} G (새 검 재료비 ${f(FEE)} G 차감)`);ui()};
 const open=h=>{$('box').innerHTML=h;$('box').scrollTop=0;$('modal').style.display='flex'},shut=()=>$('modal').style.display='none';
 $('modal').addEventListener('click',e=>{if(e.target.id=='modal')shut()});
-function buy(n){const p=scrollPrice(S.l),room=scrollCap(S.l)-S.s;if(room<=0)return toast(`보유 한도 ${scrollCap(S.l)}장 도달 (현재 단계 방어 1회분)`);n=Math.min(n,room);if(S.g<n*p)return toast('골드가 부족합니다');S.g-=n*p;S.s+=n;S.sCost=(S.sCost||0)+n*p;sfx('coin');toast(`주문서 ${n}장 구매 (${f(n*p)} G)`);ui()}
+function buy(n){const p=scrollPrice(S.l),room=scrollCap(S.l)-S.s;if(n>room){toast(room>0?`보유 한도까지 ${room}장만 더 살 수 있습니다 (한도 ${scrollCap(S.l)}장)`:`보유 한도 ${scrollCap(S.l)}장 도달 (현재 단계 방어 1회분)`);return false}if(S.g<n*p){toast(`골드가 부족합니다 (필요 ${f(n*p)} G · 보유 ${f(S.g)} G)`);return false}S.g-=n*p;S.s+=n;S.sCost=(S.sCost||0)+n*p;sfx('coin');toast(`주문서 ${n}장 구매 (${f(n*p)} G)`);ui();return true}
 function sellScroll(n){n=Math.min(n,S.s);if(!n)return toast('판매할 주문서가 없습니다');const u=sellScrollUnit();S.sCost=S.s>n?(S.sCost||0)*(S.s-n)/S.s:0;S.s-=n;S.g+=n*u;sfx('coin');toast(`주문서 ${n}장 판매 (+${f(n*u)} G)`);ui()}
-function shop(need){if(busy)return;const p=scrollPrice(S.l),cap=scrollCap(S.l),room=Math.max(0,cap-S.s),u=sellScrollUnit(),opts=[...new Set([need,1,10,50].filter(Boolean).map(n=>Math.min(n,room)).filter(n=>n>0))];
-open(`<h3>주문서 상점</h3>현재 +${S.l} 단계 기준 1장 ${f(p)} G<br><small>파괴방지 총비용은 검 판매가의 약 ${S.l>=8?Math.round(T[S.l][5]*p/PRICE[S.l]*100):30}% · 보유 ${S.s}/${cap}장(현재 단계 방어 1회분까지)</small><br>`+(opts.length?opts.map(n=>`<button onclick="buy(${n});shut()">${n}장 구매 · ${f(n*p)} G</button>`).join(''):'<small>보유 한도에 도달했습니다</small>')+(S.s?`<br><button onclick="sellScroll(1);shut()">주문서 1장 판매 · ${f(u)} G</button>`+(S.s>1?`<button onclick="sellScroll(${S.s});shut()">주문서 전부 판매 (${S.s}장) · ${f(S.s*u)} G</button>`:''):''))}
+function shop(need){if(busy)return;const p=scrollPrice(S.l),cap=scrollCap(S.l),room=Math.max(0,cap-S.s),u=sellScrollUnit(),opts=[1,5,10,15];
+open(`<h3>주문서 상점</h3>현재 +${S.l} 단계 기준 1장 ${f(p)} G · 보유 골드 ${f(S.g)} G<br><small>파괴방지 총비용은 검 판매가의 약 ${S.l>=8?Math.round(T[S.l][5]*p/PRICE[S.l]*100):30}% · 보유 ${S.s}/${cap}장(현재 단계 방어 1회분까지 · ${room}장 더 구매 가능)</small><br>`+opts.map(n=>{const dis=n>room||S.g<n*p,why=n>room?` (한도 ${room}장)`:S.g<n*p?' (골드 부족)':'';return `<button ${dis?'disabled':''} onclick="if(buy(${n}))shop()">${n}장 구매 · ${f(n*p)} G${why}</button>`}).join('')+(S.s?`<br><button onclick="sellScroll(1);shop()">주문서 1장 판매 · ${f(u)} G</button>`+(S.s>1?`<button onclick="sellScroll(${S.s});shop()">주문서 전부 판매 (${S.s}장) · ${f(S.s*u)} G</button>`:''):''))}
 function panel(i){if(busy)return;
 if(i==0)open(`<h3>기록</h3>시도 ${S.try}<br>성공 ${S.ok} (대성공 ${S.crit})<br>파괴 ${S.br}<br>최고 +${S.best}<br>총 판매 수익 ${f(S.earn)} G`);
 if(i==1){const R=[['전설의 대장장이',24],['흑철 장인',19],['은빛 검객',15],['견습생',8],['나',S.best]].sort((a,b)=>b[1]-a[1]);open('<h3>가상 랭킹</h3>'+R.map((r,k)=>`${k+1}위 ${r[0]} +${r[1]}`).join('<br>'))}
@@ -255,7 +255,7 @@ else{res='파괴';nl=0;S.br++}
 S.l=nl;if(nl>=10)S.aidN=0;const up=nl>l;S.combo=up?S.combo+1:0;if(nl>l)S.first[nl]=S.first[nl]||new Date().toLocaleDateString('ko-KR');save();
 anim={t:0,hit:0,n:2,gap:rb?.26:.34,tail:rb?.17:.22,rb,old:l,res,nl};$('go').disabled=$('sell').disabled=$('prot').disabled=true};
 
-// ===== v6.6: 확률 정확성 검증(전 단계 성공/유지/하락/파괴 합계 100%, 판정 구간이 표 수치와 정확히 일치, 대성공 성공 시 6%) + 확률표 % 표기·피버/방어 예외 안내 / v6.5: 확률표 원표 주문서 개수 복원(+8 1장~+29 42장) + 장당가격 단조 유지 + 확률표 UI 실제 값 일치 / v6.4: 망치질 3번→2번(2번째 타격에 강화 결과, 파편 등 타격 효과도 2번째까지만) + 피버 6.5초→4.5초(망치 2회로 빨라진 만큼 확정 강화 약 5회 유지) / v6.3: 주문서 밸런스(총비용=판매가 약 30/25/20%, 필요개수 완만화, 보유 한도=방어 1회분으로 쟁이기 차단, 판매 환급=평균구매가 80%) / v6.2: 피버 재발동 구멍 차단(피버 중 시작한 성공은 피버 재시작 없음, 종료 시 콤보 초기화) / v6.1: 타격 충격 링·긴 방사선 스파크 제거(작은 점 파편만, 망치 3회) + 20강 이후 선/링 없이 후광·색감으로만 차별화(+30 고리 제거) / v6.0: 밸런스 조정(판매 배율 평탄화 1.35/1.25/1.35/1.6, 주문서 단계 비례 가격+판매 환급, 긴급지원 총자산 기준+10회 제한, 피버 4콤보+6.5초) / v5.8: 피버타임 망치 속도 증가(타격 간격 .34→.26초, 히트스톱·마무리 단축) / v5.7: 피버 무지개가 검 위에서 위아래로 흐르는 오프셋 애니메이션 / v5.6: 콤보 3+ 피버타임 무지개 검 + 10초 실패 없는 강화 / v5.5: 콤보 배지 우상단(강화 숫자 비겹침) + 검 길이 연장 + 콤보 피버 연출 / v4.9: 스크린샷 비율 + 배경 선 제거 + 강한 타격감 + 검 확대/망치 축소 + 깔끔한 검 디자인 (깨끗한 실루엣, 색상+보석으로만 개성) =====
+// ===== v6.7: 주문서 1/5/10/15장 단위 구매(한도·골드 부족 시 버튼 비활성+사유 표시, 구매 후 상점 유지) / v6.6: 확률 정확성 검증(전 단계 성공/유지/하락/파괴 합계 100%, 판정 구간이 표 수치와 정확히 일치, 대성공 성공 시 6%) + 확률표 % 표기·피버/방어 예외 안내 / v6.5: 확률표 원표 주문서 개수 복원(+8 1장~+29 42장) + 장당가격 단조 유지 + 확률표 UI 실제 값 일치 / v6.4: 망치질 3번→2번(2번째 타격에 강화 결과, 파편 등 타격 효과도 2번째까지만) + 피버 6.5초→4.5초(망치 2회로 빨라진 만큼 확정 강화 약 5회 유지) / v6.3: 주문서 밸런스(총비용=판매가 약 30/25/20%, 필요개수 완만화, 보유 한도=방어 1회분으로 쟁이기 차단, 판매 환급=평균구매가 80%) / v6.2: 피버 재발동 구멍 차단(피버 중 시작한 성공은 피버 재시작 없음, 종료 시 콤보 초기화) / v6.1: 타격 충격 링·긴 방사선 스파크 제거(작은 점 파편만, 망치 3회) + 20강 이후 선/링 없이 후광·색감으로만 차별화(+30 고리 제거) / v6.0: 밸런스 조정(판매 배율 평탄화 1.35/1.25/1.35/1.6, 주문서 단계 비례 가격+판매 환급, 긴급지원 총자산 기준+10회 제한, 피버 4콤보+6.5초) / v5.8: 피버타임 망치 속도 증가(타격 간격 .34→.26초, 히트스톱·마무리 단축) / v5.7: 피버 무지개가 검 위에서 위아래로 흐르는 오프셋 애니메이션 / v5.6: 콤보 3+ 피버타임 무지개 검 + 10초 실패 없는 강화 / v5.5: 콤보 배지 우상단(강화 숫자 비겹침) + 검 길이 연장 + 콤보 피버 연출 / v4.9: 스크린샷 비율 + 배경 선 제거 + 강한 타격감 + 검 확대/망치 축소 + 깔끔한 검 디자인 (깨끗한 실루엣, 색상+보석으로만 개성) =====
 const c=$('cv').getContext('2d',{alpha:false});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';let VW=900,VH=900,swordY=565,swordS=1;
 function fitCanvas(){const v=$('view'),w=v.clientWidth||360,h=v.clientHeight||360,d=Math.min(3,window.devicePixelRatio||1);$('cv').width=Math.round(w*d);$('cv').height=Math.round(h*d);VW=900;VH=Math.max(520,900*h/w)}
 function placeSword(l){swordS=Math.min(1.2,Math.max(.32,(VH-335)/(SPEC[l][5]+154)));swordY=VH-100-154*swordS}
