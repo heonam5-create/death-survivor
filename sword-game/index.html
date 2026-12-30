@@ -80,7 +80,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v4.4</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v4.5</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -210,128 +210,60 @@ else{res='파괴';nl=0;S.br++}
 S.l=nl;const up=nl>l;S.combo=up?S.combo+1:0;if(nl>l)S.first[nl]=S.first[nl]||new Date().toLocaleDateString('ko-KR');save();
 anim={t:0,hit:0,n:3,gap:.34,old:l,res,nl};$('go').disabled=$('sell').disabled=$('prot').disabled=true};
 
-// ===== v3: 검 31종 진화 디자인 (벡터 드로잉, 떠다니는 빛/입자 없음) =====
+// ===== v4.5: 깔끔한 검 디자인 (깨끗한 실루엣, 색상+보석으로만 개성) =====
 const c=$('cv').getContext('2d');let VW=900,VH=900,swordY=565,swordS=1;
 function fitCanvas(){const v=$('view'),w=v.clientWidth||360,h=v.clientHeight||360,d=Math.min(2,window.devicePixelRatio||1);$('cv').width=Math.round(w*d);$('cv').height=Math.round(h*d);VW=900;VH=Math.max(520,900*h/w);swordS=Math.min(1,Math.max(.58,(VH-210)/690));swordY=VH-178-151*swordS}
 addEventListener('resize',fitCanvas);fitCanvas();
 let anim=null,shake=0,stop=0,time=0,last=0,show=S.l,msgT=0,rings=[];
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(h,t,k)=>'#'+hex(h).map((v,i)=>Math.round(v+(hex(t)[i]-v)*k).toString(16).padStart(2,'0')).join('');
 const lite=(h,k)=>mix(h,'#ffffff',k),dark=(h,k)=>mix(h,'#05070c',k);
-// [칼날, 날빛, 장식, 칼날형태, 가드형태, 칼날너비, 칼날길이]
-// 형태: 0직검 1곡도 2대검 3톱날 4수정 5갈래날 6물결날 7분할코어 / 가드: 0막대 1날개 2초승달 3왕관 4잎 5뿔 6고리 7후광
+// [칼날, 날빛, 장식/가드, 곡선정도, 칼날너비, 칼날길이]
 const SPEC=[
-['#8a6a52','#c9a37e','#5d4632',0,0,30,280],['#9aa3b2','#d7dee9','#6b7284',0,0,32,300],
-['#aeb9c9','#eef3fa','#7d8798',0,0,36,320],['#b9c8dd','#ffffff','#8fa5c4',0,0,36,340],
-['#c3d2e8','#ffffff','#c9a24d',0,0,40,350],['#a9bfd9','#eaf2ff','#5f7ea6',0,0,40,360],
-['#c8d6ea','#ffffff','#7f9cc0',1,0,38,370],['#d3deee','#ffffff','#b03a4a',0,3,42,375],
-['#cfd9ea','#ffffff','#8d9cc0',1,2,40,385],['#a8d8ec','#ffffff','#5fb6d9',4,0,42,390],
-['#7fd8c8','#eafff8','#2e9e8a',0,4,44,400],['#8fc7f2','#ffffff','#3f8fd2',0,1,44,405],
-['#b5e3c8','#ffffff','#3f9e6a',1,4,44,410],['#e8ecf5','#ffffff','#d9b26a',0,1,48,420],
-['#3a3348','#8d7fb8','#9b6bff',3,0,48,420],['#241f38','#8b7bd8','#6d28d9',1,2,42,438],
-['#1d2a52','#7ea2ff','#2563eb',2,5,68,432],['#2b3a67','#e6efff','#c7d2fe',1,2,44,454],
-['#2a1238','#f0abfc','#c026d3',5,6,58,448],['#4a1220','#ff9a8a','#e11d48',1,2,50,456],
-['#2f6b4f','#c8f7d4','#d97706',2,5,62,452],['#b45309','#fde68a','#ea580c',6,5,54,464],
-['#3f2a2a','#fca5a5','#991b1b',3,5,72,458],['#1f2937','#fcd34d','#b45309',2,5,66,472],
-['#7f1d1d','#fde68a','#d9b26a',2,3,74,478],['#f2ead8','#ffffff','#d9b26a',0,1,56,480],
-['#d8d2f2','#ffffff','#8a7fe0',4,6,58,485],['#cfe4f7','#ffffff','#3fa9e0',3,1,58,490],
-['#eaf2fb','#ffffff','#d9b26a',0,7,60,495],['#f7e8d8','#ffffff','#e08a3f',5,7,64,500],
-['#f5eeda','#ffffff','#d9b26a',7,7,70,510]];
+['#9a7a5c','#cdb096','#6b4f38',0,34,285],['#a7b0bf','#e2e8f2','#767f90',0,36,300],
+['#b4c0d2','#f2f6fc','#8592a8',0,38,315],['#bcccdc','#ffffff','#93a9c6',0,38,330],
+['#c6d4e8','#ffffff','#c9a24d',0,42,345],['#aec4de','#eef5ff','#6484ad',0,42,355],
+['#c9d7eb','#ffffff','#7f9cc0',.35,40,365],['#d5e0f0','#ffffff','#b03a4a',0,44,370],
+['#d2dcee','#ffffff','#8d9cc0',.35,42,380],['#aedcf0','#ffffff','#5fb6d9',0,44,385],
+['#84dcc9','#eafff8','#2e9e8a',0,46,395],['#93cbf4','#ffffff','#3f8fd2',0,46,400],
+['#b9e6cc','#ffffff','#3f9e6a',.3,46,405],['#e9edf6','#ffffff','#d9b26a',0,50,415],
+['#4a425e','#a394c9','#9b6bff',0,50,415],['#37304e','#9d8ce0','#7c4dd6',.3,46,430],
+['#2c3a68','#93b4ff','#3b6fe0',0,64,425],['#3a4a78','#eef3ff','#c7d2fe',.3,48,445],
+['#3d1f4e','#f2b8fc','#c026d3',0,54,440],['#5c1a2a','#ffb0a0','#e11d48',.3,52,448],
+['#35755a','#d2f9de','#d97706',0,60,445],['#c2610f','#fde9a8','#ea580c',.25,56,455],
+['#4d3434','#ffc4c4','#b91c1c',0,66,450],['#2a3444','#ffe1a0','#b45309',0,62,462],
+['#8c2424','#ffe9b0','#d9b26a',0,68,468],['#f2ead8','#ffffff','#d9b26a',0,56,472],
+['#ddd7f5','#ffffff','#8a7fe0',0,58,478],['#d3e7f8','#ffffff','#3fa9e0',0,58,482],
+['#eef4fc','#ffffff','#d9b26a',0,60,488],['#f9ecdc','#ffffff','#e08a3f',0,62,492],
+['#f7f0de','#ffffff','#d9b26a',0,66,500]];
 const OUT='#0b0d12';
-function pathBlade(l,sp){const w=sp[5]/2,L=sp[6],ty=sp[3];c.beginPath();
-if(ty==1){c.moveTo(0,-L);c.quadraticCurveTo(w*1.7,-L*.55,w*.95,0);c.lineTo(-w*.75,0);c.quadraticCurveTo(-w*.1,-L*.6,0,-L)}
-else if(ty==3){c.moveTo(0,-L);for(let i=0;i<9;i++){const y=-L+ (i+1)*L/10;c.lineTo(w*(i%2?1.25:.8),y)}c.lineTo(w,0);c.lineTo(-w,0);c.lineTo(-w*.8,-L*.82);c.closePath()}
-else if(ty==4){c.moveTo(0,-L);c.lineTo(w*.75,-L*.78);c.lineTo(w,-L*.3);c.lineTo(w*.8,0);c.lineTo(-w*.8,0);c.lineTo(-w,-L*.35);c.lineTo(-w*.6,-L*.8);c.closePath()}
-else if(ty==5){c.moveTo(-w*.95,-L);c.lineTo(-w*.25,-L*.72);c.lineTo(0,-L*.86);c.lineTo(w*.3,-L*.7);c.lineTo(w*.95,-L*.96);c.lineTo(w*.85,0);c.lineTo(-w*.85,0);c.closePath()}
-else if(ty==6){c.moveTo(0,-L);for(let i=0;i<=8;i++){const y=-L+i*L/8;c.lineTo(w*(i%2?1.2:.65),y)}c.lineTo(-w*.8,0);for(let i=8;i>=0;i--){const y=-L+i*L/8;c.lineTo(-w*(i%2?.9:.55),y)}c.closePath()}
-else if(ty==7){c.moveTo(0,-L);c.lineTo(w,-L*.72);c.lineTo(w*.8,0);c.lineTo(-w*.8,0);c.lineTo(-w,-L*.72);c.closePath()}
-else{c.moveTo(0,-L);c.lineTo(w,-L*.8);c.lineTo(w,0);c.lineTo(-w,0);c.lineTo(-w,-L*.8);c.closePath()}}
 function gem(x,y,r,col){c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=col;c.strokeStyle=OUT;c.lineWidth=2.5;
 c.beginPath();c.rect(-r,-r,r*2,r*2);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.75)';c.fillRect(-r*.55,-r*.55,r*.55,r*.55);c.restore()}
-function wings(l,col,n,size){for(const s of[-1,1])for(let f=0;f<n;f++){c.save();c.scale(s,1);c.rotate(-.12-f*.16);
-c.fillStyle=f%2?dark(col,.16):lite(col,.12);c.strokeStyle=OUT;c.lineWidth=2.5;c.beginPath();
-c.moveTo(14,6);c.quadraticCurveTo(size*.62,-size*.34-f*7,size,-size*.1-f*9);c.quadraticCurveTo(size*.55,size*.16,16,20);c.closePath();c.fill();c.stroke();
-c.strokeStyle='rgba(11,13,18,.28)';c.lineWidth=2;for(let i=1;i<4;i++){c.beginPath();c.moveTo(20+i*size*.18,8);c.quadraticCurveTo(size*.5,-size*.12-f*6,size*.86,-size*.08-f*8);c.stroke()}c.restore()}}
-
-// +15~+24 전용 개성 장식 (검에 붙은 정적 문양만, 떠다니는 빛 없음)
-function decorBack(l,sp,w,L,A){c.save();
-if(l==15){c.translate(16,10);c.globalAlpha=.38;pathBlade(l,sp);c.fillStyle='#120d24';c.fill();c.globalAlpha=1}
-else if(l==16){c.strokeStyle='rgba(96,165,250,.75)';c.lineWidth=7;c.beginPath();c.ellipse(0,-L*.52,w*1.45,L*.34,0,0,7);c.stroke();c.strokeStyle='rgba(191,219,254,.5)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,-L*.52,w*1.65,L*.38,0,0,7);c.stroke()}
-else if(l==17){c.strokeStyle='#e6efff';c.lineWidth=13;c.beginPath();c.arc(16,-L+72,54,-1.15,1.35);c.stroke();c.strokeStyle='rgba(199,210,254,.55)';c.lineWidth=4;c.beginPath();c.arc(16,-L+72,70,-1.05,1.25);c.stroke()}
-else if(l==18){c.strokeStyle=A;c.lineWidth=8;c.beginPath();c.ellipse(0,-L*.55,w*1.55,92,0,0,7);c.stroke();c.strokeStyle='#f5d0fe';c.lineWidth=2.5;c.beginPath();c.ellipse(0,-L*.55,w*1.78,108,0,0,7);c.stroke()}
-else if(l==19){c.fillStyle='rgba(225,29,72,.30)';c.strokeStyle='#fb7185';c.lineWidth=5;c.beginPath();c.arc(0,-L+86,76,0,7);c.fill();c.stroke();c.fillStyle='rgba(76,5,25,.35)';c.beginPath();c.arc(-24,-L+62,15,0,7);c.arc(28,-L+104,11,0,7);c.fill()}
-else if(l==21){for(const sd of[-1,1]){c.fillStyle='rgba(234,88,12,.55)';c.strokeStyle='#7c2d12';c.lineWidth=2.5;c.beginPath();c.moveTo(sd*w*.7,-30);c.quadraticCurveTo(sd*(w+42),-L*.34,sd*w*.55,-L*.58);c.quadraticCurveTo(sd*(w+18),-L*.42,sd*w*.82,-L*.30);c.quadraticCurveTo(sd*(w+34),-L*.16,sd*w*.7,-30);c.fill();c.stroke()}}
-else if(l==23){wings(l,'#3a2a16',3,118)}
-else if(l==24){c.strokeStyle='rgba(217,178,106,.8)';c.lineWidth=6;for(let i=-4;i<=4;i++){const a=-Math.PI/2+i*.24;c.beginPath();c.moveTo(Math.cos(a)*58,-L+92+Math.sin(a)*58);c.lineTo(Math.cos(a)*112,-L+92+Math.sin(a)*112);c.stroke()}c.fillStyle='rgba(217,178,106,.22)';c.strokeStyle='#d9b26a';c.lineWidth=4;c.beginPath();c.arc(0,-L+92,54,0,7);c.fill();c.stroke()}
-c.restore()}
-function decorBlade(l,w,L,A,B,E){c.save();c.lineCap='round';
-if(l==15){c.fillStyle='rgba(10,6,24,.55)';for(let i=0;i<6;i++){c.save();c.translate(0,-54-i*58);c.rotate(-.5);c.fillRect(-w*1.2,-9,w*2.4,18);c.restore()}gem(4,-L*.58,11,'#a78bfa');c.fillStyle='#160b2e';c.beginPath();c.arc(4,-L*.58,4.5,0,7);c.fill()}
-else if(l==16){c.fillStyle='rgba(3,7,28,.82)';c.beginPath();c.ellipse(0,-L*.5,w*.42,L*.34,0,0,7);c.fill();c.strokeStyle='#60a5fa';c.lineWidth=4;c.stroke();for(let i=0;i<4;i++)gem(0,-L*.74+i*L*.16,8-i*.7,'#93c5fd');c.strokeStyle='rgba(147,197,253,.75)';c.lineWidth=2.5;for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*w*.45,-L*.78);c.lineTo(sd*w*.72,-L*.62);c.lineTo(sd*w*.5,-L*.46);c.lineTo(sd*w*.78,-L*.3);c.stroke()}}
-else if(l==17){for(let i=0;i<5;i++){const y=-72-i*72;c.fillStyle=i%2?'#93a7d8':'#f4f7ff';c.beginPath();c.arc(0,y,10,0,7);c.fill();c.fillStyle='rgba(43,58,103,.88)';c.beginPath();c.arc(5-i*2.5,y-2,8.5,0,7);c.fill()}c.fillStyle='#fff';for(const [x,y] of [[-13,-150],[13,-238],[-12,-326]]){c.beginPath();c.moveTo(x,y-11);c.lineTo(x+3,y-3);c.lineTo(x+11,y);c.lineTo(x+3,y+3);c.lineTo(x,y+11);c.lineTo(x-3,y+3);c.lineTo(x-11,y);c.lineTo(x-3,y-3);c.closePath();c.fill()}}
-else if(l==18){c.fillStyle='#09020f';c.beginPath();c.moveTo(0,-L*.86);c.quadraticCurveTo(w*.5,-L*.52,0,-L*.16);c.quadraticCurveTo(-w*.5,-L*.52,0,-L*.86);c.fill();c.strokeStyle='#e879f9';c.lineWidth=4;c.stroke();gem(0,-L*.52,12,'#f0abfc');c.strokeStyle='rgba(240,171,252,.8)';c.lineWidth=2.5;for(let i=0;i<4;i++){c.beginPath();c.arc(0,-L*.52,w*(.55+i*.16),i*.7,i*.7+2.2);c.stroke()}}
-else if(l==19){c.strokeStyle='#fb7185';c.lineWidth=6;c.beginPath();c.arc(2,-L*.68,25,-1.2,1.45);c.stroke();c.fillStyle='rgba(190,18,60,.88)';for(const [x,len] of [[-14,150],[0,230],[15,118]]){c.beginPath();c.moveTo(x-5,-L*.62);c.lineTo(x+5,-L*.62);c.lineTo(x,-L*.62+len);c.closePath();c.fill()}gem(0,-92,10,'#fb7185')}
-else if(l==20){for(let r=0;r<8;r++)for(let i=-1;i<2;i++){c.fillStyle=r%2?'rgba(6,78,59,.55)':'rgba(217,119,6,.38)';c.strokeStyle='#f59e0b';c.lineWidth=2.6;c.beginPath();c.arc(i*w*.55+(r%2?w*.27:0),-L*.82+r*44,w*.36,.08*Math.PI,.92*Math.PI);c.fill();c.stroke()}gem(0,-L*.52,12,'#34d399')}
-else if(l==21){for(let i=0;i<6;i++){const y=-46-i*62;c.fillStyle=i%2?'rgba(253,224,71,.85)':'rgba(249,115,22,.9)';c.beginPath();c.moveTo(-w*.62,y);c.quadraticCurveTo(-w*.15,y-42,0,y-72);c.quadraticCurveTo(w*.28,y-38,w*.62,y);c.quadraticCurveTo(0,y+18,-w*.62,y);c.fill()}gem(0,-L*.46,11,'#fde047')}
-else if(l==22){for(let r=0;r<8;r++)for(let i=-1;i<2;i++){c.fillStyle=r%2?'rgba(127,29,29,.62)':'rgba(69,10,10,.72)';c.strokeStyle='#f87171';c.lineWidth=2.8;c.beginPath();c.arc(i*w*.55+(r%2?w*.27:0),-L*.78+r*44,w*.37,1.08*Math.PI,1.92*Math.PI);c.fill();c.stroke()}c.strokeStyle='#fecaca';c.lineWidth=3;c.beginPath();c.moveTo(-w*.35,-L*.8);c.lineTo(w*.18,-L*.58);c.lineTo(-w*.22,-L*.36);c.lineTo(w*.3,-L*.16);c.stroke();gem(0,-L*.5,11,'#ef4444')}
-else if(l==23){c.fillStyle='rgba(0,0,0,.48)';for(let r=0;r<7;r++)for(let i=-1;i<2;i++){c.beginPath();c.arc(i*w*.55+(r%2?w*.27:0),-L*.8+r*48,w*.35,.1*Math.PI,.9*Math.PI);c.fill()}c.strokeStyle='#fbbf24';c.lineWidth=7;c.beginPath();c.moveTo(0,-L*.88);c.lineTo(0,-34);c.stroke();for(let i=0;i<5;i++)gem(0,-L*.76+i*L*.14,8,'#f59e0b');c.strokeStyle='#fde68a';c.lineWidth=3.5;for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*w*.72,-L*.72);c.quadraticCurveTo(sd*w*.25,-L*.6,sd*w*.66,-L*.44);c.stroke()}}
-else if(l==24){c.strokeStyle='#fde68a';c.lineWidth=5;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(0,-L*.62);c.lineTo(i*w*.28,-L*.62-Math.abs(i)*-12-72+Math.abs(i)*10);c.stroke()}c.fillStyle='#d9b26a';c.strokeStyle='#451a03';c.lineWidth=3;c.beginPath();c.moveTo(-24,-L*.56);c.lineTo(-24,-L*.66);c.lineTo(-11,-L*.6);c.lineTo(0,-L*.7);c.lineTo(11,-L*.6);c.lineTo(24,-L*.66);c.lineTo(24,-L*.56);c.closePath();c.fill();c.stroke();gem(0,-L*.5,15,'#fde68a');c.strokeStyle='rgba(253,230,138,.85)';c.lineWidth=3;for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*16,-L*.42);c.lineTo(sd*w*.72,-L*.3);c.lineTo(sd*16,-L*.2);c.stroke()}}
-c.restore()}
-function drawSword(l){const sp=SPEC[l],B=sp[0],E=sp[1],A=sp[2],ty=sp[3],gd=sp[4],w=sp[5]/2,L=sp[6];
+function drawSword(l){const sp=SPEC[l],B=sp[0],E=sp[1],A=sp[2],curve=sp[3],w=sp[4]/2,L=sp[5];
 c.save();c.translate(450,swordY);c.scale(swordS,swordS);
-// 후광 고리 (28강부터, 검에 붙은 장식)
-if(l>=28){c.strokeStyle=A;c.lineWidth=l>=30?9:6;c.beginPath();c.arc(0,-L+66,l>=30?86:68,0,7);c.stroke();
-c.strokeStyle=lite(A,.45);c.lineWidth=2.5;c.beginPath();c.arc(0,-L+66,l>=30?98:78,0,7);c.stroke();
-if(l>=30)gem(0,-L-32,13,A)}
-// 날개 가드 뒤
-if(gd==1)wings(l,l>=25?'#f0e6d2':lite(B,.25),l>=27?4:l>=13?3:2,86+l*2.4);
-if(l>=29)wings(l,'#f7ecd4',5,168);
-if(l>=15&&l<=24)decorBack(l,sp,w,L,A);
-// 칼날
-const g=c.createLinearGradient(-w,0,w,0);g.addColorStop(0,dark(B,.32));g.addColorStop(.42,B);g.addColorStop(.58,E);g.addColorStop(1,dark(B,.18));
-pathBlade(l,sp);c.fillStyle=g;c.fill();c.strokeStyle=OUT;c.lineWidth=3.5;c.stroke();
-// 날 면 분할선
-c.save();pathBlade(l,sp);c.clip();
-c.fillStyle='rgba(255,255,255,.20)';c.beginPath();c.moveTo(0,-L);c.lineTo(w*.55,-L*.7);c.lineTo(w*.3,0);c.lineTo(0,0);c.closePath();c.fill();
-c.fillStyle='rgba(0,0,0,.16)';c.fillRect(-w,-L,w*.42,L);
-// 홈(fuller)
-if(l>=2&&ty!=7){c.strokeStyle=dark(B,.45);c.lineWidth=Math.max(3,w*.16);c.beginPath();c.moveTo(0,-L*.8);c.lineTo(0,-26);c.stroke();
-c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.6;c.beginPath();c.moveTo(2.5,-L*.8);c.lineTo(2.5,-26);c.stroke()}
-// 분할 코어 (30강)
-if(ty==7){c.fillStyle='#2a2118';c.beginPath();c.moveTo(0,-L*.9);c.lineTo(w*.34,-L*.55);c.lineTo(w*.22,-18);c.lineTo(-w*.22,-18);c.lineTo(-w*.34,-L*.55);c.closePath();c.fill();
-c.strokeStyle=A;c.lineWidth=3;c.stroke();for(let i=0;i<5;i++)gem(0,-L*.78+i*L*.15,8-i*.6,i%2?'#fff3d8':A)}
-// 물결 무늬 (6강~) / 용린 (20강~)
-if(l>=6&&l<14){c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2.2;for(let i=0;i<7;i++){c.beginPath();c.moveTo(-w*.8,-L*.78+i*46);c.quadraticCurveTo(0,-L*.78+i*46-13,w*.8,-L*.78+i*46);c.stroke()}}
-if(l>=20&&l<15){c.strokeStyle=dark(A,.25);c.lineWidth=2.6;for(let r=0;r<8;r++)for(let i=-1;i<2;i++){c.beginPath();c.arc(i*w*.55+(r%2?w*.27:0),-L*.8+r*44,w*.34,.15*Math.PI,.85*Math.PI);c.stroke()}}
-// 룬 (10강부터, 단계마다 늘어남)
-const runes=(l>=15&&l<=24)?0:l<10?0:Math.min(9,1+Math.floor((l-8)/2.4));
-for(let i=0;i<runes;i++){const y=-64-i*((L-150)/Math.max(1,runes));gem(0,y,5.5,A)}
-if(l>=15&&l<=24)decorBlade(l,w,L,A,B,E);
-// 녹/이 빠짐 (0강)
-if(l==0){c.fillStyle='rgba(122,72,40,.75)';[[ -10,-190,9],[12,-120,7],[-6,-60,6],[9,-250,5]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()});
-c.fillStyle='#101218';c.beginPath();c.moveTo(w,-210);c.lineTo(w-13,-196);c.lineTo(w,-182);c.closePath();c.fill()}
-c.restore();
-// 가드
-c.fillStyle=A;c.strokeStyle=OUT;c.lineWidth=3.5;
-const gw=58+Math.min(72,l*2.6);
-if(gd==2){for(const s of[-1,1]){c.beginPath();c.moveTo(0,-4);c.quadraticCurveTo(s*gw,-34,s*(gw+22),-62-Math.min(30,l));c.quadraticCurveTo(s*gw*.72,-6,s*16,16);c.closePath();c.fill();c.stroke()}}
-else if(gd==3){c.beginPath();c.moveTo(-gw,14);c.lineTo(-gw,-16);c.lineTo(-gw*.55,2);c.lineTo(-gw*.3,-26);c.lineTo(0,-4);c.lineTo(gw*.3,-26);c.lineTo(gw*.55,2);c.lineTo(gw,-16);c.lineTo(gw,14);c.closePath();c.fill();c.stroke()}
-else if(gd==4){for(const s of[-1,1])for(let i=0;i<3;i++){c.save();c.scale(s,1);c.rotate(-.25-i*.3);c.beginPath();c.moveTo(8,8);c.quadraticCurveTo(gw*.6,-22,gw+16,-4);c.quadraticCurveTo(gw*.55,16,8,16);c.closePath();c.fillStyle=i%2?dark(A,.18):A;c.fill();c.stroke();c.restore()}}
-else if(gd==5){for(const s of[-1,1]){c.beginPath();c.moveTo(s*10,14);c.quadraticCurveTo(s*gw,6,s*(gw+30),-44-Math.min(36,l*1.2));c.quadraticCurveTo(s*gw*.6,-16,s*20,-8);c.closePath();c.fill();c.stroke()}}
-else if(gd==6||gd==7){c.beginPath();c.roundRect(-gw,-12,gw*2,26,13);c.fill();c.stroke();
-c.strokeStyle=lite(A,.5);c.lineWidth=3;c.beginPath();c.arc(0,1,30+Math.min(14,l*.4),0,7);c.stroke()}
-else{c.beginPath();c.roundRect(-gw,-10,gw*2,22,10);c.fill();c.stroke();
-for(const s of[-1,1]){c.beginPath();c.arc(s*gw,1,11,0,7);c.fill();c.stroke()}}
-// 가드 보석
-gem(0,1,l>=24?15:l>=10?12:9,(l>=15&&l<=24)?A:l>=14&&l<20?'#c05cf0':l>=20&&l<25?'#ff5a3c':l>=25?'#ffe9b0':'#e03a5a');
-if(l>=16){gem(-gw*.62,1,7,A);gem(gw*.62,1,7,A)}
-if(l>=26){gem(-gw*.34,-2,6,'#ffffff');gem(gw*.34,-2,6,'#ffffff')}
-// 손잡이
-const grip=c.createLinearGradient(-16,0,16,0);grip.addColorStop(0,'#2c2018');grip.addColorStop(.5,'#5a4030');grip.addColorStop(1,'#241a12');
-c.fillStyle=grip;c.strokeStyle=OUT;c.lineWidth=3;c.beginPath();c.roundRect(-15,14,30,104,9);c.fill();c.stroke();
-c.strokeStyle=l>=15?A:'rgba(217,178,106,.8)';c.lineWidth=3.4;
-for(let i=0;i<6;i++){c.beginPath();c.moveTo(-15,26+i*16);c.lineTo(15,40+i*16);c.stroke()}
+// +30만 단순한 고리 하나
+if(l>=30){c.strokeStyle=A;c.lineWidth=7;c.beginPath();c.arc(0,-L+60,78,0,7);c.stroke()}
+// 칼날: 깨끗한 실루엣 (일부만 살짝 곡선)
+const g=c.createLinearGradient(-w,0,w,0);g.addColorStop(0,dark(B,.25));g.addColorStop(.45,B);g.addColorStop(.6,E);g.addColorStop(1,dark(B,.12));
+c.beginPath();
+c.moveTo(0,-L);c.lineTo(w,-L*.82);c.lineTo(w,0);c.lineTo(-w,0);c.lineTo(-w,-L*.82);c.closePath()
+c.fillStyle=g;c.fill();c.strokeStyle=OUT;c.lineWidth=3.5;c.stroke();
+// 칼날 중앙 보석: 고단계만 작게 1~3개
+if(l>=18)gem(0,-L*.55,9,A);
+if(l>=24){gem(0,-L*.72,7,A);gem(0,-L*.38,7,A)}
+// 가드: 단순한 막대 (고단계만 끝이 살짝 위로)
+const gw=54+Math.min(56,l*2);
+c.fillStyle=A;c.strokeStyle=OUT;c.lineWidth=3.5;c.beginPath();
+if(l>=20){c.moveTo(-gw-14,-20);c.quadraticCurveTo(-gw,8,-20,12);c.lineTo(20,12);c.quadraticCurveTo(gw,8,gw+14,-20);c.quadraticCurveTo(gw,-2,20,-8);c.lineTo(-20,-8);c.quadraticCurveTo(-gw,-2,-gw-14,-20);c.closePath()}
+else c.roundRect(-gw,-10,gw*2,22,11);
+c.fill();c.stroke();
+gem(0,1,l>=24?14:l>=10?12:9,l>=25?'#ffe9b0':A);
+if(l>=16){gem(-gw*.6,1,6.5,A);gem(gw*.6,1,6.5,A)}
+// 손잡이: 단색 + 띠 2개
+c.fillStyle='#4a3423';c.strokeStyle=OUT;c.lineWidth=3;c.beginPath();c.roundRect(-15,14,30,104,9);c.fill();c.stroke();
+c.fillStyle=A;c.fillRect(-15,44,30,7);c.fillRect(-15,82,30,7);
 // 폼멜
-c.fillStyle=A;c.strokeStyle=OUT;c.lineWidth=3.5;c.beginPath();c.arc(0,134,17+Math.min(10,l*.35),0,7);c.fill();c.stroke();
-gem(0,134,l>=20?10:7,(l>=15&&l<=24)?A:l>=25?'#ffffff':'#3fa9e0');
+c.beginPath();c.arc(0,134,16+Math.min(8,l*.3),0,7);c.fillStyle=A;c.fill();c.strokeStyle=OUT;c.lineWidth=3.5;c.stroke();
+gem(0,134,l>=20?9:7,l>=25?'#ffffff':A);
 c.restore()}
 function scene(){const H=VH,acc=SPEC[show][2];
 // ===== 정적 대장간 배경 (떠다니는 빛/입자 없음) =====
