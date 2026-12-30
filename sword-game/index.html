@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v5.1</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v5.2</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -198,7 +198,7 @@ open(h+'<table><tr><th>단계<th>비용<th>성공<th>유지<th>하락<th>파괴<
 if(i==3)open('<h3>도감</h3>'+NAMES.map((n,k)=>k==0||S.first[k]?`<span style="color:${tier(k)[2]}">🏅 +${k} ${n}</span> <small>${S.first[k]||''}</small>`:`<small>🔒 +${k} ???</small>`).join('<br>'));
 if(i==4)open('<h3>설정</h3>'+[['mute','음소거'],['ev','대장간 경매 타임'],['half','+20 이상 방어 시 50% 하락']].map(([k,n])=>`<button onclick="S.${k}=!S.${k};if(!S.ev)auction=null;ui();panel(4)">${n}: ${S[k]?'켜짐':'꺼짐'}</button>`).join('<br>')+`<br>효과음 크기<input type="range" min="0" max="1" step=".1" value="${S.vol}" onchange="S.vol=+this.value;save()">`+'<br><button onclick="if(this.dataset.c){S=fresh();auction=null;ui();shut()}else{this.dataset.c=1;this.textContent=\'한 번 더 누르면 모두 삭제\'}">기록 초기화</button>')}
 addEventListener('keydown',e=>{const k={Space:'go',KeyS:'sell',KeyP:'prot'}[e.code];if(k&&e.target.tagName!='INPUT'&&$('modal').style.display!='flex'){e.preventDefault();if(!e.repeat)$(k).click()}});
-$('menu').innerHTML=['📈 스탯','🏆 랭킹','📊 확률','📖 도감','⚙️ 설정'].map((n,i)=>`<button onclick="panel(${i})">${n}</button>`).join('');
+$('menu').innerHTML=[['📈 스탯',0],['🏆 랭킹',1],['📖 도감',3],['⚙️ 설정',4]].map(([n,i])=>`<button onclick="panel(${i})">${n}</button>`).join('');
 $('go').onclick=()=>{if(busy)return;const l=S.l,r=T[l];if(!r)return;
 if(S.g<r[0])return toast(l?'골드 부족! 검을 판매하세요':'골드가 부족합니다');
 if(S.on&&r[5]>S.s){toast('주문서가 부족합니다');return shop(r[5]-S.s)}
