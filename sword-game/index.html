@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:right}th,td{
 <button id="go"></button>
 <div class="row sub"><button id="sell"></button><button onclick="shop()">주문서 구매</button></div>
 <button id="aid"></button>
-<div id="stats"></div><div id="ver">SWORD EVOLUTION v5.3</div>
+<div id="stats"></div><div id="ver">SWORD EVOLUTION v5.4</div>
 </div>
 <div id="toast"></div><div id="modal"><div id="sheet"><div id="sheetHead"><span>검 강화</span><button id="closeX" onclick="shut()" aria-label="닫기">✕ 닫기</button></div><div id="box"></div></div></div>
 <script>
@@ -223,22 +223,22 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(h,t,k)=>'#'+hex(h).
 const lite=(h,k)=>mix(h,'#ffffff',k),dark=(h,k)=>mix(h,'#05070c',k);
 // [칼날, 날빛, 장식/가드, 곡선정도, 칼날너비, 칼날길이]
 const SPEC=[
-['#9a7a5c','#cdb096','#6b4f38',0,50,285],['#a7b0bf','#e2e8f2','#767f90',0,52,300],
-['#b4c0d2','#f2f6fc','#8592a8',0,54,315],['#bcccdc','#ffffff','#93a9c6',0,56,330],
-['#c6d4e8','#ffffff','#b08d4d',0,58,345],['#aec4de','#eef5ff','#7d8aa0',0,62,355],
-['#c9d7eb','#ffffff','#8a9ab5',.35,60,365],['#d5e0f0','#ffffff','#9a7a6a',0,58,370],
-['#d2dcee','#ffffff','#8d9cc0',.35,64,380],['#aedcf0','#ffffff','#7fa3b8',0,60,385],
-['#84dcc9','#eafff8','#6f9e94',0,64,395],['#93cbf4','#ffffff','#3f8fd2',0,66,400],
-['#b9e6cc','#ffffff','#3f9e6a',.3,64,405],['#e9edf6','#ffffff','#d9b26a',0,66,415],
-['#4a425e','#a394c9','#9b6bff',0,70,415],['#37304e','#9d8ce0','#7c4dd6',.3,68,430],
-['#2c3a68','#93b4ff','#3b6fe0',0,72,425],['#3a4a78','#eef3ff','#c7d2fe',.3,78,445],
-['#3d1f4e','#f2b8fc','#c026d3',0,68,440],['#5c1a2a','#ffb0a0','#e11d48',.3,74,448],
-['#35755a','#d2f9de','#d97706',0,72,445],['#c2610f','#fde9a8','#ea580c',.25,56,455],
-['#4d3434','#ffc4c4','#b91c1c',0,66,450],['#2a3444','#ffe1a0','#b45309',0,62,462],
-['#8c2424','#ffe9b0','#d9b26a',0,68,468],['#f2ead8','#ffffff','#d9b26a',0,56,472],
-['#ddd7f5','#ffffff','#8a7fe0',0,58,478],['#d3e7f8','#ffffff','#3fa9e0',0,58,482],
-['#eef4fc','#ffffff','#d9b26a',0,60,488],['#f9ecdc','#ffffff','#e08a3f',0,62,492],
-['#f7f0de','#ffffff','#d9b26a',0,66,500]];
+['#9a7a5c','#cdb096','#6b4f38',0,64,430],['#a7b0bf','#e2e8f2','#767f90',0,64,430],
+['#b4c0d2','#f2f6fc','#8592a8',0,64,430],['#bcccdc','#ffffff','#93a9c6',0,64,430],
+['#c6d4e8','#ffffff','#b08d4d',0,64,430],['#aec4de','#eef5ff','#7d8aa0',0,64,430],
+['#c9d7eb','#ffffff','#8a9ab5',.35,64,430],['#d5e0f0','#ffffff','#9a7a6a',0,64,430],
+['#d2dcee','#ffffff','#8d9cc0',.35,64,430],['#aedcf0','#ffffff','#7fa3b8',0,64,430],
+['#84dcc9','#eafff8','#6f9e94',0,64,430],['#93cbf4','#ffffff','#3f8fd2',0,64,430],
+['#b9e6cc','#ffffff','#3f9e6a',.3,64,430],['#e9edf6','#ffffff','#d9b26a',0,64,430],
+['#4a425e','#a394c9','#9b6bff',0,64,430],['#37304e','#9d8ce0','#7c4dd6',.3,64,430],
+['#2c3a68','#93b4ff','#3b6fe0',0,64,430],['#3a4a78','#eef3ff','#c7d2fe',.3,64,430],
+['#3d1f4e','#f2b8fc','#c026d3',0,64,430],['#5c1a2a','#ffb0a0','#e11d48',.3,64,430],
+['#35755a','#d2f9de','#d97706',0,64,430],['#c2610f','#fde9a8','#ea580c',.25,64,430],
+['#4d3434','#ffc4c4','#b91c1c',0,64,430],['#2a3444','#ffe1a0','#b45309',0,64,430],
+['#8c2424','#ffe9b0','#d9b26a',0,64,430],['#f2ead8','#ffffff','#d9b26a',0,64,430],
+['#ddd7f5','#ffffff','#8a7fe0',0,64,430],['#d3e7f8','#ffffff','#3fa9e0',0,64,430],
+['#eef4fc','#ffffff','#d9b26a',0,64,430],['#f9ecdc','#ffffff','#e08a3f',0,64,430],
+['#f7f0de','#ffffff','#d9b26a',0,64,430]];
 const OUT='#0b0d12';
 function gem(x,y,r,col){c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=col;c.strokeStyle=OUT;c.lineWidth=2.5;
 c.beginPath();c.rect(-r,-r,r*2,r*2);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.75)';c.fillRect(-r*.55,-r*.55,r*.55,r*.55);c.restore()}
@@ -262,7 +262,7 @@ if([12,16,20].includes(l))gem(0,-L*.5,8,A);
 if(l>=18&&l>20)gem(0,-L*.55,9,A);
 if(l>=24){gem(0,-L*.72,7,A);gem(0,-L*.38,7,A)}
 // 가드: 단순한 막대 (고단계만 끝이 살짝 위로)
-const gw=54+Math.min(56,l*2);
+const gw=88; // 전 단계 가드 너비 동일
 c.fillStyle=A;c.strokeStyle=OUT;c.lineWidth=3.5;c.beginPath();
 if(l>=20){c.moveTo(-gw-14,-20);c.quadraticCurveTo(-gw,8,-20,12);c.lineTo(20,12);c.quadraticCurveTo(gw,8,gw+14,-20);c.quadraticCurveTo(gw,-2,20,-8);c.lineTo(-20,-8);c.quadraticCurveTo(-gw,-2,-gw-14,-20);c.closePath()}
 else c.roundRect(-gw,-10,gw*2,22,11);
@@ -274,7 +274,7 @@ if(l>=16){gem(-gw*.6,1,6.5,A);gem(gw*.6,1,6.5,A)}
 c.fillStyle='#4a3423';c.strokeStyle=OUT;c.lineWidth=3;c.beginPath();c.roundRect(-17,14,34,104,9);c.fill();c.stroke();
 c.fillStyle=A;c.fillRect(-17,44,34,7);c.fillRect(-17,82,34,7);
 // 폼멜
-c.beginPath();c.arc(0,134,16+Math.min(8,l*.3),0,7);c.fillStyle=A;c.fill();c.strokeStyle=OUT;c.lineWidth=3.5;c.stroke();
+c.beginPath();c.arc(0,134,20,0,7);c.fillStyle=A;c.fill();c.strokeStyle=OUT;c.lineWidth=3.5;c.stroke();
 gem(0,134,l>=20?9:7,l>=25?'#ffffff':A);
 c.restore()}
 function scene(){placeSword(show);const H=VH,acc=SPEC[show][2];
