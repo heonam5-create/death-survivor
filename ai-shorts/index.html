@@ -56,12 +56,17 @@ canvas#stage{width:100%;aspect-ratio:9/16;background:#05070c;border:1px solid #2
 video#result{width:100%;border-radius:14px;background:#000;display:none}
 a.dl{display:none;text-align:center;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;font-weight:800;text-decoration:none;padding:17px;border-radius:12px;font-size:17px;margin-top:12px}
 input[type=range]{width:100%;accent-color:#ff5c7a;height:34px}
+.tblwrap{overflow-x:auto;margin-top:12px;border:1px solid #232b3d;border-radius:12px}
+table.script{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px;line-height:1.5}
+table.script th{background:#1d2740;color:#ffb35c;padding:9px 8px;text-align:left;white-space:nowrap}
+table.script td{padding:8px;border-top:1px solid #232b3d;vertical-align:top}
+table.script td.kw{color:#ffd60a;font-weight:800;white-space:nowrap}
 details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color:#c6cede}
 </style>
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.2</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.4</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -75,7 +80,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
     <h2><span class="step">1</span>주제 입력</h2>
     <input type="text" id="topic" placeholder="예: 고속도로에서 운전자가 절대 하면 안 되는 행동 5가지">
     <div class="row3">
-      <div><label>길이</label><select id="duration"><option>30</option><option>45</option><option selected>60</option><option>90</option></select></div>
+      <div><label>길이</label><select id="duration"><option>35</option><option selected>40</option><option>45</option><option>60</option><option>90</option></select></div>
       <div><label>스타일</label><select id="style"><option>자동</option><option>건설/공학</option><option>교통</option><option>역사</option><option>과학</option><option>동물</option><option>일반</option></select></div>
       <div><label>화질 선택</label><select id="resolution"><option value="720">720×1280 (빠른 제작)</option><option value="1080" selected>1080×1920 (고화질 · 기본)</option><option value="1440">1440×2560 (QHD)</option></select></div>
     </div>
@@ -88,6 +93,10 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
     <p class="note">한 줄에 한 문장 = 한 장면입니다.</p>
     <textarea id="scriptText" rows="11" style="margin-top:10px"></textarea>
     <button id="applyScript" style="margin-top:10px">대본 적용 (장면 다시 구성)</button>
+    <p class="note" id="packageInfo"></p>
+    <p class="note" id="scriptStats"></p>
+    <div class="tblwrap"><table class="script"><thead><tr><th>컷</th><th>시간</th><th>나레이션</th><th>강조 자막</th><th>카메라 모션 &amp; 효과음</th><th>영문 프롬프트</th></tr></thead><tbody id="scriptTableBody"></tbody></table></div>
+    <button id="copyTableBtn" type="button" style="margin-top:10px">📋 대본 표 복사 (마크다운)</button>
     <div id="scenes" style="margin-top:14px"></div>
   </section>
 
@@ -150,7 +159,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 'use strict';
 const $=id=>document.getElementById(id);
 const canvas=$('stage'), ctx=canvas.getContext('2d');
-let state={topic:'',duration:60,style:'자동',category:'일반',scenes:[],resolution:1080};
+let state={topic:'',duration:40,style:'자동',category:'일반',scenes:[],resolution:1080};
 let playing=false, playStart=0, rafId=null, audioCtx=null, currentScene=-1;
 let mode='idle', paused=false, pauseStarted=0, activeRecorder=null, recordCancelled=false;
 const studioStats={previewStarts:0,recordStarts:0,mediaRecorderStarts:0,captureStreamStarts:0};
@@ -174,73 +183,320 @@ function detectCategory(topic){
   }
   return best; // 점수 0이면 '일반' — 동물 등 특정 유형으로 떨어지지 않는다
 }
-function sentenceCount(d){return{30:8,45:11,60:14,90:20}[d]||Math.max(6,Math.floor(d/4));}
-const POINTS={
- '건설/공학':['첫째, 설계입니다. 무게와 물의 힘을 먼저 계산합니다.','둘째, 기초 공사입니다. 바닥을 단단히 다지는 게 중요합니다.','셋째, 재료입니다. 콘크리트와 철근이 함께 버텨야 합니다.','넷째, 공사 순서입니다. 순서가 어긋나면 전체가 멈춥니다.','다섯째, 방수입니다. 물이 들어올 길을 막아야 오래갑니다.','여섯째, 위치 맞추기입니다. 오차는 아주 작게 관리합니다.','일곱째, 안전 점검입니다. 센서로 물이 새는지 계속 봅니다.','여덟째, 관리입니다. 잘 만든 건물은 관리까지 설계합니다.'],
- '교통':['첫째, 앞차와 거리입니다. 빠를수록 멈추는 거리가 길어집니다.','둘째, 졸음입니다. 몇 초만 감아도 차는 멀리 갑니다.','셋째, 휴대전화입니다. 화면을 보는 사이 상황이 바뀝니다.','넷째, 급한 차선 변경입니다. 뒤차가 피할 시간이 없습니다.','다섯째, 과속입니다. 속도가 늘면 충격은 훨씬 커집니다.','여섯째, 빗길입니다. 길이 젖으면 제동 거리가 길어집니다.','일곱째, 음주입니다. 위험을 알아차리는 게 늦어집니다.','여덟째, 안전벨트입니다. 몸을 붙잡아 주는 마지막 장치입니다.'],
- '역사':['먼저, 그때 상황을 보겠습니다. 지금과는 조건이 달랐습니다.','둘째, 중요한 선택입니다. 이 선택이 흐름을 바꿨습니다.','셋째, 기록 속 단서입니다. 작은 기록이 큰 그림을 보여줍니다.','넷째, 사람들의 반응입니다. 소식이 퍼지자 분위기가 달라졌습니다.','다섯째, 예상 밖의 일입니다. 아무도 여기까지는 몰랐습니다.','여섯째, 그 뒤의 영향입니다. 사건이 끝나도 오래 이어졌습니다.','일곱째, 오늘의 평가입니다. 시간이 지나며 해석이 달라졌습니다.','여덟째, 남은 질문입니다. 아직 풀리지 않은 부분이 있습니다.'],
- '과학':['먼저, 원리를 보겠습니다. 몸과 자연은 아주 정교합니다.','둘째, 신호의 속도입니다. 생각보다 훨씬 빠르게 전달됩니다.','셋째, 에너지의 흐름입니다. 작은 변화가 큰 차이를 만듭니다.','넷째, 균형입니다. 한쪽이 무너지면 나머지도 흔들립니다.','다섯째, 적응입니다. 환경이 바뀌면 스스로 다시 맞춥니다.','여섯째, 한계입니다. 넘을 수 없는 물리 법칙이 있습니다.','일곱째, 실험 결과입니다. 재어 보면 생각과 다를 수 있습니다.','여덟째, 쓰임새입니다. 알면 일상에서도 활용할 수 있습니다.'],
- '동물':['첫째, 감각입니다. 동물은 위험을 사람보다 먼저 알아챕니다.','둘째, 속도입니다. 짧은 순간 빠른 움직임이 생사를 가릅니다.','셋째, 위장입니다. 환경에 숨으면 적의 눈을 피합니다.','넷째, 무리 생활입니다. 함께 움직이면 더 안전합니다.','다섯째, 에너지 아끼기입니다. 먹이가 적으면 덜 움직입니다.','여섯째, 학습입니다. 겪은 위험은 다음 행동을 바꿉니다.','일곱째, 새끼 지키기입니다. 방법도 종마다 다릅니다.','여덟째, 사는 곳입니다. 환경이 바뀌면 방식도 흔들립니다.'],
- '일반':['먼저, 핵심 원리입니다. 생각보다 단순한 곳에서 시작합니다.','둘째, 타이밍입니다. 몇 초 차이가 결과를 바꿉니다.','셋째, 평소 습관입니다. 무심코 반복하는 게 중요합니다.','넷째, 전문가의 말입니다. 모두가 강조하는 점이 있습니다.','다섯째, 눈으로 확인하기입니다. 보면 바로 이해할 수 있습니다.','여섯째, 반대의 경우입니다. 거꾸로 하면 오히려 나빠집니다.','일곱째, 실제 사례입니다. 같은 패턴이 반복해서 보입니다.','여덟째, 준비입니다. 미리 준비하면 결과가 달라집니다.']
-};
-function generateScript(topic,duration,category){
-  const n=sentenceCount(duration), t=topic.trim().replace(/\.$/,'');
-  const core=t.replace(/\([^)]*\)/g,'').trim()||t;
-  /* 해저터널·침매공법 전용 대본 (사실 순서대로) */
-  if(category==='건설/공학'&&/침매|해저|터널/.test(t)){
-    const steps=[
-      `바다 밑 터널, 왜 물이 안 샐까요? 답은 마지막에 공개합니다.`,
-      `놀랍게도, 바다 밑을 파는 게 아닙니다. 육지에서 먼저 만듭니다.`,
-      `큰 콘크리트 상자를 만들고, 양쪽 끝을 임시 벽으로 막습니다.`,
-      `속이 비어 물에 뜹니다. 배가 이 상자를 끌고 갑니다.`,
-      `그사이 바다 바닥을 고르고, 자갈을 깔아 평평하게 만듭니다.`,
-      `현장에 오면, 케이블로 상자를 천천히 가라앉힙니다.`,
-      `옆 구간에 붙이고, 고무 개스킷을 세게 눌러 막습니다.`,
-      `그런데 진짜 비밀은 수압입니다. 물의 힘이 이음부를 더 눌러 줍니다.`,
-      `연결이 끝나면 안의 물을 빼고, 임시 벽을 없앱니다.`,
-      `이제 구간이 하나의 터널로 이어집니다. 안은 완전히 마릅니다.`,
-      `이음부를 한 번 더 막고, 환기 설비를 설치합니다.`,
-      `완성된 터널로 차와 기차가 바다 밑을 지나갑니다.`,
-      `물이 안 새는 이유는 간단합니다. 완성한 상자를 가라앉혀 이었기 때문입니다.`,
-      `저장해 두세요. 다음에 해저터널을 지날 때 떠올려 보세요.`
-    ];
-    if(n<=steps.length)return steps.slice(0,n-1).concat(steps[steps.length-1]);
-    const extra=['위치는 물속에서 재며, 오차를 아주 작게 맞춥니다.','상자가 아주 무거워서, 속도와 균형을 계속 조절합니다.','완성 뒤에도 센서로 물이 새는지 계속 확인합니다.','그래서 해저터널은 정밀한 공학 기술의 대표 작품입니다.','파도가 거센 날에는 멈추고, 잔잔한 날에 작업합니다.','물을 넣고 빼면서, 뜨고 가라앉는 정도를 조절합니다.'];
-    return steps.slice(0,-1).concat(extra.slice(0,n-steps.length),steps[steps.length-1]);
+function sentenceCount(d){return{35:12,40:13,45:14,60:19,90:28}[d]||Math.max(10,Math.min(14,Math.round(d/3.1)));}
+/* ---------- 쇼츠 대본 규칙 엔진 (v2.3) ----------
+   30~45초 180~270자, 한 문장 15~20자, 금지어 제거, 4단 구성
+   [훅 0~3초][공감/위기 3~10초][본론 최대 3단계][CTA 마지막] */
+const FORBIDDEN=[/안녕하세요[.!]?\s*/g,/오늘은[^.!?]*입니다[.!]?\s*/g,/오늘은[^.!?]*알아보겠습니다[.!]?\s*/g,/오늘은\s*/g,/그렇다면\s*/g,/[^.!?]*하는 것이 좋습니다[.!]?\s*/g,
+  /알아보겠습니다[.!]?\s*/g,/또한\s*/g,/따라서\s*/g,/결론적으로\s*/g,/요약하자면\s*/g,
+  /구독과 좋아요[^.!?]*[.!]?\s*/g,/구독\s*좋아요[^.!?]*[.!]?\s*/g];
+function sanitizeScript(text){
+  let t=String(text||'');
+  for(const re of FORBIDDEN)t=t.replace(re,'');
+  return t.replace(/\s{2,}/g,' ').trim();
+}
+function hasForbidden(text){return FORBIDDEN.some(re=>{re.lastIndex=0;return re.test(text);});}
+function splitLongSentence(text){
+  const t=sanitizeScript(text);
+  if(t.length<=18)return t?[t]:[];
+  const parts=t.split(/(?<=[.!?])\s+|,\s+/).filter(Boolean);
+  const out=[];let cur='';
+  const push=()=>{if(cur.trim())out.push(cur.trim());cur='';};
+  for(const part of parts){
+    if(part.length>18){
+      push();
+      const words=part.split(' ');let line='';
+      for(const w of words){
+        if((line+' '+w).trim().length>17&&line){out.push(line.trim());line=w;}
+        else line=(line+' '+w).trim();
+      }
+      if(line)cur=line;
+    }else if((cur+' '+part).trim().length<=18){cur=(cur+' '+part).trim();}
+    else{push();cur=part;}
   }
-  const shortCore=core.length>22?core.slice(0,22).replace(/\s+\S*$/,''):core;
-  const hook=`${shortCore}, 왜 그럴까요? 대부분이 모르는 이유를 공개합니다.`;
-  const curiosity=`그런데 궁금한 점이 있습니다. 가장 중요한 부분은 무엇일까요?`;
-  const twist=`그런데 진짜 비밀은 따로 있습니다. 안전해 보이는 선택이 위험할 수 있습니다.`;
-  const closing=`오늘 내용은 저장해 두세요. 다음 영상에서 더 놀라운 이야기로 오겠습니다.`;
-  const pts=POINTS[category]||POINTS['일반'];
-  let s=[hook,curiosity,...pts.slice(0,Math.max(1,n-4)),twist,closing];
-  while(s.length<n)s.splice(s.length-2,0,`이 부분은 장면을 천천히 보면, 이유가 바로 보입니다.`);
-  return s.slice(0,n);
+  push();
+  return out.map(x=>/[.!?]$/.test(x)?x:x+'.');
+}
+function polishScript(sentences){
+  const out=[];
+  for(const s of sentences)out.push(...splitLongSentence(s));
+  return out.filter(s=>s&&!hasForbidden(s));
+}
+/* 유형별 기본 대본 15컷: 훅1 + 공감2 + 본론(3단계)11 + CTA1.
+   모든 문장 공백 포함 15~20자, 구어체, 금지어 없음. */
+const SCRIPT_POOLS={
+ '건설/공학':[
+  '바다 밑 터널, 물 안 샌다고요?','차 타고 지나면 문득 무섭죠.','머리 위가 온통 바닷물이에요.',
+  '첫째, 육지에서 먼저 만듭니다.','거대한 콘크리트 상자를 만들어요.','양쪽 끝은 임시 벽으로 막아요.',
+  '둘째, 넓은 바다로 끌고 갑니다.','속이 비어 물에 둥둥 떠요.','케이블로 아주 천천히 가라앉혀요.',
+  '셋째, 옆 구간에 딱 붙입니다.','고무 개스킷을 아주 세게 눌러요.','수압이 이음부를 더 조여줘요.',
+  '물 빼면 차가 바다 밑 달려요.','그래서 물 한 방울 안 새요.'],
+ '교통':[
+  '이 운전 습관, 진짜 위험해요.','앞차가 갑자기 멈추면 어쩌죠?','피할 시간은 딱 몇 초예요.',
+  '첫째, 안전거리부터 벌리세요.','빠를수록 멈추는 거리가 길죠.','둘째, 폰은 아예 치워두세요.',
+  '화면 보는 사이 상황이 바뀌죠.','셋째, 졸리면 바로 쉬세요.','눈 감은 몇 초가 제일 무섭죠.',
+  '빗길에선 속도를 더 줄이세요.','젖은 길은 훨씬 미끄러워요.','안전벨트는 꼭 매고 타세요.',
+  '이 세 가지만 지켜도 달라져요.','거리 벌릴래요, 붙어 갈래요?'],
+ '동물':[
+  '이 동물, 살아남는 법이 달라요.','적이 코앞까지 와도 가만있죠.','움직이면 바로 들키니까요.',
+  '첫째, 감각부터 곤두세워요.','작은 소리도 놓치지 않아요.','둘째, 숨거나 빠르게 뛰어요.',
+  '위장이 통하면 가만히 있어요.','안 통하면 전력으로 달려요.','셋째, 무리와 함께 움직여요.',
+  '혼자보다 훨씬 안전하거든요.','먹이가 적으면 덜 움직여요.','힘을 아껴야 오래 버텨요.',
+  '새끼는 몸으로 감싸 지켜요.','숨는 쪽일까요, 뛰는 쪽일까요?'],
+ '역사':[
+  '이 사건, 결말이 정반대예요.','그때 사람들은 몰랐을 거예요.','선택 하나로 흐름이 바뀌었죠.',
+  '첫째, 당시 상황부터 보세요.','지금과는 조건이 달랐어요.','둘째, 결정적인 선택이 나와요.',
+  '이 순간이 운명을 갈랐어요.','기록 속 작은 단서가 남았죠.','셋째, 여파가 오래 이어져요.',
+  '사건이 끝나도 영향은 남았죠.','사람들 반응도 확 달라졌어요.','평가도 시대마다 바뀌었어요.',
+  '역사는 반복된다고 하잖아요.','저장해둘래요, 넘길래요?'],
+ '과학':[
+  '이 원리, 알고 보면 소름이에요.','몸속에선 지금도 일어나요.','느낌도 없이 계속 돌아가죠.',
+  '첫째, 신호가 엄청 빨라요.','생각보다 훨씬 빠르게 전해져요.','둘째, 균형이 핵심이에요.',
+  '한쪽이 무너지면 다 흔들려요.','셋째, 스스로 다시 맞춰요.','환경이 바뀌면 적응하거든요.',
+  '에너지 흐름도 계속 바뀌어요.','작은 변화가 큰 차이를 만들어요.','넘을 수 없는 한계도 있어요.',
+  '재어 보면 생각과 달라요.','저장해둘래요, 넘길래요?'],
+ '일반':[
+  '이거, 대부분 반대로 알아요.','무심코 하던 행동이 문제예요.','알고 나면 계속 신경 쓰여요.',
+  '첫째, 원리부터 잡으세요.','생각보다 단순한 곳에서 시작해요.','둘째, 타이밍이 중요해요.',
+  '몇 초 차이가 결과를 바꿔요.','셋째, 습관을 바꾸세요.','반복하는 게 제일 무섭거든요.',
+  '전문가들이 꼭 강조하는 점이에요.','눈으로 보면 바로 이해돼요.','거꾸로 하면 오히려 나빠져요.',
+  '같은 패턴이 계속 반복돼요.','저장해둘래요, 넘길래요?']
+};
+const SCRIPT_EXTRA={
+ '건설/공학':['바다 바닥은 자갈로 고르게 해요.','위치는 센티미터로 맞춰요.','파도 센 날은 작업을 멈춰요.','물 넣고 빼며 높이를 조절해요.','센서가 물 새는지 계속 봐요.','환기 설비까지 넣어야 끝나요.','구간마다 길이가 수백 미터예요.','무게는 수만 톤에 달해요.','균형이 틀어지면 바로 위험해요.','그래서 날씨를 골라 작업해요.','이음부는 한 번 더 막아줘요.','안쪽은 완전히 마른 길이에요.','기차도 같은 길로 지나가요.','정밀함이 만든 바다 밑 길이에요.','다음에 지날 때 떠올려 보세요.'],
+ '교통':['차선 변경은 천천히 하세요.','깜빡이는 미리 켜는 게 맞아요.','밤길은 시야가 확 좁아져요.','과속하면 충격이 훨씬 커져요.','브레이크는 미리 나눠 밟으세요.','졸음쉼터는 부끄러운 게 아니에요.','동승자도 벨트를 꼭 매세요.','블랙박스도 꼭 확인해두세요.','타이어 상태도 자주 보세요.','급한 마음이 제일 위험해요.','양보 한 번이 사고를 막아요.','목적지보다 도착이 중요해요.','오늘부터 하나만 바꿔보세요.','습관이 바뀌면 길이 편해져요.','저장해두고 운전 전에 보세요.'],
+ '동물':['귀를 쫑긋 세우고 들어요.','냄새로 적을 먼저 알아채요.','풀숲에 몸을 낮춰 숨죠.','뛸 때는 방향을 확 바꿔요.','무리 앞뒤로 경계를 서요.','물을 건널 땐 더 조심해요.','햇볕 아래선 힘을 아껴요.','먹이는 나눠 먹는 경우도 있어요.','위험했던 곳은 기억해둬요.','새끼 곁을 떠나지 않아요.','계절 따라 사는 곳도 옮겨요.','털 색깔도 생존 무기예요.','작은 몸짓 하나가 신호예요.','자연은 늘 시험을 내요.','저장해두고 또 보세요.'],
+ '역사':['소식은 생각보다 빨리 퍼졌어요.','반대쪽 기록도 남아 있어요.','숫자보다 맥락이 중요해요.','사람들 표정이 달라졌을 거예요.','준비한 쪽이 결국 이겼어요.','우연이 겹친 순간도 있었죠.','그날 이후 규칙이 바뀌었어요.','남은 유적이 증거가 돼요.','이름 없는 사람도 많았어요.','결정은 늘 대가를 남겨요.','다음 세대가 평가를 바꿨어요.','교과서 밖 이야기도 있어요.','단서는 아직도 발견돼요.','그래서 더 궁금해지는 거예요.','저장해두고 천천히 보세요.'],
+ '과학':['신호는 전기처럼 빠르게 가요.','온도 변화에도 바로 반응해요.','작은 세포들이 함께 일해요.','균형이 깨지면 신호가 와요.','몸은 스스로 복구를 시작해요.','잠자는 동안에도 일은 계속돼요.','물 한 잔도 영향을 줘요.','움직이면 흐름이 달라져요.','한계를 넘으면 경고가 떠요.','실험으로 확인된 사실이에요.','숫자로 재면 더 놀라워요.','일상에서 바로 느낄 수 있어요.','원리를 알면 덜 무서워요.','다음엔 더 깊은 얘기예요.','저장해두고 다시 보세요.'],
+ '일반':['처음엔 다들 헷갈려 해요.','작은 차이부터 확인하세요.','순서를 바꾸면 쉬워져요.','급할수록 천천히 하세요.','비교해 보면 답이 보여요.','실패 사례도 힌트가 돼요.','준비물부터 챙겨두세요.','한 번에 다 하려 마세요.','쉬운 것부터 끝내세요.','기록해두면 덜 헷갈려요.','남의 방법도 참고하세요.','내 상황에 맞게 바꾸세요.','꾸준함이 결국 이겨요.','오늘 하나만 실천해보세요.','저장해두고 따라 해보세요.']
+};
+/* 1단계: 유형 자동 판별 A 정보/꿀팁 B 썰/스토리 C 비교/선택 D 동기부여/명언 */
+function classifyType(topic){
+  const t=topic||'';
+  const rules=[
+   ['C','비교/선택형',/vs|비교|차이|선택|어느 쪽|뭐가 나아|뭐가 더|장단점/i,'비교·선택 키워드가 있어 양쪽을 견주는 전개가 맞습니다'],
+   ['D','동기부여/명언형',/명언|동기부여|포기|인생|성공|마음가짐|자존감|버티/,'동기부여 키워드가 있어 감정선과 한 문장 각인이 맞습니다'],
+   ['B','썰/스토리형',/썰|실화|경험|사건|이야기|후기|겪은|당했/,'사건·경험 키워드가 있어 이야기 흐름 전개가 맞습니다'],
+   ['A','정보/꿀팁형',/법|방법|원리|이유|꿀팁|비밀|행동|위험|어떻게|왜/,'원리·방법을 묻는 주제라 정보 전달 전개가 맞습니다']
+  ];
+  for(const[code,label,re,reason]of rules)if(re.test(t))return{code,label,reason};
+  return{code:'A',label:'정보/꿀팁형',reason:'설명형 주제로 판단해 정보 전달 전개로 갑니다'};
+}
+const TYPE_POOLS={
+ 'B':['그날 일, 아직도 생생해요.','평소랑 다를 게 없었거든요.','그런데 갑자기 분위기가 바뀌었죠.','처음엔 별일 아닌 줄 알았어요.','주변 사람들도 다 얼어붙었죠.','그때 한 사람이 용기 내 나섰어요.','말 한마디에 상황이 풀렸죠.','알고 보니 이유가 있었어요.','오해가 쌓이고 쌓여 터진 거였죠.','결국 서로 사과하고 끝났어요.','그날 이후 생각이 바뀌었죠.','작은 말 한마디가 사람을 살려요.','여러분이라면 어땠을 것 같아요?','그날 일, 아직도 생생해요.'],
+ 'C':['둘 중 뭐가 더 나을까요?','비슷해 보여도 차이가 커요.','잘못 고르면 오래 후회하거든요.','첫째, 가격부터 비교하세요.','싼 게 늘 좋은 건 아니에요.','둘째, 쓰는 상황을 보세요.','자주 쓰면 좋은 게 나아요.','셋째, 유지 비용도 보세요.','숨은 비용이 더 클 수 있어요.','가볍게 쓸 거면 싼 쪽이 나아요.','오래 쓸 거면 비싼 쪽이 나아요.','결국 쓰는 용도가 답을 정해요.','여러분은 어느 쪽 고를래요?','둘 중 뭐가 더 나을까요?'],
+ 'D':['포기하고 싶은 날이 꼭 있죠.','남들은 다 잘되는 것 같고요.','나만 뒤처진 기분이 확 들죠.','그런데 사람마다 속도가 달라요.','늦게 피는 꽃도 분명 있거든요.','오늘 한 걸음이면 충분해요.','작은 반복이 결국엔 이겨요.','비교는 어제의 나와 하세요.','쉬는 것도 전진의 일부예요.','버틴 시간은 사라지지 않아요.','해낸 사람은 버틴 사람이에요.','내일은 오늘보다 나을 거예요.','저장해두고 힘들 때 보세요.','포기하고 싶은 날이 꼭 있죠.']
+};
+function recommendTitle(topic,category){
+  if(/침매|해저|터널/.test(topic))return'바다 밑 터널, 물 안 새는 이유';
+  const core=topic.replace(/\([^)]*\)/g,'').trim();
+  if(core.length<=20)return core;
+  return core.slice(0,19).replace(/\s+\S*$/,'')+'…';
+}
+function recommendBgm(category,typeCode){
+  if(category==='건설/공학')return'잔잔한 피아노 + 깊은 저음, 침설 장면에서 긴장 고조';
+  if(typeCode==='D')return'따뜻한 피아노와 스트링, 후반에 살짝 고조';
+  if(typeCode==='B')return'어쿠스틱 기타, 반전 지점에서 멈춤 후 재개';
+  if(category==='교통')return'긴장감 있는 신스 베이스, 경고 장면에서 비트 강조';
+  if(category==='동물')return'밝은 마림바와 자연 소리, 질주 장면 템포 업';
+  if(category==='역사')return'웅장한 오케스트라, 북소리로 장면 전환';
+  return'밝은 팝 인스트루멘털, 훅에서 비트 드롭';
+}
+function generateScript(topic,duration,category){
+  const n=sentenceCount(duration), t=topic.trim();
+  const isTunnel=category==='건설/공학'&&/침매|해저|터널/.test(t);
+  const type=classifyType(t);
+  let pool;
+  if(!isTunnel&&category==='일반'&&TYPE_POOLS[type.code])pool=TYPE_POOLS[type.code].slice();
+  else pool=(SCRIPT_POOLS[category]||SCRIPT_POOLS['일반']).slice();
+  if(category==='일반'&&type.code==='A'&&!isTunnel){
+    const core=t.replace(/\([^)]*\)/g,'').trim();
+    if(core.length>=3&&core.length<=7)pool[0]=core+', 대부분 반대로 알아요.';
+  }
+  let s;
+  if(n<=12)s=[pool[0],pool[1],pool[2],pool[3],pool[4],pool[6],pool[7],pool[8],pool[9],pool[11],pool[12],pool[13]];
+  else if(n===13)s=pool.filter((_,i)=>i!==5);
+  else if(n<=14)s=pool.slice(0,14);
+  else{
+    const extra=SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반'];
+    s=pool.slice(0,13).concat(extra.slice(0,n-14),pool[13]);
+    while(s.length<n)s.splice(s.length-1,0,extra[s.length%extra.length]);
+  }
+  return polishScript(s).slice(0,n);
+}
+/* 강조 키워드: 컷마다 핵심 1~2단어 */
+const KEYWORD_MAP=[[/한 방울 안 새/,'물 한 방울 안 샌다'],[/안 샌|샌다고/,'물이 안 샌다'],[/무섭|바다니까|바닷물/,'머리 위 바다'],[/육지에서|먼저 만듭/,'육지 제작'],
+ [/콘크리트 상자/,'콘크리트 상자'],[/임시 벽/,'임시 벽'],[/끌고 갑/,'예인 이동'],[/둥둥 떠/,'물에 뜬다'],
+ [/가라앉/,'침설'],[/딱 붙/,'구간 연결'],[/개스킷/,'개스킷'],[/수압/,'수압의 힘'],[/물 빼면|물을 빼|길이 열/,'배수 완료'],
+ [/바다 밑을 달/,'바다 밑 주행'],[/갈래요/,'차 vs 기차'],[/안전거리/,'안전거리'],[/폰은|화면 보는/,'폰 금지'],
+ [/졸리|눈 감/,'졸음 위험'],[/빗길|젖은 길/,'빗길 감속'],[/안전벨트|벨트/,'안전벨트'],[/위험해요/,'진짜 위험'],
+ [/몇 초/,'딱 몇 초'],[/저장해/,'저장 필수'],[/반대로 알아/,'반대로 안다'],[/비밀|소름|정반대/,'반전']];
+function extractKeyword(text){
+  for(const[re,kw]of KEYWORD_MAP)if(re.test(text))return kw;
+  const stop=new Set(['첫째','둘째','셋째','그런데','이제','오늘','대부분','생각보다','계속','바로','꼭','더','잘','안','못']);
+  const words=text.replace(/[.,!?]/g,'').split(' ')
+    .map(w=>w.replace(/(은|는|이|가|을|를|에|에서|으로|로|와|과|도|만|까지|부터)$/,''))
+    .filter(w=>w.length>=2&&!stop.has(w));
+  words.sort((a,b)=>b.length-a.length);
+  return words.slice(0,2).join(' ')||'핵심';
+}
+/* 화면 연출: 피사체·구도·분위기·움직임을 구체적으로 */
+const DIRECTION_MAP={
+ hook:'바다 위 와이드, 예인선과 거대한 함체, 큰 물음표 자막, 빠른 줌인',
+ factory:'육상 제작장 와이드, 콘크리트 함체와 타워크레인, 작업자 이동, 천천히 줌인',
+ wall:'함체 끝면 클로즈업, 임시 벽과 물방울 차단 표시, 느린 팬',
+ tow:'바다 위 트래킹, 예인선이 함체를 끌고 항적을 남기며 이동',
+ gravel:'수중 와이드, 자갈층을 고르는 장비와 수평선 표시, 청록빛',
+ sink:'수중 단면, 바지선 케이블 3줄에 매달린 함체가 거품과 함께 천천히 침설, 긴장 줌인',
+ gasket:'이음부 극단 클로즈업, 주황 개스킷이 눌리며 물방울이 막히는 모습',
+ pressure:'이음부 줌인, 사방 수압 화살표가 개스킷을 조이는 반전 장면',
+ drain:'터널 단면, 내부 물이 파이프로 빠지며 수위 %가 내려감',
+ inside:'터널 내부 원근 주행, 조명이 줄지어 지나가는 속도감',
+ equip:'터널 내부 팬, 방수 마감과 환기 팬이 돌아가는 모습',
+ pass:'완성 터널 트래킹, 자동차와 기차가 바다 밑을 통과, 속도선',
+ summary:'바다 단면 와이드 아웃, 완성된 터널 전체와 체크 배지',
+ closing:'바다 위 줌아웃, 터널 입구와 노을, 선택지 자막',
+ survey:'수중 클로즈업, 측량 장비와 센티미터 눈금 표시',
+ distance:'고속도로 탑뷰, 두 차 사이 거리 표시선이 벌어지는 장면',
+ sleep:'밤 운전 클로즈업, 감기는 눈과 Zzz 표시, 흔들리는 차선',
+ phone:'폰 화면 클로즈업에서 앞차 급정거로 급전환, 강한 줌인',
+ lane:'탑뷰 차선 변경, 옆 차가 급히 피하는 움직임',
+ speed:'속도계 클로즈업, 숫자가 빠르게 올라가는 카운트업',
+ rain:'빗길 와이드, 물보라와 길어지는 제동 거리 표시',
+ night:'밤 도로 와이드, 헤드라이트 빛줄기와 흔들리는 주행',
+ belt:'안전벨트 클로즈업, 벨트가 몸을 붙잡는 순간 슬로모션',
+ sense:'동물 귀 클로즈업, 소리 파동이 퍼지는 장면',
+ run:'초원 트래킹, 동물이 전력 질주하며 먼지가 일어남',
+ camo:'풀숲 와이드, 위장한 동물을 찾는 줌인',
+ herd:'무리 와이드, 함께 이동하며 경계하는 모습',
+ rest:'그늘 아래 휴식, 느린 호흡과 잔잔한 분위기',
+ jump:'점프 포물선 슬로모션, 적을 피해 뛰어오름',
+ family:'새끼를 감싸는 어미 클로즈업, 따뜻한 빛',
+ river:'강 건너기 와이드, 물살을 가르며 이동',
+ palace:'궁궐 와이드, 깃발이 펄럭이고 사람들이 모여듦',
+ gate:'성문 앞 로우앵글, 결단의 순간 정지 후 줌인',
+ scroll:'두루마리 기록 클로즈업, 붓글씨가 드러나는 팬',
+ flag:'깃발 물결 와이드, 소식에 술렁이는 사람들',
+ battle:'전장 실루엣 와이드, 먼지와 노을빛',
+ walk:'긴 길 트래킹, 인물이 멀어지는 뒷모습',
+ sunset:'노을 와이드, 성곽 실루엣과 회고 분위기',
+ question:'어두운 배경에 큰 물음표, 천천히 줌인',
+ atom:'원자 구조 줌인, 전자가 궤도를 도는 애니메이션',
+ heart:'심장 클로즈업, 심전도 파형이 빠르게 흐름',
+ dna:'DNA 나선 회전, 빛나는 염기쌍 클로즈업',
+ cell:'세포 내부 와이드, 소기관들이 균형 있게 움직임',
+ planet:'행성 와이드, 환경 변화에 적응하는 빛의 변화',
+ physics:'물리 궤적 애니메이션, 한계 지점에서 멈춤',
+ chart:'실험 차트 클로즈업, 그래프가 치솟는 카운트업',
+ kinetic:'키네틱 타이포, 핵심 단어가 크게 튀어 오름',
+ timer:'타이머 클로즈업, 초침이 빠르게 돌아감',
+ checklist:'체크리스트 클로즈업, 항목이 하나씩 체크됨',
+ expert:'전문가 포인트 화면, 강조 링과 화살표 표시',
+ zoom:'장면 확대 줌인, 놓친 디테일이 드러남',
+ split:'비교 분할 화면, 왼쪽 ○ 오른쪽 ✕ 대비',
+ finale:'피날레 와이드, 컨페티와 핵심 문구 등장'
+};
+function phaseLabel(i,total){
+  if(i===0)return'훅';
+  if(i<=2)return'공감/위기';
+  if(i===total-1)return'루프/CTA';
+  return'본론';
+}
+const SFX_MAP={hook:'쿵 + 물소리',factory:'크레인 경고음',wall:'물방울 차단 팝',tow:'파도·예인선 엔진음',
+ gravel:'자갈 긁는 소리',sink:'케이블 긴장음 + 거품',gasket:'압착 쾅',pressure:'수압 웅웅거림',drain:'물 빠지는 소리',
+ inside:'터널 주행음',equip:'환기 팬 소리',pass:'차량 통과 whoosh',summary:'완성 딩',closing:'잔잔한 파도',
+ survey:'측량 비프음',distance:'브레이크 경고음',sleep:'졸음 알람',phone:'폰 알림음',lane:'깜빡이 소리',
+ speed:'엔진 가속음',rain:'빗소리 + 물보라',night:'밤 도로 소음',belt:'벨트 체결 클릭',sense:'귀 쫑긋 팝',
+ run:'발굽·바람 소리',camo:'풀 스치는 소리',herd:'무리 발소리',rest:'잔잔한 자연 소리',jump:'점프 whoosh',
+ family:'따뜻한 종소리',river:'물살 소리',palace:'북소리',gate:'성문 여는 소리',scroll:'종이 펼치는 소리',
+ flag:'깃발 펄럭임',battle:'먼 북소리',walk:'발소리',sunset:'잔잔한 현악',question:'물음표 팝',
+ atom:'전자 회전음',heart:'심장 박동',dna:'신비한 신스',cell:'물방울 소리',planet:'우주 앰비언트',
+ physics:'궤적 whoosh',chart:'그래프 상승음',kinetic:'타이포 팝',timer:'초침 소리',checklist:'체크 딩',
+ expert:'강조 팝',zoom:'줌인 whoosh',split:'비교 딩/버저',finale:'피날레 팡파레'};
+const PROMPT_MAP={
+ hook:'giant concrete tunnel segment towed on the sea surface, huge question mark in sky, dramatic clouds',
+ factory:'massive concrete box segment in a dry dock shipyard, tower crane, workers walking, golden hour',
+ wall:'close-up of a steel temporary bulkhead wall sealing a concrete tunnel segment, water droplets blocked',
+ tow:'tugboat towing a floating concrete tunnel segment across open sea, wake trail, aerial tracking',
+ gravel:'underwater seabed gravel bed being leveled by equipment, teal water, light rays from surface',
+ sink:'concrete tunnel segment sinking slowly on three steel cables from a barge, bubbles rising, tense mood',
+ gasket:'extreme close-up of an orange rubber gasket compressed between two concrete tunnel segments underwater',
+ pressure:'underwater tunnel joint with water pressure arrows squeezing the seal tighter, glowing gasket',
+ drain:'cross-section of an immersed tunnel being drained, water level dropping, car road appearing inside',
+ inside:'inside a long undersea tunnel, rows of ceiling lights, car driving through, sense of scale',
+ equip:'tunnel interior with ventilation fans spinning and waterproof finishing, clean industrial look',
+ pass:'cars and a train passing through an undersea tunnel, motion speed lines, dynamic angle',
+ summary:'wide cross-section of sea with a completed immersed tunnel on the seabed, checkmark badge',
+ closing:'tunnel entrance at sunset by the sea, calm waves, hopeful mood',
+ survey:'underwater survey equipment with laser measurement lines on a tunnel segment',
+ distance:'top-down highway view, two cars with a glowing safety distance line between them',
+ sleep:'night driving close-up, drowsy driver eyes closing, lane drifting',
+ phone:'driver looking at smartphone, sudden braking car ahead, dramatic zoom',
+ lane:'top-down highway lane change, nearby car swerving to avoid',
+ speed:'speedometer close-up, needle climbing fast',
+ rain:'rainy highway, spray from tires, long braking distance',
+ night:'night highway headlights cutting through darkness',
+ belt:'seatbelt close-up locking across chest, slow motion',
+ sense:'animal ear close-up with sound waves rippling',
+ run:'wild animal sprinting across savanna, dust trail, tracking shot',
+ camo:'camouflaged animal hidden in grass, slow zoom revealing it',
+ herd:'herd of animals moving together across plain, wide shot',
+ rest:'animal resting in shade, calm breathing, warm light',
+ jump:'animal leaping in slow motion arc over obstacle',
+ family:'mother animal shielding its baby, warm backlight',
+ river:'animals crossing a river, splashing water, wide shot',
+ palace:'ancient palace wide shot, flags waving, crowd gathering',
+ gate:'low angle ancient castle gate opening, dramatic light',
+ scroll:'ancient scroll unrolling, brush calligraphy revealed',
+ flag:'flags waving over a crowd, news spreading',
+ battle:'battlefield silhouettes in dust and sunset light',
+ walk:'lone figure walking a long road away from camera',
+ sunset:'castle silhouette at sunset, reflective mood',
+ question:'dark background with a giant glowing question mark',
+ atom:'atom structure with electrons orbiting, glowing nucleus',
+ heart:'human heart close-up with ECG waveform flowing',
+ dna:'rotating DNA double helix, glowing base pairs',
+ cell:'inside a cell, organelles moving in balance',
+ planet:'planet with changing environment light, adaptation theme',
+ physics:'physics trajectory arc stopping at a limit point',
+ chart:'experiment chart graph rising sharply, data points',
+ kinetic:'bold kinetic typography word popping on colorful background',
+ timer:'stopwatch close-up, second hand spinning fast',
+ checklist:'checklist items being ticked one by one',
+ expert:'expert tip screen with highlight ring and arrow',
+ zoom:'extreme zoom into a missed detail, magnifier effect',
+ split:'split screen comparison, left check right cross',
+ finale:'celebration confetti with bold key message'};
+function englishPrompt(beat,i){
+  const subject=PROMPT_MAP[beat.kind]||'cinematic scene matching the narration, clear subject in center frame';
+  const cam=/줌인/.test(beat.camera)?'slow push-in zoom':/줌아웃|와이드/.test(beat.camera)?'slow pull-back wide shot'
+    :/트래킹/.test(beat.camera)?'tracking shot following the subject':/클로즈업/.test(beat.camera)?'close-up shot'
+    :/팬/.test(beat.camera)?'slow pan across the scene':'smooth cinematic camera movement';
+  const angle=['wide establishing angle','closer detail angle','low dramatic angle','side profile angle'][ (i||0)%4 ];
+  return 'vertical 9:16, '+subject+', '+angle+', '+cam+', cinematic lighting, clean detailed 3D animation style, no text, no watermark';
 }
 /* ---------- 장면 연출 시스템 (visual beat) ----------
    대본 한 줄마다 장면 종류·카메라·라벨·전환을 문장 키워드로 결정한다.
    같은 배경 반복 금지: 장면마다 구도/시점/색감/요소가 달라진다. */
 const TUNNEL_BEATS=[
- [/한 방울|안 샌다|비결|침매공법입니다/, 'hook','줌인','바다 밑 터널, 물이 안 샌다고?'],
- [/물.*빼|배수/, 'drain','단면','내부 물 배수'],
- [/이유는 단순|가라앉혀 이었/, 'summary','와이드 아웃','완성 단면 한눈에'],
- [/육상|제작장|파는 게 아닙니다/, 'factory','와이드','육상 제작장에서 먼저 만든다'],
- [/임시 벽|양쪽 끝|함체 구간/, 'wall','클로즈업','임시 벽으로 물막이'],
- [/예인|끌고 이동|물에 뜹니다/, 'tow','트래킹','바다 위로 예인 이동'],
- [/자갈|해저 바닥|다져/, 'gravel','수중 와이드','해저 자갈층 평탄화'],
- [/가라앉|침설|케이블|윈치/, 'sink','긴장 줌인','천천히 침설 중'],
- [/개스킷|압착|이음부.*붙/, 'gasket','극단 클로즈업','개스킷 압착 = 방수 핵심'],
- [/수압|반전/, 'pressure','줌인','수압이 오히려 눌러준다'],
- [/하나의 긴 터널|마른 공간|이어지고/, 'inside','터널 내부','완전히 마른 터널 내부'],
- [/방수 처리|마감|환기/, 'equip','팬','방수·환기 설비'],
- [/자동차와 기차|통과합니다/, 'pass','속도 트래킹','차·기차 바다 밑 통과'],
- [/저장해|떠올려|다음/, 'closing','줌아웃','다음에 지날 때 떠올려 보세요'],
- [/센티미터|측량/, 'survey','수중 클로즈업','센티미터 단위 측량'],
+ [/물 안 샌다고|한 방울 안 새/, 'hook','줌인','바다 밑 터널, 물이 안 샌다고?'],
+ [/무섭죠|바다니까요|바닷물/ , 'inside','터널 내부','머리 위는 온통 바다'],
+ [/육지에서|콘크리트 상자/, 'factory','와이드','육상 제작장에서 먼저 만든다'],
+ [/임시 벽/, 'wall','클로즈업','임시 벽으로 물막이'],
+ [/끌고 갑|둥둥 떠/, 'tow','트래킹','바다 위로 예인 이동'],
+ [/자갈|바다 바닥/, 'gravel','수중 와이드','해저 자갈층 평탄화'],
+ [/가라앉|침설|케이블/, 'sink','긴장 줌인','천천히 침설 중'],
+ [/딱 붙|개스킷/, 'gasket','극단 클로즈업','개스킷 압착 = 방수 핵심'],
+ [/수압/, 'pressure','줌인','수압이 오히려 눌러준다'],
+ [/물 빼면|배수/, 'drain','단면','내부 물 배수'],
+ [/바다 밑 달|통과/, 'pass','속도 트래킹','차·기차 바다 밑 통과'],
+ [/센티미터|측량|위치는/, 'survey','수중 클로즈업','센티미터 단위 측량'],
  [/수만 톤|균형/, 'sink','긴장 줌인','수만 톤, 균형 조절'],
- [/센서|누수|점검/, 'equip','팬','센서로 누수 감시'],
- [/파도|잔잔한 날/, 'tow','트래킹','잔잔한 날 골라 작업'],
- [/채웠다 빼|뜨고 가라앉/, 'drain','단면','물 조절로 부력 제어']
+ [/센서|물 새는지/, 'equip','팬','센서로 누수 감시'],
+ [/파도|잔잔한|날씨를 골라/, 'tow','트래킹','잔잔한 날 골라 작업'],
+ [/물 넣고 빼|높이를 조절/, 'drain','단면','물 조절로 부력 제어'],
+ [/환기/, 'equip','팬','방수·환기 설비'],
+ [/저장해|떠올려|갈래요/, 'closing','줌아웃','다음에 지날 때 떠올려 보세요']
 ];
 const BEAT_KEYWORDS={
  '교통':[[/안전거리|앞차/,'distance','거리 표시'],[/졸음|피로|눈을 감/,'sleep','졸음 경고'],[/휴대전화|화면/,'phone','폰 클로즈업'],[/차선 변경|끼어들/,'lane','탑뷰 차선 변경'],[/과속|속도가|속도를/,'speed','속도계 카운트업'],[/빗길|눈길|젖/,'rain','빗길 제동'],[/음주|반응/,'night','밤 운전'],[/안전벨트/,'belt','벨트 클로즈업']],
@@ -277,8 +533,16 @@ function buildScenes(sentences){
   const total=state.duration;
   const weights=sentences.map(s=>Math.max(10,s.length));
   const sum=weights.reduce((a,b)=>a+b,0);
+  let acc=0;
   return sentences.map((text,i)=>{const beat=makeBeat(text,i,sentences.length,state.category,state.topic);
-    return{text,dur:Math.max(2.2,total*weights[i]/sum),camera:beat.camera,beat};});
+    const dur=Math.min(4,Math.max(2.5,total*weights[i]/sum));
+    beat.keyword=extractKeyword(text);
+    beat.phase=phaseLabel(i,sentences.length);
+    beat.direction=(DIRECTION_MAP[beat.kind]||'피사체 클로즈업, 배경 패럴랙스, 천천히 줌인')+' · '+beat.camera+' · '+beat.transition;
+    beat.sfx=SFX_MAP[beat.kind]||'전환 whoosh';
+    beat.prompt=englishPrompt(beat,i);
+    acc+=dur;
+    return{text,dur,camera:beat.camera,beat};});
 }
 function saveLocal(){try{localStorage.setItem('aiShortsProject',JSON.stringify(state));}catch(e){}}
 function loadLocal(){
@@ -295,6 +559,19 @@ function showScript(){
     `<div class="scene"><span class="n">장면 ${i+1}</span> <span class="note">${sc.dur.toFixed(1)}초</span>
      <div class="txt">${escapeHtml(sc.text)}</div>
      <div class="meta">🎥 ${sc.camera} · 🎬 ${sc.beat?escapeHtml(sc.beat.label):state.category} · ${sc.beat?sc.beat.transition:''}</div></div>`).join('');
+  const totalChars=state.scenes.reduce((a,sc)=>a+sc.text.length,0);
+  const ti=classifyType(state.topic);
+  $('packageInfo').innerHTML='유형: <b>'+ti.code+' '+ti.label+'</b> — '+ti.reason
+    +'<br>추천 제목: <b>'+escapeHtml(recommendTitle(state.topic,state.category))+'</b>'
+    +'<br>추천 BGM: '+escapeHtml(recommendBgm(state.category,ti.code));
+  $('scriptStats').innerHTML='총 <b>'+totalChars+'자</b> · '+state.scenes.length+'컷 · 컷당 2~4초 전환 · 훅→공감→본론 3단계→CTA 구성';
+  let tAcc=0;
+  $('scriptTableBody').innerHTML=state.scenes.map((sc,i)=>{
+    const row='<tr><td>'+(i+1)+'</td><td>'+tAcc.toFixed(0)+'~'+(tAcc+sc.dur).toFixed(0)+'초</td><td>'+escapeHtml(sc.text)+'</td>'
+      +'<td class="kw">'+escapeHtml(sc.beat?sc.beat.keyword:'')+'</td>'
+      +'<td>'+escapeHtml(sc.beat?sc.beat.camera+' · 🔊 '+sc.beat.sfx:'')+'</td>'
+      +'<td>'+escapeHtml(sc.beat?sc.beat.prompt:'')+'</td></tr>';
+    tAcc+=sc.dur;return row;}).join('');
   $('clips').innerHTML=state.scenes.map((sc,i)=>
     `<div class="clip" id="clip${i}" style="width:${Math.max(64,sc.dur*16)}px" onclick="previewScene(${i})"><b>장면 ${i+1}</b>${escapeHtml(sc.text.slice(0,14))}</div>`).join('');
 }
@@ -312,7 +589,23 @@ $('genBtn').onclick=()=>{
 $('applyScript').onclick=()=>{
   const sentences=$('scriptText').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!sentences.length){alert('대본이 비어 있습니다');return;}
-  state.scenes=buildScenes(sentences);showScript();saveLocal();drawFrame(0,0);
+  state.scenes=buildScenes(polishScript(sentences));showScript();saveLocal();drawFrame(0,0);
+};
+function scriptTableMarkdown(){
+  let acc=0;
+  const ti=classifyType(state.topic);
+  const head='유형: '+ti.code+' '+ti.label+' — '+ti.reason+'\n추천 제목: '+recommendTitle(state.topic,state.category)
+    +'\n추천 BGM: '+recommendBgm(state.category,ti.code)+'\n\n';
+  const rows=state.scenes.map((sc,i)=>{const r='| '+(i+1)+' | '+acc.toFixed(0)+'~'+(acc+sc.dur).toFixed(0)+'초 | '+sc.text+' | '+(sc.beat?sc.beat.keyword:'')+' | '+(sc.beat?sc.beat.camera+' · '+sc.beat.sfx:'')+' | '+(sc.beat?sc.beat.prompt:'')+' |';acc+=sc.dur;return r;});
+  return head+'| 컷 | 시간 | 나레이션 | 강조 자막 | 카메라 모션 & 효과음 | 영문 프롬프트 |\n|---|---|---|---|---|---|\n'+rows.join('\n');
+}
+$('copyTableBtn').onclick=async()=>{
+  const md=scriptTableMarkdown();
+  try{await navigator.clipboard.writeText(md);$('copyTableBtn').textContent='✅ 복사됐어요';}
+  catch(e){const ta=document.createElement('textarea');ta.value=md;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');$('copyTableBtn').textContent='✅ 복사됐어요';}catch(_){$('copyTableBtn').textContent='복사 실패 — 표를 길게 눌러 복사하세요';}
+    ta.remove();}
+  setTimeout(()=>$('copyTableBtn').textContent='📋 대본 표 복사 (마크다운)',2000);
 };
 $('resolution').onchange=()=>{state.resolution=+$('resolution').value;setResolution();saveLocal();drawFrame(0,0);};
 const QUALITY={720:{label:'720×1280 빠른 제작',bitrate:6000000},
@@ -1684,6 +1977,17 @@ function drawSceneAt(c,w,h,idx,t){
   c.roundRect(w*0.845,h*0.098,w*0.135,h*0.034,h*0.017);c.fill();
   c.fillStyle='#fff';c.font=`800 ${w*0.032}px sans-serif`;
   c.fillText((idx+1)+' / '+state.scenes.length,w*0.912,h*0.098+h*0.024);
+  // 강조 자막: 핵심 키워드 1~2단어를 크게 (소리 꺼도 이해되게)
+  if(beat.keyword){
+    const pop=0.85+0.15*Math.min(1,t*5);
+    c.save();c.translate(w/2,h*0.715);c.scale(pop,pop);
+    c.font=`900 ${w*0.072}px 'Noto Sans KR',sans-serif`;c.textAlign='center';
+    const kw=beat.keyword,tw=c.measureText(kw).width;
+    c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(-tw/2-w*0.035,-w*0.062,tw+w*0.07,w*0.105,w*0.03);c.fill();
+    c.lineWidth=w*0.012;c.strokeStyle='rgba(0,0,0,.95)';c.lineJoin='round';
+    c.strokeText(kw,0,w*0.026);c.fillStyle='#ffd60a';c.fillText(kw,0,w*0.026);
+    c.restore();
+  }
   drawSubtitle(c,w,h,sc.text,Math.min(1,t*4));
 }
 function totalDuration(){return state.scenes.reduce((a,s)=>a+s.dur,0);}
@@ -2163,7 +2467,7 @@ if(localStorage.getItem('aiShortsApiKey'))$('keyStatus').textContent='저장된 
 setResolution();
 if(!loadLocal()){
   state.topic='고속도로에서 운전자가 절대 하면 안 되는 행동 5가지';state.category='교통';
-  state.scenes=buildScenes(generateScript(state.topic,60,'교통'));
+  state.scenes=buildScenes(generateScript(state.topic,40,'교통'));
   $('topic').value=state.topic;showScript();drawFrame(0,1.2);
 }
 async function hardRefresh(){
@@ -2194,7 +2498,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   }).catch(()=>{});
 }
 /* 테스트 훅 (헤드리스 검증용) */
-window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,
+window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,polishScript,hasForbidden,extractKeyword,scriptTableMarkdown,classifyType,recommendTitle,recommendBgm,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,
   setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},
   recordShort(seconds){state.scenes=state.scenes.slice(0,2);state.scenes.forEach(s=>s.dur=seconds/2);showScript();
     return new Promise(res=>runTimeline({record:true,onDone:(blob,mime)=>res({size:blob.size,mime})}));}};
