@@ -75,11 +75,16 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 .qc li{margin:5px 0 5px 18px;font-size:13px;line-height:1.55}
 .pron{font-size:12.5px;line-height:1.6;border-top:1px solid #232b3d;padding:7px 0}
 .freeq{border:1px solid #1f5c3a;background:#0d1f16;border-radius:12px;padding:10px;margin-top:10px}
+table.qctable{min-width:680px}
+table.qctable tr.fail td{background:rgba(248,113,113,.13);color:#fecaca}
+table.qctable td{text-align:center}
+table.qctable td:first-child{text-align:left}
+.planbox{border:1px solid #33415f;background:#0e1422;border-radius:12px;padding:11px;margin-top:10px;font-size:12.5px;line-height:1.65;color:#aeb9cf}
 </style>
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.2</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.3</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -211,7 +216,7 @@ const studioStats={previewStarts:0,recordStarts:0,mediaRecorderStarts:0,captureS
 /* 키워드 점수제 판별. 한 글자 키워드('새','개','왕','몸')는 '새게','개수' 같은
    일반 단어에 걸려 오판하므로 쓰지 않는다. 동물은 명시 키워드가 있을 때만. */
 const CATEGORY_RULES=[
- ['건설/공학',[['침매',6],['해저터널',6],['터널',5],['해저',4],['굴착',5],['바지선',5],['준설',5],['교량',5],['방파제',5],['공법',4],['크레인',4],['콘크리트',4],['항만',4],['매립',4],['제방',4],['건축',4],['공사',4],['다리',3],['댐',3],['건물',3],['철근',3],['발전소',3],['지하철',3],['건설',4],['공학',4],['토목',4],['구조물',4]]],
+ ['건설/공학',[['침매',6],['해저터널',6],['터널',5],['해저',4],['굴착',5],['바지선',5],['준설',5],['교량',5],['방파제',5],['공법',4],['크레인',4],['콘크리트',4],['항만',4],['매립',4],['제방',4],['건축',4],['공사',4],['다리',3],['댐',3],['건물',3],['철근',3],['발전소',3],['지하철',3],['건설',4],['공학',4],['토목',4],['구조물',4],['빌딩',6],['타워',6],['지어졌',6],['지어진',6],['완공',6],['건축물',6],['고층',5],['초고층',6],['건물',5],['다리',5],['댐',5],['터널',5],['엘리베이터',3],['전망대',3],['철골',5],['기초 공사',6],['커튼월',6]]],
  ['교통',[['고속도로',5],['안전거리',5],['급정거',5],['자동차',4],['운전',4],['브레이크',4],['차량',3],['교통',3],['도로',2],['사고',2]]],
  ['과학',[['인체',4],['우주',4],['물리',4],['과학',3],['심장',3],['세포',3],['중력',4],['실험',3],['신체',3],['뇌과학',4],['원자',4],['진화',3]]],
  ['역사',[['역사',4],['조선',4],['전쟁',3],['고대',3],['제국',3],['혁명',3],['왕조',3],['황제',3],['유적',3]]],
@@ -336,7 +341,8 @@ function recommendTitle(topic,category){
   if(core.length<=20)return core;
   return core.slice(0,19).replace(/\s+\S*$/,'')+'…';
 }
-function recommendBgm(category,typeCode){
+function recommendBgm(category,typeCode,topic){
+  if(category==='건설/공학'&&isBuildingTopic(topic||state.topic,category))return'웅장한 오케스트라, 완공 장면에서 고조';
   if(category==='건설/공학')return'잔잔한 피아노 + 깊은 저음, 침설 장면에서 긴장 고조';
   if(typeCode==='D')return'따뜻한 피아노와 스트링, 후반에 살짝 고조';
   if(typeCode==='B')return'어쿠스틱 기타, 반전 지점에서 멈춤 후 재개';
@@ -451,25 +457,124 @@ function storyPhase(i,total,duration){
   return'50~60초 마무리';
 }
 
+/* ---------- v3.3 주제 핵심어 추출 + 주제 전용 대본 ----------
+   일반 풀 문장만 나오던 버그 수정: 주제 핵심 명사를 뽑아 대본에 실제로 넣는다. */
+function extractTopicCore(topic){
+  let t=String(topic||'').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+  if(/63\s*빌딩/.test(t))return'63빌딩';
+  t=t.replace(/\bTOP\s*\d+/gi,' ').replace(/\bBEST\s*\d+/gi,' ')
+     .replace(/\s+\S*(?:는|은)\s*(?:법|방법)\s*$/,'')
+     .replace(/\s+(?:맛있게|오래|쉽게|빠르게|잘|제대로|완벽하게)\s*$/,'')
+     .replace(/(은|는|이|가)?\s*(어떻게|왜|무엇|뭐|언제|어디서|얼마나).*$/,'')
+     .replace(/\s*(하는 법|하는 방법|방법|꿀팁|비밀|이유|원리|이야기|설명|알아보기)\s*$/,'')
+     .replace(/\s+/g,' ').trim();
+  const particle=t.match(/^(.{2,14}?)(은|는|이|가|을|를|에서|으로|에)\s/);
+  if(particle)t=particle[1].trim();
+  const words=t.split(' ').filter(Boolean);
+  let core='';
+  for(const w of words){ if((core+' '+w).trim().length>11)break; core=(core+' '+w).trim(); if(core.length>=7)break; }
+  core=(core||t).replace(/(은|는|이|가|을|를)$/,'').trim();
+  return core||'이 주제';
+}
+function isBuildingTopic(topic,category){
+  return category==='건설/공학'&&!/침매|해저|터널/.test(topic||'');
+}
+function buildingScriptLines(topic){
+  const core=extractTopicCore(topic);
+  if(core==='63빌딩')return[
+   '63빌딩, 이름부터 반전이에요.','지상은 60층까지만 있어요.','지하 3층을 더해 63층이죠.',
+   '1985년에 완공된 건물이에요.','높이는 약 249미터예요.','한때 아시아에서 제일 높았죠.',
+   '여의도 한강변에 서 있어요.','기초부터 단단하게 다졌어요.','철골을 세워 뼈대를 만들었죠.',
+   '황금빛 유리로 외벽을 감쌌어요.','햇빛 받으면 황금빛으로 빛나요.','엘리베이터로 전망대까지 가요.',
+   '위에서 한강이 한눈에 보여요.','63빌딩, 직접 보면 더 커요.'];
+  const c=core.length<=8?core:'이 건물';
+  return[
+   c+', 어떻게 지어졌을까요?','높이부터 상상을 넘어서요.','기초가 약하면 설 수 없죠.',
+   '첫째, 기초부터 단단히 다져요.','땅속 깊이 기둥을 박아요.','둘째, 철골로 뼈대를 세워요.',
+   '크레인이 층층이 올려주죠.','셋째, 외벽을 유리로 감싸요.','바람 흔들림까지 계산해요.',
+   '엘리베이터가 위아래를 오가요.','전망대까지 한 번에 가죠.','완공까지 정밀함이 생명이에요.',
+   '도시 풍경을 바꿔놓은 건물이에요.',c+', 직접 보면 더 커요.'];
+}
+function buildingExtraLines(topic){
+  const core=extractTopicCore(topic);
+  if(core==='63빌딩')return[
+   '공사 현장은 늘 바빴을 거예요.','크레인이 철골을 올려줬죠.','층마다 사무실이 들어섰어요.',
+   '밤에는 조명이 강물에 비쳐요.','바람에도 견디게 설계했어요.','흔들림을 줄이는 구조예요.',
+   '유리 외벽은 빛을 반사해요.','그래서 황금빛으로 보여요.','전망대는 서울 명소였죠.',
+   '한강 다리도 한눈에 들어와요.','여의도 풍경의 중심이에요.','오래됐어도 존재감은 여전해요.',
+   '숫자 63의 뜻, 이제 아셨죠?','다음에 지날 때 세어보세요.','저장해두고 여의도에서 보세요.'];
+  return['공사 현장은 늘 바빴을 거예요.','크레인이 자재를 올려줬죠.','층마다 공간이 들어섰어요.',
+   '밤에는 조명이 거리에 비쳐요.','바람에도 견디게 설계했어요.','흔들림을 줄이는 구조예요.',
+   '유리 외벽은 빛을 반사해요.','그래서 더 빛나 보여요.','전망대는 도시 명소예요.',
+   '강과 다리도 한눈에 들어와요.','동네 풍경의 중심이에요.','오래됐어도 존재감은 여전해요.',
+   '짓는 과정, 이제 보이시죠?','다음에 지날 때 올려보세요.','저장해두고 현장에서 보세요.'];
+}
+function coreScriptLines(core,typeCode){
+  const c=core;
+  const fit=(long,short)=>long.length<=18?long:short;
+  if(typeCode==='B')return[
+   fit(c+', 그날 일이 생생해요.',c+', 그날 일이에요.'),'평소랑 다를 게 없었거든요.','그런데 갑자기 분위기가 바뀌었죠.',
+   '처음엔 별일 아닌 줄 알았어요.',fit(c+' 얘기가 여기서 바뀌죠.','얘기가 여기서 바뀌죠.'),'주변 사람들도 다 얼어붙었죠.',
+   '그때 한 사람이 용기 내 나섰어요.','말 한마디에 상황이 풀렸죠.','알고 보니 이유가 있었어요.',
+   '오해가 쌓이고 쌓여 터진 거였죠.','결국 서로 사과하고 끝났어요.','그날 이후 생각이 바뀌었죠.',
+   '여러분이라면 어땠을 것 같아요?',fit(c+', 그날 일이 생생해요.',c+', 그날 일이에요.')];
+  if(typeCode==='C')return[
+   fit(c+', 둘 중 뭐가 나을까요?',c+', 뭐가 나을까요?'),'비슷해 보여도 차이가 커요.','잘못 고르면 오래 후회하거든요.',
+   '첫째, 가격부터 비교하세요.','싼 게 늘 좋은 건 아니에요.','둘째, 쓰는 상황을 보세요.',
+   fit(c+'는 용도가 답을 정해요.','용도가 답을 정해요.'),'셋째, 유지 비용도 보세요.','숨은 비용이 더 클 수 있어요.',
+   '가볍게 쓸 거면 싼 쪽이 나아요.','오래 쓸 거면 비싼 쪽이 나아요.','결국 쓰는 용도가 답을 정해요.',
+   '여러분은 어느 쪽 고를래요?',fit(c+', 둘 중 뭐가 나을까요?',c+', 뭐가 나을까요?')];
+  if(typeCode==='D')return[
+   fit(c+', 포기하고 싶은 날 있죠.',c+', 포기하고 싶죠.'),'남들은 다 잘되는 것 같고요.','나만 뒤처진 기분이 확 들죠.',
+   '그런데 사람마다 속도가 달라요.','늦게 피는 꽃도 분명 있거든요.','오늘 한 걸음이면 충분해요.',
+   fit(c+'도 작은 반복이 이겨요.','작은 반복이 결국 이겨요.'),'비교는 어제의 나와 하세요.','쉬는 것도 전진의 일부예요.',
+   '버틴 시간은 사라지지 않아요.','해낸 사람은 버틴 사람이에요.','내일은 오늘보다 나을 거예요.',
+   '저장해두고 힘들 때 보세요.',fit(c+', 포기하고 싶은 날 있죠.',c+', 포기하고 싶죠.')];
+  return[
+   fit(c+', 다들 반대로 알아요.',c+', 반대로 알아요.'),
+   fit(c+' 때문에 고민이시죠?',c+' 고민이시죠?'),'알고 나면 계속 신경 쓰여요.',
+   fit('첫째, '+c+' 원리부터예요.','첫째, 원리부터 잡으세요.'),'생각보다 단순한 곳에서 시작해요.','둘째, 타이밍이 중요해요.',
+   '몇 초 차이가 결과를 바꿔요.',
+   fit('셋째, '+c+' 습관을 바꾸세요.','셋째, 습관을 바꾸세요.'),'반복하는 게 제일 무섭거든요.',
+   '전문가들이 꼭 강조하는 점이에요.','눈으로 보면 바로 이해돼요.','거꾸로 하면 오히려 나빠져요.',
+   fit(c+', 같은 패턴이 반복돼요.',c+' 패턴이 반복돼요.'),'저장해둘래요, 넘길래요?'];
+}
+function coreExtraLines(core){
+  return[core+' 처음엔 다들 헷갈려 해요.','작은 차이부터 확인하세요.','순서를 바꾸면 쉬워져요.',
+   '급할수록 천천히 하세요.','비교해 보면 답이 보여요.','실패 사례도 힌트가 돼요.',
+   core+' 준비물부터 챙겨두세요.','한 번에 다 하려 마세요.','쉬운 것부터 끝내세요.',
+   '기록해두면 덜 헷갈려요.','남의 방법도 참고하세요.','내 상황에 맞게 바꾸세요.',
+   '꾸준함이 결국 이겨요.','오늘 하나만 실천해보세요.','저장해두고 따라 해보세요.'];
+}
+
 function generateScript(topic,duration,category){
   const n=sentenceCount(duration), t=topic.trim();
   const isTunnel=category==='건설/공학'&&/침매|해저|터널/.test(t);
+  const isBuilding=isBuildingTopic(t,category);
+  const core=extractTopicCore(t);
   const type=classifyType(t);
   let pool;
   const theme=themeFor(t);
-  if(theme)pool=theme.lines.slice();
-  else if(!isTunnel&&category==='일반'&&TYPE_POOLS[type.code])pool=TYPE_POOLS[type.code].slice();
-  else pool=(SCRIPT_POOLS[category]||SCRIPT_POOLS['일반']).slice();
-  if(category==='일반'&&type.code==='A'&&!isTunnel){
-    const core=t.replace(/\([^)]*\)/g,'').trim();
-    if(core.length>=3&&core.length<=7)pool[0]=core+', 대부분 반대로 알아요.';
+  if(isBuilding)pool=buildingScriptLines(t);
+  else if(theme){pool=theme.lines.slice();
+    if(/위험한 동물/.test(t))pool[0]='위험한 동물, 다가가면 늦어요.';
+    else if(core.length<=8&&!pool[0].includes(core)&&(core+', '+pool[0]).length<=19)pool[0]=core+', '+pool[0].charAt(0).toLowerCase()+pool[0].slice(1);
+  }
+  else if(category==='일반')pool=coreScriptLines(core,type.code);
+  else{pool=(SCRIPT_POOLS[category]||SCRIPT_POOLS['일반']).slice();
+    if(!isTunnel&&core.length<=8&&!pool.join(' ').includes(core)){
+      const hooks={'교통':core+', 목숨 걸고 하세요?','동물':core+', 상상보다 훨씬 빨라요.',
+        '역사':core+', 결말이 뒤집혔어요.','과학':core+', 몸속에서 벌어져요.'};
+      if(hooks[category]&&hooks[category].length<=18)pool[0]=hooks[category];
+      pool[12]=core+', 기억할 건 하나예요.';
+    }
   }
   let s;
   if(n<=12)s=[pool[0],pool[1],pool[2],pool[3],pool[4],pool[6],pool[7],pool[8],pool[9],pool[11],pool[12],pool[13]]; // 컷1 훅, 컷2~3 문제, 컷4~9 전개, 컷10~12 여운/루프
   else if(n===13)s=pool.filter((_,i)=>i!==5);
   else if(n<=14)s=pool.slice(0,14);
   else{
-    const extra=theme?['그런데 진짜는 지금부터예요.','끝까지 봐야 반전이 나와요.','숫자로 보면 더 소름이에요.','전문가도 설명을 못 해요.','놓치면 제일 아쉬운 대목이죠.','다음 장면이 진짜예요.','이유는 생각보다 단순해요.','반대로 보면 답이 보여요.','기억할 건 딱 하나예요.','여기서 분위기가 바뀌어요.','아는 사람만 아는 얘기죠.','끝까지 봐야 이해돼요.','한 번 더 짚고 갈게요.','그래서 더 조심해야 해요.','저장해두고 다시 보세요.']:(SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반']);
+    const extra=isBuilding?buildingExtraLines(t):category==='일반'&&!theme?coreExtraLines(core):theme?['그런데 진짜는 지금부터예요.','끝까지 봐야 반전이 나와요.','숫자로 보면 더 소름이에요.','전문가도 설명을 못 해요.','놓치면 제일 아쉬운 대목이죠.','다음 장면이 진짜예요.','이유는 생각보다 단순해요.','반대로 보면 답이 보여요.','기억할 건 딱 하나예요.','여기서 분위기가 바뀌어요.','아는 사람만 아는 얘기죠.','끝까지 봐야 이해돼요.','한 번 더 짚고 갈게요.','그래서 더 조심해야 해요.','저장해두고 다시 보세요.']:(SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반']);
     s=pool.slice(0,13).concat(extra.slice(0,n-14),pool[13]);
     while(s.length<n)s.splice(s.length-1,0,extra[s.length%extra.length]);
   }
@@ -478,7 +583,7 @@ function generateScript(topic,duration,category){
   return polished;
 }
 /* 강조 키워드: 컷마다 핵심 1~2단어 */
-const KEYWORD_MAP=[[/한 방울 안 새/,'물 한 방울 안 샌다'],[/안 샌|샌다고/,'물이 안 샌다'],[/무섭|바다니까|바닷물/,'머리 위 바다'],[/육지에서|먼저 만듭/,'육지 제작'],
+const KEYWORD_MAP=[[/63빌딩/,'63빌딩'],[/60층/,'지상 60층'],[/지하 3층|63층/,'지하 3층 더해 63'],[/1985|완공/,'1985년 완공'],[/249/,'높이 약 249m'],[/아시아에서 제일/,'한때 아시아 최고층'],[/여의도|한강변/,'여의도 한강변'],[/기초/,'기초 공사'],[/철골|뼈대/,'철골 뼈대'],[/황금빛|유리.*외벽|외벽/,'황금빛 유리 외벽'],[/엘리베이터/,'엘리베이터'],[/전망대/,'전망대'],[/한 방울 안 새/,'물 한 방울 안 샌다'],[/안 샌|샌다고/,'물이 안 샌다'],[/무섭|바다니까|바닷물/,'머리 위 바다'],[/육지에서|먼저 만듭/,'육지 제작'],
  [/콘크리트 상자/,'콘크리트 상자'],[/임시 벽/,'임시 벽'],[/끌고 갑/,'예인 이동'],[/둥둥 떠/,'물에 뜬다'],
  [/가라앉/,'침설'],[/딱 붙/,'구간 연결'],[/개스킷/,'개스킷'],[/수압/,'수압의 힘'],[/물 빼면|물을 빼|길이 열/,'배수 완료'],
  [/바다 밑을 달/,'바다 밑 주행'],[/갈래요/,'차 vs 기차'],[/안전거리/,'안전거리'],[/폰은|화면 보는/,'폰 금지'],
@@ -547,7 +652,18 @@ const DIRECTION_MAP={
  expert:'전문가 포인트 화면, 강조 링과 화살표 표시',
  zoom:'장면 확대 줌인, 놓친 디테일이 드러남',
  split:'비교 분할 화면, 왼쪽 ○ 오른쪽 ✕ 대비',
- finale:'피날레 와이드, 컨페티와 핵심 문구 등장'
+ finale:'피날레 와이드, 컨페티와 핵심 문구 등장',
+ bldgHero:'여의도 한강변 와이드, 황금빛 63빌딩 전체와 강물 반사, 로우앵글 줌인',
+ bldgHeight:'빌딩 측면 풀샷, 층수 눈금이 위로 차오르는 카운트업',
+ bldgComplete:'완공된 황금빛 빌딩 와이드, 노을빛과 체크 배지',
+ bldgRiver:'한강과 여의도 와이드, 강변에 선 황금빛 빌딩, 항공 뷰 하강',
+ bldgFoundation:'공사 현장 단면, 땅속 기초 기둥과 콘크리트 타설 클로즈업',
+ bldgSteel:'철골 뼈대 로우앵글, 크레인이 철골을 올리는 움직임',
+ bldgGlass:'황금빛 유리 외벽 극단 클로즈업, 햇빛 반사와 창문 격자',
+ bldgElevator:'빌딩 단면, 엘리베이터가 전망대까지 빠르게 오르는 움직임',
+ bldgObservatory:'전망대에서 본 한강 파노라마, 다리와 도시가 한눈에',
+ bldgCrane:'타워크레인 와이드, 자재를 층층이 올리는 공사 현장',
+ venom:'독 있는 동물 극단 클로즈업, 독니와 경고 표시, 긴장 줌인'
 };
 function phaseLabel(i,total){
   if(i===0)return'훅·극단 클로즈업';
@@ -565,7 +681,10 @@ const SFX_MAP={hook:'쿵 + 물소리',factory:'크레인 경고음',wall:'물방
  flag:'깃발 펄럭임',battle:'먼 북소리',walk:'발소리',sunset:'잔잔한 현악',question:'물음표 팝',
  atom:'전자 회전음',heart:'심장 박동',dna:'신비한 신스',cell:'물방울 소리',planet:'우주 앰비언트',
  physics:'궤적 whoosh',chart:'그래프 상승음',kinetic:'타이포 팝',timer:'초침 소리',checklist:'체크 딩',
- expert:'강조 팝',zoom:'줌인 whoosh',split:'비교 딩/버저',finale:'피날레 팡파레'};
+ expert:'강조 팝',zoom:'줌인 whoosh',split:'비교 딩/버저',finale:'피날레 팡파레',
+ bldgHero:'웅장한 임팩트',bldgHeight:'숫자 카운트업 딩',bldgComplete:'완성 팡파레',bldgRiver:'강물·바람 소리',
+ bldgFoundation:'콘크리트 타설 소리',bldgSteel:'철골 체결 쾅',bldgGlass:'유리 반짝임',bldgElevator:'엘리베이터 상승음',
+ bldgObservatory:'전망 바람 소리',bldgCrane:'크레인 경고음',venom:'저음 긴장'};
 const PROMPT_MAP={
  hook:'giant concrete tunnel segment towed on the sea surface, huge question mark in sky, dramatic clouds',
  factory:'massive concrete box segment in a dry dock shipyard, tower crane, workers walking, golden hour',
@@ -619,7 +738,18 @@ const PROMPT_MAP={
  expert:'expert tip screen with highlight ring and arrow',
  zoom:'extreme zoom into a missed detail, magnifier effect',
  split:'split screen comparison, left check right cross',
- finale:'celebration confetti with bold key message'};
+ finale:'celebration confetti with bold key message',
+ bldgHero:'the golden 63 Building skyscraper on the Han River bank in Yeouido Seoul, full tower hero shot, river reflections',
+ bldgHeight:'side view of a golden glass skyscraper with floor count markers rising to the top',
+ bldgComplete:'completed golden glass skyscraper at sunset, celebratory city skyline',
+ bldgRiver:'aerial view of the Han River and Yeouido with a golden skyscraper on the riverbank',
+ bldgFoundation:'construction site cross-section, deep foundation piles and concrete pouring close-up',
+ bldgSteel:'steel frame skeleton of a skyscraper under construction, tower crane lifting steel beams, low angle',
+ bldgGlass:'extreme close-up of golden glass curtain wall facade reflecting sunlight, window grid',
+ bldgElevator:'skyscraper cross-section with an elevator rising fast to the observatory floor',
+ bldgObservatory:'panoramic view from a skyscraper observatory over the Han River and bridges',
+ bldgCrane:'tower crane lifting construction materials floor by floor on a skyscraper site',
+ venom:'extreme close-up of a venomous animal showing fangs, warning mood, tense lighting'};
 
 /* ---------- v2.6: 성우 자동 매칭 / Style Lock(새 앵커) / 사물 5요소 / 자막·낭독 분리 ---------- */
 const NEGATIVE_PROMPT='simple drawing, stick figure, flat vector, minimalist icon, clipart, plastic toy look, low poly, bad proportions, distorted geometry, floating objects, blurry, no text, no letters, no watermark, low quality';
@@ -708,6 +838,10 @@ const OBJECT_DETAIL={
   lighting:'volumetric god rays in dark laboratory air, soft rim lighting on glass edges, realistic reflections',
   depth:'macro close-up, shallow depth of field, creamy bokeh background of lab equipment',
   env:'floating dust particles, soft contact shadows on matte ceramic bench, cables, flasks and monitors as props'},
+ building:{texture:'golden reflective tempered glass curtain wall with fine window mullions, brushed steel frame, polished stone base, subtle city dust on glass',
+  lighting:'volumetric god rays at golden hour, realistic reflections on glass facade and river surface, soft rim lighting on tower edges',
+  depth:'low-angle hero shot looking up the tower, shallow depth of field, creamy bokeh city background',
+  env:'floating dust particles in sunlight, soft contact shadows at the tower base, river, bridges and city props for environmental storytelling'},
  general:{texture:'matte ceramic and woven fabric surfaces, brushed aluminum accents, glossy tempered glass with condensation droplets and micro-scratches',
   lighting:'soft rim lighting, volumetric god rays, realistic reflections, warm ambient glow',
   depth:'macro close-up hero composition, shallow depth of field, creamy bokeh background',
@@ -715,7 +849,7 @@ const OBJECT_DETAIL={
 function objectDetailFor(beat){
   if(beat&&beat.tunnel)return OBJECT_DETAIL.tunnel;
   const cat=state.category||'';
-  if(cat==='건설/공학')return OBJECT_DETAIL.tunnel;
+  if(cat==='건설/공학')return beat&&beat.building?OBJECT_DETAIL.building:OBJECT_DETAIL.tunnel;
   if(cat==='교통')return OBJECT_DETAIL.traffic;
   if(cat==='동물')return OBJECT_DETAIL.animal;
   if(cat==='역사')return OBJECT_DETAIL.history;
@@ -723,7 +857,7 @@ function objectDetailFor(beat){
   return OBJECT_DETAIL.general;
 }
 function englishPrompt(beat,i){
-  const subject=PROMPT_MAP[beat.kind]||'cinematic scene matching the narration, clear subject in center frame';
+  const subject=beat.subjectEn||PROMPT_MAP[beat.kind]||'cinematic scene matching the narration, clear subject in center frame';
   const cam=beat.motionEn||(/줌인/.test(beat.camera)?'slow push-in zoom':/줌아웃|와이드/.test(beat.camera)?'slow pull-back wide shot'
     :/트래킹/.test(beat.camera)?'tracking shot following the subject':/클로즈업/.test(beat.camera)?'close-up shot'
     :/팬/.test(beat.camera)?'slow pan across the scene':'smooth cinematic camera movement');
@@ -742,14 +876,18 @@ function englishPrompt(beat,i){
    대본 한 줄마다 장면 종류·카메라·라벨·전환을 문장 키워드로 결정한다.
    같은 배경 반복 금지: 장면마다 구도/시점/색감/요소가 달라진다. */
 const TUNNEL_BEATS=[
- [/물 안 샌다고|한 방울 안 새/, 'hook','줌인','바다 밑 터널, 물이 안 샌다고?'],
- [/무섭죠|바다니까요|바닷물/ , 'inside','터널 내부','머리 위는 온통 바다'],
- [/육지에서|콘크리트 상자/, 'factory','와이드','육상 제작장에서 먼저 만든다'],
+ [/안 샐|안 새|샌다고|한 방울/, 'hook','줌인','바다 밑 터널, 물이 안 샌다고?'],
+ [/바닷물/ , 'inside','터널 내부','머리 위 바닷물'],
+ [/무섭죠|바다니까요/ , 'inside','터널 내부','터널 속 불안감'],
+ [/콘크리트 상자/, 'factory','와이드','콘크리트 상자 제작'],
+ [/육지에서/, 'factory','와이드','육상 제작장에서 먼저 만든다'],
  [/임시 벽/, 'wall','클로즈업','임시 벽으로 물막이'],
- [/끌고 갑|둥둥 떠/, 'tow','트래킹','바다 위로 예인 이동'],
+ [/둥둥 떠/, 'tow','트래킹','물에 둥둥 떠서 이동'],
+ [/끌고 갑/, 'tow','트래킹','바다 위로 예인 이동'],
  [/자갈|바다 바닥/, 'gravel','수중 와이드','해저 자갈층 평탄화'],
  [/가라앉|침설|케이블/, 'sink','긴장 줌인','천천히 침설 중'],
- [/딱 붙|개스킷/, 'gasket','극단 클로즈업','개스킷 압착 = 방수 핵심'],
+ [/개스킷/, 'gasket','극단 클로즈업','개스킷 압착 = 방수 핵심'],
+ [/딱 붙/, 'gasket','극단 클로즈업','옆 구간에 딱 붙이기'],
  [/수압/, 'pressure','줌인','수압이 오히려 눌러준다'],
  [/물 빼면|배수/, 'drain','단면','내부 물 배수'],
  [/바다 밑 달|통과/, 'pass','속도 트래킹','차·기차 바다 밑 통과'],
@@ -770,60 +908,215 @@ const BEAT_KEYWORDS={
  '건설/공학':[[/설계|계산/,'chart','설계 계산'],[/기초|바닥/,'gravel','기초 공사'],[/재료|콘크리트/,'factory','재료·함체'],[/순서|공정/,'checklist','시공 순서'],[/방수|배수/,'gasket','방수 핵심'],[/위치|오차/,'survey','정밀 측량'],[/점검|센서/,'equip','안전 점검'],[/유지|관리/,'summary','유지 관리']]
 };
 const CAMERA_CYCLE=['줌인','클로즈업','팬 →','와이드','트래킹','줌아웃','로우앵글','극단 클로즈업'];
-function makeBeat(text,i,total,category,topic){
-  const isTunnel=category==='건설/공학'&&/침매|해저|터널/.test(topic||'');
-  if(isTunnel){
-    for(const[re,kind,camera,label]of TUNNEL_BEATS)
-      if(re.test(text))return{kind,camera,label,tunnel:true,variant:i,transition:i===0?'페이드인':'크로스페이드+줌'};
-    const seq=['hook','factory','wall','tow','gravel','sink','gasket','pressure','drain','inside','equip','pass','summary','closing'];
-    const kind=seq[Math.min(seq.length-1,Math.floor(i/Math.max(1,total)*seq.length))];
-    return{kind,camera:CAMERA_CYCLE[i%CAMERA_CYCLE.length],label:'침매공법 단계 '+(i+1),tunnel:true,variant:i,transition:'크로스페이드+줌'};
+/* ---------- v3.3 대사 피사체 → 장면 의미 일치 ----------
+   대사 문장에서 피사체를 뽑아 장면 종류·설명·프롬프트가 같은 피사체를 가리키게 강제한다. */
+function subjectForText(text,category,topic){
+  const core=extractTopicCore(topic||'');
+  const mk=(kind,label,subjectKo,subjectEn,terms,extra)=>Object.assign(
+    {kind,label,subjectKo,subjectEn,terms:terms||[subjectKo],matched:true,
+     direction:subjectKo+' 장면, '+(DIRECTION_MAP[kind]||'피사체 클로즈업, 배경 패럴랙스, 천천히 줌인'),
+     sfx:SFX_MAP[kind]||'전환 whoosh',building:false,tunnel:false},extra||{});
+  if(isBuildingTopic(topic,category)){
+    const B=[
+     [/63빌딩|이름부터 반전|직접 보면 더 커/,'bldgHero','63빌딩 전체','63빌딩','the golden 63 Building skyscraper in Yeouido Seoul, full tower hero shot',['63빌딩','빌딩','이름']],
+     [/지상은 60층/,'bldgHeight','지상 60층','지상 60층','golden skyscraper side view with floor markers counting up to 60 floors',['60층','지상']],
+     [/지하 3층|63층/,'bldgHeight','지하 3층 더해 63층','63층','skyscraper cross-section showing 60 floors above ground plus 3 basement floors',['63층','지하']],
+     [/1985|완공/,'bldgComplete','1985년 완공','완공된 63빌딩','completed golden 63 Building at sunset in 1985, celebratory skyline',['1985','완공']],
+     [/249|높이는|높이부터/,'bldgHeight','높이 약 249m','빌딩 높이','golden skyscraper height measurement graphic reaching about 249 meters',['249','높이']],
+     [/아시아|제일 높/,'bldgHero','한때 아시아 최고층','아시아 최고층 빌딩','tallest golden skyscraper in Asia skyline comparison, hero shot',['아시아','높']],
+     [/여의도|한강변|풍경의 중심/,'bldgRiver','여의도 한강변','여의도 한강변 63빌딩','golden 63 Building on the Han River bank in Yeouido, aerial view',['여의도','한강']],
+     [/기초/,'bldgFoundation','기초 공사','빌딩 기초','skyscraper foundation construction, deep piles and concrete pouring',['기초']],
+     [/철골|뼈대/,'bldgSteel','철골 뼈대','철골 뼈대','steel frame skeleton of a skyscraper, crane lifting steel beams',['철골','뼈대']],
+     [/크레인/,'bldgCrane','타워크레인 공사','타워크레인','tower crane lifting materials on a skyscraper construction site',['크레인']],
+     [/햇빛 받으면/,'bldgGlass','햇빛에 빛나는 외벽','햇빛에 빛나는 황금빛 외벽','golden glass facade shining in sunlight, extreme close-up',['햇빛','황금빛']],
+     [/황금빛|유리.*외벽|외벽|빛을 반사/,'bldgGlass','황금빛 유리 외벽','황금빛 유리 외벽','extreme close-up of golden glass curtain wall facade reflecting sunlight',['황금빛','유리','외벽']],
+     [/엘리베이터/,'bldgElevator','엘리베이터·전망대','엘리베이터','skyscraper cross-section, elevator rising fast to the observatory',['엘리베이터','전망대']],
+     [/전망대|한눈에|한강이/,'bldgObservatory','전망대에서 본 한강','전망대 한강 전망','panoramic Han River view from a skyscraper observatory',['전망대','한강']],
+     [/바람|흔들림/,'bldgSteel','바람·흔들림 구조','빌딩 구조','skyscraper steel structure resisting wind sway, engineering visualization',['바람','흔들림']],
+     [/조명|밤에는/,'bldgRiver','밤 조명과 강물 반사','밤의 63빌딩','golden skyscraper at night with lights reflecting on the Han River',['조명','밤']],
+     [/사무실|층마다/,'bldgGlass','층마다 들어선 공간','빌딩 내부 층','skyscraper office floors behind golden glass facade, interior lights',['사무실','층']],
+     [/공사|현장/,'bldgCrane','공사 현장','빌딩 공사 현장','busy skyscraper construction site with tower cranes and workers',['공사','현장']]
+    ];
+    for(const[re,kind,label,sko,sen,terms]of B)
+      if(re.test(text))return mk(kind,label,sko,sen,terms,{building:true});
+    return mk('bldgHero',core+' 전체',core,'the '+core+' skyscraper building, full tower hero shot',[core,'빌딩','건물'],{building:true});
   }
-  // 도입부 훅/궁금증/재훅/마무리는 위치로 고정해 줄거리 리듬을 만든다
-  const HOOK_KIND={'교통':'distance','동물':'run','과학':'atom','역사':'palace','건설/공학':'factory','일반':'kinetic'};
-  if(i===0)return{kind:HOOK_KIND[category]||'kinetic',camera:'강한 줌인',label:'훅 · 질문으로 시작',tunnel:false,variant:0,transition:'페이드인'};
-  if(i===1)return{kind:category==='일반'?'timer':(HOOK_KIND[category]||'kinetic'),camera:'클로즈업',label:'궁금증 심기',tunnel:false,variant:1,transition:'크로스페이드+줌'};
-  if(i===total-2)return{kind:category==='교통'?'speed':category==='동물'?'jump':category==='과학'?'chart':category==='역사'?'question':'split',camera:'극단 클로즈업',label:'진짜 비밀 공개',tunnel:false,variant:2,transition:'크로스페이드+줌'};
-  if(i===total-1)return{kind:'finale',camera:'줌아웃',label:'마무리 · 핵심 정리',tunnel:false,variant:3,transition:'크로스페이드+줌'};
+  if(category==='건설/공학'&&/침매|해저|터널/.test(topic||'')){
+    for(const[re,kind,camera,label]of TUNNEL_BEATS)
+      if(re.test(text)){const sub=mk(kind,label,label,PROMPT_MAP[kind]||label,['터널',core,label],{tunnel:true});
+        sub.camera=camera;return sub;}
+    return mk('inside','해저터널 내부','해저터널',PROMPT_MAP.inside,['터널',core],{tunnel:true});
+  }
+  const A=[
+   [/아프지 않아|늦게 알아채/,'venom','독이 퍼지는 중','독 있는 동물','venom spreading silently, dangerous animal close-up, warning mood',['독','아프지']],
+   [/독이|독니|독.*퍼져/,'venom','독 있는 동물','독 있는 동물','extreme close-up of a venomous animal showing fangs, warning mood',['독']],
+   [/이빨/,'venom','이빨이 무서운 동물','이빨 있는 위험한 동물','extreme close-up of a dangerous animal baring sharp fangs',['이빨']],
+   [/공격 속도/,'run','공격 속도가 빠른 동물','빠른 위험한 동물','wild animal attacking at high speed, motion blur, tracking shot',['속도','공격']],
+   [/코앞/,'jump','코앞까지 다가온 동물','다가온 위험한 동물','wild animal suddenly close to camera, leaping forward',['코앞']],
+   [/다가가/,'run','다가가면 늦는 동물','위험한 동물','wild animal lunging fast toward camera, dust trail, tracking shot',['다가가','동물']],
+   [/혼자선|도망칠 틈/,'herd','혼자선 도망칠 틈 없음','동물 무리','herd of wild animals surrounding the escape route',['혼자','무리']],
+   [/무리|몰아붙/,'herd','무리로 몰아붙이는 동물','동물 무리','herd of wild animals closing in together across the plain',['무리']],
+   [/어미는/,'family','어미의 반격','어미 동물','mother animal counterattacking to protect its baby',['어미']],
+   [/새끼|어미/,'family','새끼를 지키는 어미','어미 동물','mother animal shielding its baby, tense protective stance',['새끼','어미']],
+   [/귀여워|방심/,'sense','귀여워 보여도 위험한 동물','위험한 동물','cute-looking but dangerous wild animal staring at camera, ears alert',['귀여워','방심']],
+   [/거리 두|야생은|생존/,'run','거리 두는 야생동물','야생동물','wild animal kept at a safe distance in open savanna, wide shot',['거리','야생']]
+  ];
+  if(category==='동물')for(const[re,kind,label,sko,sen,terms]of A)
+    if(re.test(text))return mk(kind,label,sko,sen,terms);
   const rules=BEAT_KEYWORDS[category]||BEAT_KEYWORDS['일반'];
   for(const[re,kind,label]of rules)
-    if(re.test(text))return{kind,camera:CAMERA_CYCLE[i%CAMERA_CYCLE.length],label,tunnel:false,variant:i%6,transition:i===0?'페이드인':'크로스페이드+줌'};
-  return{kind:'kinetic',camera:CAMERA_CYCLE[i%CAMERA_CYCLE.length],label:'장면 '+(i+1),tunnel:false,variant:i%6,transition:'크로스페이드+줌'};
+    if(re.test(text))return mk(kind,label,category==='일반'?core:core+' · '+label,
+      'scene about '+core+', '+(PROMPT_MAP[kind]||'clear subject in center frame'),[core,label]);
+  return{kind:['kinetic','chart','timer','checklist','zoom','split'][Math.abs(text.length)%6],label:extractKeyword(text)+' 장면',subjectKo:core,
+    subjectEn:'scene about '+core+', clear subject in center frame',terms:[core],matched:false,
+    direction:core+' 장면, 피사체 클로즈업, 배경 패럴랙스, 천천히 줌인',
+    sfx:SFX_MAP[category==='일반'?'kinetic':'finale']||'전환 whoosh',building:false,tunnel:false};
 }
+function beatFromSubject(subject,i,total){
+  return{kind:subject.kind,camera:subject.camera||CAMERA_CYCLE[i%CAMERA_CYCLE.length],
+    label:subject.label,tunnel:!!subject.tunnel,building:!!subject.building,
+    subjectKo:subject.subjectKo,subjectEn:subject.subjectEn,subjectTerms:subject.terms,
+    subjectDirection:subject.direction,subjectSfx:subject.sfx,
+    variant:i%6,transition:i===0?'페이드인':'크로스페이드+줌'};
+}
+function makeBeat(text,i,total,category,topic){
+  const subject=subjectForText(text,category,topic);
+  if(subject.building||subject.tunnel||subject.matched&&category==='동물'&&subject.kind==='venom')
+    return beatFromSubject(subject,i,total);
+  const HOOK_KIND={'교통':'distance','동물':'run','과학':'atom','역사':'palace','건설/공학':'factory','일반':'kinetic'};
+  let beat;
+  if(i===0)beat={kind:HOOK_KIND[category]||'kinetic',camera:'강한 줌인',label:'훅 · 질문으로 시작',tunnel:false,variant:0,transition:'페이드인'};
+  else if(i===1)beat={kind:category==='일반'?'timer':(HOOK_KIND[category]||'kinetic'),camera:'클로즈업',label:'궁금증 심기',tunnel:false,variant:1,transition:'크로스페이드+줌'};
+  else if(i===total-2)beat={kind:category==='교통'?'speed':category==='동물'?'jump':category==='과학'?'chart':category==='역사'?'question':'split',camera:'극단 클로즈업',label:'진짜 비밀 공개',tunnel:false,variant:2,transition:'크로스페이드+줌'};
+  else if(i===total-1)beat={kind:'finale',camera:'줌아웃',label:'마무리 · 핵심 정리',tunnel:false,variant:3,transition:'크로스페이드+줌'};
+  else if(subject.matched)beat=beatFromSubject(subject,i,total);
+  else beat={kind:'kinetic',camera:CAMERA_CYCLE[i%CAMERA_CYCLE.length],label:'장면 '+(i+1),tunnel:false,variant:i%6,transition:'크로스페이드+줌'};
+  // 위치 고정 장면(훅/마무리)도 피사체는 대사 피사체를 유지해 의미 일치를 지킨다
+  beat.subjectKo=subject.subjectKo;beat.subjectEn=subject.subjectEn;
+  beat.subjectTerms=subject.terms;beat.subjectDirection=subject.direction;beat.subjectSfx=subject.sfx;
+  beat.building=!!subject.building;beat.tunnel=!!subject.tunnel;
+  return beat;
+}
+
 
 const CAMERAS=['와이드 → 천천히 줌인','클로즈업','트래킹(따라가기)','로우앵글','항공 뷰 하강','오버숄더','슬로모션 디테일','극적인 줌인'];
 const ANGLE_CYCLE=[['극단 클로즈업','extreme close-up'],['클로즈업','close-up'],['풀샷','full shot'],['하이앵글','high angle'],['로우앵글','low angle'],['오버숄더','over-the-shoulder'],['항공 뷰','aerial view'],['트래킹','tracking shot'],['슬로모션 디테일','slow-motion detail shot'],['와이드 풀샷','wide full shot'],['클로즈업','close-up'],['줌아웃 풀샷','pull-back full shot']];
+/* ---------- v3.3 중앙 콘텐츠 기획 데이터 ----------
+   주제 분석→핵심 메시지→훅→기승전결→장면별 대사/영상설명→일치 확인
+   →자막(확정 대본에서만 생성)→성우 감정→BGM/효과음→전체 검증→통과분만 제작 */
+const ERROR_RULES={
+ CATEGORY_MISMATCH:'주제 키워드로 카테고리를 다시 판별해 대본 풀을 맞춘다',
+ GENERIC_SCRIPT:'주제 핵심 명사를 훅·전개·마무리에 실제로 넣는다',
+ SCENE_MISMATCH:'대사 피사체로 장면 종류·설명·프롬프트를 강제 재생성한다(최대 2회)',
+ SUBTITLE_MISMATCH:'자막은 확정 대본 문장을 그대로 복사해 누락·삽입·중복을 막는다',
+ DUPLICATE_SCENE:'연속 동일 장면은 카메라·라벨을 바꿔 반복을 피한다',
+ STORY_ORDER:'훅→상황→전개→반전→마무리 순서를 고정한다',
+ AUDIO_MISSING:'장면마다 감정·말투·BGM·효과음을 빠짐없이 배치한다'};
+function loadErrorLog(){try{return JSON.parse(localStorage.getItem('aiShortsErrorLog')||'[]');}catch(e){return[];}}
+function recordError(type,detail){
+  try{
+    const log=loadErrorLog();
+    const found=log.find(x=>x.type===type&&x.topic===state.topic&&x.detail===detail);
+    if(found){found.count=(found.count||1)+1;found.at=new Date().toISOString();}
+    else log.unshift({type,detail:String(detail||''),topic:state.topic,count:1,at:new Date().toISOString()});
+    localStorage.setItem('aiShortsErrorLog',JSON.stringify(log.slice(0,30)));
+  }catch(e){}
+}
+function preventionRules(){
+  const types=[...new Set(loadErrorLog().map(x=>x.type))];
+  return types.filter(t=>ERROR_RULES[t]).map(t=>t+': '+ERROR_RULES[t]);
+}
+function createContentPlan(topic,duration,category,sentencesOverride){
+  const core=extractTopicCore(topic);
+  const sentences=sentencesOverride&&sentencesOverride.length
+    ?polishScript(sentencesOverride):generateScript(topic,duration,category);
+  const type=classifyType(topic);
+  const plan={
+    version:'3.3',topic,core,category,duration,type,
+    message:core+'의 핵심을 훅부터 마무리까지 한 흐름으로 전달한다',
+    hook:sentences[0]||'',
+    structure:['0~3초 훅','3~10초 상황 설명','10~35초 본격 전개','35~50초 반전·클라이맥스','50~60초 마무리'],
+    confirmedScript:sentences.slice(),sentences:sentences.slice(),
+    subtitleSource:'확정 대본에서만 생성',
+    appliedRules:preventionRules(),
+    scenes:[],validation:null,repairs:0};
+  return plan;
+}
+function validateBeatSubject(text,beat,plan){
+  if(!beat||!beat.subjectKo||!beat.subjectEn)return false;
+  const hay=(text||'')+' '+(plan?plan.topic:'');
+  const terms=beat.subjectTerms&&beat.subjectTerms.length?beat.subjectTerms:[beat.subjectKo];
+  if(!terms.some(t=>t&&hay.includes(t)))return false;
+  if(beat.direction&&!beat.direction.includes(beat.subjectKo)&&!(plan&&beat.direction.includes(plan.core)))return false;
+  if(beat.prompt&&!beat.prompt.includes(beat.subjectEn))return false;
+  return true;
+}
+function validatePlan(scenes,plan){
+  const total=scenes.length,issues=[];
+  const subtitleExact=scenes.length===plan.sentences.length
+    &&scenes.every((sc,i)=>sc.subtitle===plan.sentences[i]&&sc.text===plan.sentences[i]);
+  if(!subtitleExact)issues.push('자막이 확정 대본과 100% 동일하지 않음(누락/삽입/중복 의심)');
+  const rows=scenes.map((sc,i)=>{
+    const b=sc.beat||{};
+    const hay=sc.text+' '+plan.topic;
+    const topicOk=(b.subjectTerms||[]).some(t=>t&&hay.includes(t))||sc.text.includes(plan.core);
+    const sceneOk=validateBeatSubject(sc.text,b,plan);
+    const dialogueOk=!!sc.text.trim()&&sc.text.length<=42&&!hasForbidden(sc.text);
+    const subtitleOk=sc.subtitle===plan.sentences[i]&&sc.text===sc.subtitle;
+    const prev=scenes[i-1];
+    const dupText=scenes.some((x,j)=>j!==i&&x.text===sc.text);
+    const dupScene=!!(prev&&prev.beat&&b.kind===prev.beat.kind&&b.label===prev.beat.label);
+    const storyOk=b.phase===phaseLabel(i,total)&&b.storyPhase===storyPhase(i,total,plan.duration);
+    const audioOk=!!(b.emotion&&b.tone&&b.bgmMood&&b.sfx&&b.sfxType);
+    const row={scene:i+1,text:sc.text,subject:b.subjectKo||'',
+      topic:topicOk?100:40,dialogue:(dialogueOk&&sceneOk)?100:dialogueOk?50:0,
+      subtitle:subtitleOk?100:0,duplicate:(dupText||dupScene)?0:100,
+      story:storyOk?100:50,audio:audioOk?100:0};
+    row.score=Math.round((row.topic+row.dialogue+row.subtitle+row.duplicate+row.story+row.audio)/6);
+    row.passed=row.score>=85&&row.subtitle===100&&row.dialogue===100;
+    if(!row.passed)issues.push('장면 '+(i+1)+' 실패('+row.score+'점): '+sc.text);
+    return row;
+  });
+  const score=rows.length?Math.round(rows.reduce((a,r)=>a+r.score,0)/rows.length):0;
+  const passed=subtitleExact&&rows.every(r=>r.passed)&&score>=85;
+  return{score,passed,rows,issues,subtitleExact,
+    checks:rows.map(r=>({ok:r.passed,label:'장면 '+r.scene+' '+r.score+'점'}))};
+}
 function buildScenes(sentences){
   const total=state.duration;
   const ti=classifyType(state.topic);
   state.styleLock=styleLockFor(state.topic,state.category,ti.code);
   state.voiceRec=recommendVoice(state.topic,state.category,ti.code);
+  if(!state.plan||state.plan.topic!==state.topic
+     ||state.plan.sentences.join('\n')!==sentences.join('\n'))
+    state.plan=createContentPlan(state.topic,total,state.category,sentences);
+  const plan=state.plan;
   const weights=sentences.map(s=>Math.max(10,s.length));
   const sum=weights.reduce((a,b)=>a+b,0);
   const rawDurs=weights.map(w=>Math.min(3.5,Math.max(2.5,total*w/sum)));
   const rawSum=rawDurs.reduce((a,b)=>a+b,0);
-  const durs=rawDurs.map(d=>d*total/rawSum); // 총 길이를 선택 길이와 정확히 맞춤
-  let acc=0;
-  return sentences.map((text,i)=>{const beat=makeBeat(text,i,sentences.length,state.category,state.topic);
-    const dur=durs[i];
+  const durs=rawDurs.map(d=>d*total/rawSum);
+  let acc=0,repairs=0;
+  const finalize=(beat,text,i,dur,start)=>{
     beat.keyword=extractKeyword(text);
     beat.phase=phaseLabel(i,sentences.length);
-    const ang=ANGLE_CYCLE[i%ANGLE_CYCLE.length]; // 컷마다 앵글 변경 (클로즈업→풀샷→하이앵글…)
+    const ang=ANGLE_CYCLE[i%ANGLE_CYCLE.length];
     beat.angle=ang[0];beat.angleEn=ang[1];
     let motion=/줌인/.test(beat.camera)?'줌인':/줌아웃/.test(beat.camera)?'줌아웃'
       :/트래킹|속도/.test(beat.camera)?'트래킹':/팬/.test(beat.camera)?'패닝'
       :/터널 내부/.test(beat.camera)?'주행 트래킹':/단면/.test(beat.camera)?'단면 고정'
       :/와이드/.test(beat.camera)?'와이드 고정':'고정 후 미세 이동';
     if(i===0)motion='빠른 줌인';
-    if(i===sentences.length-1)motion='줌아웃'; // 수미상관 마무리
+    if(i===sentences.length-1)motion='줌아웃';
     beat.motion=motion;
     beat.motionEn={'빠른 줌인':'fast push-in zoom','줌인':'slow push-in zoom','줌아웃':'slow pull-back zoom',
       '트래킹':'tracking shot following the subject','패닝':'slow pan across the scene',
       '주행 트래킹':'forward tracking shot','단면 고정':'locked-off cross-section shot',
       '와이드 고정':'locked-off wide shot','고정 후 미세 이동':'subtle handheld drift'}[motion];
     beat.cameraDisplay=ang[0]+' · '+motion;
-    beat.direction=(DIRECTION_MAP[beat.kind]||'피사체 클로즈업, 배경 패럴랙스, 천천히 줌인')+' · '+beat.camera+' · '+beat.transition;
-    beat.sfx=SFX_MAP[beat.kind]||'전환 whoosh';
+    beat.direction=(beat.subjectDirection||DIRECTION_MAP[beat.kind]||'피사체 클로즈업, 배경 패럴랙스, 천천히 줌인')
+      +' · '+beat.camera+' · '+beat.transition;
+    beat.sfx=beat.subjectSfx||SFX_MAP[beat.kind]||'전환 whoosh';
     const emo=emotionFor(i,sentences.length);
     beat.emotion=emo.emotion;beat.tone=emo.tone;
     beat.storyPhase=storyPhase(i,sentences.length,total);
@@ -831,11 +1124,44 @@ function buildScenes(sentences){
     beat.videoStyle=videoStyleFor(state.topic,state.category);
     beat.sfxType=i===0?'임팩트':/반전|클라이맥스/.test(emo.emotion)?'드라마틱'
       :/공포|위기/.test(emo.emotion)?'저음 긴장':/\d/.test(text)?'강조':'스윕';
-    beat.start=acc;beat.end=acc+dur;
+    beat.start=start;beat.end=start+dur;
     beat.prompt=englishPrompt(beat,i);
-    acc+=dur;
-    return{text,tts:ttsText(text),dur,camera:beat.camera,beat};});
+    return beat;
+  };
+  const scenes=sentences.map((text,i)=>{
+    const dur=durs[i],start=acc;acc+=dur;
+    let beat=finalize(makeBeat(text,i,sentences.length,state.category,state.topic),text,i,dur,start);
+    // 대사-영상 의미 불일치 자동 수정 (최대 2회, 무한 재생성 금지)
+    for(let attempt=0;attempt<2&&!validateBeatSubject(text,beat,plan);attempt++){
+      repairs++;
+      beat=finalize(beatFromSubject(subjectForText(text,state.category,state.topic),i,sentences.length),text,i,dur,start);
+    }
+    // 자막은 확정 대본 문장 그대로만 생성
+    return{text,subtitle:plan.sentences[i],tts:ttsText(text),dur,camera:beat.camera,beat};
+  });
+  // 연속 동일 장면 반복 방지
+  for(let i=1;i<scenes.length;i++){
+    const a=scenes[i-1].beat,b=scenes[i].beat;
+    if(a.kind===b.kind&&a.label===b.label){
+      b.label=b.label+' · 다른 각도';b.variant=(b.variant+1)%6;
+      b.camera=CAMERA_CYCLE[(i+2)%CAMERA_CYCLE.length];
+      recordError('DUPLICATE_SCENE','연속 동일 장면 자동 수정');
+    }
+  }
+  plan.repairs=repairs;
+  plan.scenes=scenes.map((sc,i)=>({scene:i+1,start:sc.beat.start,end:sc.beat.end,
+    dialogue:sc.text,subtitle:sc.subtitle,subject:sc.beat.subjectKo,
+    direction:sc.beat.direction,prompt:sc.beat.prompt,emotion:sc.beat.emotion,
+    tone:sc.beat.tone,bgm:sc.beat.bgmMood,sfx:sc.beat.sfx,transition:sc.beat.transition}));
+  plan.validation=validatePlan(scenes,plan);
+  state.quality=plan.validation;
+  if(repairs>0)recordError('SCENE_MISMATCH','대사-장면 불일치 '+repairs+'곳 자동 수정');
+  if(!plan.validation.subtitleExact)recordError('SUBTITLE_MISMATCH','자막-확정 대본 불일치');
+  if(!plan.validation.passed)recordError('SCENE_MISMATCH','품질검사 실패: '+plan.validation.issues.join(' / '));
+  return scenes;
 }
+
+
 function saveLocal(){try{localStorage.setItem('aiShortsProject',JSON.stringify(state));}catch(e){}}
 function loadLocal(){
   try{const pending=(localStorage.getItem('aiShortsPendingTopic')||'').trim();
@@ -846,6 +1172,9 @@ function loadLocal(){
       // 입력칸에 이미 다른 주제가 있으면 옛 프로젝트를 복원하지 않는다 (새 주제로 생성)
       if(inputTopic&&inputTopic!==s.topic)return false;
       state=s;if(![30,45,60,90].includes(state.duration))state.duration=45;
+      if(!state.plan||state.scenes.some(x=>!x.subtitle||!x.beat||!x.beat.subjectKo)){
+        state.plan=createContentPlan(state.topic,state.duration,state.category,state.scenes.map(x=>x.text));
+        state.scenes=buildScenes(state.plan.sentences);}
       state.fps=state.fps||30;state.bgmStyle=state.bgmStyle||'자동';state.subtitlePreset=state.subtitlePreset||'쇼츠';
       $('topic').value=s.topic;$('duration').value=state.duration;$('style').value=s.style;$('resolution').value=s.resolution||1080;
       $('fps').value=state.fps;$('bgmStyle').value=state.bgmStyle;$('subtitlePreset').value=state.subtitlePreset;
@@ -880,13 +1209,20 @@ function showScript(){
     +'<br>공통 네거티브 프롬프트: '+escapeHtml(sl.negative)
     +'<br>영상 스타일: <b>'+escapeHtml(videoStyleFor(state.topic,state.category))+'</b> (무료 내장 애니메이션으로 표현 · 실사 I2V/T2V는 API 미연결)'
     +'<br>BGM 스타일: <b>'+escapeHtml(bgmStyleFor(state.topic,state.category))+'</b> · 자막 프리셋: <b>'+escapeHtml(state.subtitlePreset||'쇼츠')+'</b> · '+state.duration+'초 · '+(state.fps||30)+'fps'
-    +'<br>추천 길이: <b>'+recommendDuration(state.topic,state.category).dur+'초</b> — '+recommendDuration(state.topic,state.category).reason;
+    +'<br>추천 길이: <b>'+recommendDuration(state.topic,state.category).dur+'초</b> — '+recommendDuration(state.topic,state.category).reason
+    +(state.plan?'<div class="planbox"><b>중앙 콘텐츠 기획</b><br>주제 분석: '+escapeHtml(state.plan.core)+' · '+escapeHtml(state.category)
+      +'<br>핵심 메시지: '+escapeHtml(state.plan.message)+'<br>훅: '+escapeHtml(state.plan.hook)
+      +'<br>기승전결: '+state.plan.structure.map(escapeHtml).join(' → ')
+      +'<br>자막 생성: '+escapeHtml(state.plan.subtitleSource)+' · 검증: '
+      +(state.plan.validation?(state.plan.validation.passed?'✅ 통과 '+state.plan.validation.score+'점':'⚠️ 실패 '+state.plan.validation.score+'점'):'미실행')
+      +(state.plan.appliedRules&&state.plan.appliedRules.length?'<br>오류 기록 방지 규칙: '+state.plan.appliedRules.map(escapeHtml).join(' / '):'')
+      +'</div>':'');
   $('scriptStats').innerHTML='총 <b>'+totalChars+'자</b> · '+state.scenes.length+'컷 · 실제 길이 '+totalDuration().toFixed(1)+'초 · 훅→상황→전개→반전→마무리 구성';
   renderPronCheck();runQualityCheck(false);setProdSteps(7);updateDurationRec();
   let tAcc=0;
   $('scriptTableBody').innerHTML=state.scenes.map((sc,i)=>{
     const row='<tr><td>'+(i+1)+'</td><td>'+tAcc.toFixed(0)+'~'+(tAcc+sc.dur).toFixed(0)+'초</td>'
-      +'<td>'+escapeHtml(sc.text)+'<br><span class="kw">강조: '+escapeHtml(sc.beat?sc.beat.keyword:'')+'</span></td>'
+      +'<td>'+escapeHtml(sc.subtitle||sc.text)+'<br><span class="kw">강조: '+escapeHtml(sc.beat?sc.beat.keyword:'')+'</span></td>'
       +'<td>'+escapeHtml(sc.tts||ttsText(sc.text))+'</td>'
       +'<td>'+escapeHtml(sc.beat?sc.beat.emotion+' · '+sc.beat.tone:'')+'</td>'
       +'<td>'+escapeHtml(sc.beat?sc.beat.direction:'')+'</td>'
@@ -921,7 +1257,8 @@ function generateForTopic(opts){
   state.bgmStyle=$('bgmStyle').value;state.subtitlePreset=$('subtitlePreset').value;
   setProdSteps(1);
   state.category=state.style==='자동'?detectCategory(topic):state.style;
-  state.scenes=buildScenes(generateScript(topic,state.duration,state.category));
+  state.plan=createContentPlan(topic,state.duration,state.category);
+  state.scenes=buildScenes(state.plan.sentences);
   applyVoiceRecommendation();
   currentScene=-1;
   setResolution();showScript();saveLocal();drawFrame(0,0);highlightClip(0);
@@ -951,7 +1288,8 @@ $('style').addEventListener('change',scheduleTopicRegen);
 $('applyScript').onclick=()=>{
   const sentences=$('scriptText').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!sentences.length){alert('대본이 비어 있습니다');return;}
-  state.scenes=buildScenes(polishScript(sentences));showScript();saveLocal();drawFrame(0,0);
+  state.plan=createContentPlan(state.topic,state.duration,state.category,sentences);
+  state.scenes=buildScenes(state.plan.sentences);showScript();saveLocal();drawFrame(0,0);
 };
 function scriptTableMarkdown(){
   let acc=0;
@@ -963,7 +1301,7 @@ function scriptTableMarkdown(){
     +'\n■ 추천 성우: '+vr.gender+' | '+vr.tone+' · 속도 '+vr.rate.toFixed(2)+'x | '+vr.reason
     +'\n■ 고정 그림체(Style Anchor): '+sl.name+' — '+sl.anchor
     +'\n■ 공통 네거티브 프롬프트: '+sl.negative+'\n\n';
-  const rows=state.scenes.map((sc,i)=>{const b=sc.beat||{};const r='| '+(i+1)+' | '+acc.toFixed(0)+'~'+(acc+sc.dur).toFixed(0)+'초 | '+sc.text+' (강조: '+(b.keyword||'')+') | '+(sc.tts||ttsText(sc.text))+' | '+(b.emotion||'')+' · '+(b.tone||'')+' | '+(b.direction||'')+' | '+(b.bgmMood||'')+' | '+(b.cameraDisplay||b.camera||'')+' · '+(b.sfx||'')+' · 전환 '+(b.transition||'')+' | '+(b.prompt||'')+' |';acc+=sc.dur;return r;});
+  const rows=state.scenes.map((sc,i)=>{const b=sc.beat||{};const r='| '+(i+1)+' | '+acc.toFixed(0)+'~'+(acc+sc.dur).toFixed(0)+'초 | '+(sc.subtitle||sc.text)+' (강조: '+(b.keyword||'')+') | '+(sc.tts||ttsText(sc.text))+' | '+(b.emotion||'')+' · '+(b.tone||'')+' | '+(b.direction||'')+' | '+(b.bgmMood||'')+' | '+(b.cameraDisplay||b.camera||'')+' · '+(b.sfx||'')+' · 전환 '+(b.transition||'')+' | '+(b.prompt||'')+' |';acc+=sc.dur;return r;});
   return head+'■ 영상 스타일: '+videoStyleFor(state.topic,state.category)+' (실사 I2V/T2V API 미연결)\n■ BGM 스타일: '+bgmStyleFor(state.topic,state.category)+'\n\n| 컷 | 시간(초) | 화면 자막 | 성우 낭독용 대사 | 감정·말투 | 장면 설명 | BGM 분위기 | 카메라·효과음·전환 | AI 생성용 영문 프롬프트 (9:16) |\n|---|---|---|---|---|---|---|---|---|\n'+rows.join('\n');
 }
 $('copyTableBtn').onclick=async()=>{
@@ -1974,6 +2312,7 @@ function sceneGeneralV2(c,w,h,beat,t,dur,text){
    단계: 0 제작·예인(수면 위 함체) → 1 침설(케이블로 하강) → 2 연결·방수 씰
         → 3 배수(내부 물 빠짐) → 4 완성(차/기차 통과) */
 function sceneConstruction(c,w,h,i,t,dur,totalScenes,beat){
+  if(beat&&beat.building){sceneBuilding(c,w,h,beat,t,dur);return;}
   if(beat&&beat.tunnel){sceneTunnel(c,w,h,beat,t,dur,i,totalScenes);return;}
   const p=Math.min(1,t/dur);
   const phase=Math.min(4,Math.floor(i/Math.max(1,totalScenes/5)));
@@ -2123,6 +2462,135 @@ function sceneConstruction(c,w,h,i,t,dur,totalScenes,beat){
     c.fillText('방수 씰 · 수압이 눌러줌',w/2,tunnelY-h*0.022);
   }
 }
+/* 건설/공학(건물): 황금빛 빌딩 애니메이션 — 대사 피사체(kind)별 구도 */
+function sceneBuilding(c,w,h,beat,t,dur){
+  const kind=beat.kind,p=Math.min(1,t/dur),ep=ease(p);
+  skyGrad(c,w,h,'#7fb6e8','#f6d9a8');
+  c.fillStyle='#fff3b0';c.beginPath();c.arc(w*0.84,h*0.11,w*0.055,0,7);c.fill();
+  c.fillStyle='rgba(255,255,255,.82)';
+  for(let k=0;k<3;k++){const cx=((k*0.38+0.12-t*0.012)%1.25)*w-60,cy=h*(0.09+k*0.055);
+    c.beginPath();c.ellipse(cx,cy,w*0.11,h*0.018,0,0,7);c.ellipse(cx+w*0.07,cy+8,w*0.07,h*0.014,0,0,7);c.fill();}
+  const ground=h*0.72;
+  // 먼 도시 실루엣
+  c.fillStyle='rgba(70,90,120,.55)';
+  for(let k=0;k<9;k++){const bx=k*w*0.12,bh=h*(0.10+((k*37)%10)/55);
+    if(Math.abs(bx-w*0.42)<w*0.16)continue;c.fillRect(bx,ground-bh,w*0.085,bh);}
+  function tower(cx,topY,botY,halfW,opts={}){
+    const {glass=true,steel=false,ghost=false}=opts;
+    const topHalf=halfW*0.42;
+    c.save();if(ghost)c.globalAlpha=0.28;
+    const g=c.createLinearGradient(cx-halfW,0,cx+halfW,0);
+    if(steel){g.addColorStop(0,'#5b6b82');g.addColorStop(0.5,'#93a5bd');g.addColorStop(1,'#46566c');}
+    else{g.addColorStop(0,'#b97e1e');g.addColorStop(0.35,'#f2c14e');g.addColorStop(0.62,'#ffe08a');g.addColorStop(1,'#c98f24');}
+    c.fillStyle=g;c.beginPath();
+    c.moveTo(cx-topHalf,topY);c.lineTo(cx+topHalf,topY);
+    c.lineTo(cx+halfW,botY);c.lineTo(cx-halfW,botY);c.closePath();c.fill();
+    c.strokeStyle='rgba(60,40,5,.55)';c.lineWidth=Math.max(2,w*0.004);c.stroke();
+    // 층·창문 격자
+    const floors=steel?16:30;
+    c.strokeStyle=steel?'rgba(20,30,45,.65)':'rgba(120,80,10,.45)';
+    c.lineWidth=Math.max(1.2,w*0.0022);
+    for(let f=1;f<floors;f++){const y=topY+(botY-topY)*f/floors;
+      const hw=halfW-(halfW-topHalf)*(1-f/floors);
+      c.beginPath();c.moveTo(cx-hw,y);c.lineTo(cx+hw,y);c.stroke();}
+    for(let v=-3;v<=3;v++){c.beginPath();
+      c.moveTo(cx+topHalf*v/3.4,topY);c.lineTo(cx+halfW*v/3.4,botY);c.stroke();}
+    if(glass&&!steel){ // 햇빛 반사 스윕
+      const sx=cx-halfW+((t*0.16)%1.4)*halfW*2;
+      const rg=c.createLinearGradient(sx-halfW*0.35,0,sx+halfW*0.35,0);
+      rg.addColorStop(0,'rgba(255,255,255,0)');rg.addColorStop(0.5,'rgba(255,255,255,.42)');rg.addColorStop(1,'rgba(255,255,255,0)');
+      c.save();c.beginPath();c.moveTo(cx-topHalf,topY);c.lineTo(cx+topHalf,topY);
+      c.lineTo(cx+halfW,botY);c.lineTo(cx-halfW,botY);c.closePath();c.clip();
+      c.fillStyle=rg;c.fillRect(cx-halfW,topY,halfW*2,botY-topY);c.restore();
+    }
+    c.restore();
+  }
+  function crane(cx,topY){
+    c.strokeStyle='#26303f';c.lineWidth=Math.max(5,w*0.010);c.lineCap='round';
+    c.beginPath();c.moveTo(cx,ground);c.lineTo(cx,topY);c.stroke();
+    c.beginPath();c.moveTo(cx-w*0.20,topY+h*0.012);c.lineTo(cx+w*0.24,topY+h*0.012);c.stroke();
+    c.lineWidth=Math.max(2.5,w*0.005);
+    c.beginPath();c.moveTo(cx,topY);c.lineTo(cx+w*0.24,topY+h*0.012);c.stroke();
+    c.beginPath();c.moveTo(cx,topY);c.lineTo(cx-w*0.20,topY+h*0.012);c.stroke();
+    const hookX=cx+w*0.15,hookY=topY+h*(0.05+0.16*Math.abs(Math.sin(t*0.9)));
+    c.beginPath();c.moveTo(hookX,topY+h*0.012);c.lineTo(hookX,hookY);c.stroke();
+    c.fillStyle='#8a97a8';c.fillRect(hookX-w*0.045,hookY,w*0.09,h*0.022);
+  }
+  if(kind==='bldgGlass'){ // 외벽 극단 클로즈업
+    const g=c.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#f7cf62');g.addColorStop(0.5,'#d99a26');g.addColorStop(1,'#a96f14');
+    c.fillStyle=g;c.fillRect(0,0,w,h*0.80);
+    c.strokeStyle='rgba(90,58,6,.65)';c.lineWidth=Math.max(3,w*0.006);
+    for(let k=0;k<=8;k++){c.beginPath();c.moveTo(k*w/8,0);c.lineTo(k*w/8-w*0.06,h*0.80);c.stroke();}
+    for(let k=0;k<=12;k++){c.beginPath();c.moveTo(0,k*h*0.067);c.lineTo(w,k*h*0.067);c.stroke();}
+    const sx=((t*0.22)%1.5-0.25)*w;
+    const rg=c.createLinearGradient(sx-w*0.3,0,sx+w*0.3,0);
+    rg.addColorStop(0,'rgba(255,255,255,0)');rg.addColorStop(0.5,'rgba(255,255,255,.55)');rg.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=rg;c.fillRect(0,0,w,h*0.80);
+  }else if(kind==='bldgObservatory'){ // 전망대에서 본 한강
+    skyGrad(c,w,h*0.80,'#a8d4f2','#fbe3b0');
+    c.fillStyle='#3d7ea6';c.beginPath();c.moveTo(0,h*0.52);
+    c.bezierCurveTo(w*0.3,h*0.42,w*0.55,h*0.62,w,h*0.50);
+    c.lineTo(w,h*0.80);c.lineTo(0,h*0.80);c.fill();
+    c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=Math.max(3,w*0.007);
+    c.beginPath();c.moveTo(0,h*0.50);c.quadraticCurveTo(w*0.5,h*0.40,w,h*0.50);c.stroke(); // 다리
+    for(let k=0;k<7;k++){const bx=k*w*0.15;c.fillStyle='rgba(80,100,130,.8)';
+      c.fillRect(bx,h*0.40-((k*29)%40),w*0.07,h*0.12);}
+    c.strokeStyle='rgba(30,35,45,.9)';c.lineWidth=w*0.035;c.strokeRect(0,0,w,h*0.80); // 전망대 창틀
+    c.lineWidth=w*0.012;c.beginPath();c.moveTo(w/2,0);c.lineTo(w/2,h*0.80);c.stroke();
+  }else if(kind==='bldgFoundation'){
+    tower(w*0.5,h*0.20,ground,w*0.17,{ghost:true});
+    c.fillStyle='#6e5a3c';c.fillRect(0,ground,w,h*0.10);
+    c.fillStyle='#8a97a8';
+    for(let k=0;k<5;k++){const px=w*(0.34+k*0.08);
+      c.fillRect(px,ground,w*0.035,h*(0.05+0.035*ep));} // 기초 기둥이 박히는 중
+    c.fillStyle='#b9c4d2';c.fillRect(w*0.28,ground-h*0.018,w*0.44,h*0.018);
+    crane(w*0.80,h*0.30);
+  }else if(kind==='bldgSteel'||kind==='bldgCrane'){
+    const built=0.45+0.55*ep;
+    tower(w*0.46,ground-(ground-h*0.16)*built,ground,w*0.17,{steel:true,glass:false});
+    crane(w*0.78,h*0.22);
+    c.fillStyle='#5c4a30';c.fillRect(0,ground,w,h*0.10);
+  }else{
+    const topY=kind==='bldgRiver'?h*0.26:h*0.205;
+    tower(w*0.5,topY,ground,w*0.175,{});
+    if(kind==='bldgHeight'){ // 층수·높이 카운트업 표시
+      const floors=Math.round(63*ep),meters=Math.round(249*ep);
+      c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=Math.max(3,w*0.006);c.setLineDash([10,8]);
+      c.beginPath();c.moveTo(w*0.78,topY);c.lineTo(w*0.78,ground);c.stroke();c.setLineDash([]);
+      c.fillStyle='rgba(5,20,35,.72)';c.beginPath();
+      c.roundRect(w*0.60,h*0.30,w*0.36,h*0.085,h*0.02);c.fill();
+      c.fillStyle='#ffd60a';c.font=`900 ${w*0.052}px sans-serif`;c.textAlign='center';
+      c.fillText(floors+'층 · '+meters+'m',w*0.78,h*0.30+h*0.058);
+    }
+    if(kind==='bldgElevator'){ // 엘리베이터 상승
+      const ey=lerp(ground-h*0.03,topY+h*0.03,ep);
+      c.fillStyle='#fff';c.shadowColor='#ffd60a';c.shadowBlur=22;
+      c.beginPath();c.roundRect(w*0.465,ey-h*0.020,w*0.07,h*0.040,h*0.010);c.fill();c.shadowBlur=0;
+      c.fillStyle='#7a4d00';c.font=`900 ${w*0.034}px sans-serif`;c.textAlign='center';
+      c.fillText('▲',w*0.5,ey+h*0.013);
+    }
+    if(kind==='bldgComplete'){ // 완공 체크
+      const s2=0.7+0.3*Math.min(1,t*3);
+      c.save();c.translate(w*0.5,h*0.30);c.scale(s2,s2);
+      c.fillStyle='#22c55e';c.beginPath();c.arc(0,0,w*0.075,0,7);c.fill();
+      c.strokeStyle='#fff';c.lineWidth=w*0.016;c.lineCap='round';
+      c.beginPath();c.moveTo(-w*0.038,0);c.lineTo(-w*0.010,w*0.032);c.lineTo(w*0.045,-w*0.036);c.stroke();
+      c.restore();
+    }
+    c.fillStyle='#5c4a30';c.fillRect(0,ground,w,h*0.045);
+  }
+  // 한강 (하단)
+  const river=c.createLinearGradient(0,h*0.765,0,h);
+  river.addColorStop(0,'#2e7fb8');river.addColorStop(1,'#144a75');
+  c.fillStyle=river;c.fillRect(0,h*0.765,w,h*0.235);
+  c.strokeStyle='rgba(255,220,130,.65)';c.lineWidth=Math.max(2.5,w*0.005);
+  for(let k=0;k<6;k++){const y=h*(0.79+k*0.032);c.beginPath();
+    for(let x=w*0.30;x<w*0.72;x+=14){const yy=y+Math.sin(x*0.05+t*3+k)*3;
+      x===w*0.30?c.moveTo(x,yy):c.lineTo(x,yy);}
+    c.stroke();}
+  pillLabel(c,w,h,beat.label,h*0.115,'#ffd60a');
+}
 function sceneScience(c,w,h,i,t,dur){
   skyGrad(c,w,h,'#0a1230','#173a5e');
   c.fillStyle='rgba(255,255,255,.8)';
@@ -2268,15 +2736,7 @@ const SUBTITLE_PRESETS={
  '뉴스':{fill:'#ffffff',kw:'#7dd3fc',word:'#ffd60a',weight:800,scale:0.95,bg:'rgba(10,30,70,.65)'},
  '미스터리':{fill:'#e9d5ff',kw:'#c084fc',word:'#f0abfc',weight:900,scale:1,bg:'rgba(20,0,35,.55)'}};
 function drawSubtitle(c,w,h,text,alpha,progress){
-  // 숫자 카운트업: 자막 숫자가 진행에 맞춰 차오르는 느낌
-  if(progress!=null&&progress<0.85){
-    text=text.replace(/\d[\d,]*/g,m=>{
-      const target=parseInt(m.replace(/,/g,''),10);
-      if(!target||target<3)return m;
-      const cur=Math.max(1,Math.round(target*Math.min(1,progress/0.7)));
-      return String(cur);
-    });
-  }
+  // 자막은 확정 대본과 100% 동일하게 표시한다 (숫자 카운트업 등 변형 금지)
   c.save();c.globalAlpha=alpha;
   // 자막 등장 팝: 아래에서 살짝 튀어 오르며 자리 잡음
   const sp=progress==null?1:Math.min(1,progress*5);
@@ -2360,7 +2820,7 @@ function drawSceneAt(c,w,h,idx,t){
       sceneAnimal(c,w,h,idx,at*0.5,sc.dur);
       drawAnimal(c,w*0.44,h*0.60,w/330,at,true);
       animalVariantFx(c,w,h,beat,at,p);
-    }else{sceneAnimal(c,w,h,idx,at,sc.dur);animalVariantFx(c,w,h,beat,at,p);}
+    }else{sceneAnimal(c,w,h,idx,at,sc.dur);animalVariantFx(c,w,h,beat,at,p);if(beat.kind==='venom')pillLabel(c,w,h,beat.label,h*0.115,'#f87171');}
   }
   else if(state.category==='역사'){sceneHistory(c,w,h,idx,at,sc.dur);historyVariantFx(c,w,h,beat,at,p);}
   else sceneGeneralV2(c,w,h,beat,at,sc.dur,sc.text);
@@ -2420,7 +2880,7 @@ function drawSceneAt(c,w,h,idx,t){
     c.strokeText(kw,0,w*0.026);c.shadowBlur=0;c.fillStyle='#ffd60a';c.fillText(kw,0,w*0.026);
     c.restore();
   }
-  drawSubtitle(c,w,h,sc.text,Math.min(1,t*4),p);
+  drawSubtitle(c,w,h,sc.subtitle||sc.text,Math.min(1,t*4),p);
 }
 function totalDuration(){return state.scenes.reduce((a,s)=>a+s.dur,0);}
 function drawFrame(idx,t){drawSceneAt(ctx,canvas.width,canvas.height,idx,t);}
@@ -2790,6 +3250,7 @@ const PRON_DICT=[
  [/갑자기/g,'갑짜기'],[/학기/g,'학끼'],[/학교/g,'학꾜'],[/먹기/g,'먹끼'],[/읽기/g,'일끼'],
  [/부엌에서/g,'부어케서'],[/해돋이/g,'해도지'],[/같이/g,'가치'],[/붙여/g,'부처'],[/붙이다/g,'부치다'],
  [/해요/g,'해요'],[/돼요/g,'돼요'],[/뭐예요/g,'뭐예요'],[/예요/g,'예요'],
+ [/63빌딩/g,'육십삼 빌딩'],[/249미터/g,'이백사십구 미터'],
  [/침매공법/g,'침매 공법'],[/해저터널/g,'해저 터널'],[/개스킷/g,'개스킷'],
  [/함체/g,'함체'],[/예인선/g,'예인선'],[/침설/g,'침설'],[/준설/g,'준설'],
  [/바지선/g,'바지선'],[/윈치/g,'윈치'],[/콘크리트/g,'콘크리트'],[/자갈층/g,'자갈 층'],
@@ -2941,7 +3402,7 @@ function renderPronCheck(){
   el.innerHTML=state.scenes.map((sc,i)=>{
     const tts=sc.tts||ttsText(sc.text);
     const remain=/[0-9A-Za-z%$+~]/.test(tts);
-    return '<div class="pron"><b>'+(i+1)+'.</b> 자막: '+escapeHtml(sc.text)+'<br>낭독: '+escapeHtml(tts)
+    return '<div class="pron"><b>'+(i+1)+'.</b> 자막: '+escapeHtml(sc.subtitle||sc.text)+'<br>낭독: '+escapeHtml(tts)
       +(remain?' <span class="warn">⚠️ 숫자·영문·기호가 남아 있어요</span>':' <span class="ok">✓ 한글 발음 변환 완료</span>')
       +' <button class="small" type="button" onclick="rereadScene('+i+')">🔊 다시 읽기</button></div>';
   }).join('');
@@ -2956,30 +3417,42 @@ window.rereadScene=function(i){
   drawFrame(i,state.scenes[i]?state.scenes[i].dur*0.3:0);highlightClip(i);
   speakScene(i);
 };
+window.repairScenes=function(){
+  if(!state.plan)return;
+  state.scenes=buildScenes(state.plan.sentences);
+  showScript();saveLocal();drawFrame(0,0);
+};
 function runQualityCheck(manual){
-  const el=$('qcResult');const issues=[],checks=[];
-  const sc=state.scenes||[];
-  const add=(ok,label,fix)=>{checks.push({ok,label});if(!ok)issues.push(label+(fix?' — '+fix:''));};
-  add(sc.length>=8,'장면 수 '+sc.length+'컷 (8컷 이상)');
-  add(sc.every(x=>x.text&&x.text.trim()),'빈 대사 없음');
-  add(sc.every(x=>x.beat&&x.beat.keyword),'모든 컷 강조 자막 있음');
-  add(sc.every(x=>x.beat&&x.beat.prompt&&x.beat.direction),'대사-장면 연동 데이터(장면 설명·프롬프트) 있음');
-  let dup=0;for(let i=1;i<sc.length;i++)if(sc[i].beat&&sc[i-1].beat&&sc[i].beat.kind===sc[i-1].beat.kind&&sc[i].beat.label===sc[i-1].beat.label)dup++;
-  add(dup===0,'연속 동일 장면 반복 없음'+(dup?' ('+dup+'곳)':''),'대본 문장을 바꿔 장면을 나누세요');
-  add(sc.every(x=>x.text.length<=42),'자막 길이 화면 안에 들어감 (문장 42자 이하)','긴 문장을 두 줄로 나누세요');
-  add(sc.every(x=>!/[0-9A-Za-z%$+~]/.test(x.tts||ttsText(x.text))),'성우 낭독 텍스트 한글 발음 변환 완료');
-  add(!hasForbidden(sc.map(x=>x.text).join(' ')),'금지어(설명체) 없음');
-  const total=totalDuration();
-  add(Math.abs(total-state.duration)<=1.5,'영상 길이 '+total.toFixed(1)+'초 ≈ 선택 '+state.duration+'초');
-  add(sc.every(x=>x.beat&&x.beat.emotion&&x.beat.bgmMood&&x.beat.sfx),'감정·BGM·효과음 배치 완료');
-  add(!!state.voiceRec,'성우 자동 매칭 완료');
-  const passed=checks.filter(c=>c.ok).length;
-  const score=Math.round(passed/checks.length*100);
-  if(el)el.innerHTML='<p>품질 점수: <b style="font-size:20px;color:'+(score>=90?'#4ade80':score>=70?'#fbbf24':'#f87171')+'">'+score+'점</b> ('+passed+'/'+checks.length+' 통과)</p>'
-    +'<ul class="qc">'+checks.map(c=>'<li>'+(c.ok?'✅':'⚠️')+' '+escapeHtml(c.label)+'</li>').join('')+'</ul>'
-    +(issues.length?'<p class="note warn">수정 필요: '+issues.map(escapeHtml).join(' / ')+'</p>':'<p class="note ok">렌더링 준비 완료. 실사 AI 영상·상용 TTS는 API 미연결 상태로, 무료 내장 애니메이션·브라우저 음성 미리듣기로 제작됩니다.</p>');
-  if(manual)setProdSteps(8,7);
-  return{score,issues,checks};
+  const el=$('qcResult');
+  if(!state.plan||!state.scenes.length){
+    if(el)el.innerHTML='<p class="note warn">먼저 대본을 생성하세요.</p>';
+    return{score:0,passed:false,issues:['대본 없음'],rows:[],checks:[]};
+  }
+  const qc=validatePlan(state.scenes,state.plan);
+  state.quality=qc;state.plan.validation=qc;
+  const log=loadErrorLog();
+  if(el)el.innerHTML='<p>품질 점수: <b style="font-size:20px;color:'+(qc.passed?'#4ade80':'#f87171')+'">'+qc.score+'점</b> '
+    +(qc.passed?'<span class="ok">✅ 전체 검증 통과 — 제작 단계로 진행 가능</span>'
+               :'<span class="warn">⚠️ 검증 실패 — 실패 장면을 수정해야 제작할 수 있습니다</span>')
+    +'<br><span class="note">자막-확정 대본 100% 동일: '+(qc.subtitleExact?'✅':'⚠️ 불일치')
+    +' · 자동 수정 '+((state.plan.repairs||0))+'곳 (최대 2회 재시도)</span></p>'
+    +'<div class="tblwrap"><table class="script qctable"><thead><tr><th>장면 · 피사체</th><th>주제</th><th>대사·장면</th><th>자막</th><th>중복</th><th>스토리</th><th>음향</th><th>합계</th></tr></thead><tbody>'
+    +qc.rows.map(r=>'<tr'+(r.passed?'':' class="fail"')+'><td>'+r.scene+'. '+escapeHtml(r.subject)+'<br><span class="note">'+escapeHtml(r.text)+'</span></td>'
+      +'<td>'+r.topic+'</td><td>'+r.dialogue+'</td><td>'+r.subtitle+'</td><td>'+r.duplicate+'</td><td>'+r.story+'</td><td>'+r.audio+'</td>'
+      +'<td><b>'+r.score+'</b>'+(r.passed?' ✅':' ⚠️')+'</td></tr>').join('')
+    +'</tbody></table></div>'
+    +(qc.issues.length?'<p class="note warn">수정 필요: '+qc.issues.map(escapeHtml).join(' / ')+'</p>'
+      +'<button type="button" style="margin-top:8px" onclick="repairScenes()">🔧 실패 장면 자동 수정</button>':'')
+    +'<div class="planbox"><b>오류 기록 (다음 생성 시 방지 규칙 적용)</b><br>'
+    +(log.length?log.slice(0,8).map(x=>'• '+escapeHtml(x.type)+' ×'+(x.count||1)+' — '+escapeHtml(x.detail||'')
+        +(ERROR_RULES[x.type]?'<br>&nbsp;&nbsp;방지: '+escapeHtml(ERROR_RULES[x.type]):'')).join('<br>')
+      :'기록된 오류 없음')
+    +(state.plan.appliedRules&&state.plan.appliedRules.length
+      ?'<br><b>이번 생성에 적용된 방지 규칙:</b> '+state.plan.appliedRules.map(escapeHtml).join(' / '):'')
+    +'</div>'
+    +'<p class="note">실사 AI 영상·상용 TTS는 API 미연결 상태로, 무료 내장 애니메이션·브라우저 음성 미리듣기로 제작됩니다.</p>';
+  if(manual)setProdSteps(qc.passed?8:7,7);
+  return qc;
 }
 
 /* ---------- 재생 / 녹화 ---------- */
@@ -3123,7 +3596,7 @@ $('stopBtn').onclick=()=>{if(mode==='preview')stopAll();};
 $('recordBtn').onclick=()=>{
   if(!state.scenes.length){alert('먼저 대본을 생성하세요');return;}
   const qc=runQualityCheck(true);
-  if(qc.score<60){alert('품질 검사 점수가 낮습니다 ('+qc.score+'점). 대본을 먼저 수정하세요.');return;}
+  if(!qc.passed){alert('전체 검증('+(qc.score)+'점)을 통과한 대본만 제작할 수 있습니다. 품질 검사 표의 실패 장면을 먼저 수정하세요.');return;}
   if(mode==='preview')stopAll(true);
   setProdSteps(8,8);
   runTimeline({record:true});
@@ -3211,7 +3684,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 /* 테스트 훅 (헤드리스 검증용) */
 window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,polishScript,hasForbidden,extractKeyword,scriptTableMarkdown,classifyType,recommendTitle,recommendBgm,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,ttsText,recommendVoice,VOICE_CHARACTERS,applyVoiceCharacter,buildVoiceCharButtons,styleLockFor,voiceGenderGuess,applyVoiceRecommendation,buildScenes,generateScript,
-  themeFor,recommendDuration,videoStyleFor,bgmStyleFor,emotionFor,storyPhase,runQualityCheck,renderPronCheck,setProdSteps,BGM_STYLES,SUBTITLE_PRESETS,playSfx,startBgm,
+  themeFor,recommendDuration,videoStyleFor,bgmStyleFor,emotionFor,storyPhase,runQualityCheck,renderPronCheck,setProdSteps,BGM_STYLES,SUBTITLE_PRESETS,playSfx,startBgm,extractTopicCore,createContentPlan,validatePlan,validateBeatSubject,subjectForText,loadErrorLog,recordError,preventionRules,isBuildingTopic,
   setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},generateForTopic,topicDirty,updateTopicUI,
   recordShort(seconds){state.scenes=state.scenes.slice(0,2);state.scenes.forEach(s=>s.dur=seconds/2);showScript();
     return new Promise(res=>runTimeline({record:true,onDone:(blob,mime)=>res({size:blob.size,mime})}));}};
