@@ -66,7 +66,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.5</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.6</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -468,12 +468,12 @@ const PROMPT_MAP={
  split:'split screen comparison, left check right cross',
  finale:'celebration confetti with bold key message'};
 
-/* ---------- v2.5: 성우 자동 매칭 / Style Lock / 자막·낭독 분리 ---------- */
-const NEGATIVE_PROMPT='no text, no letters, no watermark, no bad anatomy, no distorted face, no extra fingers, blurry';
+/* ---------- v2.6: 성우 자동 매칭 / Style Lock(새 앵커) / 사물 5요소 / 자막·낭독 분리 ---------- */
+const NEGATIVE_PROMPT='simple drawing, stick figure, flat vector, minimalist icon, clipart, plastic toy look, low poly, bad proportions, distorted geometry, floating objects, blurry, no text, no letters, no watermark, low quality';
 const STYLE_ANCHORS={
- '실사 시네마틱':'photorealistic, cinematic lighting, 8k, shot on 35mm lens, shallow depth of field',
- '고퀄리티 2D 웹툰':'clean Korean webtoon style, sharp line art, vibrant flat shading, expressive character',
- '3D 픽사/클레이':'stylized 3D render, Pixar style, soft studio lighting, smooth textures, octane render'};
+ '실사 시네마틱':'hyper-realistic commercial photography, Unreal Engine 5 quality, 8k resolution, shot on Sony A7R IV, 35mm lens',
+ '고퀄리티 2D 웹툰':'masterwork 2D anime illustration, Makoto Shinkai inspired lighting, crisp intricate line art, rich atmospheric depth',
+ '3D 픽사/클레이':'ultra-detailed 3D Octane render, subsurface scattering, Pixar meets cinematic realism, volumetric lighting'};
 function styleLockFor(topic,category,typeCode){
   const t=topic||'';
   let name;
@@ -493,13 +493,13 @@ function recommendVoice(topic,category,typeCode){
   if(typeCode==='D')m+=2;
   const female=f>m;
   let tone,style,rate,pitch,reason;
-  if(typeCode==='B'){tone='속삭이는 썰 톤';style='긴장감';rate=0.98;pitch=female?1.02:0.90;
+  if(typeCode==='B'){tone='속삭이는 썰 톤';style='긴장감';rate=1.05;pitch=female?1.02:0.90;
     reason='이야기 전개라 몰입감 있는 썰 톤이 맞습니다';}
-  else if(female){tone='빠르고 텐션 높은 유튜버 톤';style='친근';rate=1.08;pitch=1.08;
+  else if(female){tone='빠르고 텐션 높은 유튜버 톤';style='친근';rate=1.12;pitch=1.08;
     reason='친근·공감·명쾌한 전달이 어울리는 주제입니다';}
-  else if(/경제|주식|IT|가전|비교/.test(t)||typeCode==='C'){tone='단호한 전문가 톤';style='뉴스';rate=1.05;pitch=0.96;
+  else if(/경제|주식|IT|가전|비교/.test(t)||typeCode==='C'){tone='단호한 전문가 톤';style='뉴스';rate=1.10;pitch=0.96;
     reason='신뢰감 있는 단정적 전달이 어울리는 주제입니다';}
-  else{tone='차분한 다큐 톤';style='다큐';rate=0.96;pitch=0.94;
+  else{tone='차분한 다큐 톤';style='다큐';rate=1.05;pitch=0.94;
     reason='묵직하고 신뢰감 있는 전달이 어울리는 주제입니다';}
   return{gender:female?'여성':'남성',tone,style,rate,pitch,reason};
 }
@@ -531,6 +531,44 @@ function ttsText(text){
      .replace(/,([가-힣])/g,', $1');
   return t.replace(/\s+/g,' ').trim();
 }
+
+/* 사물 5요소: 재질/질감 · 물리적 조명 · 구도/깊이 · 디테일 환경 (+피사체 자체)
+   단순 명사로 끝내지 않고 장면 종류에 맞는 질감·조명·환경을 결합한다 */
+const OBJECT_DETAIL={
+ tunnel:{texture:'weathered reinforced concrete with visible aggregate grain, steel bulkhead with brushed metal and micro-scratches, condensation droplets and salt stains',
+  lighting:'volumetric god rays piercing blue seawater, soft rim lighting on wet concrete edges, realistic reflections on water surface',
+  depth:'low-angle hero shot, shallow depth of field, creamy bokeh background of distant sea',
+  env:'floating dust and plankton particles, soft contact shadows on the seabed, ropes, buoys and work lights as storytelling props'},
+ traffic:{texture:'glossy tempered-glass windshield, metallic car paint with fine dust, worn asphalt with aggregate texture and tire marks',
+  lighting:'dramatic chiaroscuro sunlight, realistic reflections on car body panels, warm ambient glow from brake lights',
+  depth:'macro close-up details within a high-angle composition, shallow depth of field, creamy bokeh background traffic',
+  env:'floating dust particles in sunbeams, soft contact shadows under each car, road signs and guardrails as props'},
+ animal:{texture:'individual fur strands with natural sheen, textured skin and whiskers, dew droplets on grass blades',
+  lighting:'volumetric god rays through morning mist, soft rim lighting outlining the fur, warm ambient glow',
+  depth:'low-angle hero shot at eye level, shallow depth of field, creamy bokeh savanna background',
+  env:'floating dust particles kicked up by paws, soft contact shadows on cracked earth, scattered stones and dry grass props'},
+ history:{texture:'aged wood grain and weathered stone, woven fabric banners with embroidered edges, patina on bronze fittings',
+  lighting:'dramatic chiaroscuro torchlight, volumetric god rays through dust, warm ambient glow on faces',
+  depth:'low-angle hero shot, shallow depth of field, creamy bokeh crowd background',
+  env:'floating dust particles in light shafts, soft contact shadows on stone steps, banners, lanterns and scrolls as props'},
+ science:{texture:'glossy tempered glass surfaces, brushed aluminum instruments, translucent gel-like cell membranes with micro detail',
+  lighting:'volumetric god rays in dark laboratory air, soft rim lighting on glass edges, realistic reflections',
+  depth:'macro close-up, shallow depth of field, creamy bokeh background of lab equipment',
+  env:'floating dust particles, soft contact shadows on matte ceramic bench, cables, flasks and monitors as props'},
+ general:{texture:'matte ceramic and woven fabric surfaces, brushed aluminum accents, glossy tempered glass with condensation droplets and micro-scratches',
+  lighting:'soft rim lighting, volumetric god rays, realistic reflections, warm ambient glow',
+  depth:'macro close-up hero composition, shallow depth of field, creamy bokeh background',
+  env:'floating dust particles, soft contact shadows, small everyday props arranged for environmental storytelling'}};
+function objectDetailFor(beat){
+  if(beat&&beat.tunnel)return OBJECT_DETAIL.tunnel;
+  const cat=state.category||'';
+  if(cat==='건설/공학')return OBJECT_DETAIL.tunnel;
+  if(cat==='교통')return OBJECT_DETAIL.traffic;
+  if(cat==='동물')return OBJECT_DETAIL.animal;
+  if(cat==='역사')return OBJECT_DETAIL.history;
+  if(cat==='과학')return OBJECT_DETAIL.science;
+  return OBJECT_DETAIL.general;
+}
 function englishPrompt(beat,i){
   const subject=PROMPT_MAP[beat.kind]||'cinematic scene matching the narration, clear subject in center frame';
   const cam=beat.motionEn||(/줌인/.test(beat.camera)?'slow push-in zoom':/줌아웃|와이드/.test(beat.camera)?'slow pull-back wide shot'
@@ -538,7 +576,14 @@ function englishPrompt(beat,i){
     :/팬/.test(beat.camera)?'slow pan across the scene':'smooth cinematic camera movement');
   const angle=beat.angleEn||['extreme close-up','close-up','full shot','high angle','low angle','over-the-shoulder','aerial view','tracking shot'][(i||0)%8];
   const lock=state.styleLock||styleLockFor(state.topic,state.category,classifyType(state.topic).code);
-  return lock.anchor+', vertical 9:16, '+subject+', '+angle+', '+cam+', '+lock.anchor+', negative prompt: '+lock.negative;
+  const d=objectDetailFor(beat);
+  // Style Anchor는 모든 컷 맨 앞에 100% 동일하게, 사물 5요소(피사체+재질+조명+구도/깊이+환경) 결합
+  return lock.anchor+', vertical 9:16, '+subject
+    +', material texture: '+d.texture
+    +', physical lighting: '+d.lighting
+    +', composition and depth: '+angle+', '+cam+', '+d.depth
+    +', environmental storytelling: '+d.env
+    +', negative prompt: '+lock.negative;
 }
 /* ---------- 장면 연출 시스템 (visual beat) ----------
    대본 한 줄마다 장면 종류·카메라·라벨·전환을 문장 키워드로 결정한다.
@@ -2056,6 +2101,21 @@ function drawSceneAt(c,w,h,idx,t){
   }
   else if(state.category==='역사'){sceneHistory(c,w,h,idx,at,sc.dur);historyVariantFx(c,w,h,beat,at,p);}
   else sceneGeneralV2(c,w,h,beat,at,sc.dur,sc.text);
+  c.restore();
+
+  // 사물 질감 보강: 빛내림·먼지 입자·림라이트·필름 그레인으로 도형 느낌 완화
+  c.save();
+  const rim=c.createLinearGradient(0,0,w,h*0.5);
+  rim.addColorStop(0,'rgba(255,240,200,.14)');rim.addColorStop(0.5,'rgba(255,255,255,0)');rim.addColorStop(1,'rgba(80,140,255,.08)');
+  c.fillStyle=rim;c.fillRect(0,0,w,h);
+  for(let k=0;k<70;k++){ // 떠다니는 먼지/입자 (시간 따라 천천히 이동, 결정적 패턴)
+    const px=((k*173.3)%1)*w, py=(((k*97.7)%1)+t*0.008*(1+k%3))%1*h;
+    c.fillStyle='rgba(255,250,230,'+(0.05+0.10*((k*7)%5)/5)+')';
+    c.beginPath();c.arc(px,py,Math.max(1,w*0.0016*(1+k%3)),0,7);c.fill();}
+  for(let k=0;k<260;k++){ // 미세 그레인
+    const gx=((k*389.1+t*13.7)%1)*w, gy=((k*271.9)%1)*h;
+    c.fillStyle=k%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.045)';
+    c.fillRect(gx,gy,Math.max(1,w*0.0018),Math.max(1,w*0.0018));}
   c.restore();
   // 비네트(가장자리 어둡게)로 영상 질감 강화
   const vg=c.createRadialGradient(w/2,h*0.46,Math.min(w,h)*0.42,w/2,h*0.5,Math.max(w,h)*0.78);
