@@ -84,7 +84,7 @@ table.qctable td:first-child{text-align:left}
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.3</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.4</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -117,7 +117,7 @@ table.qctable td:first-child{text-align:left}
   </section>
 
   <section class="panel"><h2>제작 과정</h2><div class="steps" id="prodSteps"></div>
-    <p class="note" id="prodNote">주제를 입력하면 기획부터 품질 검사까지 단계별로 진행됩니다. 실사 AI 영상·상용 TTS는 API 키 연결 전까지 미연결로 표시됩니다.</p></section>
+    <p class="note" id="prodNote">주제를 입력하면 기획자→작가→팩트체커→영상감독→영상검수→성우감독→자막편집→음악감독→최종편집 역할 파이프라인으로 진행됩니다. 실사 AI 영상·상용 TTS는 API 키 연결 전까지 미연결로 표시됩니다.</p></section>
 
   <section class="panel" id="scriptPanel" style="display:none">
     <h2><span class="step">2</span>대본 수정 <span id="catLabel" class="badge"></span></h2>
@@ -218,9 +218,29 @@ const studioStats={previewStarts:0,recordStarts:0,mediaRecorderStarts:0,captureS
 const CATEGORY_RULES=[
  ['건설/공학',[['침매',6],['해저터널',6],['터널',5],['해저',4],['굴착',5],['바지선',5],['준설',5],['교량',5],['방파제',5],['공법',4],['크레인',4],['콘크리트',4],['항만',4],['매립',4],['제방',4],['건축',4],['공사',4],['다리',3],['댐',3],['건물',3],['철근',3],['발전소',3],['지하철',3],['건설',4],['공학',4],['토목',4],['구조물',4],['빌딩',6],['타워',6],['지어졌',6],['지어진',6],['완공',6],['건축물',6],['고층',5],['초고층',6],['건물',5],['다리',5],['댐',5],['터널',5],['엘리베이터',3],['전망대',3],['철골',5],['기초 공사',6],['커튼월',6]]],
  ['교통',[['고속도로',5],['안전거리',5],['급정거',5],['자동차',4],['운전',4],['브레이크',4],['차량',3],['교통',3],['도로',2],['사고',2]]],
- ['과학',[['인체',4],['우주',4],['물리',4],['과학',3],['심장',3],['세포',3],['중력',4],['실험',3],['신체',3],['뇌과학',4],['원자',4],['진화',3]]],
- ['역사',[['역사',4],['조선',4],['전쟁',3],['고대',3],['제국',3],['혁명',3],['왕조',3],['황제',3],['유적',3]]],
- ['동물',[['동물',5],['고양이',5],['강아지',5],['호랑이',5],['코끼리',5],['펭귄',5],['돌고래',5],['물고기',4],['곤충',4],['치타',4],['사자',3],['상어',3],['야생',3],['조류',4],['포유류',4],['파충류',4],['늑대',4],['토끼',4],['고래',3],['기린',4]]]
+ ['과학',[['블랙홀',7],['공룡',6],['멸종',6],['소행성',6],['화산',4],['인체',4],['우주',4],['물리',4],['과학',3],['심장',3],['세포',3],['중력',4],['실험',3],['신체',3],['뇌과학',4],['원자',4],['진화',3]]],
+ ['역사',[['이순신',7],['이집트',6],['고대',4],['역사',4],['조선',4],['전쟁',3],['고대',3],['제국',3],['혁명',3],['왕조',3],['황제',3],['유적',3]]],
+ ['동물',[['동물',5],['고양이',5],['강아지',5],['호랑이',5],['코끼리',5],['펭귄',5],['돌고래',5],['물고기',4],['곤충',4],['치타',4],['사자',3],['상어',3],['야생',3],['조류',4],['포유류',4],['파충류',4],['늑대',4],['토끼',4],['고래',3],['기린',4],['심해',5],['생물',3],['집사',3]]],
+ ['미스터리',[['미스터리',6],['실종',6],['괴담',5],['도시전설',5],['미해결',5],['수수께끼',4]]],
+ ['공포',[['공포',6],['귀신',6],['유령',6],['무서운',4],['호러',5],['좀비',5]]],
+ ['범죄',[['범죄',6],['사기',5],['절도',5],['범인',5],['수사',4],['경찰',3]]],
+ ['연예인',[['연예인',6],['아이돌',5],['배우',4],['가수',4],['방송인',4]]],
+ ['스포츠',[['축구',6],['야구',6],['농구',6],['스포츠',5],['올림픽',5],['선수',4],['경기',3],['손흥민',6]]],
+ ['경제',[['경제',6],['주식',6],['투자',5],['돈',3],['부자',5],['월급',4],['재테크',5]]],
+ ['부동산',[['부동산',6],['아파트',5],['전세',5],['월세',5],['청약',5],['집값',5]]],
+ ['뉴스',[['뉴스',6],['속보',6],['시사',5],['정치',4],['사회',3]]],
+ ['생활',[['생활',5],['살림',5],['청소',5],['정리',4],['습관',4],['일상',3]]],
+ ['건강',[['건강',6],['수면',5],['잠',3],['운동',4],['다이어트',5],['병원',4],['질병',5],['몸',2]]],
+ ['음식',[['음식',6],['요리',6],['레시피',6],['맛집',5],['김치',4],['먹방',5]]],
+ ['여행',[['여행',6],['관광',5],['휴가',4],['캠핑',5],['해외',3]]],
+ ['IT',[['스마트폰',5],['컴퓨터',5],['인공지능',6],['AI',5],['앱',3],['소프트웨어',5],['코딩',5],['IT',4]]],
+ ['게임',[['게임',6],['롤',4],['배그',5],['마인크래프트',6],['플레이',3]]],
+ ['애니',[['애니',6],['애니메이션',6],['만화',5],['웹툰',5]]],
+ ['영화',[['영화',6],['드라마',5],['시리즈',4],['감독',3]]],
+ ['인물',[['인물',5],['위인',5],['인생',4],['자서전',5],['생애',4]]],
+ ['감동',[['감동',6],['눈물',4],['따뜻한',3],['가족',3],['사랑',3]]],
+ ['유머',[['유머',6],['웃긴',6],['개그',5],['코미디',6],['재미있는',3]]],
+ ['상식',[['상식',6],['왜',2],['어떻게',2],['궁금',3],['사실',3]]]
 ];
 function detectCategory(topic){
   let best='일반',bestScore=0;
@@ -354,6 +374,76 @@ function recommendBgm(category,typeCode,topic){
 
 /* ---------- v3.0 콘텐츠 기획: 주제 테마 확장 ---------- */
 const THEME_POOLS=[
+ [/공룡.*멸종|멸종.*공룡/,{name:'공룡 멸종',dur:45,video:'자연 및 야생동물 다큐멘터리',bgm:'역사',lines:[
+  '공룡은 왜 갑자기 사라졌을까요?','어느 날 하늘에서 불덩이가 왔죠.','거대한 소행성이 지구를 쳤어요.',
+  '충돌로 먼지가 하늘을 덮었죠.','햇빛이 막혀 세상이 어두워졌어요.','식물이 자라지 못해 말라갔죠.',
+  '초식공룡부터 먹이가 끊겼어요.','육식공룡도 차례로 굶어갔죠.','화산까지 겹쳤다는 설도 있어요.',
+  '지구는 오랫동안 차갑게 식었어요.','작은 포유류는 겨우 살아남았죠.','새는 공룡의 후손으로 남았어요.',
+  '멸종은 한순간이 아니었어요.','공룡이 있었다면 어땠을까요?'],
+  extra:['충돌 흔적은 지층에 남아 있어요.','과학자들이 단서를 모았죠.','먼지는 전 세계로 퍼졌어요.','바닷속 생물도 타격을 입었죠.','살아남은 종은 소수였어요.','새로운 시대가 열리기 시작했죠.','화석이 그날을 말해줘요.','뼈 한 조각도 단서가 돼요.','연구는 지금도 이어지고 있어요.','답은 지층 속에 숨어 있어요.','상상만 해도 소름 돋죠.','그래서 더 궁금해지는 거예요.','저장해두고 다시 보세요.']}],
+ [/미스터리한 실종|실종 사건|실종.*미스터리/,{name:'미스터리 실종',dur:45,video:'미스터리 및 공포',bgm:'미스터리',lines:[
+  '사라진 사람은 어디로 갔을까요?','실종 단서는 있는데 답이 없어요.','마지막 목격이 핵심 단서예요.',
+  '카메라 기록부터 다시 살펴봐요.','동선이 끊긴 지점이 중요하죠.','수색대는 흔적을 쫓아 움직여요.',
+  '작은 소지품도 단서가 돼요.','소문과 사실은 나눠 봐야 해요.','확인 안 된 얘기는 조심해야죠.',
+  '시간 순서가 진실을 좁혀줘요.','새 증거가 나오면 달라져요.','가족은 지금도 답을 기다려요.',
+  '미스터리는 단정하면 안 돼요.','여러분은 어떤 단서가 궁금해요?'],
+  extra:['기록은 거짓말을 하지 않아요.','빠진 시간대를 찾아야 해요.','목격담은 서로 엇갈리기도 하죠.','현장은 조용히 말을 걸어요.','발자국 하나도 놓치면 안 돼요.','수색 범위는 점점 넓어져요.','작은 제보가 실마리가 돼요.','확인된 사실만 모아야 해요.','추측은 추측으로 남겨야죠.','답은 아직 오지 않았어요.','기다리는 마음이 제일 무거워요.','그래서 더 조심스럽게 봐야 해요.','저장해두고 다시 보세요.']}],
+ [/잘못된 생활 습관|생활 습관|나쁜 습관/,{name:'생활 습관',dur:45,video:'뉴스 및 시사 스타일',bgm:'재미',lines:[
+  '매일 하는 습관이 몸을 망쳐요.','무심코 반복하면 더 무섭죠.','첫째, 오래 앉아 있는 거예요.',
+  '몸이 굳고 혈액순환이 느려져요.','둘째, 잠들기 전 폰을 봐요.','눈과 뇌가 쉬지 못하거든요.',
+  '셋째, 물을 너무 적게 마셔요.','피로가 쌓이기 쉬워져요.','넷째, 식사를 자주 거르죠.',
+  '폭식으로 이어지기 쉬워요.','다섯째, 운동을 미루기만 해요.','작게라도 움직여야 달라져요.',
+  '한 가지부터 오늘 바꿔보세요.','여러분은 몇 개나 해당돼요?'],
+  extra:['습관은 하루아침에 안 바뀌어요.','작은 신호부터 만들어 보세요.','알람 하나로 시작할 수 있어요.','몸은 솔직하게 반응하거든요.','피로가 줄면 기분도 달라져요.','기록하면 덜 무너지게 돼요.','주변 환경부터 바꿔보세요.','쉬운 것부터 성공시켜 보세요.','완벽보다 꾸준함이 이겨요.','오늘 밤부터 하나만 줄여봐요.','내일 아침이 달라질 거예요.','건강은 매일 쌓이는 거예요.','저장해두고 따라 해보세요.']}],
+ [/이순신/,{name:'이순신',dur:60,video:'역사 재현 영상',bgm:'역사',lines:[
+  '이순신, 마지막 전투가 궁금하죠.','바다 위에서 운명이 갈렸어요.','적의 배가 몰려오고 있었죠.',
+  '장군은 물러서지 않았어요.','물살을 읽고 자리를 잡았죠.','북소리와 함께 전투가 시작됐어요.',
+  '포성이 바다를 가득 채웠죠.','아군의 배가 파도를 갈랐어요.','승기가 조금씩 기울기 시작했죠.',
+  '하지만 장군은 쓰러지고 말았어요.','마지막까지 전투를 지휘했죠.','그의 죽음은 숨겨졌다고 해요.',
+  '바다는 그날을 기억하고 있어요.','이순신, 이름만으로 울컥하죠.'],
+  extra:['기록은 그날을 전하고 있어요.','병사들은 끝까지 싸웠죠.','물살이 아군의 편이 됐어요.','지형 읽기가 승부를 갈랐죠.','준비된 자가 이기는 법이에요.','두려움 속에서도 질서는 있었죠.','한 사람의 결단이 컸어요.','역사는 그 장면을 남겼어요.','오늘도 바다를 보면 떠올라요.','존경은 이유가 있는 거예요.','댓글에 한마디 남겨주세요.','저장해두고 다시 보세요.','다음 이야기도 궁금하죠?']}],
+ [/블랙홀/,{name:'블랙홀',dur:45,video:'미래적 SF',bgm:'과학',lines:[
+  '블랙홀, 빛도 못 빠져나와요.','가까이 가면 시간도 느려져요.','중력이 상상을 넘어서거든요.',
+  '첫째, 별이 무너져 생겨요.','무거운 별의 마지막 모습이죠.','둘째, 경계를 넘으면 끝이에요.',
+  '그 선을 사건의 지평선이라 해요.','셋째, 주변 물질이 소용돌이쳐요.','뜨겁게 빛나며 빨려 들어가죠.',
+  '중심이 뭔지는 아직 몰라요.','물리 법칙이 무너지는 곳이죠.','망원경으로 그림자까지 봤어요.',
+  '우주에서 제일 무서운 구멍이에요.','블랙홀에 빠지면 어떻게 될까요?'],
+  extra:['시간이 느려진다는 게 실화예요.','가까운 별도 궤도를 돌아요.','제트 분출도 관측됐어요.','은하 중심에도 숨어 있어요.','우리 은하에도 하나 있죠.','사진으로 확인한 건 최근이에요.','질량은 태양보다 훨씬 커요.','그래도 멀면 안전하답니다.','궁금증이 더 커지는 곳이죠.','과학자들은 계속 보고 있어요.','답보다 질문이 늘어나는 곳이에요.','저장해두고 밤에 보세요.','댓글로 상상해 보세요.']}],
+ [/손흥민|축구.*인생|축구 선수/,{name:'축구 인생',dur:45,video:'역동적인 액션 스타일',bgm:'액션',lines:[
+  '손흥민, 골보다 과정이 대단해요.','어릴 때부터 공을 찼다고 해요.','기본기 연습이 엄청났다고 하죠.',
+  '유럽 무대에서 버텨냈어요.','언어도 문화도 낯설었을 거예요.','그래도 실력으로 증명해냈죠.',
+  '빠른 발과 양발 슈팅이 무기예요.','수비수들이 제일 싫어하죠.','대표팀에서도 중심을 잡아요.',
+  '겸손한 태도도 자주 언급돼요.','꾸준함이 재능을 이긴 사례죠.','부상과 경쟁도 이겨내 왔어요.',
+  '축구 인생은 아직 진행 중이에요.','여러분은 어떤 장면이 기억나요?'],
+  extra:['훈련량은 소문으로만 들어도 많아요.','양발을 다 쓰는 건 큰 장점이죠.','속도보다 판단이 빠르다고 해요.','팀을 먼저 생각하는 모습이죠.','팬들에게 인사도 자주 한다고 해요.','큰 경기에서도 표정이 차분하죠.','실패한 날도 있었을 거예요.','그래도 다음 경기를 준비하죠.','꾸준함은 배신하지 않아요.','어린 선수들의 롤모델이 됐죠.','남은 커리어도 기대돼요.','저장해두고 응원해 보세요.','댓글에 응원 남겨주세요.']}],
+ [/심해/,{name:'심해 생물',dur:45,video:'자연 및 야생동물 다큐멘터리',bgm:'미스터리',lines:[
+  '심해에는 빛이 닿지 않아요.','그런데도 생물이 살고 있죠.','어둠 속에서 빛을 내기도 해요.',
+  '첫째, 수압이 엄청나게 세요.','몸이 그 압력에 맞춰졌죠.','둘째, 먹이가 아주 귀해요.',
+  '떨어지는 먹이를 기다리기도 하죠.','셋째, 모습이 상상을 넘어요.','투명한 몸을 가진 종도 있어요.',
+  '아직 발견 안 된 종도 많죠.','탐사 장비가 닿기 힘든 곳이에요.','바다는 아직 미지의 세계예요.',
+  '심해는 지구 속 우주 같아요.','어떤 생물이 제일 궁금해요?'],
+  extra:['빛을 내는 건 사냥 도구예요.','눈이 퇴화한 종도 있어요.','느리게 움직여 힘을 아끼죠.','추운 물에서도 버텨내요.','거대한 종도 보고됐어요.','작은 종은 더 신비롭죠.','탐사선이 닿을 때마다 놀라요.','새 종이 계속 발견돼요.','바다는 깊을수록 조용해요.','그래서 더 궁금해지는 거예요.','상상보다 현실이 더 놀라워요.','저장해두고 다시 보세요.','댓글로 상상해 보세요.']}],
+ [/이집트|피라미드/,{name:'고대 이집트',dur:60,video:'역사 재현 영상',bgm:'역사',lines:[
+  '고대 이집트, 아직도 수수께끼예요.','피라미드는 어떻게 지었을까요?','돌 하나가 자동차만큼 무겁죠.',
+  '나일강이 문명을 키웠어요.','강물이 농사를 가능하게 했죠.','왕은 신처럼 여겨졌어요.',
+  '사후 세계를 믿었던 사람들이죠.','그래서 무덤을 거대하게 지었어요.','문자도 그림처럼 새겼죠.',
+  '상형문자는 오랫동안 수수께끼였어요.','로제타석이 해독의 열쇠였죠.','보물은 도굴꾼들이 노렸어요.',
+  '수천 년이 지나도 남아 있어요.','이집트, 직접 보면 어떨까요?'],
+  extra:['태양신 숭배도 유명하죠.','미라는 사후 세계 믿음 때문이에요.','천문학 지식도 뛰어났어요.','달력까지 만들었다고 해요.','예술 양식은 규칙이 엄격했죠.','왕의 무덤은 비밀 통로도 있었죠.','발굴은 지금도 이어져요.','새 유물이 계속 나와요.','문명의 규모가 상상 이상이죠.','기록이 많아서 더 궁금해요.','사막이 유물을 지켜줬어요.','저장해두고 다시 보세요.','댓글에 궁금한 거 남겨주세요.']}],
+ [/잠.*안 자|수면 부족|밤새우/,{name:'수면 부족',dur:45,video:'뉴스 및 시사 스타일',bgm:'미스터리',lines:[
+  '잠 안 자면 몸이 무너져요.','하루만 못 자도 티가 나죠.','집중력이 확 떨어지거든요.',
+  '첫째, 뇌가 청소를 못 해요.','자는 동안 노폐물이 빠져요.','둘째, 감정이 예민해져요.',
+  '작은 일에도 짜증이 나죠.','셋째, 몸이 음식을 더 원해요.','식욕 호르몬이 흔들리거든요.',
+  '면역력도 약해지기 쉬워요.','기억력까지 흐려질 수 있죠.','주말 몰아자기로는 부족해요.',
+  '오늘은 일찍 자는 게 답이에요.','여러분은 몇 시간 주무세요?'],
+  extra:['카페인으로 버티는 데 한계가 있죠.','눈이 뻑뻑해지는 것도 신호예요.','실수가 늘어나는 것도 신호죠.','피부도 푸석해지기 쉬워요.','운동 효과도 떨어질 수 있어요.','규칙적인 시간이 제일 중요해요.','빛을 줄이면 잠이 와요.','폰은 멀리 두는 게 좋아요.','낮잠은 짧게 자는 게 낫죠.','수면은 최고의 보약이에요.','몸이 보내는 신호를 보세요.','저장해두고 오늘 밤 보세요.','댓글에 수면 시간 남겨주세요.']}],
+ [/고양이/,{name:'고양이',dur:45,video:'자연 및 야생동물 다큐멘터리',bgm:'재미',lines:[
+  '고양이는 집사를 기억할까요?','목소리만 들어도 반응하죠.','무심한 척해도 다 알고 있어요.',
+  '첫째, 냄새로 사람을 구분해요.','익숙한 냄새에 안정감을 느끼죠.','둘째, 루틴을 정확히 기억해요.',
+  '밥 시간은 절대 안 잊죠.','셋째, 애정 표현이 은근해요.','천천히 눈 깜빡이면 인사예요.',
+  '골골송은 기분 좋다는 신호죠.','싫은 건 확실히 티를 내요.','그래도 곁에 와서 앉아주죠.',
+  '집사 마음은 고양이가 알아요.','여러분 고양이는 어떤가요?'],
+  extra:['이름을 알아듣는 경우도 있죠.','장난감 위치도 기억해요.','싫었던 경험도 오래 기억하죠.','좋아하는 자리는 정해져 있어요.','햇볕 드는 곳을 제일 좋아하죠.','상자만 보면 들어가고 싶어 해요.','밤에 우다다 뛰기도 하죠.','털 그루밍은 하루 일과예요.','발톱 관리는 필수랍니다.','집사 관찰이 취미인 것 같죠.','그래서 더 사랑스러운 거예요.','저장해두고 또 보세요.','댓글에 고양이 자랑해 주세요.']}],
  [/절대 가면 안 되는|가면 안 되는 장소|위험한 장소|위험한 곳/,{name:'위험 장소 TOP',dur:60,video:'미스터리 및 공포',bgm:'미스터리',lines:[
   '여기 들어가면 못 나와요.','지도에도 안 나오는 곳이 있어요.','경고문이 붙은 데는 이유가 있죠.',
   '첫째, 가스가 새는 폐광이에요.','숨 한 번에 쓰러질 수 있어요.','둘째, 바닥 꺼지는 소금 평원이죠.',
@@ -423,6 +513,13 @@ function videoStyleFor(topic,category){
   if(category==='동물')return'자연 및 야생동물 다큐멘터리';
   if(category==='과학')return'미래적 SF';
   if(category==='교통')return'역동적인 액션 스타일';
+  if(category==='스포츠')return'역동적인 액션 스타일';
+  if(category==='영화'||category==='연예인')return'영화 예고편 스타일';
+  if(category==='애니')return'감성적인 스토리텔링';
+  if(category==='미스터리'||category==='공포'||category==='범죄')return'미스터리 및 공포';
+  if(category==='경제'||category==='부동산'||category==='뉴스'||category==='IT')return'뉴스 및 시사 스타일';
+  if(category==='여행')return'시네마틱 다큐멘터리';
+  if(category==='음식'||category==='유머')return'역동적인 액션 스타일';
   if(/감성|연애|이별|추억/.test(t))return'감성적인 스토리텔링';
   if(/경제|주식|뉴스|시사/.test(t))return'뉴스 및 시사 스타일';
   if(/실화|충격|반전/.test(t))return'영화 예고편 스타일';
@@ -438,7 +535,12 @@ function bgmStyleFor(topic,category){
   if(/미스터리|사건|실화|소름/.test(t))return'미스터리';
   if(/감성|감동|이별|추억|명언/.test(t))return'감동';
   if(category==='과학'||/우주|기술|AI/.test(t))return'과학';
-  if(category==='교통'||/위험|액션|추격/.test(t))return'액션';
+  if(category==='교통'||category==='스포츠'||/위험|액션|추격/.test(t))return'액션';
+  if(category==='공포')return'공포';
+  if(category==='미스터리'||category==='범죄')return'미스터리';
+  if(category==='감동')return'감동';
+  if(category==='IT'||category==='게임')return'과학';
+  if(category==='경제'||category==='부동산'||category==='뉴스')return'잔잔함';
   return'재미';
 }
 function emotionFor(i,total){
@@ -462,6 +564,10 @@ function storyPhase(i,total,duration){
 function extractTopicCore(topic){
   let t=String(topic||'').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
   if(/63\s*빌딩/.test(t))return'63빌딩';
+  if(/실종/.test(t))return'실종 사건';
+  if(/생활 습관/.test(t))return'생활 습관';
+  if(/고양이/.test(t))return'고양이';
+  if(/공룡/.test(t))return'공룡';
   t=t.replace(/\bTOP\s*\d+/gi,' ').replace(/\bBEST\s*\d+/gi,' ')
      .replace(/\s+\S*(?:는|은)\s*(?:법|방법)\s*$/,'')
      .replace(/\s+(?:맛있게|오래|쉽게|빠르게|잘|제대로|완벽하게)\s*$/,'')
@@ -561,7 +667,8 @@ function generateScript(topic,duration,category){
     else if(core.length<=8&&!pool[0].includes(core)&&(core+', '+pool[0]).length<=19)pool[0]=core+', '+pool[0].charAt(0).toLowerCase()+pool[0].slice(1);
   }
   else if(category==='일반')pool=coreScriptLines(core,type.code);
-  else{pool=(SCRIPT_POOLS[category]||SCRIPT_POOLS['일반']).slice();
+  else if(!SCRIPT_POOLS[category])pool=coreScriptLines(core,type.code);
+  else{pool=SCRIPT_POOLS[category].slice();
     if(!isTunnel&&core.length<=8&&!pool.join(' ').includes(core)){
       const hooks={'교통':core+', 목숨 걸고 하세요?','동물':core+', 상상보다 훨씬 빨라요.',
         '역사':core+', 결말이 뒤집혔어요.','과학':core+', 몸속에서 벌어져요.'};
@@ -574,7 +681,7 @@ function generateScript(topic,duration,category){
   else if(n===13)s=pool.filter((_,i)=>i!==5);
   else if(n<=14)s=pool.slice(0,14);
   else{
-    const extra=isBuilding?buildingExtraLines(t):category==='일반'&&!theme?coreExtraLines(core):theme?['그런데 진짜는 지금부터예요.','끝까지 봐야 반전이 나와요.','숫자로 보면 더 소름이에요.','전문가도 설명을 못 해요.','놓치면 제일 아쉬운 대목이죠.','다음 장면이 진짜예요.','이유는 생각보다 단순해요.','반대로 보면 답이 보여요.','기억할 건 딱 하나예요.','여기서 분위기가 바뀌어요.','아는 사람만 아는 얘기죠.','끝까지 봐야 이해돼요.','한 번 더 짚고 갈게요.','그래서 더 조심해야 해요.','저장해두고 다시 보세요.']:(SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반']);
+    const extra=isBuilding?buildingExtraLines(t):(category==='일반'||!SCRIPT_POOLS[category])&&!theme?coreExtraLines(core):theme?(theme.extra||['그런데 진짜는 지금부터예요.','끝까지 봐야 반전이 나와요.','숫자로 보면 더 소름이에요.','전문가도 설명을 못 해요.','놓치면 제일 아쉬운 대목이죠.','다음 장면이 진짜예요.','이유는 생각보다 단순해요.','반대로 보면 답이 보여요.','기억할 건 딱 하나예요.','여기서 분위기가 바뀌어요.','아는 사람만 아는 얘기죠.','끝까지 봐야 이해돼요.','한 번 더 짚고 갈게요.','그래서 더 조심해야 해요.','저장해두고 다시 보세요.']):(SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반']);
     s=pool.slice(0,13).concat(extra.slice(0,n-14),pool[13]);
     while(s.length<n)s.splice(s.length-1,0,extra[s.length%extra.length]);
   }
@@ -583,7 +690,7 @@ function generateScript(topic,duration,category){
   return polished;
 }
 /* 강조 키워드: 컷마다 핵심 1~2단어 */
-const KEYWORD_MAP=[[/63빌딩/,'63빌딩'],[/60층/,'지상 60층'],[/지하 3층|63층/,'지하 3층 더해 63'],[/1985|완공/,'1985년 완공'],[/249/,'높이 약 249m'],[/아시아에서 제일/,'한때 아시아 최고층'],[/여의도|한강변/,'여의도 한강변'],[/기초/,'기초 공사'],[/철골|뼈대/,'철골 뼈대'],[/황금빛|유리.*외벽|외벽/,'황금빛 유리 외벽'],[/엘리베이터/,'엘리베이터'],[/전망대/,'전망대'],[/한 방울 안 새/,'물 한 방울 안 샌다'],[/안 샌|샌다고/,'물이 안 샌다'],[/무섭|바다니까|바닷물/,'머리 위 바다'],[/육지에서|먼저 만듭/,'육지 제작'],
+const KEYWORD_MAP=[[/공룡은 왜|사라졌을까요/,'공룡 멸종'],[/불덩이/,'하늘의 불덩이'],[/소행성/,'소행성 충돌'],[/먼지가 하늘/,'먼지 구름'],[/햇빛이 막혀/,'햇빛 차단'],[/식물이 자라지/,'식물 붕괴'],[/초식공룡/,'초식공룡'],[/육식공룡/,'육식공룡'],[/화산까지/,'화산 활동'],[/차갑게 식었/,'지구 냉각'],[/포유류/,'작은 포유류'],[/새는 공룡/,'새는 후손'],[/멸종은 한순간/,'멸종의 과정'],[/공룡이 있었다면/,'만약 공룡이 있다면'],[/사라진 사람/,'실종 미스터리'],[/단서는 있는데/,'단서만 남았다'],[/마지막 목격/,'마지막 목격'],[/카메라 기록/,'카메라 기록'],[/동선이 끊긴/,'동선 단절'],[/수색대/,'수색 중'],[/소지품/,'소지품 단서'],[/소문과 사실/,'소문 vs 사실'],[/확인 안 된/,'확인 필요'],[/시간 순서/,'시간 순서'],[/새 증거/,'새 증거'],[/가족은 지금도/,'기다리는 가족'],[/단정하면 안/,'단정 금지'],[/어떤 단서/,'궁금한 단서'],[/습관이 몸을/,'몸 망치는 습관'],[/무심코 반복/,'무심코 반복'],[/오래 앉아/,'오래 앉기'],[/혈액순환/,'혈액순환'],[/잠들기 전 폰/,'잠들기 전 폰'],[/눈과 뇌/,'눈·뇌 피로'],[/물을 너무 적게/,'물 부족'],[/피로가 쌓이기/,'피로 누적'],[/식사를 자주 거르/,'식사 거르기'],[/폭식/,'폭식 위험'],[/운동을 미루/,'운동 미루기'],[/작게라도 움직/,'작게 움직이기'],[/한 가지부터/,'하나부터 바꾸기'],[/몇 개나 해당/,'몇 개 해당?'],[/63빌딩/,'63빌딩'],[/60층/,'지상 60층'],[/지하 3층|63층/,'지하 3층 더해 63'],[/1985|완공/,'1985년 완공'],[/249/,'높이 약 249m'],[/아시아에서 제일/,'한때 아시아 최고층'],[/여의도|한강변/,'여의도 한강변'],[/기초/,'기초 공사'],[/철골|뼈대/,'철골 뼈대'],[/황금빛|유리.*외벽|외벽/,'황금빛 유리 외벽'],[/엘리베이터/,'엘리베이터'],[/전망대/,'전망대'],[/한 방울 안 새/,'물 한 방울 안 샌다'],[/안 샌|샌다고/,'물이 안 샌다'],[/무섭|바다니까|바닷물/,'머리 위 바다'],[/육지에서|먼저 만듭/,'육지 제작'],
  [/콘크리트 상자/,'콘크리트 상자'],[/임시 벽/,'임시 벽'],[/끌고 갑/,'예인 이동'],[/둥둥 떠/,'물에 뜬다'],
  [/가라앉/,'침설'],[/딱 붙/,'구간 연결'],[/개스킷/,'개스킷'],[/수압/,'수압의 힘'],[/물 빼면|물을 빼|길이 열/,'배수 완료'],
  [/바다 밑을 달/,'바다 밑 주행'],[/갈래요/,'차 vs 기차'],[/안전거리/,'안전거리'],[/폰은|화면 보는/,'폰 금지'],
@@ -663,7 +770,48 @@ const DIRECTION_MAP={
  bldgElevator:'빌딩 단면, 엘리베이터가 전망대까지 빠르게 오르는 움직임',
  bldgObservatory:'전망대에서 본 한강 파노라마, 다리와 도시가 한눈에',
  bldgCrane:'타워크레인 와이드, 자재를 층층이 올리는 공사 현장',
- venom:'독 있는 동물 극단 클로즈업, 독니와 경고 표시, 긴장 줌인'
+ venom:'독 있는 동물 극단 클로즈업, 독니와 경고 표시, 긴장 줌인',
+ dinoWorld:'백악기 숲 와이드, 거대한 공룡 무리와 화산, 로우앵글 줌인',
+ dinoAsteroid:'하늘 클로즈업, 불타는 소행성이 대기를 가르며 낙하, 빠른 줌인',
+ dinoImpact:'충돌 순간 와이드, 폭발 섬광과 충격파가 숲을 덮침',
+ dinoDust:'하늘 와이드, 먼지 구름이 태양을 가리며 어두워짐',
+ dinoDark:'어두운 숲 와이드, 햇빛 없이 시들어가는 식물',
+ dinoPlant:'마른 식물 클로즈업, 잎이 떨어지고 땅이 갈라짐',
+ dinoHerb:'초식공룡 트래킹, 먹이를 찾아 헤매는 긴 목 공룡',
+ dinoCarn:'육식공룡 로우앵글, 굶주린 포식자가 비틀거림',
+ dinoVolcano:'화산 와이드, 용암과 화산재가 하늘로 솟음',
+ dinoCold:'눈 덮인 땅 와이드, 차갑게 식은 지구와 공룡 실루엣',
+ dinoMammal:'작은 포유류 클로즈업, 굴에서 나와 주변을 살핌',
+ dinoBird:'새 클로즈업, 공룡 실루엣 위로 날아오르는 새',
+ dinoFossil:'화석 클로즈업, 지층 속 공룡 뼈와 발굴 브러시',
+ missHook:'어두운 골목 와이드, 사라진 사람 실루엣과 물음표, 강한 줌인',
+ missClue:'단서 클로즈업, 돋보기 아래 작은 흔적',
+ missWitness:'목격 장면 재현, 마지막으로 본 순간 실루엣',
+ missCamera:'CCTV 화면 클로즈업, 기록을 되감는 모니터',
+ missTrail:'동선 지도 와이드, 발자국이 끊기는 지점 표시',
+ missSearch:'밤 수색 와이드, 손전등 빛줄기가 숲을 훑음',
+ missItem:'소지품 클로즈업, 증거 표지 옆 작은 물건',
+ missRumor:'말풍선 분할 화면, 소문과 사실 대비',
+ missCaution:'주의 표지 클로즈업, 확인 안 된 정보 경고',
+ missTimeline:'시간 순서 그래픽, 사건 시각이 줄지어 표시',
+ missEvidence:'새 증거 클로즈업, 증거 봉투와 표지',
+ missFamily:'집 창문 와이드, 불 켜진 방에서 기다리는 가족 실루엣',
+ missWarn:'어두운 배경 경고 자막, 단정 금지 표시',
+ missQuestion:'큰 물음표 클로즈업, 단서들이 주변에 떠오름',
+ habitHook:'일상 와이드, 습관 아이콘들이 몸을 둘러쌈, 강한 줌인',
+ habitRepeat:'반복 달력 클로즈업, 같은 습관이 매일 체크됨',
+ habitSit:'의자 클로즈업, 오래 앉아 굳은 자세',
+ habitBody:'몸 실루엣 와이드, 혈액순환 흐름이 느려짐',
+ habitPhone:'침대 클로즈업, 잠들기 전 폰 불빛',
+ habitBrain:'눈과 뇌 클로즈업, 쉬지 못하는 신경 신호',
+ habitWater:'물컵 클로즈업, 거의 비어 있는 물',
+ habitTired:'피곤한 얼굴 클로즈업, 무거운 눈꺼풀',
+ habitMeal:'빈 식탁 와이드, 거른 식사 자리',
+ habitBinge:'음식 산 클로즈업, 폭식으로 이어지는 식탁',
+ habitNoMove:'소파 와이드, 운동화를 미루는 모습',
+ habitMove:'가벼운 걷기 트래킹, 작게 움직이는 발걸음',
+ habitChange:'체크리스트 클로즈업, 한 가지 습관 바꾸기',
+ habitQuestion:'습관 아이콘 와이드, 몇 개 해당되는지 질문'
 };
 function phaseLabel(i,total){
   if(i===0)return'훅·극단 클로즈업';
@@ -684,7 +832,16 @@ const SFX_MAP={hook:'쿵 + 물소리',factory:'크레인 경고음',wall:'물방
  expert:'강조 팝',zoom:'줌인 whoosh',split:'비교 딩/버저',finale:'피날레 팡파레',
  bldgHero:'웅장한 임팩트',bldgHeight:'숫자 카운트업 딩',bldgComplete:'완성 팡파레',bldgRiver:'강물·바람 소리',
  bldgFoundation:'콘크리트 타설 소리',bldgSteel:'철골 체결 쾅',bldgGlass:'유리 반짝임',bldgElevator:'엘리베이터 상승음',
- bldgObservatory:'전망 바람 소리',bldgCrane:'크레인 경고음',venom:'저음 긴장'};
+ bldgObservatory:'전망 바람 소리',bldgCrane:'크레인 경고음',venom:'저음 긴장',
+ dinoWorld:'공룡 울음·숲 소리',dinoAsteroid:'대기 마찰음',dinoImpact:'대폭발 임팩트',dinoDust:'바람·먼지 소리',
+ dinoDark:'어두운 저음',dinoPlant:'마른 잎 바스락',dinoHerb:'무거운 발소리',dinoCarn:'낮은 으르렁',
+ dinoVolcano:'화산 분화음',dinoCold:'차가운 바람',dinoMammal:'작은 발소리',dinoBird:'날갯짓',dinoFossil:'브러시 소리',
+ missHook:'저음 임팩트',missClue:'돋보기 팝',missWitness:'긴장 현악',missCamera:'되감기 소리',missTrail:'발자국 소리',
+ missSearch:'손전등 클릭·밤 소리',missItem:'증거 팝',missRumor:'속삭임',missCaution:'경고 비프',missTimeline:'시계 초침',
+ missEvidence:'증거 발견 딩',missFamily:'잔잔한 피아노',missWarn:'저음 경고',missQuestion:'물음표 팝',
+ habitHook:'임팩트 팝',habitRepeat:'달력 넘기는 소리',habitSit:'의자 삐걱',habitBody:'심장 박동',habitPhone:'폰 알림음',
+ habitBrain:'신경 신호음',habitWater:'물방울 소리',habitTired:'하품 소리',habitMeal:'빈 접시 소리',habitBinge:'과식 효과음',
+ habitNoMove:'소파 쿠션 소리',habitMove:'가벼운 발걸음',habitChange:'체크 딩',habitQuestion:'질문 팝'};
 const PROMPT_MAP={
  hook:'giant concrete tunnel segment towed on the sea surface, huge question mark in sky, dramatic clouds',
  factory:'massive concrete box segment in a dry dock shipyard, tower crane, workers walking, golden hour',
@@ -749,7 +906,48 @@ const PROMPT_MAP={
  bldgElevator:'skyscraper cross-section with an elevator rising fast to the observatory floor',
  bldgObservatory:'panoramic view from a skyscraper observatory over the Han River and bridges',
  bldgCrane:'tower crane lifting construction materials floor by floor on a skyscraper site',
- venom:'extreme close-up of a venomous animal showing fangs, warning mood, tense lighting'};
+ venom:'extreme close-up of a venomous animal showing fangs, warning mood, tense lighting',
+ dinoWorld:'Cretaceous forest wide shot, giant dinosaurs walking, volcano in distance, documentary camera',
+ dinoAsteroid:'burning asteroid streaking through the sky toward Earth, fiery trail',
+ dinoImpact:'asteroid impact explosion, shockwave sweeping a prehistoric forest',
+ dinoDust:'dust cloud covering the sun, sky turning dark over a prehistoric landscape',
+ dinoDark:'dark prehistoric forest without sunlight, wilting plants',
+ dinoPlant:'dried dying plants close-up, cracked earth, falling leaves',
+ dinoHerb:'long-neck herbivore dinosaur searching for food in a barren forest',
+ dinoCarn:'hungry carnivore dinosaur staggering, low angle hero shot',
+ dinoVolcano:'volcano erupting with lava and ash cloud over prehistoric land',
+ dinoCold:'snow-covered frozen earth, dinosaur silhouette in cold mist',
+ dinoMammal:'tiny mammal emerging from a burrow, looking around cautiously',
+ dinoBird:'bird flying above a dinosaur silhouette, evolution theme',
+ dinoFossil:'dinosaur fossil bones in rock layers, excavation brush close-up',
+ missHook:'dark alley, missing person silhouette with a giant question mark',
+ missClue:'magnifying glass over a small clue on the ground, close-up',
+ missWitness:'last seen moment reenactment, lone figure under a street lamp',
+ missCamera:'CCTV monitor rewinding security footage, close-up',
+ missTrail:'map with a route line and footprints stopping at one point',
+ missSearch:'search team with flashlights sweeping a dark forest at night',
+ missItem:'small personal belonging next to an evidence marker, close-up',
+ missRumor:'split screen speech bubbles, rumor versus fact',
+ missCaution:'caution sign close-up, unverified information warning',
+ missTimeline:'timeline graphic with event times in a row',
+ missEvidence:'new evidence in a sealed evidence bag with marker',
+ missFamily:'lit house window at night, family silhouette waiting inside',
+ missWarn:'dark background with a warning sign, do not jump to conclusions',
+ missQuestion:'giant glowing question mark surrounded by floating clues',
+ habitHook:'daily habit icons surrounding a human silhouette, bold composition',
+ habitRepeat:'calendar pages with the same habit checked every day',
+ habitSit:'person slumped in a chair for hours, stiff posture close-up',
+ habitBody:'human body silhouette with slow blood circulation flow',
+ habitPhone:'person in bed scrolling a glowing phone before sleep',
+ habitBrain:'tired eyes and brain with overactive nerve signals',
+ habitWater:'almost empty glass of water close-up',
+ habitTired:'exhausted face with heavy eyelids close-up',
+ habitMeal:'empty dining table with a skipped meal place',
+ habitBinge:'table piled with excessive food, binge eating theme',
+ habitNoMove:'person on a sofa postponing exercise, sneakers aside',
+ habitMove:'light walking steps, small daily movement tracking shot',
+ habitChange:'checklist with one habit being changed and ticked',
+ habitQuestion:'five habit icons in a row with a question mark'};
 
 /* ---------- v2.6: 성우 자동 매칭 / Style Lock(새 앵커) / 사물 5요소 / 자막·낭독 분리 ---------- */
 const NEGATIVE_PROMPT='simple drawing, stick figure, flat vector, minimalist icon, clipart, plastic toy look, low poly, bad proportions, distorted geometry, floating objects, blurry, no text, no letters, no watermark, low quality';
@@ -760,13 +958,49 @@ const STYLE_ANCHORS={
 function styleLockFor(topic,category,typeCode){
   const t=topic||'';
   let name;
-  if(typeCode==='B'||/썰|스토리|심리|연애|인간관계/.test(t))name='고퀄리티 2D 웹툰';
-  else if(/요리|레시피|생활|꿀팁|유머|웃긴|뷰티|패션|살림|청소|정리/.test(t))name='3D 픽사/클레이';
+  if(typeCode==='B'||category==='애니'||/썰|스토리|심리|연애|인간관계|애니|만화|웹툰/.test(t))name='고퀄리티 2D 웹툰';
+  else if(category==='음식'||category==='생활'||category==='유머'||/요리|레시피|생활|꿀팁|유머|웃긴|뷰티|패션|살림|청소|정리/.test(t))name='3D 픽사/클레이';
   else name='실사 시네마틱'; // 정보/리뷰/사건/동기부여/건설/교통/과학/역사/동물
   return{name,anchor:STYLE_ANCHORS[name],negative:NEGATIVE_PROMPT};
 }
 function recommendVoice(topic,category,typeCode){
   const t=topic||'';
+  if(/공포|귀신|미스터리|실종|사건|잔혹/.test(t))
+    return{gender:'남성',character:'미스터리 전문',tone:'낮고 차분한 미스터리 톤',style:'긴장감',rate:0.88,pitch:0.68,
+      reason:'미스터리·공포 주제라 낮고 차분한 목소리가 맞습니다'};
+  if(/유머|웃긴|예능|코미디/.test(t))
+    return{gender:'여성',character:'밝은 예능형',tone:'밝고 생동감 있는 예능 톤',style:'친근',rate:1.05,pitch:1.3,
+      reason:'유머 주제라 밝고 생동감 있는 목소리가 맞습니다'};
+  if(/감동|감성|이별|추억|에세이/.test(t))
+    return{gender:'여성',character:'차분 감성 여성',tone:'따뜻하고 감성적인 톤',style:'다큐',rate:0.88,pitch:1.05,
+      reason:'감동·스토리 주제라 따뜻한 목소리가 맞습니다'};
+  if(/역사|과학|공룡|멸종|우주|다큐/.test(t)||category==='역사'||category==='과학')
+    return{gender:'남성',character:'신뢰 다큐 남성',tone:'신뢰감 있는 다큐멘터리 톤',style:'다큐',rate:0.9,pitch:0.78,
+      reason:'역사·과학 주제라 몰입감 있는 다큐 내레이션이 맞습니다'};
+  if(/경제|주식|부동산|뉴스|IT/.test(t)||['경제','부동산','뉴스','IT'].includes(category))
+    return{gender:'남성',character:'전문 남성 뉴스 앵커',tone:'단호한 전문가 톤',style:'뉴스',rate:0.98,pitch:0.85,
+      reason:'경제·뉴스 주제라 신뢰감 있는 앵커 목소리가 맞습니다'};
+  if(/축구|스포츠|경기|선수/.test(t)||category==='스포츠')
+    return{gender:'남성',character:'젊고 활기찬 남성',tone:'활기찬 스포츠 중계 톤',style:'친근',rate:1.05,pitch:1.15,
+      reason:'스포츠 주제라 활기찬 목소리가 맞습니다'};
+  if(/연예인|아이돌|영화|드라마/.test(t)||category==='연예인'||category==='영화')
+    return{gender:'여성',character:'쇼츠 전문',tone:'빠르고 에너지 넘치는 톤',style:'친근',rate:1.08,pitch:1.2,
+      reason:'연예·영화 주제라 빠른 에너지의 목소리가 맞습니다'};
+  if(/게임|애니|만화|웹툰/.test(t)||category==='게임'||category==='애니')
+    return{gender:'남성',character:'고등학생 남자',tone:'활기찬 유튜버 톤',style:'친근',rate:1.08,pitch:1.25,
+      reason:'게임·애니 주제라 활기찬 목소리가 맞습니다'};
+  if(category==='동물'||/고양이|강아지|동물|심해/.test(t))
+    return{gender:'여성',character:'성인 여자',tone:'친근하고 명쾌한 톤',style:'친근',rate:0.98,pitch:1.15,
+      reason:'동물 주제라 친근한 목소리가 맞습니다'};
+  if(category==='여행'||/여행|캠핑|휴가/.test(t))
+    return{gender:'여성',character:'차분 감성 여성',tone:'따뜻하고 감성적인 톤',style:'다큐',rate:0.9,pitch:1.05,
+      reason:'여행 주제라 감성적인 목소리가 맞습니다'};
+  if(category==='건설/공학')
+    return{gender:'남성',character:'신뢰 다큐 남성',tone:'신뢰감 있는 다큐멘터리 톤',style:'다큐',rate:0.9,pitch:0.78,
+      reason:'건설·공학 주제라 다큐 내레이션이 맞습니다'};
+  if((/지식|정보|생활 습관|건강|꿀팁|잠|수면/.test(t)||category==='건강')&&!/요리|레시피/.test(t))
+    return{gender:'여성',character:'여성 전문 아나운서',tone:'또렷하고 친근한 전문가 톤',style:'뉴스',rate:0.97,pitch:1.08,
+      reason:'지식·정보 주제라 또렷하고 친근한 목소리가 맞습니다'};
   const maleKw=[['IT',3],['가전',3],['경제',4],['주식',4],['역사',4],['사건',4],['사고',3],['게임',4],['자동차',4],['미스터리',4],['동기부여',4],['명언',3],['터널',3],['건설',3],['공학',3],['과학',3],['우주',3],['운전',3],['전쟁',3]];
   const femaleKw=[['뷰티',4],['패션',4],['생활',3],['꿀팁',3],['요리',4],['레시피',4],['감성',4],['에세이',4],['연애',4],['인간관계',4],['리뷰',3],['살림',3],['청소',3],['육아',3],['다이어트',3]];
   let m=0,f=0;
@@ -847,6 +1081,9 @@ const OBJECT_DETAIL={
   depth:'macro close-up hero composition, shallow depth of field, creamy bokeh background',
   env:'floating dust particles, soft contact shadows, small everyday props arranged for environmental storytelling'}};
 function objectDetailFor(beat){
+  if(beat&&/^dino/.test(beat.kind||''))return OBJECT_DETAIL.animal;
+  if(beat&&/^miss/.test(beat.kind||''))return OBJECT_DETAIL.history;
+  if(beat&&/^habit/.test(beat.kind||''))return OBJECT_DETAIL.general;
   if(beat&&beat.tunnel)return OBJECT_DETAIL.tunnel;
   const cat=state.category||'';
   if(cat==='건설/공학')return beat&&beat.building?OBJECT_DETAIL.building:OBJECT_DETAIL.tunnel;
@@ -916,6 +1153,60 @@ function subjectForText(text,category,topic){
     {kind,label,subjectKo,subjectEn,terms:terms||[subjectKo],matched:true,
      direction:subjectKo+' 장면, '+(DIRECTION_MAP[kind]||'피사체 클로즈업, 배경 패럴랙스, 천천히 줌인'),
      sfx:SFX_MAP[kind]||'전환 whoosh',building:false,tunnel:false},extra||{});
+  const DEDICATED=[
+   [/공룡.*멸종|멸종.*공룡/,[
+     [/불덩이/,'dinoAsteroid','하늘에서 온 불덩이','소행성','burning asteroid streaking through the sky toward Earth',['불덩이','소행성']],
+     [/소행성|지구를 쳤/,'dinoImpact','소행성 충돌','소행성 충돌','asteroid impact explosion, shockwave sweeping a prehistoric forest',['소행성','충돌']],
+     [/먼지가 하늘/,'dinoDust','먼지가 덮은 하늘','먼지 구름','dust cloud covering the sun over a prehistoric landscape',['먼지','하늘']],
+     [/햇빛이 막혀|어두워졌/,'dinoDark','햇빛이 막힌 세상','어두워진 숲','dark prehistoric forest without sunlight, wilting plants',['햇빛','어두워']],
+     [/식물이 자라지|말라갔/,'dinoPlant','말라가는 식물','식물','dried dying plants close-up, cracked earth',['식물','말라']],
+     [/초식공룡/,'dinoHerb','먹이 끊긴 초식공룡','초식공룡','long-neck herbivore dinosaur searching for food',['초식공룡','먹이']],
+     [/육식공룡/,'dinoCarn','굶어가는 육식공룡','육식공룡','hungry carnivore dinosaur staggering, low angle',['육식공룡']],
+     [/화산/,'dinoVolcano','화산 활동','화산','volcano erupting with lava and ash cloud',['화산']],
+     [/차갑게 식었|냉각/,'dinoCold','차갑게 식은 지구','얼어붙은 지구','snow-covered frozen earth, dinosaur silhouette in cold mist',['차갑게','지구']],
+     [/포유류/,'dinoMammal','살아남은 작은 포유류','작은 포유류','tiny mammal emerging from a burrow',['포유류']],
+     [/새는 공룡|후손/,'dinoBird','공룡의 후손 새','새','bird flying above a dinosaur silhouette',['새','후손']],
+     [/한순간이 아니|멸종은/,'dinoFossil','멸종의 과정과 화석','공룡 화석','dinosaur fossil bones in rock layers, excavation brush',['멸종','화석']],
+     [/있었다면/,'dinoWorld','공룡이 있었다면','공룡','Cretaceous forest, giant dinosaurs walking',['공룡']],
+     [/공룡|사라졌/,'dinoWorld','공룡 멸종','공룡','Cretaceous forest wide shot, giant dinosaurs walking, volcano in distance',['공룡','멸종']]]],
+   [/미스터리한 실종|실종 사건|실종.*미스터리/,[
+     [/사라진 사람|어디로 갔/,'missHook','사라진 사람','실종된 사람','dark alley, missing person silhouette with a giant question mark',['사라진','실종']],
+     [/단서는 있는데|답이 없어/,'missClue','단서만 남은 사건','단서','magnifying glass over a small clue on the ground',['단서']],
+     [/마지막 목격/,'missWitness','마지막 목격','마지막 목격 장면','last seen moment reenactment, lone figure under a street lamp',['목격']],
+     [/카메라 기록/,'missCamera','카메라 기록','카메라 기록','CCTV monitor rewinding security footage',['카메라','기록']],
+     [/동선이 끊긴/,'missTrail','동선이 끊긴 지점','동선','map with a route line and footprints stopping at one point',['동선']],
+     [/수색대|흔적을 쫓아/,'missSearch','흔적을 쫓는 수색','수색대','search team with flashlights sweeping a dark forest',['수색','흔적']],
+     [/소지품/,'missItem','소지품 단서','소지품','small personal belonging next to an evidence marker',['소지품','단서']],
+     [/소문과 사실/,'missRumor','소문과 사실','소문과 사실','split screen speech bubbles, rumor versus fact',['소문','사실']],
+     [/확인 안 된|조심해야/,'missCaution','확인 안 된 얘기 주의','확인 필요 정보','caution sign close-up, unverified information warning',['확인','조심']],
+     [/시간 순서/,'missTimeline','시간 순서','시간 순서','timeline graphic with event times in a row',['시간','순서']],
+     [/새 증거/,'missEvidence','새 증거','새 증거','new evidence in a sealed evidence bag with marker',['증거']],
+     [/가족은/,'missFamily','답을 기다리는 가족','가족','lit house window at night, family silhouette waiting inside',['가족']],
+     [/단정하면 안/,'missWarn','단정 금지','단정 금지 경고','dark background with a warning sign',['단정']],
+     [/어떤 단서|궁금해요/,'missQuestion','궁금한 단서','단서','giant glowing question mark surrounded by floating clues',['단서','궁금']]]],
+   [/잘못된 생활 습관|생활 습관|나쁜 습관/,[
+     [/습관이 몸을|몸을 망쳐/,'habitHook','몸 망치는 습관','생활 습관','daily habit icons surrounding a human silhouette',['습관','몸']],
+     [/무심코 반복/,'habitRepeat','무심코 반복하는 습관','반복 습관','calendar pages with the same habit checked every day',['반복','습관']],
+     [/오래 앉아/,'habitSit','오래 앉아 있기','오래 앉은 자세','person slumped in a chair for hours, stiff posture',['앉아']],
+     [/혈액순환|몸이 굳고/,'habitBody','굳은 몸과 혈액순환','몸과 혈액순환','human body silhouette with slow blood circulation flow',['혈액순환','몸']],
+     [/잠들기 전 폰/,'habitPhone','잠들기 전 폰','잠들기 전 폰','person in bed scrolling a glowing phone before sleep',['폰','잠들기']],
+     [/눈과 뇌/,'habitBrain','쉬지 못하는 눈과 뇌','눈과 뇌','tired eyes and brain with overactive nerve signals',['눈','뇌']],
+     [/물을 너무 적게/,'habitWater','물 적게 마시기','물 부족','almost empty glass of water close-up',['물']],
+     [/피로가 쌓이기/,'habitTired','쌓이는 피로','피로','exhausted face with heavy eyelids close-up',['피로']],
+     [/식사를 자주 거르/,'habitMeal','식사 거르기','거른 식사','empty dining table with a skipped meal place',['식사']],
+     [/폭식/,'habitBinge','폭식으로 이어짐','폭식','table piled with excessive food, binge eating theme',['폭식']],
+     [/운동을 미루/,'habitNoMove','운동 미루기','미루는 운동','person on a sofa postponing exercise, sneakers aside',['운동','미루']],
+     [/작게라도 움직/,'habitMove','작게 움직이기','가벼운 움직임','light walking steps, small daily movement',['움직']],
+     [/한 가지부터|바꿔보세요/,'habitChange','한 가지부터 바꾸기','습관 바꾸기','checklist with one habit being changed and ticked',['바꿔','습관']],
+     [/몇 개나 해당/,'habitQuestion','몇 개나 해당될까','생활 습관','five habit icons in a row with a question mark',['해당','습관']]]]
+  ];
+  for(const[topicRe,rules]of DEDICATED){
+    if(!topicRe.test(topic||''))continue;
+    for(const[re,kind,label,sko,sen,terms]of rules)
+      if(re.test(text))return mk(kind,label,sko,sen,terms,{dedicated:true});
+    const first=rules[rules.length-1];
+    return mk(first[1],first[2],first[3],first[4],first[5],{dedicated:true});
+  }
   if(isBuildingTopic(topic,category)){
     const B=[
      [/63빌딩|이름부터 반전|직접 보면 더 커/,'bldgHero','63빌딩 전체','63빌딩','the golden 63 Building skyscraper in Yeouido Seoul, full tower hero shot',['63빌딩','빌딩','이름']],
@@ -976,12 +1267,12 @@ function beatFromSubject(subject,i,total){
   return{kind:subject.kind,camera:subject.camera||CAMERA_CYCLE[i%CAMERA_CYCLE.length],
     label:subject.label,tunnel:!!subject.tunnel,building:!!subject.building,
     subjectKo:subject.subjectKo,subjectEn:subject.subjectEn,subjectTerms:subject.terms,
-    subjectDirection:subject.direction,subjectSfx:subject.sfx,
+    subjectDirection:subject.direction,subjectSfx:subject.sfx,dedicated:!!subject.dedicated,
     variant:i%6,transition:i===0?'페이드인':'크로스페이드+줌'};
 }
 function makeBeat(text,i,total,category,topic){
   const subject=subjectForText(text,category,topic);
-  if(subject.building||subject.tunnel||subject.matched&&category==='동물'&&subject.kind==='venom')
+  if(subject.dedicated||subject.building||subject.tunnel||subject.matched&&category==='동물'&&subject.kind==='venom')
     return beatFromSubject(subject,i,total);
   const HOOK_KIND={'교통':'distance','동물':'run','과학':'atom','역사':'palace','건설/공학':'factory','일반':'kinetic'};
   let beat;
@@ -1032,7 +1323,7 @@ function createContentPlan(topic,duration,category,sentencesOverride){
     ?polishScript(sentencesOverride):generateScript(topic,duration,category);
   const type=classifyType(topic);
   const plan={
-    version:'3.3',topic,core,category,duration,type,
+    version:'3.4',topic,core,category,duration,type,
     message:core+'의 핵심을 훅부터 마무리까지 한 흐름으로 전달한다',
     hook:sentences[0]||'',
     structure:['0~3초 훅','3~10초 상황 설명','10~35초 본격 전개','35~50초 반전·클라이맥스','50~60초 마무리'],
@@ -1078,8 +1369,13 @@ function validatePlan(scenes,plan){
     return row;
   });
   const score=rows.length?Math.round(rows.reduce((a,r)=>a+r.score,0)/rows.length):0;
-  const passed=subtitleExact&&rows.every(r=>r.passed)&&score>=85;
-  return{score,passed,rows,issues,subtitleExact,
+  const avg=k=>rows.length?Math.round(rows.reduce((a,r)=>a+r[k],0)/rows.length):0;
+  const metrics={topic:avg('topic'),scene:avg('dialogue'),subtitle:avg('subtitle'),overall:score};
+  const targets={topic:95,scene:90,subtitle:98,overall:90};
+  const passed=subtitleExact&&rows.every(r=>r.passed)
+    &&metrics.topic>=targets.topic&&metrics.scene>=targets.scene
+    &&metrics.subtitle>=targets.subtitle&&metrics.overall>=targets.overall;
+  return{score,passed,rows,issues,subtitleExact,metrics,targets,
     checks:rows.map(r=>({ok:r.passed,label:'장면 '+r.scene+' '+r.score+'점'}))};
 }
 function buildScenes(sentences){
@@ -1192,7 +1488,11 @@ function showScript(){
      <div class="meta">🎭 ${sc.beat?escapeHtml(sc.beat.emotion)+' · '+escapeHtml(sc.beat.tone):''}<br>
      🎬 ${sc.beat?escapeHtml(sc.beat.direction):''}<br>
      🎥 ${sc.beat?escapeHtml(sc.beat.cameraDisplay||sc.camera):sc.camera} · 🔊 ${sc.beat?escapeHtml(sc.beat.sfx)+' ('+sc.beat.sfxType+')':''} · 🎵 BGM ${sc.beat?escapeHtml(sc.beat.bgmMood):''} · 전환 ${sc.beat?escapeHtml(sc.beat.transition):''}</div>
-     <button class="small" type="button" style="margin-top:8px" onclick="rereadScene(${i})">🔊 이 문장 다시 읽기</button></div>`).join('');
+     <input type="text" id="sceneEdit${i}" value="${escapeHtml(sc.text).replace(/"/g,'&quot;')}" style="margin-top:9px;padding:10px;font-size:14px" aria-label="장면 ${i+1} 대사 수정">
+     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+     <button class="small" type="button" onclick="editSceneLine(${i})">✏️ 이 장면 대사 적용</button>
+     <button class="small" type="button" onclick="regenScene(${i})">🎬 이 장면 재생성</button>
+     <button class="small" type="button" onclick="rereadScene(${i})">🔊 이 문장 다시 읽기</button></div></div>`).join('');
   const totalChars=state.scenes.reduce((a,sc)=>a+sc.text.length,0);
   const ti=classifyType(state.topic);
   if(!state.styleLock)state.styleLock=styleLockFor(state.topic,state.category,ti.code);
@@ -2729,6 +3029,378 @@ function sceneGeneral(c,w,h,i,t,dur,text){
     c.fillStyle=`hsla(${330-k*36},85%,64%,.9)`;
     c.fillRect(w*(0.18+k*0.14),h*.72-bh,w*0.085,bh);}
 }
+/* ---------- v3.4 전용 장면: 공룡 멸종 / 미스터리 실종 / 생활 습관 ---------- */
+function drawDinoShape(c,x,y,s,color,rex,legPhase){
+  c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=color;c.strokeStyle=color;
+  // 꼬리
+  c.beginPath();c.moveTo(-90,-58);c.quadraticCurveTo(-175,-70,-215,-18);c.quadraticCurveTo(-150,-22,-92,-30);c.closePath();c.fill();
+  // 몸통
+  c.beginPath();c.ellipse(0,-62,98,52,-0.06,0,7);c.fill();
+  // 다리
+  c.lineWidth=25;c.lineCap='round';
+  const lp=Math.sin(legPhase||0)*16;
+  c.beginPath();c.moveTo(-48,-28);c.lineTo(-52+lp,34);c.moveTo(42,-28);c.lineTo(46-lp,34);c.stroke();
+  if(rex){
+    c.beginPath();c.moveTo(62,-92);c.quadraticCurveTo(112,-118,148,-96);c.lineTo(196,-82);c.lineTo(150,-64);c.quadraticCurveTo(104,-52,70,-58);c.closePath();c.fill();
+    c.fillStyle='#fff';for(let k=0;k<5;k++){c.beginPath();const tx=150+k*10;c.moveTo(tx,-76);c.lineTo(tx+5,-62);c.lineTo(tx+10,-76);c.closePath();c.fill();}
+    c.fillStyle='#ffd60a';c.beginPath();c.arc(140,-96,6,0,7);c.fill();
+    c.strokeStyle=color;c.lineWidth=13;c.beginPath();c.moveTo(72,-52);c.lineTo(104,-24);c.stroke();
+  }else{
+    c.lineWidth=34;c.beginPath();c.moveTo(66,-92);c.quadraticCurveTo(128,-168,168,-196);c.stroke();
+    c.beginPath();c.ellipse(184,-200,30,20,0.25,0,7);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.arc(192,-206,5,0,7);c.fill();
+  }
+  c.restore();
+}
+function sceneDino(c,w,h,beat,t,dur){
+  const kind=beat.kind,p=Math.min(1,t/dur);
+  const dark=['dinoDust','dinoDark','dinoCold'].includes(kind);
+  skyGrad(c,w,h,dark?'#1c2233':'#7ec8e8',dark?'#3a3f4a':'#e8f6ff');
+  if(kind==='dinoDust'||kind==='dinoDark'){
+    c.fillStyle='rgba(90,84,74,.92)';
+    for(let k=0;k<9;k++){c.beginPath();c.ellipse(w*(0.08+k*0.11),h*(0.16+((k*37)%5)*0.035),w*0.17,h*0.055,0,0,7);c.fill();}
+    c.fillStyle='rgba(255,220,120,.35)';c.beginPath();c.arc(w*0.78,h*0.15,w*0.055,0,7);c.fill();
+  }else{
+    c.fillStyle='#fff3b0';c.beginPath();c.arc(w*0.82,h*0.14,w*0.06,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.85)';
+    for(let k=0;k<4;k++){c.beginPath();c.ellipse(w*(0.16+k*0.22)+Math.sin(t*0.4+k)*w*0.01,h*(0.12+(k%2)*0.05),w*0.11,h*0.028,0,0,7);c.fill();}
+  }
+  // 화산
+  c.fillStyle=dark?'#4a4038':'#6b5546';
+  c.beginPath();c.moveTo(w*0.62,h*0.68);c.lineTo(w*0.82,h*0.34);c.lineTo(w*0.94,h*0.68);c.closePath();c.fill();
+  if(kind==='dinoVolcano'||kind==='dinoWorld'){
+    c.fillStyle='#ff6b35';c.beginPath();c.ellipse(w*0.82,h*0.345,w*0.045,h*0.016,0,0,7);c.fill();
+    c.strokeStyle='#ff8c42';c.lineWidth=w*0.016;c.lineCap='round';
+    c.beginPath();c.moveTo(w*0.82,h*0.35);c.quadraticCurveTo(w*0.78,h*0.5,w*0.72,h*0.68);c.stroke();
+    c.fillStyle='rgba(80,75,70,.75)';
+    for(let k=0;k<6;k++){c.beginPath();c.arc(w*0.82+Math.sin(t+k)*w*0.02,h*(0.30-k*0.035)-((t*0.02+k*0.13)%0.12)*h,w*(0.03+k*0.012),0,7);c.fill();}
+  }
+  // 땅
+  c.fillStyle=kind==='dinoCold'?'#dfe9f2':dark?'#4c4638':'#5d8a4a';c.fillRect(0,h*0.68,w,h*0.32);
+  c.fillStyle=kind==='dinoCold'?'rgba(255,255,255,.9)':'rgba(0,0,0,.14)';c.fillRect(0,h*0.68,w,h*0.02);
+  // 나무/식물
+  for(let k=0;k<6;k++){
+    const x=w*(0.07+k*0.16),base=h*0.69,th=h*(0.10+((k*29)%4)*0.02);
+    c.strokeStyle='#5a4632';c.lineWidth=w*0.014;c.beginPath();c.moveTo(x,base);c.lineTo(x,base-th);c.stroke();
+    c.fillStyle=kind==='dinoPlant'||dark?'#8a7a4a':'#2f7a3d';
+    c.beginPath();c.ellipse(x,base-th,w*0.055,h*0.045,0,0,7);c.fill();
+    if(kind==='dinoPlant'){c.fillStyle='#b09a5a';for(let j=0;j<4;j++){c.beginPath();c.ellipse(x+Math.sin(t*2+j)*w*0.03,base-th+h*(0.05+j*0.035)*p,w*0.016,h*0.01,j,0,7);c.fill();}}
+  }
+  if(kind==='dinoAsteroid'||kind==='dinoImpact'){
+    const ax=lerp(w*0.12,w*0.62,p),ay=lerp(h*0.08,h*0.60,p*p);
+    const grad=c.createLinearGradient(ax-w*0.34,ay-h*0.24,ax,ay);
+    grad.addColorStop(0,'rgba(255,120,40,0)');grad.addColorStop(1,'rgba(255,180,60,.95)');
+    c.strokeStyle=grad;c.lineWidth=w*0.045;c.lineCap='round';
+    c.beginPath();c.moveTo(ax-w*0.34,ay-h*0.24);c.lineTo(ax,ay);c.stroke();
+    c.fillStyle='#5a4632';c.beginPath();c.arc(ax,ay,w*0.045,0,7);c.fill();
+    c.fillStyle='#ffb35c';c.beginPath();c.arc(ax-w*0.012,ay-h*0.008,w*0.026,0,7);c.fill();
+    if(kind==='dinoImpact'&&p>0.55){
+      const fp=(p-0.55)/0.45;
+      c.fillStyle='rgba(255,220,150,'+(0.55*(1-fp))+')';c.fillRect(0,0,w,h);
+      c.strokeStyle='rgba(255,160,60,'+(0.9*(1-fp))+')';c.lineWidth=w*0.02;
+      c.beginPath();c.ellipse(w*0.62,h*0.68,w*0.5*fp,h*0.10*fp,0,0,7);c.stroke();
+      c.fillStyle='rgba(90,80,70,.85)';
+      for(let k=0;k<8;k++){c.beginPath();c.arc(w*0.62+Math.cos(k)*w*0.16*fp,h*0.64-Math.sin(k*1.3)*h*0.10*fp,w*0.05*fp+4,0,7);c.fill();}
+    }
+  }
+  if(kind==='dinoFossil'){
+    c.fillStyle='#7a6248';c.fillRect(0,h*0.60,w,h*0.22);
+    c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=3;
+    for(let k=0;k<4;k++){c.beginPath();c.moveTo(0,h*(0.64+k*0.045));c.lineTo(w,h*(0.64+k*0.045));c.stroke();}
+    c.strokeStyle='#f2ead8';c.lineWidth=w*0.02;c.lineCap='round';
+    c.beginPath();c.moveTo(w*0.22,h*0.72);c.quadraticCurveTo(w*0.5,h*0.62,w*0.78,h*0.70);c.stroke();
+    for(let k=0;k<6;k++){const x=w*(0.32+k*0.07);c.beginPath();c.moveTo(x,h*0.685);c.quadraticCurveTo(x+w*0.02,h*0.75,x+w*0.045,h*0.79);c.stroke();}
+    c.fillStyle='#f2ead8';c.beginPath();c.ellipse(w*0.83,h*0.69,w*0.07,h*0.035,0.2,0,7);c.fill();
+    c.fillStyle='#3a2f22';c.beginPath();c.arc(w*0.85,h*0.68,w*0.014,0,7);c.fill();
+  }else if(kind==='dinoMammal'){
+    c.fillStyle='#4c4638';c.beginPath();c.ellipse(w*0.5,h*0.72,w*0.22,h*0.07,0,Math.PI,0);c.fill();
+    c.fillStyle='#120f0c';c.beginPath();c.ellipse(w*0.5,h*0.72,w*0.10,h*0.045,0,Math.PI,0);c.fill();
+    const mx=w*0.5+Math.sin(t*1.6)*w*0.05;
+    c.fillStyle='#8a6a4e';c.beginPath();c.ellipse(mx,h*0.685,w*0.075,h*0.035,0,0,7);c.fill();
+    c.beginPath();c.arc(mx+w*0.075,h*0.66,w*0.032,0,7);c.fill();
+    c.beginPath();c.arc(mx+w*0.06,h*0.632,w*0.016,0,7);c.arc(mx+w*0.09,h*0.632,w*0.016,0,7);c.fill();
+    c.strokeStyle='#8a6a4e';c.lineWidth=w*0.012;c.beginPath();c.moveTo(mx-w*0.07,h*0.69);c.quadraticCurveTo(mx-w*0.15,h*0.66,mx-w*0.18,h*0.70);c.stroke();
+    c.fillStyle='#111';c.beginPath();c.arc(mx+w*0.088,h*0.655,w*0.007,0,7);c.fill();
+  }else if(kind==='dinoBird'){
+    drawDinoShape(c,w*0.42,h*0.70,w/620,'rgba(40,60,45,.55)',false,t*2);
+    const bx=lerp(w*0.25,w*0.75,p),by=h*0.34-Math.sin(p*Math.PI)*h*0.10;
+    c.fillStyle='#2b6cb0';c.beginPath();c.ellipse(bx,by,w*0.055,h*0.028,-0.2,0,7);c.fill();
+    c.beginPath();c.arc(bx+w*0.055,by-h*0.012,w*0.024,0,7);c.fill();
+    c.fillStyle='#f6ad55';c.beginPath();c.moveTo(bx+w*0.075,by-h*0.012);c.lineTo(bx+w*0.11,by-h*0.004);c.lineTo(bx+w*0.075,by+h*0.004);c.closePath();c.fill();
+    c.strokeStyle='#2b6cb0';c.lineWidth=w*0.018;c.lineCap='round';
+    const flap=Math.sin(t*10)*h*0.045;
+    c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx-w*0.07,by-h*0.07-flap,bx-w*0.14,by-h*0.03-flap);c.stroke();
+    c.beginPath();c.moveTo(bx+w*0.01,by);c.quadraticCurveTo(bx-w*0.04,by+h*0.05+flap,bx-w*0.11,by+h*0.06+flap);c.stroke();
+  }else{
+    const rex=kind==='dinoCarn';
+    const sway=kind==='dinoHerb'||kind==='dinoCarn'?Math.sin(t*1.4)*w*0.02:0;
+    drawDinoShape(c,w*0.46+sway,h*0.705,w/(rex?560:600),dark?'#33402f':'#3f7a44',rex,t*3);
+    if(kind==='dinoWorld')drawDinoShape(c,w*0.80,h*0.69,w/900,'#5a8a52',true,t*2.4);
+    if(kind==='dinoCold'){
+      c.fillStyle='rgba(255,255,255,.9)';
+      for(let k=0;k<50;k++){const x=((k*173)%100)/100*w,y=(((k*97)%100)/100+t*0.05*(1+k%3))%1*h;
+        c.beginPath();c.arc(x,y,2+(k%3),0,7);c.fill();}
+    }
+  }
+  pillLabel(c,w,h,beat.label,h*0.115,dark?'#cbd5e0':'#14532d');
+}
+function drawPersonShape(c,x,y,s,color,armUp){
+  c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=color;c.strokeStyle=color;c.lineCap='round';
+  c.beginPath();c.arc(0,-92,26,0,7);c.fill();
+  c.lineWidth=30;c.beginPath();c.moveTo(0,-62);c.lineTo(0,28);c.stroke();
+  c.lineWidth=17;
+  c.beginPath();c.moveTo(0,-42);c.lineTo(-46,armUp?-92:6);c.moveTo(0,-42);c.lineTo(46,armUp?-92:6);c.stroke();
+  c.beginPath();c.moveTo(0,28);c.lineTo(-34,104);c.moveTo(0,28);c.lineTo(34,104);c.stroke();
+  c.restore();
+}
+function sceneMiss(c,w,h,beat,t,dur){
+  const kind=beat.kind,p=Math.min(1,t/dur);
+  skyGrad(c,w,h,'#0d1220','#232a3d');
+  c.fillStyle='#e8ecf5';c.beginPath();c.arc(w*0.84,h*0.13,w*0.04,0,7);c.fill();
+  c.fillStyle='#0d1220';c.beginPath();c.arc(w*0.865,h*0.12,w*0.034,0,7);c.fill();
+  // 건물 실루엣 + 창문
+  for(let k=0;k<5;k++){
+    const bw=w*0.19,bx=k*bw-w*0.02,bh=h*(0.30+((k*37)%4)*0.07);
+    c.fillStyle='#161d2e';c.fillRect(bx,h*0.72-bh,bw*0.92,bh);
+    for(let r=0;r<6;r++)for(let col=0;col<3;col++){
+      c.fillStyle=((k+r+col)%3===0)?'rgba(255,214,120,.9)':'rgba(255,255,255,.14)';
+      c.fillRect(bx+bw*(0.14+col*0.28),h*0.72-bh+h*(0.04+r*0.055),bw*0.15,h*0.028);}
+  }
+  c.fillStyle='#101623';c.fillRect(0,h*0.72,w,h*0.28);
+  c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=3;c.setLineDash([w*0.04,w*0.03]);
+  c.beginPath();c.moveTo(0,h*0.80);c.lineTo(w,h*0.80);c.stroke();c.setLineDash([]);
+  // 가로등
+  c.strokeStyle='#39445e';c.lineWidth=w*0.012;
+  c.beginPath();c.moveTo(w*0.16,h*0.72);c.lineTo(w*0.16,h*0.34);c.lineTo(w*0.24,h*0.34);c.stroke();
+  const lamp=c.createRadialGradient(w*0.25,h*0.36,4,w*0.25,h*0.36,w*0.24);
+  lamp.addColorStop(0,'rgba(255,220,140,.55)');lamp.addColorStop(1,'rgba(255,220,140,0)');
+  c.fillStyle=lamp;c.beginPath();c.arc(w*0.25,h*0.36,w*0.24,0,7);c.fill();
+  c.fillStyle='#ffd98a';c.beginPath();c.arc(w*0.25,h*0.355,w*0.018,0,7);c.fill();
+
+  if(kind==='missHook'||kind==='missWitness'){
+    drawPersonShape(c,w*0.48,h*0.60,w/620,'rgba(8,10,16,.92)',false);
+    c.fillStyle='#ffd60a';c.font='900 '+Math.round(w*0.20)+'px sans-serif';c.textAlign='center';
+    c.shadowColor='#ffd60a';c.shadowBlur=26;
+    c.fillText('?',w*0.72,h*0.38+Math.sin(t*3)*h*0.008);c.shadowBlur=0;
+  }else if(kind==='missClue'||kind==='missItem'||kind==='missEvidence'){
+    c.fillStyle='#1c2438';c.beginPath();c.roundRect(w*0.18,h*0.40,w*0.64,h*0.30,w*0.03);c.fill();
+    c.strokeStyle='#39445e';c.lineWidth=4;c.stroke();
+    // 작은 물건(열쇠/가방)
+    c.strokeStyle='#ffd60a';c.lineWidth=w*0.014;
+    c.beginPath();c.arc(w*0.42,h*0.53,w*0.045,0,7);c.stroke();
+    c.beginPath();c.moveTo(w*0.455,h*0.555);c.lineTo(w*0.54,h*0.62);c.moveTo(w*0.51,h*0.595);c.lineTo(w*0.545,h*0.575);c.moveTo(w*0.53,h*0.615);c.lineTo(w*0.565,h*0.595);c.stroke();
+    // 증거 표지
+    c.fillStyle='#f6ad55';c.beginPath();c.moveTo(w*0.66,h*0.62);c.lineTo(w*0.72,h*0.50);c.lineTo(w*0.78,h*0.62);c.closePath();c.fill();
+    c.fillStyle='#1a202c';c.font='900 '+Math.round(w*0.045)+'px sans-serif';c.textAlign='center';c.fillText('1',w*0.72,h*0.605);
+    // 돋보기
+    const mx=w*0.44+Math.sin(t*1.8)*w*0.05,my=h*0.52+Math.cos(t*1.8)*h*0.02;
+    c.strokeStyle='#e2e8f0';c.lineWidth=w*0.016;c.beginPath();c.arc(mx,my,w*0.11,0,7);c.stroke();
+    c.fillStyle='rgba(180,220,255,.16)';c.beginPath();c.arc(mx,my,w*0.11,0,7);c.fill();
+    c.beginPath();c.moveTo(mx+w*0.08,my+h*0.045);c.lineTo(mx+w*0.16,my+h*0.10);c.stroke();
+  }else if(kind==='missCamera'){
+    c.fillStyle='#141b2c';c.beginPath();c.roundRect(w*0.14,h*0.30,w*0.72,h*0.40,w*0.03);c.fill();
+    c.strokeStyle='#39445e';c.lineWidth=4;c.stroke();
+    c.fillStyle='#1e2a44';c.fillRect(w*0.18,h*0.34,w*0.64,h*0.27);
+    drawPersonShape(c,lerp(w*0.30,w*0.68,p),h*0.52,w/900,'rgba(220,230,245,.85)',false);
+    c.fillStyle='#f87171';c.beginPath();c.arc(w*0.23,h*0.375,w*0.014,0,7);c.fill();
+    c.fillStyle='#fff';c.font='800 '+Math.round(w*0.034)+'px sans-serif';c.textAlign='left';
+    c.fillText('REC  ◀◀ 되감기',w*0.27,h*0.388);
+    c.fillStyle='rgba(255,255,255,.25)';c.fillRect(w*0.18,h*0.64,w*0.64,h*0.012);
+    c.fillStyle='#ffd60a';c.fillRect(w*0.18,h*0.64,w*0.64*p,h*0.012);
+  }else if(kind==='missTrail'||kind==='missTimeline'){
+    c.strokeStyle='#ffd60a';c.lineWidth=w*0.014;c.setLineDash([w*0.03,w*0.022]);
+    c.beginPath();c.moveTo(w*0.14,h*0.62);
+    c.quadraticCurveTo(w*0.38,h*0.40,w*0.58,h*0.54);c.stroke();c.setLineDash([]);
+    c.fillStyle='#f87171';c.font='900 '+Math.round(w*0.11)+'px sans-serif';c.textAlign='center';
+    c.fillText('✕',w*0.63,h*0.56);
+    for(let k=0;k<6;k++){
+      const fx=w*(0.18+k*0.075),fy=h*(0.60-k*0.018)+((k%2)?h*0.018:-h*0.018);
+      c.fillStyle='rgba(255,255,255,'+(0.85-k*0.11)+')';
+      c.beginPath();c.ellipse(fx,fy,w*0.016,h*0.026,0.5,0,7);c.fill();}
+    if(kind==='missTimeline'){
+      c.strokeStyle='#7dd3fc';c.lineWidth=w*0.01;
+      c.beginPath();c.moveTo(w*0.14,h*0.34);c.lineTo(w*0.86,h*0.34);c.stroke();
+      ['마지막 목격','동선 끊김','수색 시작'].forEach((label,k)=>{
+        const x=w*(0.22+k*0.28);
+        c.fillStyle='#7dd3fc';c.beginPath();c.arc(x,h*0.34,w*0.02,0,7);c.fill();
+        c.fillStyle='#fff';c.font='800 '+Math.round(w*0.032)+'px sans-serif';c.textAlign='center';
+        c.fillText(label,x,h*0.30);});
+    }
+  }else if(kind==='missSearch'){
+    for(let k=0;k<3;k++){
+      const x=w*(0.28+k*0.22),y=h*0.62;
+      drawPersonShape(c,x,y,w/760,'rgba(8,10,16,.95)',k===1);
+      const cone=c.createLinearGradient(x,y-h*0.06,x+w*0.30,y+h*0.02);
+      cone.addColorStop(0,'rgba(255,240,180,.75)');cone.addColorStop(1,'rgba(255,240,180,0)');
+      c.fillStyle=cone;c.beginPath();
+      c.moveTo(x+w*0.03,y-h*0.06);c.lineTo(x+w*0.32,y-h*0.10+Math.sin(t*2+k)*h*0.03);
+      c.lineTo(x+w*0.32,y+h*0.06+Math.sin(t*2+k)*h*0.03);c.closePath();c.fill();
+    }
+  }else if(kind==='missRumor'){
+    const bubble=(x,y,txt,color)=>{
+      c.fillStyle=color;c.beginPath();c.roundRect(x-w*0.19,y-h*0.055,w*0.38,h*0.11,w*0.035);c.fill();
+      c.beginPath();c.moveTo(x-w*0.03,y+h*0.055);c.lineTo(x,y+h*0.095);c.lineTo(x+w*0.04,y+h*0.055);c.closePath();c.fill();
+      c.fillStyle='#141b2c';c.font='900 '+Math.round(w*0.05)+'px sans-serif';c.textAlign='center';
+      c.fillText(txt,x,y+h*0.018);};
+    bubble(w*0.30,h*0.38,'소문','#fbb6ce');
+    bubble(w*0.70,h*0.52,'사실','#9ae6b4');
+    c.fillStyle='#fff';c.font='900 '+Math.round(w*0.07)+'px sans-serif';c.textAlign='center';
+    c.fillText('vs',w*0.5,h*0.47);
+  }else if(kind==='missCaution'||kind==='missWarn'){
+    c.fillStyle='#f6ad55';c.beginPath();
+    c.moveTo(w*0.5,h*0.28);c.lineTo(w*0.74,h*0.62);c.lineTo(w*0.26,h*0.62);c.closePath();c.fill();
+    c.strokeStyle='#7c2d12';c.lineWidth=w*0.014;c.stroke();
+    c.fillStyle='#7c2d12';c.font='900 '+Math.round(w*0.17)+'px sans-serif';c.textAlign='center';
+    c.fillText('!',w*0.5,h*0.585);
+  }else if(kind==='missFamily'){
+    c.fillStyle='#1c2438';c.fillRect(w*0.28,h*0.36,w*0.44,h*0.36);
+    c.fillStyle='#141b2c';c.beginPath();c.moveTo(w*0.24,h*0.36);c.lineTo(w*0.5,h*0.24);c.lineTo(w*0.76,h*0.36);c.closePath();c.fill();
+    c.fillStyle='#ffd98a';c.fillRect(w*0.36,h*0.44,w*0.28,h*0.20);
+    drawPersonShape(c,w*0.46,h*0.575,w/980,'rgba(60,40,20,.9)',false);
+    drawPersonShape(c,w*0.57,h*0.59,w/1250,'rgba(60,40,20,.9)',false);
+    c.strokeStyle='#39445e';c.lineWidth=4;c.strokeRect(w*0.36,h*0.44,w*0.28,h*0.20);
+  }else{ // missQuestion
+    c.fillStyle='#ffd60a';c.font='900 '+Math.round(w*0.30)+'px sans-serif';c.textAlign='center';
+    c.shadowColor='#ffd60a';c.shadowBlur=30;
+    c.fillText('?',w*0.5,h*0.52+Math.sin(t*2.4)*h*0.01);c.shadowBlur=0;
+    ['단서','기록','목격','동선'].forEach((label,k)=>{
+      const a=t*0.7+k*Math.PI/2,x=w*0.5+Math.cos(a)*w*0.30,y=h*0.44+Math.sin(a)*h*0.13;
+      c.fillStyle='rgba(28,36,56,.92)';c.beginPath();c.roundRect(x-w*0.09,y-h*0.026,w*0.18,h*0.052,w*0.026);c.fill();
+      c.fillStyle='#e2e8f0';c.font='800 '+Math.round(w*0.034)+'px sans-serif';c.fillText(label,x,y+h*0.012);});
+  }
+  pillLabel(c,w,h,beat.label,h*0.115,'#fbb6ce');
+}
+function sceneHabit(c,w,h,beat,t,dur){
+  const kind=beat.kind,p=Math.min(1,t/dur);
+  skyGrad(c,w,h,'#173a5e','#2a6a8a');
+  c.fillStyle='rgba(255,255,255,.10)';c.fillRect(0,h*0.72,w,h*0.28);
+  c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=3;
+  c.beginPath();c.moveTo(0,h*0.72);c.lineTo(w,h*0.72);c.stroke();
+  const face=(x,y,r,tired)=>{
+    c.fillStyle='#f6c89f';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    c.fillStyle='#2d3748';
+    if(tired){c.fillRect(x-r*0.55,y-r*0.12,r*0.34,r*0.09);c.fillRect(x+r*0.2,y-r*0.12,r*0.34,r*0.09);}
+    else{c.beginPath();c.arc(x-r*0.36,y-r*0.1,r*0.09,0,7);c.arc(x+r*0.36,y-r*0.1,r*0.09,0,7);c.fill();}
+    c.strokeStyle='#2d3748';c.lineWidth=r*0.09;c.lineCap='round';
+    c.beginPath();if(tired)c.arc(x,y+r*0.62,r*0.34,Math.PI*1.15,Math.PI*1.85);else c.arc(x,y+r*0.18,r*0.38,Math.PI*0.15,Math.PI*0.85);c.stroke();
+  };
+  if(kind==='habitHook'||kind==='habitQuestion'){
+    drawPersonShape(c,w*0.5,h*0.58,w/600,'#1a365d',false);
+    ['앉기','폰','물','식사','운동'].forEach((label,k)=>{
+      const a=-Math.PI/2+k*(Math.PI*2/5)+Math.sin(t*1.2)*0.06;
+      const x=w*0.5+Math.cos(a)*w*0.33,y=h*0.42+Math.sin(a)*h*0.17;
+      c.fillStyle='rgba(255,255,255,.94)';c.beginPath();c.arc(x,y,w*0.085,0,7);c.fill();
+      c.fillStyle='#1a365d';c.font='900 '+Math.round(w*0.04)+'px sans-serif';c.textAlign='center';
+      c.fillText(label,x,y+h*0.014);});
+  }else if(kind==='habitRepeat'||kind==='habitChange'){
+    c.fillStyle='#fff';c.beginPath();c.roundRect(w*0.18,h*0.26,w*0.64,h*0.44,w*0.03);c.fill();
+    c.fillStyle='#e53e3e';c.fillRect(w*0.18,h*0.26,w*0.64,h*0.07);
+    for(let r=0;r<4;r++)for(let col=0;col<5;col++){
+      const x=w*(0.25+col*0.125),y=h*(0.39+r*0.075);
+      c.strokeStyle='#cbd5e0';c.lineWidth=3;c.strokeRect(x-w*0.045,y-h*0.026,w*0.09,h*0.052);
+      if(kind==='habitChange'?(r*5+col)<Math.floor(p*6):(r*5+col)%3!==2){
+        c.strokeStyle=kind==='habitChange'?'#22c55e':'#e53e3e';c.lineWidth=w*0.012;c.lineCap='round';
+        c.beginPath();c.moveTo(x-w*0.026,y);c.lineTo(x-w*0.006,y+h*0.016);c.lineTo(x+w*0.03,y-h*0.018);c.stroke();}}
+  }else if(kind==='habitSit'){
+    c.fillStyle='#4a5568';c.fillRect(w*0.30,h*0.52,w*0.42,h*0.05);
+    c.fillRect(w*0.30,h*0.30,w*0.06,h*0.27);
+    c.fillRect(w*0.34,h*0.57,w*0.045,h*0.16);c.fillRect(w*0.64,h*0.57,w*0.045,h*0.16);
+    face(w*0.50,h*0.34,w*0.085,true);
+    c.strokeStyle='#1a365d';c.lineWidth=w*0.055;c.lineCap='round';
+    c.beginPath();c.moveTo(w*0.50,h*0.42);c.quadraticCurveTo(w*0.44,h*0.52,w*0.52,h*0.54);c.stroke();
+    c.lineWidth=w*0.04;
+    c.beginPath();c.moveTo(w*0.52,h*0.54);c.lineTo(w*0.70,h*0.55);c.lineTo(w*0.70,h*0.72);c.stroke();
+    c.fillStyle='#ffd60a';c.font='900 '+Math.round(w*0.055)+'px sans-serif';c.textAlign='center';
+    c.fillText('몇 시간째…',w*0.5,h*0.24);
+  }else if(kind==='habitBody'){
+    c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.ellipse(w*0.5,h*0.48,w*0.20,h*0.24,0,0,7);c.fill();
+    face(w*0.5,h*0.27,w*0.07,true);
+    c.fillStyle='#e53e3e';
+    const pulse=1+Math.sin(t*4)*0.08;
+    c.save();c.translate(w*0.5,h*0.46);c.scale(pulse,pulse);
+    c.beginPath();c.moveTo(0,h*0.05);
+    c.bezierCurveTo(-w*0.11,-h*0.02,-w*0.05,-h*0.09,0,-h*0.035);
+    c.bezierCurveTo(w*0.05,-h*0.09,w*0.11,-h*0.02,0,h*0.05);c.fill();c.restore();
+    c.strokeStyle='rgba(252,129,129,.85)';c.lineWidth=w*0.014;c.setLineDash([w*0.025,w*0.02]);
+    c.lineDashOffset=-t*w*0.03;
+    c.beginPath();c.moveTo(w*0.5,h*0.51);c.lineTo(w*0.5,h*0.68);c.stroke();c.setLineDash([]);
+  }else if(kind==='habitPhone'||kind==='habitBrain'){
+    c.fillStyle='#1a2438';c.fillRect(0,0,w,h*0.72);
+    c.fillStyle='#e8ecf5';c.beginPath();c.arc(w*0.84,h*0.13,w*0.035,0,7);c.fill();
+    c.fillStyle='#2d4a6b';c.beginPath();c.roundRect(w*0.12,h*0.52,w*0.76,h*0.16,w*0.04);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.roundRect(w*0.14,h*0.48,w*0.30,h*0.09,w*0.04);c.fill();
+    face(w*0.29,h*0.505,w*0.062,true);
+    const glow=c.createRadialGradient(w*0.55,h*0.47,4,w*0.55,h*0.47,w*0.30);
+    glow.addColorStop(0,'rgba(160,210,255,.65)');glow.addColorStop(1,'rgba(160,210,255,0)');
+    c.fillStyle=glow;c.beginPath();c.arc(w*0.55,h*0.47,w*0.30,0,7);c.fill();
+    c.save();c.translate(w*0.55,h*0.47);c.rotate(-0.25);
+    c.fillStyle='#111';c.beginPath();c.roundRect(-w*0.075,-h*0.075,w*0.15,h*0.15,w*0.02);c.fill();
+    c.fillStyle='#bfe3ff';c.fillRect(-w*0.06,-h*0.06,w*0.12,h*0.12);
+    c.fillStyle='#2b6cb0';for(let k=0;k<4;k++)c.fillRect(-w*0.045,-h*0.04+k*h*0.028,w*0.09,h*0.014);
+    c.restore();
+    if(kind==='habitBrain'){
+      c.fillStyle='#fbb6ce';c.beginPath();c.ellipse(w*0.5,h*0.30,w*0.13,h*0.065,0,0,7);c.fill();
+      c.strokeStyle='#d53f8c';c.lineWidth=w*0.01;
+      for(let k=0;k<4;k++){c.beginPath();c.arc(w*(0.43+k*0.045),h*0.30,w*0.028,0,Math.PI);c.stroke();}
+      c.strokeStyle='#ffd60a';c.lineWidth=w*0.012;
+      for(let k=0;k<5;k++){const a=t*3+k*1.26;
+        c.beginPath();c.moveTo(w*0.5+Math.cos(a)*w*0.16,h*0.30+Math.sin(a)*h*0.085);
+        c.lineTo(w*0.5+Math.cos(a)*w*0.20,h*0.30+Math.sin(a)*h*0.105);c.stroke();}
+    }
+  }else if(kind==='habitWater'){
+    c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=w*0.014;
+    c.beginPath();c.moveTo(w*0.36,h*0.28);c.lineTo(w*0.41,h*0.68);c.lineTo(w*0.59,h*0.68);c.lineTo(w*0.64,h*0.28);c.stroke();
+    c.fillStyle='rgba(99,179,237,.85)';
+    c.beginPath();c.moveTo(w*0.405,h*0.62);c.lineTo(w*0.415,h*0.68);c.lineTo(w*0.585,h*0.68);c.lineTo(w*0.595,h*0.62);c.closePath();c.fill();
+    c.fillStyle='#63b3ed';c.beginPath();c.arc(w*0.5,h*0.40+((t*0.25)%0.18)*h,w*0.016,0,7);c.fill();
+    c.fillStyle='#fff';c.font='900 '+Math.round(w*0.055)+'px sans-serif';c.textAlign='center';
+    c.fillText('물, 너무 적어요',w*0.5,h*0.23);
+  }else if(kind==='habitTired'){
+    face(w*0.5,h*0.46,w*0.20,true);
+    c.fillStyle='#fff';c.font='900 '+Math.round(w*0.07)+'px sans-serif';c.textAlign='center';
+    c.fillText('Z z z',w*0.72,h*0.30-Math.sin(t*2)*h*0.01);
+  }else if(kind==='habitMeal'||kind==='habitBinge'){
+    c.fillStyle='#8a5a33';c.fillRect(w*0.12,h*0.60,w*0.76,h*0.045);
+    c.fillRect(w*0.18,h*0.645,w*0.05,h*0.14);c.fillRect(w*0.77,h*0.645,w*0.05,h*0.14);
+    c.fillStyle='#fff';c.beginPath();c.ellipse(w*0.5,h*0.595,w*0.20,h*0.035,0,0,7);c.fill();
+    if(kind==='habitBinge'){
+      const foods=['#e53e3e','#f6ad55','#ecc94b','#68d391','#ed64a6'];
+      foods.forEach((col,k)=>{
+        c.fillStyle=col;c.beginPath();
+        c.ellipse(w*(0.38+k*0.06),h*(0.565-(k%2)*0.03),w*0.055,h*0.032,k*0.4,0,7);c.fill();});
+      c.fillStyle='#f6ad55';c.beginPath();c.ellipse(w*0.5,h*0.50,w*0.11,h*0.035,0,Math.PI,0);c.fill();
+      c.fillStyle='#68d391';c.fillRect(w*0.40,h*0.505,w*0.20,h*0.014);
+      c.fillStyle='#975a16';c.fillRect(w*0.41,h*0.525,w*0.18,h*0.03);
+    }else{
+      c.strokeStyle='#cbd5e0';c.lineWidth=w*0.01;
+      c.beginPath();c.ellipse(w*0.5,h*0.595,w*0.13,h*0.022,0,0,7);c.stroke();
+      c.fillStyle='#fff';c.font='900 '+Math.round(w*0.055)+'px sans-serif';c.textAlign='center';
+      c.fillText('빈 식탁',w*0.5,h*0.46);
+    }
+  }else if(kind==='habitNoMove'){
+    c.fillStyle='#4a3a6b';c.beginPath();c.roundRect(w*0.16,h*0.48,w*0.68,h*0.20,w*0.05);c.fill();
+    c.fillStyle='#5b4a82';c.beginPath();c.roundRect(w*0.16,h*0.38,w*0.68,h*0.16,w*0.05);c.fill();
+    face(w*0.38,h*0.44,w*0.065,true);
+    c.strokeStyle='#1a365d';c.lineWidth=w*0.045;c.lineCap='round';
+    c.beginPath();c.moveTo(w*0.42,h*0.50);c.lineTo(w*0.66,h*0.54);c.stroke();
+    c.fillStyle='#e53e3e';c.beginPath();c.ellipse(w*0.76,h*0.70,w*0.075,h*0.026,-0.15,0,7);c.fill();
+    c.fillStyle='#fff';c.fillRect(w*0.70,h*0.705,w*0.12,h*0.014);
+    c.fillStyle='#fff';c.font='900 '+Math.round(w*0.05)+'px sans-serif';c.textAlign='center';
+    c.fillText('내일부터…',w*0.5,h*0.28);
+  }else if(kind==='habitMove'){
+    const x=lerp(w*0.28,w*0.68,p);
+    drawPersonShape(c,x,h*0.56,w/620,'#14532d',true);
+    c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=w*0.012;c.setLineDash([w*0.035,w*0.025]);
+    c.beginPath();c.moveTo(w*0.12,h*0.72);c.lineTo(w*0.88,h*0.72);c.stroke();c.setLineDash([]);
+    c.fillStyle='#4ade80';c.font='900 '+Math.round(w*0.055)+'px sans-serif';c.textAlign='center';
+    c.fillText('작게라도 움직이기',w*0.5,h*0.26);
+  }else{
+    sceneGeneralV2(c,w,h,beat,t,dur,beat.label);
+    return;
+  }
+  pillLabel(c,w,h,beat.label,h*0.115,'#9ae6b4');
+}
+
 const SUBTITLE_PRESETS={
  '쇼츠':{fill:'#fff',kw:'#ffd60a',word:'#ff5c7a',weight:900,scale:1,bg:null},
  '다큐':{fill:'#f5efe0',kw:'#e8c87a',word:'#ffffff',weight:800,scale:0.92,bg:'rgba(0,0,0,.45)'},
@@ -2805,7 +3477,10 @@ function drawSceneAt(c,w,h,idx,t){
   const tense=['sink','gasket','pressure'].includes(beat.kind);
   const slow=tense?0.55:1; // 긴장 구간 슬로모션
   const at=t*slow+(tense?t*0.2:0);
-  if(state.category==='건설/공학')sceneConstruction(c,w,h,idx,at,sc.dur,state.scenes.length,beat);
+  if(/^dino/.test(beat.kind))sceneDino(c,w,h,beat,at,sc.dur);
+  else if(/^miss/.test(beat.kind))sceneMiss(c,w,h,beat,at,sc.dur);
+  else if(/^habit/.test(beat.kind))sceneHabit(c,w,h,beat,at,sc.dur);
+  else if(state.category==='건설/공학')sceneConstruction(c,w,h,idx,at,sc.dur,state.scenes.length,beat);
   else if(state.category==='교통'){
     if(beat.kind==='lane')drawTrafficTopView(c,w,h,at,p);
     else{sceneTraffic(c,w,h,idx,at,sc.dur);trafficVariantFx(c,w,h,beat,at,p);}
@@ -3063,7 +3738,9 @@ function updateVoiceNote(){
 function applyVoiceRecommendation(){
   const vr=state.voiceRec;if(!vr)return;
   if(state.voiceManual&&state.voiceChar){updateVoiceNote();return;}
-  state.voiceChar=vr.gender==='여성'?'성인 여자':'성인 남자';
+  state.voiceChar=vr.character||(vr.gender==='여성'?'성인 여자':'성인 남자');
+  const _vc=VOICE_CHARACTERS[state.voiceChar];
+  if(_vc){vr.rate=_vc.rate;vr.pitch=_vc.pitch;}
   markVoiceCharButtons();
   $('voiceStyle').value=vr.style;
   $('rate').value=vr.rate;$('pitch').value=vr.pitch;
@@ -3386,7 +4063,7 @@ function speakScene(i){
 
 
 /* ---------- v3.0 제작 과정 / 발음 검수 / 품질 검사 ---------- */
-const PROD_STEPS=['콘텐츠 기획','대본 작성','성우 음성','영상 장면','음악·효과음','자막 생성','자동 편집','품질 검사','최종 렌더링'];
+const PROD_STEPS=['콘텐츠 기획자','시나리오 작가','팩트체커','영상 감독','영상 검수자','성우 감독','자막 편집자','음악 감독','최종 편집자'];
 function setProdSteps(doneCount,activeIdx){
   const el=$('prodSteps');if(!el)return;
   el.innerHTML=PROD_STEPS.map((n,i)=>'<div class="stepitem'+(i<doneCount?' done':i===(activeIdx==null?doneCount:activeIdx)?' active':'')+'">'+(i+1)+'. '+n+'</div>').join('');
@@ -3417,6 +4094,38 @@ window.rereadScene=function(i){
   drawFrame(i,state.scenes[i]?state.scenes[i].dur*0.3:0);highlightClip(i);
   speakScene(i);
 };
+window.regenScene=function(i){
+  const sc=state.scenes[i];if(!sc||mode==='record')return;
+  if(mode==='preview')stopAll(true);
+  const b=sc.beat;const n=(b.regenCount||0)+1;b.regenCount=n;
+  b.variant=(b.variant+1)%6;
+  b.camera=CAMERA_CYCLE[(i+n*2)%CAMERA_CYCLE.length];
+  const ang=ANGLE_CYCLE[(i+n*3)%ANGLE_CYCLE.length];
+  b.angle=ang[0];b.angleEn=ang[1];
+  b.motion=/줌인/.test(b.camera)?'줌인':/줌아웃/.test(b.camera)?'줌아웃':/트래킹/.test(b.camera)?'트래킹':/팬/.test(b.camera)?'패닝':'고정 후 미세 이동';
+  b.motionEn={'줌인':'slow push-in zoom','줌아웃':'slow pull-back zoom','트래킹':'tracking shot following the subject','패닝':'slow pan across the scene','고정 후 미세 이동':'subtle handheld drift'}[b.motion];
+  b.cameraDisplay=b.angle+' · '+b.motion;
+  b.label=(b.label||'장면').replace(/ · 변주\d+$/,'')+' · 변주'+n;
+  b.direction=(b.subjectDirection||DIRECTION_MAP[b.kind]||'피사체 클로즈업')+' · '+b.camera+' · 변주'+n+' 구도 · '+b.transition;
+  b.prompt=englishPrompt(b,i);
+  if(state.plan&&state.plan.scenes&&state.plan.scenes[i]){
+    state.plan.scenes[i].direction=b.direction;state.plan.scenes[i].prompt=b.prompt;}
+  showScript();saveLocal();drawFrame(i,sc.dur*0.3);highlightClip(i);
+  $('previewStatus').textContent='장면 '+(i+1)+'만 다시 구성했습니다. 대사는 그대로입니다.';
+};
+window.editSceneLine=function(i){
+  const input=$('sceneEdit'+i);if(!input||mode==='record')return;
+  const lines=polishScript([input.value.trim()]);
+  if(!lines.length){alert('대사를 입력하세요');return;}
+  if(mode==='preview')stopAll(true);
+  const sentences=state.scenes.map(x=>x.text);
+  sentences.splice(i,1,...lines);
+  state.plan=createContentPlan(state.topic,state.duration,state.category,sentences);
+  state.scenes=buildScenes(state.plan.sentences);
+  showScript();saveLocal();drawFrame(Math.min(i,state.scenes.length-1),0.3);
+  highlightClip(Math.min(i,state.scenes.length-1));
+  $('previewStatus').textContent='장면 '+(i+1)+' 대사를 적용해 해당 장면을 다시 구성했습니다.';
+};
 window.repairScenes=function(){
   if(!state.plan)return;
   state.scenes=buildScenes(state.plan.sentences);
@@ -3435,7 +4144,11 @@ function runQualityCheck(manual){
     +(qc.passed?'<span class="ok">✅ 전체 검증 통과 — 제작 단계로 진행 가능</span>'
                :'<span class="warn">⚠️ 검증 실패 — 실패 장면을 수정해야 제작할 수 있습니다</span>')
     +'<br><span class="note">자막-확정 대본 100% 동일: '+(qc.subtitleExact?'✅':'⚠️ 불일치')
-    +' · 자동 수정 '+((state.plan.repairs||0))+'곳 (최대 2회 재시도)</span></p>'
+    +' · 자동 수정 '+((state.plan.repairs||0))+'곳 (최대 2회 재시도)</span>'
+    +(qc.metrics?'<br><span class="note">통과 기준(목표) vs 실제 측정 — 주제 일치 '+qc.metrics.topic+'점 (목표 '+qc.targets.topic+'점 이상)'
+      +' · 영상-대사 일치 '+qc.metrics.scene+'점 (목표 '+qc.targets.scene+'점 이상)'
+      +' · 자막-음성(대본) 일치 '+qc.metrics.subtitle+'점 (목표 '+qc.targets.subtitle+'점 이상)'
+      +' · 전체 품질 '+qc.metrics.overall+'점 (목표 '+qc.targets.overall+'점 이상)</span>':'')+'</p>'
     +'<div class="tblwrap"><table class="script qctable"><thead><tr><th>장면 · 피사체</th><th>주제</th><th>대사·장면</th><th>자막</th><th>중복</th><th>스토리</th><th>음향</th><th>합계</th></tr></thead><tbody>'
     +qc.rows.map(r=>'<tr'+(r.passed?'':' class="fail"')+'><td>'+r.scene+'. '+escapeHtml(r.subject)+'<br><span class="note">'+escapeHtml(r.text)+'</span></td>'
       +'<td>'+r.topic+'</td><td>'+r.dialogue+'</td><td>'+r.subtitle+'</td><td>'+r.duplicate+'</td><td>'+r.story+'</td><td>'+r.audio+'</td>'
@@ -3684,7 +4397,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 /* 테스트 훅 (헤드리스 검증용) */
 window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,polishScript,hasForbidden,extractKeyword,scriptTableMarkdown,classifyType,recommendTitle,recommendBgm,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,ttsText,recommendVoice,VOICE_CHARACTERS,applyVoiceCharacter,buildVoiceCharButtons,styleLockFor,voiceGenderGuess,applyVoiceRecommendation,buildScenes,generateScript,
-  themeFor,recommendDuration,videoStyleFor,bgmStyleFor,emotionFor,storyPhase,runQualityCheck,renderPronCheck,setProdSteps,BGM_STYLES,SUBTITLE_PRESETS,playSfx,startBgm,extractTopicCore,createContentPlan,validatePlan,validateBeatSubject,subjectForText,loadErrorLog,recordError,preventionRules,isBuildingTopic,
+  themeFor,recommendDuration,videoStyleFor,bgmStyleFor,emotionFor,storyPhase,runQualityCheck,renderPronCheck,setProdSteps,BGM_STYLES,SUBTITLE_PRESETS,playSfx,startBgm,extractTopicCore,createContentPlan,validatePlan,validateBeatSubject,subjectForText,loadErrorLog,recordError,preventionRules,isBuildingTopic,PROD_STEPS,regenScene:window.regenScene,editSceneLine:window.editSceneLine,sceneDino,sceneMiss,sceneHabit,
   setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},generateForTopic,topicDirty,updateTopicUI,
   recordShort(seconds){state.scenes=state.scenes.slice(0,2);state.scenes.forEach(s=>s.dur=seconds/2);showScript();
     return new Promise(res=>runTimeline({record:true,onDone:(blob,mime)=>res({size:blob.size,mime})}));}};
