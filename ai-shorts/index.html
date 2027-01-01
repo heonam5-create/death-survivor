@@ -79,7 +79,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.1</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.2</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -269,37 +269,37 @@ function polishScript(sentences){
    모든 문장 공백 포함 15~20자, 구어체, 금지어 없음. */
 const SCRIPT_POOLS={
  '건설/공학':[
-  '바다 밑 터널, 물 안 샌다고요?','차 타고 지나면 문득 무섭죠.','머리 위가 온통 바닷물이에요.',
+  '바다 밑인데, 왜 안 샐까요?','차 타고 지나면 문득 무섭죠.','머리 위가 온통 바닷물이에요.',
   '첫째, 육지에서 먼저 만듭니다.','거대한 콘크리트 상자를 만들어요.','양쪽 끝은 임시 벽으로 막아요.',
   '둘째, 넓은 바다로 끌고 갑니다.','속이 비어 물에 둥둥 떠요.','케이블로 아주 천천히 가라앉혀요.',
   '셋째, 옆 구간에 딱 붙입니다.','고무 개스킷을 아주 세게 눌러요.','수압이 이음부를 더 조여줘요.',
   '물 빼면 차가 바다 밑 달려요.','그래서 물 한 방울 안 새요.'],
  '교통':[
-  '이 운전 습관, 진짜 위험해요.','앞차가 갑자기 멈추면 어쩌죠?','피할 시간은 딱 몇 초예요.',
+  '이 습관, 목숨 걸고 하세요?','앞차가 갑자기 멈추면 어쩌죠?','피할 시간은 딱 몇 초예요.',
   '첫째, 안전거리부터 벌리세요.','빠를수록 멈추는 거리가 길죠.','둘째, 폰은 아예 치워두세요.',
   '화면 보는 사이 상황이 바뀌죠.','셋째, 졸리면 바로 쉬세요.','눈 감은 몇 초가 제일 무섭죠.',
   '빗길에선 속도를 더 줄이세요.','젖은 길은 훨씬 미끄러워요.','안전벨트는 꼭 매고 타세요.',
   '이 세 가지만 지켜도 달라져요.','거리 벌릴래요, 붙어 갈래요?'],
  '동물':[
-  '이 동물, 살아남는 법이 달라요.','적이 코앞까지 와도 가만있죠.','움직이면 바로 들키니까요.',
+  '이 동물, 죽은 척이 무기예요.','적이 코앞까지 와도 가만있죠.','움직이면 바로 들키니까요.',
   '첫째, 감각부터 곤두세워요.','작은 소리도 놓치지 않아요.','둘째, 숨거나 빠르게 뛰어요.',
   '위장이 통하면 가만히 있어요.','안 통하면 전력으로 달려요.','셋째, 무리와 함께 움직여요.',
   '혼자보다 훨씬 안전하거든요.','먹이가 적으면 덜 움직여요.','힘을 아껴야 오래 버텨요.',
   '새끼는 몸으로 감싸 지켜요.','숨는 쪽일까요, 뛰는 쪽일까요?'],
  '역사':[
-  '이 사건, 결말이 정반대예요.','그때 사람들은 몰랐을 거예요.','선택 하나로 흐름이 바뀌었죠.',
+  '이 사건, 결말이 뒤집혔어요.','그때 사람들은 몰랐을 거예요.','선택 하나로 흐름이 바뀌었죠.',
   '첫째, 당시 상황부터 보세요.','지금과는 조건이 달랐어요.','둘째, 결정적인 선택이 나와요.',
   '이 순간이 운명을 갈랐어요.','기록 속 작은 단서가 남았죠.','셋째, 여파가 오래 이어져요.',
   '사건이 끝나도 영향은 남았죠.','사람들 반응도 확 달라졌어요.','평가도 시대마다 바뀌었어요.',
   '역사는 반복된다고 하잖아요.','저장해둘래요, 넘길래요?'],
  '과학':[
-  '이 원리, 알고 보면 소름이에요.','몸속에선 지금도 일어나요.','느낌도 없이 계속 돌아가죠.',
+  '지금 몸속에서 벌어지는 일이에요.','몸속에선 지금도 일어나요.','느낌도 없이 계속 돌아가죠.',
   '첫째, 신호가 엄청 빨라요.','생각보다 훨씬 빠르게 전해져요.','둘째, 균형이 핵심이에요.',
   '한쪽이 무너지면 다 흔들려요.','셋째, 스스로 다시 맞춰요.','환경이 바뀌면 적응하거든요.',
   '에너지 흐름도 계속 바뀌어요.','작은 변화가 큰 차이를 만들어요.','넘을 수 없는 한계도 있어요.',
   '재어 보면 생각과 달라요.','저장해둘래요, 넘길래요?'],
  '일반':[
-  '이거, 대부분 반대로 알아요.','무심코 하던 행동이 문제예요.','알고 나면 계속 신경 쓰여요.',
+  '다들 반대로 알고 있어요.','무심코 하던 행동이 문제예요.','알고 나면 계속 신경 쓰여요.',
   '첫째, 원리부터 잡으세요.','생각보다 단순한 곳에서 시작해요.','둘째, 타이밍이 중요해요.',
   '몇 초 차이가 결과를 바꿔요.','셋째, 습관을 바꾸세요.','반복하는 게 제일 무섭거든요.',
   '전문가들이 꼭 강조하는 점이에요.','눈으로 보면 바로 이해돼요.','거꾸로 하면 오히려 나빠져요.',
@@ -309,7 +309,7 @@ const SCRIPT_EXTRA={
  '건설/공학':['바다 바닥은 자갈로 고르게 해요.','위치는 센티미터로 맞춰요.','파도 센 날은 작업을 멈춰요.','물 넣고 빼며 높이를 조절해요.','센서가 물 새는지 계속 봐요.','환기 설비까지 넣어야 끝나요.','구간마다 길이가 수백 미터예요.','무게는 수만 톤에 달해요.','균형이 틀어지면 바로 위험해요.','그래서 날씨를 골라 작업해요.','이음부는 한 번 더 막아줘요.','안쪽은 완전히 마른 길이에요.','기차도 같은 길로 지나가요.','정밀함이 만든 바다 밑 길이에요.','다음에 지날 때 떠올려 보세요.'],
  '교통':['차선 변경은 천천히 하세요.','깜빡이는 미리 켜는 게 맞아요.','밤길은 시야가 확 좁아져요.','과속하면 충격이 훨씬 커져요.','브레이크는 미리 나눠 밟으세요.','졸음쉼터는 부끄러운 게 아니에요.','동승자도 벨트를 꼭 매세요.','블랙박스도 꼭 확인해두세요.','타이어 상태도 자주 보세요.','급한 마음이 제일 위험해요.','양보 한 번이 사고를 막아요.','목적지보다 도착이 중요해요.','오늘부터 하나만 바꿔보세요.','습관이 바뀌면 길이 편해져요.','저장해두고 운전 전에 보세요.'],
  '동물':['귀를 쫑긋 세우고 들어요.','냄새로 적을 먼저 알아채요.','풀숲에 몸을 낮춰 숨죠.','뛸 때는 방향을 확 바꿔요.','무리 앞뒤로 경계를 서요.','물을 건널 땐 더 조심해요.','햇볕 아래선 힘을 아껴요.','먹이는 나눠 먹는 경우도 있어요.','위험했던 곳은 기억해둬요.','새끼 곁을 떠나지 않아요.','계절 따라 사는 곳도 옮겨요.','털 색깔도 생존 무기예요.','작은 몸짓 하나가 신호예요.','자연은 늘 시험을 내요.','저장해두고 또 보세요.'],
- '역사':['소식은 생각보다 빨리 퍼졌어요.','반대쪽 기록도 남아 있어요.','숫자보다 맥락이 중요해요.','사람들 표정이 달라졌을 거예요.','준비한 쪽이 결국 이겼어요.','우연이 겹친 순간도 있었죠.','그날 이후 규칙이 바뀌었어요.','남은 유적이 증거가 돼요.','이름 없는 사람도 많았어요.','결정은 늘 대가를 남겨요.','다음 세대가 평가를 바꿨어요.','교과서 밖 이야기도 있어요.','단서는 아직도 발견돼요.','그래서 더 궁금해지는 거예요.','저장해두고 천천히 보세요.'],
+ '역사':['소식은 생각보다 빨리 퍼졌어요.','반대쪽 기록도 남아 있어요.','숫자보다 맥락이 중요해요.','사람들 표정이 달라졌을 거예요.','준비한 쪽이 결국 이겼어요.','우연이 겹친 순간도 있었죠.','그날 이후 규칙이 바뀌었어요.','남은 유적이 증거가 돼요.','이름 없는 사람도 많았어요.','결정은 늘 대가를 남겨요.','다음 세대가 평가를 바꿨어요.','교과서 밖 이야기도 있어요.','단서는 아직도 발견돼요.','그래서 더 궁금해지는 거예요.','댓글에 궁금한 거 남겨주세요.'],
  '과학':['신호는 전기처럼 빠르게 가요.','온도 변화에도 바로 반응해요.','작은 세포들이 함께 일해요.','균형이 깨지면 신호가 와요.','몸은 스스로 복구를 시작해요.','잠자는 동안에도 일은 계속돼요.','물 한 잔도 영향을 줘요.','움직이면 흐름이 달라져요.','한계를 넘으면 경고가 떠요.','실험으로 확인된 사실이에요.','숫자로 재면 더 놀라워요.','일상에서 바로 느낄 수 있어요.','원리를 알면 덜 무서워요.','다음엔 더 깊은 얘기예요.','저장해두고 다시 보세요.'],
  '일반':['처음엔 다들 헷갈려 해요.','작은 차이부터 확인하세요.','순서를 바꾸면 쉬워져요.','급할수록 천천히 하세요.','비교해 보면 답이 보여요.','실패 사례도 힌트가 돼요.','준비물부터 챙겨두세요.','한 번에 다 하려 마세요.','쉬운 것부터 끝내세요.','기록해두면 덜 헷갈려요.','남의 방법도 참고하세요.','내 상황에 맞게 바꾸세요.','꾸준함이 결국 이겨요.','오늘 하나만 실천해보세요.','저장해두고 따라 해보세요.']
 };
@@ -349,53 +349,53 @@ function recommendBgm(category,typeCode){
 /* ---------- v3.0 콘텐츠 기획: 주제 테마 확장 ---------- */
 const THEME_POOLS=[
  [/절대 가면 안 되는|가면 안 되는 장소|위험한 장소|위험한 곳/,{name:'위험 장소 TOP',dur:60,video:'미스터리 및 공포',bgm:'미스터리',lines:[
-  '여기 가면, 진짜 못 돌아와요.','지도에도 안 나오는 곳이 있어요.','경고문이 붙은 데는 이유가 있죠.',
+  '여기 들어가면 못 나와요.','지도에도 안 나오는 곳이 있어요.','경고문이 붙은 데는 이유가 있죠.',
   '첫째, 가스가 새는 폐광이에요.','숨 한 번에 쓰러질 수 있어요.','둘째, 바닥 꺼지는 소금 평원이죠.',
   '겉은 단단해도 속은 비었어요.','셋째, 파도가 삼키는 해안이에요.','조용한 바다가 제일 무섭거든요.',
   '넷째, 방사능이 남은 폐허예요.','눈에 안 보여서 더 위험하죠.','다섯째, 출구가 없는 동굴이에요.',
   '호기심이 목숨보다 비싸요.','어느 곳이 제일 소름 돋았어요?']}],
  [/위험한 동물|맹수|독.*동물|동물.*위험/,{name:'위험한 동물',dur:45,video:'자연 및 야생동물 다큐멘터리',bgm:'액션',lines:[
-  '이 동물, 가까이 가면 끝이에요.','귀여워 보여도 방심하면 안 돼요.','공격 속도가 상상 이상이거든요.',
+  '다가가는 순간, 이미 늦어요.','귀여워 보여도 방심하면 안 돼요.','공격 속도가 상상 이상이거든요.',
   '첫째, 이빨보다 속도가 무서워요.','눈 깜빡이면 이미 코앞이죠.','둘째, 독이 조용히 퍼져요.',
   '아프지 않아서 더 늦게 알아채요.','셋째, 무리로 몰아붙여요.','혼자선 도망칠 틈이 없어요.',
   '새끼 근처는 절대 가지 마세요.','어미는 망설이지 않거든요.','거리 두는 게 유일한 답이에요.',
   '야생은 구경이 아니라 생존이에요.','숨는 쪽일까요, 뛰는 쪽일까요?']}],
  [/소름|역사적 사실|역사.*사실|몰랐던.*역사/,{name:'소름 돋는 역사',dur:60,video:'역사 재현 영상',bgm:'역사',lines:[
-  '이 역사, 알고 보면 소름이에요.','교과서에는 안 나오는 얘기죠.','기록 한 줄이 전부 뒤집어요.',
+  '교과서가 숨긴 장면이에요.','교과서에는 안 나오는 얘기죠.','기록 한 줄이 전부 뒤집어요.',
   '첫째, 당시 사람들은 몰랐어요.','평범한 하루가 마지막이었죠.','둘째, 작은 선택이 운명을 갈랐죠.',
   '그 결정 하나로 흐름이 바뀌었죠.','셋째, 증거가 뒤늦게 나왔어요.','남은 기록이 진실을 말해줘요.',
   '평가도 시대마다 달라졌어요.','영웅이 악당이 되기도 하죠.','역사는 늘 두 얼굴을 가졌어요.',
-  '그래서 더 궁금해지는 거예요.','저장해두고 천천히 보세요.']}],
+  '그래서 더 궁금해지는 거예요.','댓글에 궁금한 거 남겨주세요.']}],
  [/사라질 직업|미래.*직업|10년 뒤|대체될/,{name:'미래 직업',dur:45,video:'미래적 SF',bgm:'과학',lines:[
-  '이 직업, 곧 사라질 수 있어요.','기계가 이미 따라잡았거든요.','속도도 정확도도 앞섰어요.',
+  '당신 직업, 몇 년 남았을까요?','기계가 이미 따라잡았거든요.','속도도 정확도도 앞섰어요.',
   '첫째, 반복 업무부터 바뀌어요.','같은 일은 자동화가 강하죠.','둘째, 판단까지 넘보는 중이에요.',
   '데이터가 쌓일수록 빨라져요.','셋째, 그래도 남는 일이 있어요.','사람 마음 읽는 일은 어렵죠.',
   '바뀌는 쪽이 결국 살아남아요.','새 기술과 붙는 사람이 강해요.','준비한 사람에겐 기회가 돼요.',
   '내 일은 어느 쪽에 있을까요?','댓글로 솔직히 골라보세요.']}],
  [/부자|돈.*습관|성공한 사람들|부자가 되는/,{name:'부자 습관',dur:45,video:'뉴스 및 시사 스타일',bgm:'재미',lines:[
-  '부자는 돈부터 안 써요.','습관부터 완전히 다르거든요.','작은 차이가 크게 벌어져요.',
+  '부자는 월급날부터 달라요.','습관부터 완전히 다르거든요.','작은 차이가 크게 벌어져요.',
   '첫째, 먼저 떼어두고 살아요.','먼저 떼어두고 나머지로 살아요.','둘째, 시간을 돈으로 바꿔요.',
   '배우는 데 아끼지 않거든요.','셋째, 충동구매를 하루 미뤄요.','하루 지나면 대부분 식어요.',
   '기록하는 사람이 결국 이겨요.','새는 돈을 눈으로 보거든요.','복리는 꾸준한 편에 서요.',
-  '오늘 하나만 따라 해보세요.','저장해두고 매일 보세요.']}],
+  '오늘 하나만 따라 해보세요.','댓글에 오늘 습관 남겨주세요.']}],
  [/실화|믿기 힘든|실제로 일어난|충격적인 사건/,{name:'믿기 힘든 실화',dur:60,video:'영화 예고편 스타일',bgm:'미스터리',lines:[
-  '이 일, 진짜로 일어났어요.','처음엔 아무도 안 믿었죠.','그런데 기록이 남아 있어요.',
+  '지어낸 얘기 같죠? 실화예요.','처음엔 아무도 안 믿었죠.','그런데 기록이 남아 있어요.',
   '평범한 하루로 시작됐어요.','작은 이상함이 하나 보였죠.','그때 멈췄어야 했을까요?',
   '상황은 빠르게 커졌어요.','주변 사람들도 얼어붙었죠.','결정적인 순간이 찾아왔어요.',
   '한 사람의 선택이 갈랐죠.','결과는 예상과 정반대였어요.','지금도 설명이 안 되는 부분이죠.',
   '여러분이라면 어땠을 것 같아요?','그날 일, 아직도 생생해요.']}],
  [/우주|미스터리|블랙홀|외계|행성/,{name:'우주 미스터리',dur:60,video:'미래적 SF',bgm:'과학',lines:[
-  '우주엔 설명 안 되는 게 있어요.','빛조차 빠져나오지 못하죠.','상상보다 훨씬 거대해요.',
+  '우주에서 신호가 계속 와요.','빛조차 빠져나오지 못하죠.','상상보다 훨씬 거대해요.',
   '첫째, 시간까지 휘어버려요.','가까이 갈수록 느려지거든요.','둘째, 신호가 계속 잡혀요.',
   '누가 보내는지 아직 몰라요.','셋째, 빈 공간이 아니에요.','보이지 않는 물질이 가득하죠.',
   '우리가 아는 건 일부뿐이에요.','망원경이 볼수록 질문이 늘어요.','답보다 궁금증이 커지는 곳이죠.',
-  '우주 끝에는 뭐가 있을까요?','저장해두고 밤에 보세요.']}],
+  '우주 끝에는 뭐가 있을까요?','댓글로 상상해 보세요.']}],
  [/잔혹|처형|고문|전쟁.*이야기|학살/,{name:'잔혹한 역사',dur:60,video:'역사 재현 영상',bgm:'공포',lines:[
   '이 이야기, 듣기만 해도 아파요.','그 시대엔 일상이었거든요.','기록이 아직 남아 있어요.',
   '첫째, 벌은 본보기였어요.','사람들 앞에서 치러졌죠.','둘째, 도망칠 곳이 없었어요.',
   '규칙이 목숨보다 앞섰거든요.','셋째, 이름도 남지 않았어요.','숫자로만 기록된 사람들이죠.',
   '시대가 바뀌어 다행이에요.','그래도 잊으면 반복돼요.','기록을 읽는 이유가 여기 있죠.',
-  '역사는 기억하라고 있는 거예요.','저장해두고 천천히 보세요.']}]
+  '역사는 기억하라고 있는 거예요.','댓글에 궁금한 거 남겨주세요.']}]
 ];
 function themeFor(topic){
   for(const[re,info]of THEME_POOLS)if(re.test(topic||''))return info;
@@ -469,7 +469,7 @@ function generateScript(topic,duration,category){
   else if(n===13)s=pool.filter((_,i)=>i!==5);
   else if(n<=14)s=pool.slice(0,14);
   else{
-    const extra=theme?['여기서 한 번 더 놀랍니다.','알수록 더 궁금해지죠.','숫자로 보면 더 커요.','전문가도 고개를 젓죠.','놓치면 아쉬운 대목이에요.','다음 장면이 진짜예요.','이유는 생각보다 단순해요.','반대로 보면 답이 보여요.','기억할 건 딱 하나예요.','여기서 분위기가 바뀌어요.','아는 사람만 아는 얘기죠.','끝까지 봐야 이해돼요.','한 번 더 짚고 갈게요.','그래서 더 조심해야 해요.','저장해두고 다시 보세요.']:(SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반']);
+    const extra=theme?['그런데 진짜는 지금부터예요.','끝까지 봐야 반전이 나와요.','숫자로 보면 더 소름이에요.','전문가도 설명을 못 해요.','놓치면 제일 아쉬운 대목이죠.','다음 장면이 진짜예요.','이유는 생각보다 단순해요.','반대로 보면 답이 보여요.','기억할 건 딱 하나예요.','여기서 분위기가 바뀌어요.','아는 사람만 아는 얘기죠.','끝까지 봐야 이해돼요.','한 번 더 짚고 갈게요.','그래서 더 조심해야 해요.','저장해두고 다시 보세요.']:(SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반']);
     s=pool.slice(0,13).concat(extra.slice(0,n-14),pool[13]);
     while(s.length<n)s.splice(s.length-1,0,extra[s.length%extra.length]);
   }
@@ -2268,7 +2268,19 @@ const SUBTITLE_PRESETS={
  '뉴스':{fill:'#ffffff',kw:'#7dd3fc',word:'#ffd60a',weight:800,scale:0.95,bg:'rgba(10,30,70,.65)'},
  '미스터리':{fill:'#e9d5ff',kw:'#c084fc',word:'#f0abfc',weight:900,scale:1,bg:'rgba(20,0,35,.55)'}};
 function drawSubtitle(c,w,h,text,alpha,progress){
+  // 숫자 카운트업: 자막 숫자가 진행에 맞춰 차오르는 느낌
+  if(progress!=null&&progress<0.85){
+    text=text.replace(/\d[\d,]*/g,m=>{
+      const target=parseInt(m.replace(/,/g,''),10);
+      if(!target||target<3)return m;
+      const cur=Math.max(1,Math.round(target*Math.min(1,progress/0.7)));
+      return String(cur);
+    });
+  }
   c.save();c.globalAlpha=alpha;
+  // 자막 등장 팝: 아래에서 살짝 튀어 오르며 자리 잡음
+  const sp=progress==null?1:Math.min(1,progress*5);
+  c.translate(0,(1-sp)*h*0.018);
   const preset=SUBTITLE_PRESETS[state.subtitlePreset]||SUBTITLE_PRESETS['쇼츠'];
   const size=w*(text.length>52?0.048:text.length>38?0.054:0.061)*preset.scale;c.font=`${preset.weight} ${size}px 'Noto Sans KR',sans-serif`;c.textAlign='center';
   const allWords=text.split(' ');const activeWord=(progress==null?-1:Math.min(allWords.length-1,Math.floor(progress*allWords.length)));
@@ -2312,14 +2324,23 @@ function drawSceneAt(c,w,h,idx,t){
   // 카메라: beat 지시대로 (훅=강한 줌인, 클로즈업/와이드 교차, 팬, 트래킹)
   let zoom=1.05,panX=0,panY=0;
   const cam=beat.camera||'';
-  if(idx===0){zoom=1.01+0.10*ep;}                              // 첫 3초 훅: 강한 줌인
-  else if(cam.includes('극단')){zoom=1.16-0.04*ep;}
-  else if(cam.includes('클로즈업')){zoom=1.10+0.04*ep;}
-  else if(cam.includes('줌아웃')||cam.includes('와이드')){zoom=1.16-0.13*ep;}
-  else if(cam.includes('팬')){zoom=1.10;panX=lerp(w*0.035,-w*0.035,ep);}
-  else if(cam.includes('트래킹')){zoom=1.09;panX=lerp(-w*0.03,w*0.03,ep);}
-  else if(cam.includes('로우')){zoom=1.12;panY=lerp(h*0.02,-h*0.01,ep);}
-  else{zoom=1.04+0.10*ep;}
+  if(idx===0){zoom=1.0+0.22*ep;}                               // 첫 3초 훅: 강한 줌인 펀치
+  else if(cam.includes('극단')){zoom=1.26-0.07*ep;}
+  else if(cam.includes('클로즈업')){zoom=1.12+0.09*ep;}
+  else if(cam.includes('줌아웃')||cam.includes('와이드')){zoom=1.24-0.20*ep;}
+  else if(cam.includes('팬')){zoom=1.14;panX=lerp(w*0.07,-w*0.07,ep);}
+  else if(cam.includes('트래킹')){zoom=1.13;panX=lerp(-w*0.06,w*0.06,ep);panY=Math.sin(ep*Math.PI)*-h*0.012;}
+  else if(cam.includes('로우')){zoom=1.16;panY=lerp(h*0.035,-h*0.02,ep);}
+  else if(cam.includes('하이')||cam.includes('항공')){zoom=1.20-0.10*ep;panY=lerp(-h*0.02,h*0.015,ep);}
+  else{zoom=1.05+0.15*ep;}
+  // 강조 장면 스케일 펀치: 컷 시작 0.35초 안에 확 커졌다가 자리 잡음
+  const punch=(idx===0||/반전|클라이맥스|충격/.test(beat.emotion||''))?1+0.10*Math.max(0,1-t/0.35):1;
+  zoom*=punch;
+  // 훅·반전 장면 카메라 흔들림 (시작 직후 강하게, 점점 잦아듦)
+  if((idx===0||/반전|클라이맥스/.test(beat.emotion||''))&&t<0.6){
+    const sh=(1-t/0.6)*w*0.008;
+    panX+=Math.sin(t*70)*sh;panY+=Math.cos(t*83)*sh*0.7;
+  }
   c.save();c.translate(w/2+panX,h*0.46+panY);c.scale(zoom,zoom);c.translate(-w/2,-h*0.46);
   const tense=['sink','gasket','pressure'].includes(beat.kind);
   const slow=tense?0.55:1; // 긴장 구간 슬로모션
@@ -2350,6 +2371,12 @@ function drawSceneAt(c,w,h,idx,t){
   const rim=c.createLinearGradient(0,0,w,h*0.5);
   rim.addColorStop(0,'rgba(255,240,200,.14)');rim.addColorStop(0.5,'rgba(255,255,255,0)');rim.addColorStop(1,'rgba(80,140,255,.08)');
   c.fillStyle=rim;c.fillRect(0,0,w,h);
+  const topLight=c.createLinearGradient(0,0,0,h*0.55);
+  topLight.addColorStop(0,'rgba(255,246,220,.16)');topLight.addColorStop(1,'rgba(255,246,220,0)');
+  c.fillStyle=topLight;c.fillRect(0,0,w,h*0.55);
+  const botShade=c.createLinearGradient(0,h*0.62,0,h);
+  botShade.addColorStop(0,'rgba(0,0,0,0)');botShade.addColorStop(1,'rgba(0,0,0,.34)');
+  c.fillStyle=botShade;c.fillRect(0,h*0.62,w,h*0.38);
   for(let k=0;k<70;k++){ // 떠다니는 먼지/입자 (시간 따라 천천히 이동, 결정적 패턴)
     const px=((k*173.3)%1)*w, py=(((k*97.7)%1)+t*0.008*(1+k%3))%1*h;
     c.fillStyle='rgba(255,250,230,'+(0.05+0.10*((k*7)%5)/5)+')';
@@ -2360,7 +2387,7 @@ function drawSceneAt(c,w,h,idx,t){
     c.fillRect(gx,gy,Math.max(1,w*0.0018),Math.max(1,w*0.0018));}
   c.restore();
   // 장면 변주 색감: 같은 종류 장면도 컷마다 색온도를 바꿔 반복 느낌 방지
-  const grades=['rgba(255,150,80,.06)','rgba(80,160,255,.07)','rgba(160,80,255,.06)','rgba(80,255,190,.05)','rgba(255,80,120,.05)','rgba(255,220,120,.06)'];
+  const grades=['rgba(255,140,60,.11)','rgba(60,150,255,.12)','rgba(150,70,255,.10)','rgba(60,255,180,.09)','rgba(255,70,110,.10)','rgba(255,210,100,.11)'];
   c.fillStyle=grades[idx%grades.length];c.fillRect(0,0,w,h);
   // 비네트(가장자리 어둡게)로 영상 질감 강화
   const vg=c.createRadialGradient(w/2,h*0.46,Math.min(w,h)*0.42,w/2,h*0.5,Math.max(w,h)*0.78);
@@ -2382,13 +2409,15 @@ function drawSceneAt(c,w,h,idx,t){
   c.fillText((idx+1)+' / '+state.scenes.length,w*0.912,h*0.098+h*0.024);
   // 강조 자막: 핵심 키워드 1~2단어를 크게 (소리 꺼도 이해되게)
   if(beat.keyword){
-    const pop=0.85+0.15*Math.min(1,t*5);
-    c.save();c.translate(w/2,h*0.715);c.scale(pop,pop);
+    const pt=Math.min(1,t*4.2);
+    const pop=0.55+0.62*pt-0.17*pt*pt; // 오버슈트 팝 (확 커졌다 자리 잡음)
+    c.save();c.translate(w/2,h*0.715);c.rotate(Math.sin(pt*Math.PI)*-0.03);c.scale(pop,pop);
+    c.shadowColor='rgba(255,214,10,.85)';c.shadowBlur=w*0.03*(1-pt*0.6);
     c.font=`900 ${w*0.072}px 'Noto Sans KR',sans-serif`;c.textAlign='center';
     const kw=beat.keyword,tw=c.measureText(kw).width;
     c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(-tw/2-w*0.035,-w*0.062,tw+w*0.07,w*0.105,w*0.03);c.fill();
     c.lineWidth=w*0.012;c.strokeStyle='rgba(0,0,0,.95)';c.lineJoin='round';
-    c.strokeText(kw,0,w*0.026);c.fillStyle='#ffd60a';c.fillText(kw,0,w*0.026);
+    c.strokeText(kw,0,w*0.026);c.shadowBlur=0;c.fillStyle='#ffd60a';c.fillText(kw,0,w*0.026);
     c.restore();
   }
   drawSubtitle(c,w,h,sc.text,Math.min(1,t*4),p);
@@ -2402,10 +2431,23 @@ function drawAtTime(globalT){
     if(globalT<acc+sc.dur||i===state.scenes.length-1){
       const local=Math.min(sc.dur,Math.max(0,globalT-acc));
       drawSceneAt(ctx,canvas.width,canvas.height,i,local);
-      // 전환 크로스페이드
-      if(local>sc.dur-0.4&&i<state.scenes.length-1){
-        ctx.save();ctx.globalAlpha=(local-(sc.dur-0.4))/0.4;
-        drawSceneAt(ctx,canvas.width,canvas.height,i+1,0.01);ctx.restore();
+      // 전환 효과 순환: 플래시 → 슬라이드 → 줌 → 크로스페이드
+      if(local>sc.dur-0.35&&i<state.scenes.length-1){
+        const tp=(local-(sc.dur-0.35))/0.35,W=canvas.width,H=canvas.height,kind=i%4;
+        ctx.save();
+        if(kind===1){ // 슬라이드: 다음 장면이 오른쪽에서 밀려 들어옴
+          ctx.translate((1-tp)*W,0);drawSceneAt(ctx,W,H,i+1,0.01);
+        }else if(kind===2){ // 줌: 다음 장면이 커지며 등장
+          ctx.globalAlpha=tp;ctx.translate(W/2,H*0.46);ctx.scale(0.82+0.18*tp,0.82+0.18*tp);ctx.translate(-W/2,-H*0.46);
+          drawSceneAt(ctx,W,H,i+1,0.01);
+        }else{ // 크로스페이드
+          ctx.globalAlpha=tp;drawSceneAt(ctx,W,H,i+1,0.01);
+        }
+        ctx.restore();
+        if(kind===0){ // 플래시: 전환 순간 흰 번쩍임
+          ctx.save();ctx.globalAlpha=Math.sin(tp*Math.PI)*0.28;
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore();
+        }
       }
       if(i!==currentScene){currentScene=i;highlightClip(i);}
       return i;
@@ -2453,6 +2495,28 @@ function startBgm(dest,duration,styleName){
     bass.type='sine';bass.frequency.value=chord[0]/2;
     bg.gain.setValueAtTime(0.45,start);bg.gain.exponentialRampToValueAtTime(0.01,start+barLen*0.95);
     bass.connect(bg);bg.connect(master);bass.start(start);bass.stop(start+barLen);nodes.push(bass);
+    // 리듬 레이어: 4비트 킥 + 오프비트 하이햇 + 아르페지오로 박진감
+    const beats=4,beatLen=barLen/beats;
+    for(let b=0;b<beats;b++){
+      const bt=start+b*beatLen;
+      const kick=ac.createOscillator(),kg=ac.createGain();
+      kick.type='sine';kick.frequency.setValueAtTime(140,bt);
+      kick.frequency.exponentialRampToValueAtTime(45,bt+0.16);
+      kg.gain.setValueAtTime(b===0?0.55:0.38,bt);kg.gain.exponentialRampToValueAtTime(0.01,bt+0.2);
+      kick.connect(kg);kg.connect(master);kick.start(bt);kick.stop(bt+0.25);nodes.push(kick);
+      const hatBuf=ac.createBuffer(1,ac.sampleRate*0.05,ac.sampleRate),hd=hatBuf.getChannelData(0);
+      for(let k=0;k<hd.length;k++)hd[k]=(Math.random()*2-1)*(1-k/hd.length);
+      const hat=ac.createBufferSource();hat.buffer=hatBuf;
+      const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;
+      const hg=ac.createGain();hg.gain.value=0.10;
+      hat.connect(hp);hp.connect(hg);hg.connect(master);
+      hat.start(bt+beatLen/2);nodes.push(hat);
+      const arp=ac.createOscillator(),ag=ac.createGain();
+      arp.type='triangle';arp.frequency.value=chord[b%chord.length]*4;
+      ag.gain.setValueAtTime(0.10,bt+beatLen/2);
+      ag.gain.exponentialRampToValueAtTime(0.01,bt+beatLen);
+      arp.connect(ag);ag.connect(master);arp.start(bt+beatLen/2);arp.stop(bt+beatLen+0.05);nodes.push(arp);
+    }
   }
   return{style:styleName||'잔잔함',
     setDuck(on){try{const t=ac.currentTime;master.gain.cancelScheduledValues(t);
@@ -2468,9 +2532,9 @@ function playSfx(type,dest){
     g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ac.currentTime+dur);
     o.connect(g);g.connect(dest);if(dest!==ac.destination)g.connect(ac.destination);
     o.start();o.stop(ac.currentTime+dur+0.05);};
-  if(type==='임팩트')tone(160,42,0.55,0.5,'sine');
+  if(type==='임팩트'){tone(180,38,0.65,0.65,'sine');tone(900,200,0.18,0.18,'triangle');}
   else if(type==='저음 긴장')tone(72,54,1.1,0.42,'triangle');
-  else if(type==='드라마틱'){tone(220,440,0.5,0.28,'triangle');setTimeout(()=>tone(330,660,0.45,0.22,'triangle'),140);}
+  else if(type==='드라마틱'){tone(196,392,0.55,0.34,'triangle');setTimeout(()=>tone(294,587,0.5,0.26,'triangle'),130);setTimeout(()=>tone(392,784,0.45,0.2,'sine'),260);}
   else if(type==='강조')tone(1320,1320,0.16,0.20,'sine');
   else playWhoosh(dest); // 스윕
 }
@@ -2978,7 +3042,7 @@ function runTimeline({record=false,onDone=null}={}){
   const audioDest=streamDest||audioCtx.destination;
   bgmHandle=startBgm(audioDest,total,bgmStyleFor(state.topic,state.category));
   if(!record&&bgmHandle.setDuck)bgmHandle.setDuck(true); // 성우 미리보기 중 BGM 더킹
-  playPop(audioDest);
+  playSfx('임팩트',audioDest);setTimeout(()=>playPop(audioDest),90); // 훅 임팩트 즉시
   const firedTransitions=new Set();
   playStart=performance.now();
   const tick=now=>{
@@ -3001,9 +3065,11 @@ function runTimeline({record=false,onDone=null}={}){
     if(idx!==lastSceneSpoken){
       lastSceneSpoken=idx;
       if(!record)speakScene(idx);
-      if(idx>0&&!firedTransitions.has(idx)){firedTransitions.add(idx);playWhoosh(audioDest);
+      if(idx>0&&!firedTransitions.has(idx)){firedTransitions.add(idx);
         const bt=state.scenes[idx].beat;
-        if(bt)setTimeout(()=>playSfx(bt.sfxType||'스윕',audioDest),120);}
+        // 반전/숫자 장면은 효과음을 컷 시작에 정확히, 그 외는 스윕 후 살짝
+        if(bt&&/드라마틱|강조|임팩트/.test(bt.sfxType||''))playSfx(bt.sfxType,audioDest);
+        else{playWhoosh(audioDest);if(bt)setTimeout(()=>playSfx(bt.sfxType||'스윕',audioDest),110);}}
     }
     if(record){
       $('recBar').style.width=(t/total*100).toFixed(1)+'%';
