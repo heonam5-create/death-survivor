@@ -79,7 +79,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.0</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.1</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -91,8 +91,10 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 <main>
   <section class="panel">
     <h2><span class="step">1</span>주제 입력</h2>
-    <input type="text" id="topic" placeholder="예: 고속도로에서 운전자가 절대 하면 안 되는 행동 5가지">
+    <input type="text" id="topic" placeholder="예: 고속도로에서 운전자가 절대 하면 안 되는 행동 5가지" autocomplete="off">
+    <button class="primary" id="genBtn" style="font-size:19px;padding:19px">🚀 이 주제로 만들기</button>
     <p class="note" id="topicStatus"></p>
+    <details style="margin-top:8px"><summary>옵션 (길이 · 화질 · BGM · 자막)</summary>
     <div class="row3">
       <div><label>길이</label><select id="duration"><option>30</option><option selected>45</option><option>60</option><option>90</option></select></div>
       <div><label>스타일</label><select id="style"><option>자동</option><option>건설/공학</option><option>교통</option><option>역사</option><option>과학</option><option>동물</option><option>일반</option></select></div>
@@ -105,7 +107,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
       <div><label>자막 프리셋</label><select id="subtitlePreset"><option value="쇼츠" selected>강렬한 쇼츠</option><option value="다큐">고급 다큐멘터리</option><option value="영화">영화 자막</option><option value="뉴스">뉴스</option><option value="미스터리">미스터리</option></select></div>
       <div><label>프레임</label><select id="fps"><option value="30" selected>30fps</option><option value="60">60fps (기기 지원 시)</option></select></div>
     </div>
-    <button class="primary" id="genBtn">✍️ 새 주제로 대본 만들기</button>
+    </details>
     <p class="note">주제 유형(건설/공학·교통·역사·과학·동물·일반)을 키워드 점수제로 자동 판별해 장면 애니메이션 스타일을 맞춥니다. 대본은 무료 내장 생성기로 만든 <b>초안</b>이니 사실 확인 후 수정해서 쓰세요.</p>
   </section>
 
@@ -151,10 +153,11 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
     <div class="chargrid" id="voiceCharGrid"></div>
     <p class="note">어린이·고등학생·할아버지·할머니는 폰 음성 엔진에 실제 그 나이 목소리가 없으면, 기본 음성의 피치·속도로 흉내 낸 것입니다.</p>
     <div class="row">
-      <div><label>속도</label><input type="range" id="rate" min="0.7" max="1.4" step="0.01" value="0.90"></div>
-      <div><label>톤(피치)</label><input type="range" id="pitch" min="0.6" max="1.6" step="0.01" value="0.94"></div>
+      <div><label>속도</label><input type="range" id="rate" min="0.6" max="1.5" step="0.01" value="0.90"></div>
+      <div><label>톤(피치)</label><input type="range" id="pitch" min="0.4" max="2.0" step="0.01" value="0.94"></div>
     </div>
     <button id="voiceTestBtn" type="button" style="margin-top:10px">🔊 선택한 성우 테스트</button>
+    <p class="note" id="voiceNow" style="font-size:15px;font-weight:800;color:#ffd60a"></p>
     <p class="note" id="voiceNote">한국어 음성 중 Natural/Neural·Google 계열을 우선 선택합니다. 실제 음성 품질은 핸드폰 음성 엔진에 따라 다릅니다. 무료 브라우저 음성이라 실제 사람 성우 수준은 아니며, 기기마다 발음이 다를 수 있습니다.</p>
     <p class="note warn">⚠️ 성우는 핸드폰 브라우저 음성으로 <b>미리듣기만</b> 됩니다. 브라우저 음성은 녹음 캡처가 불가능해서 최종 파일에는 들어가지 않습니다. 최종 파일에는 애니메이션 + 자막 + BGM/효과음이 들어갑니다. 숫자·단위는 한국어 발음으로 바꿔 읽고, 문장 종류와 쉼표에 따라 억양과 쉼을 조절합니다.</p>
   </section>
@@ -835,6 +838,8 @@ function buildScenes(sentences){
 }
 function saveLocal(){try{localStorage.setItem('aiShortsProject',JSON.stringify(state));}catch(e){}}
 function loadLocal(){
+  try{const pending=(localStorage.getItem('aiShortsPendingTopic')||'').trim();
+    if(pending){$('topic').value=pending;return false;}}catch(e){}
   try{const s=JSON.parse(localStorage.getItem('aiShortsProject')||'null');
     if(s&&s.topic&&s.scenes&&s.scenes.length){
       const inputTopic=$('topic').value.trim();
@@ -900,7 +905,7 @@ function topicDirty(){
 function updateTopicUI(){
   const t=$('topic').value.trim(),dirty=topicDirty();
   $('genBtn').classList.toggle('dirty',dirty);
-  $('genBtn').textContent=dirty?'✍️ 새 주제로 대본 만들기':'✍️ 대본·스토리보드 자동 생성';
+  $('genBtn').textContent=dirty?'🚀 이 주제로 만들기 (주제 바뀜!)':'🚀 이 주제로 만들기';
   $('topicStatus').textContent=!t?'주제를 입력하면 자동으로 새 대본·미리보기가 만들어집니다.'
     :dirty?'주제가 바뀌었어요 — 잠시 후 자동으로 새 대본으로 바뀝니다. 바로 만들려면 아래 버튼을 누르세요.'
     :'현재 대본 주제: '+state.topic;
@@ -917,11 +922,12 @@ function generateForTopic(opts){
   setProdSteps(1);
   state.category=state.style==='자동'?detectCategory(topic):state.style;
   state.scenes=buildScenes(generateScript(topic,state.duration,state.category));
-  state.voiceManual=false;applyVoiceRecommendation();
+  applyVoiceRecommendation();
   currentScene=-1;
   setResolution();showScript();saveLocal();drawFrame(0,0);highlightClip(0);
   $('previewBar').style.width='0%';
   $('previewStatus').textContent='새 주제 "'+topic+'" 대본·미리보기로 바꿨습니다. 미리보기 재생을 누르면 이 주제로 재생됩니다.';
+  try{localStorage.removeItem('aiShortsPendingTopic');}catch(e){}
   updateTopicUI();setProdSteps(7);
   if(opts.scroll)$('scriptPanel').scrollIntoView({behavior:'smooth'});
   return true;
@@ -931,11 +937,12 @@ $('genBtn').onclick=()=>generateForTopic({alert:true,scroll:true});
 let topicTimer=null;
 function scheduleTopicRegen(){
   updateTopicUI();
+  try{localStorage.setItem('aiShortsPendingTopic',$('topic').value.trim());}catch(e){}
   if(topicTimer)clearTimeout(topicTimer);
   if(!topicDirty())return;
-  topicTimer=setTimeout(()=>{topicTimer=null;if(topicDirty())generateForTopic();},900);
+  topicTimer=setTimeout(()=>{topicTimer=null;if(topicDirty())generateForTopic();},500);
 }
-$('topic').addEventListener('input',e=>{if(e.isComposing){updateTopicUI();return;}scheduleTopicRegen();});
+$('topic').addEventListener('input',scheduleTopicRegen);
 $('topic').addEventListener('compositionend',scheduleTopicRegen);
 $('topic').addEventListener('change',()=>{if(topicDirty())generateForTopic();});
 $('topic').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(topicTimer)clearTimeout(topicTimer);generateForTopic({alert:true});}});
@@ -2524,12 +2531,14 @@ function updateVoiceNote(){
     if(vs.length&&g!==vr.gender)html+='<br>이 폰 음성 이름으로는 '+vr.gender+' 음성을 특정할 수 없어, 톤·속도로만 구분했습니다.';
   }
   if(state.voiceChar)html+='<br>성우 캐릭터: <b>'+escapeHtml(state.voiceChar)+'</b> (피치 '+ (+$('pitch').value).toFixed(2)+' · 속도 '+(+$('rate').value).toFixed(2)+'x)';
+  const vn=$('voiceNow');if(vn)vn.textContent='🎙 지금 성우: '+(state.voiceChar||'자동')+' · 피치 '+(+$('pitch').value).toFixed(2)+' · 속도 '+(+$('rate').value).toFixed(2)+'x'+(vs.length===1?' · 이 폰 한국어 음성 1개뿐 (피치·속도로 구분)':'');
   html+='<br>어린이·고등학생·할아버지·할머니는 폰에 실제 그 나이 목소리가 없으면 피치·속도로 흉내 낸 것입니다.';
   html+='<br>무료 브라우저 음성이라 실제 사람 성우 수준은 아니며, 기기마다 발음이 다를 수 있습니다.';
   $('voiceNote').innerHTML=html;
 }
 function applyVoiceRecommendation(){
   const vr=state.voiceRec;if(!vr)return;
+  if(state.voiceManual&&state.voiceChar){updateVoiceNote();return;}
   state.voiceChar=vr.gender==='여성'?'성인 여자':'성인 남자';
   markVoiceCharButtons();
   $('voiceStyle').value=vr.style;
@@ -2563,24 +2572,24 @@ const VOICE_PRESETS={'다큐':{rate:0.90,pitch:0.94},'뉴스':{rate:0.97,pitch:0
   '친근':{rate:0.98,pitch:1.08},'긴장감':{rate:0.92,pitch:0.88}};
 /* 성우 캐릭터 8종: 폰에 실제 나이별 목소리가 없으면 피치·속도로 흉내 낸 프리셋 */
 const VOICE_CHARACTERS={
- '성인 남자':{pitch:0.88,rate:0.94,gender:'남성',desc:'묵직·신뢰',sample:'차분하고 묵직한 성인 남자 목소리로 읽고 있습니다.'},
- '성인 여자':{pitch:1.08,rate:0.98,gender:'여성',desc:'친근·명쾌',sample:'친근하고 명쾌한 성인 여자 목소리로 읽고 있습니다.'},
- '어린이':{pitch:1.45,rate:0.92,gender:'여성',desc:'밝고 귀엽게',sample:'안녕! 밝고 귀여운 어린이 목소리로 읽고 있어요!'},
- '고등학생 남자':{pitch:1.12,rate:1.04,gender:'남성',desc:'활기찬 유튜버',sample:'활기찬 고등학생 남자 목소리로 읽고 있습니다!'},
- '고등학생 여자':{pitch:1.28,rate:1.04,gender:'여성',desc:'밝은 텐션',sample:'밝은 텐션의 고등학생 여자 목소리로 읽고 있어요!'},
- '할아버지':{pitch:0.78,rate:0.86,gender:'남성',desc:'옛날이야기',sample:'옛날이야기처럼 차분한 할아버지 목소리로 읽고 있습니다.'},
- '할머니':{pitch:0.95,rate:0.86,gender:'여성',desc:'따뜻한 옛날이야기',sample:'따뜻한 옛날이야기처럼 할머니 목소리로 읽고 있습니다.'},
- '뉴스 아나운서':{pitch:1.00,rate:0.97,gender:'여성',desc:'또렷한 뉴스',sample:'또렷한 뉴스 아나운서 목소리로 읽고 있습니다.'},
- '전문 남성 뉴스 앵커':{pitch:0.92,rate:0.98,gender:'남성',desc:'신뢰·정확',sample:'전문 남성 뉴스 앵커 목소리로 정확하게 읽고 있습니다.'},
- '신뢰 다큐 남성':{pitch:0.88,rate:0.92,gender:'남성',desc:'다큐멘터리',sample:'신뢰감 있는 다큐멘터리 남성 목소리로 읽고 있습니다.'},
- '저음 중후 남성':{pitch:0.74,rate:0.90,gender:'남성',desc:'저음·중후',sample:'저음의 중후한 남성 목소리로 읽고 있습니다.'},
- '젊고 활기찬 남성':{pitch:1.08,rate:1.05,gender:'남성',desc:'활기·에너지',sample:'젊고 활기찬 남성 목소리로 읽고 있습니다!'},
- '여성 전문 아나운서':{pitch:1.02,rate:0.97,gender:'여성',desc:'전문·또렷',sample:'여성 전문 아나운서 목소리로 읽고 있습니다.'},
- '차분 감성 여성':{pitch:1.00,rate:0.90,gender:'여성',desc:'차분·감성',sample:'차분하고 감성적인 여성 목소리로 읽고 있습니다.'},
- '미스터리 전문':{pitch:0.82,rate:0.90,gender:'남성',desc:'긴장·미스터리',sample:'긴장감을 주는 미스터리 전문 목소리로 읽고 있습니다.'},
- '공포 전문':{pitch:0.70,rate:0.86,gender:'남성',desc:'공포·저음',sample:'공포 콘텐츠 전문 목소리로 읽고 있습니다.'},
- '밝은 예능형':{pitch:1.18,rate:1.06,gender:'여성',desc:'밝고 재미있게',sample:'밝고 재미있는 예능형 목소리로 읽고 있어요!'},
- '쇼츠 전문':{pitch:1.10,rate:1.10,gender:'여성',desc:'빠른 에너지',sample:'빠르고 에너지 넘치는 쇼츠 전문 목소리로 읽고 있어요!'}};
+ '성인 남자':{pitch:0.8,rate:0.92,gender:'남성',desc:'묵직·신뢰',sample:'차분하고 묵직한 성인 남자 목소리로 읽고 있습니다.'},
+ '성인 여자':{pitch:1.15,rate:0.98,gender:'여성',desc:'친근·명쾌',sample:'친근하고 명쾌한 성인 여자 목소리로 읽고 있습니다.'},
+ '어린이':{pitch:1.85,rate:1.0,gender:'여성',desc:'밝고 귀엽게',sample:'와아! 나 어린이 목소리야! 진짜 신나게 읽어 줄게!'},
+ '고등학생 남자':{pitch:1.25,rate:1.08,gender:'남성',desc:'활기찬 유튜버',sample:'자, 바로 시작합니다! 텐션 올려서 빠르게 가볼게요!'},
+ '고등학생 여자':{pitch:1.5,rate:1.08,gender:'여성',desc:'밝은 텐션',sample:'여러분 안녕! 오늘도 밝은 텐션으로 시작해 볼까요?'},
+ '할아버지':{pitch:0.55,rate:0.82,gender:'남성',desc:'옛날이야기',sample:'허허, 옛날 옛적에 말이다. 할아버지가 천천히 이야기해 주마.'},
+ '할머니':{pitch:0.85,rate:0.82,gender:'여성',desc:'따뜻한 옛날이야기',sample:'아가, 이리 와서 앉아 보렴. 할머니가 따뜻하게 읽어 줄게.'},
+ '뉴스 아나운서':{pitch:1.0,rate:0.97,gender:'여성',desc:'또렷한 뉴스',sample:'안녕하십니까. 오늘의 주요 소식을 전해 드립니다.'},
+ '전문 남성 뉴스 앵커':{pitch:0.85,rate:0.98,gender:'남성',desc:'신뢰·정확',sample:'전문 남성 뉴스 앵커 목소리로 정확하게 읽고 있습니다.'},
+ '신뢰 다큐 남성':{pitch:0.75,rate:0.9,gender:'남성',desc:'다큐멘터리',sample:'신뢰감 있는 다큐멘터리 남성 목소리로 읽고 있습니다.'},
+ '저음 중후 남성':{pitch:0.58,rate:0.88,gender:'남성',desc:'저음·중후',sample:'저음의 중후한 남성 목소리로 읽고 있습니다.'},
+ '젊고 활기찬 남성':{pitch:1.2,rate:1.08,gender:'남성',desc:'활기·에너지',sample:'젊고 활기찬 남성 목소리로 읽고 있습니다!'},
+ '여성 전문 아나운서':{pitch:1.08,rate:0.97,gender:'여성',desc:'전문·또렷',sample:'여성 전문 아나운서 목소리로 읽고 있습니다.'},
+ '차분 감성 여성':{pitch:1.05,rate:0.88,gender:'여성',desc:'차분·감성',sample:'차분하고 감성적인 여성 목소리로 읽고 있습니다.'},
+ '미스터리 전문':{pitch:0.68,rate:0.88,gender:'남성',desc:'긴장·미스터리',sample:'긴장감을 주는 미스터리 전문 목소리로 읽고 있습니다.'},
+ '공포 전문':{pitch:0.5,rate:0.82,gender:'남성',desc:'공포·저음',sample:'조심하세요. 지금부터, 무서운 이야기가 시작됩니다.'},
+ '밝은 예능형':{pitch:1.35,rate:1.1,gender:'여성',desc:'밝고 재미있게',sample:'밝고 재미있는 예능형 목소리로 읽고 있어요!'},
+ '쇼츠 전문':{pitch:1.25,rate:1.15,gender:'여성',desc:'빠른 에너지',sample:'빠르고 에너지 넘치는 쇼츠 전문 목소리로 읽고 있어요!'}};
 function markVoiceCharButtons(){
   document.querySelectorAll('#voiceCharGrid button').forEach(b=>
     b.classList.toggle('active',b.dataset.char===state.voiceChar));
@@ -2615,6 +2624,12 @@ function speakSample(text){
   speakToken++;if(speakTimer)clearTimeout(speakTimer);
   speechSynthesis.cancel();
   const c=VOICE_CHARACTERS[state.voiceChar];
+  const myToken=speakToken;
+  setTimeout(()=>{if(myToken!==speakToken)return;try{speechSynthesis.resume();}catch(e){}
+  doSpeakSample(text,c);},150);
+  updateVoiceNote();return;
+}
+function doSpeakSample(text,c){
   const u=new SpeechSynthesisUtterance(text||(c?c.sample:'지금 선택한 목소리와 스타일로 읽고 있습니다.'));
   u.lang='ko-KR';u.volume=1;u.rate=+$('rate').value;u.pitch=+$('pitch').value;
   const v=selectedVoice();if(v)try{u.voice=v;}catch(e){}
@@ -3102,6 +3117,7 @@ if(!loadLocal()){
 }
 async function hardRefresh(){
   const btn=$('refreshBtn');btn.disabled=true;btn.textContent='🔄 새로고침 중…';
+  try{const t=$('topic').value.trim();if(t)localStorage.setItem('aiShortsPendingTopic',t);}catch(e){}
   try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
   try{if('caches' in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}}catch(e){}
   try{if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()));}}catch(e){}
