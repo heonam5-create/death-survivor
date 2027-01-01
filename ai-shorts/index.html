@@ -35,6 +35,9 @@ textarea{line-height:1.65;resize:vertical}
 button{background:#1d2740;color:#e6e9f0;border:1px solid #33415f;border-radius:12px;padding:15px 14px;font-size:15px;cursor:pointer;width:100%}
 button:active{transform:scale(.985)}
 button.primary{background:linear-gradient(90deg,#ff5c7a,#ff8a5c);border:none;color:#fff;font-weight:800;font-size:17px;padding:17px;margin-top:14px}
+button.primary.dirty{outline:3px solid #ffd60a;outline-offset:2px;animation:dirtyPulse 1s ease-in-out infinite}
+@keyframes dirtyPulse{50%{filter:brightness(1.25)}}
+#topicStatus{margin-top:8px;color:#ffd60a;font-weight:700}
 button.green{background:linear-gradient(90deg,#22c55e,#16a34a);border:none;color:#fff;font-weight:800;font-size:17px;padding:17px}
 button.small{padding:9px 10px;font-size:13px;width:auto}
 button:disabled{opacity:.45}
@@ -70,7 +73,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.7</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.8</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -83,12 +86,13 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
   <section class="panel">
     <h2><span class="step">1</span>주제 입력</h2>
     <input type="text" id="topic" placeholder="예: 고속도로에서 운전자가 절대 하면 안 되는 행동 5가지">
+    <p class="note" id="topicStatus"></p>
     <div class="row3">
       <div><label>길이</label><select id="duration"><option>35</option><option selected>40</option><option>45</option><option>60</option><option>90</option></select></div>
       <div><label>스타일</label><select id="style"><option>자동</option><option>건설/공학</option><option>교통</option><option>역사</option><option>과학</option><option>동물</option><option>일반</option></select></div>
       <div><label>화질 선택</label><select id="resolution"><option value="720">720×1280 (빠른 제작)</option><option value="1080" selected>1080×1920 (고화질 · 기본)</option><option value="1440">1440×2560 (QHD)</option></select></div>
     </div>
-    <button class="primary" id="genBtn">✍️ 대본·스토리보드 자동 생성</button>
+    <button class="primary" id="genBtn">✍️ 새 주제로 대본 만들기</button>
     <p class="note">주제 유형(건설/공학·교통·역사·과학·동물·일반)을 키워드 점수제로 자동 판별해 장면 애니메이션 스타일을 맞춥니다. 대본은 무료 내장 생성기로 만든 <b>초안</b>이니 사실 확인 후 수정해서 쓰세요.</p>
   </section>
 
@@ -682,7 +686,11 @@ function buildScenes(sentences){
 function saveLocal(){try{localStorage.setItem('aiShortsProject',JSON.stringify(state));}catch(e){}}
 function loadLocal(){
   try{const s=JSON.parse(localStorage.getItem('aiShortsProject')||'null');
-    if(s&&s.scenes&&s.scenes.length){state=s;$('topic').value=s.topic;$('duration').value=s.duration;$('style').value=s.style;$('resolution').value=s.resolution||1080;setResolution();showScript();drawFrame(0,0);return true;}
+    if(s&&s.topic&&s.scenes&&s.scenes.length){
+      const inputTopic=$('topic').value.trim();
+      // 입력칸에 이미 다른 주제가 있으면 옛 프로젝트를 복원하지 않는다 (새 주제로 생성)
+      if(inputTopic&&inputTopic!==s.topic)return false;
+      state=s;$('topic').value=s.topic;$('duration').value=s.duration;$('style').value=s.style;$('resolution').value=s.resolution||1080;setResolution();showScript();drawFrame(0,0);updateTopicUI();return true;}
   }catch(e){}
   return false;
 }
@@ -701,7 +709,8 @@ function showScript(){
   state.scenes.forEach((sc,i)=>{if(!sc.tts)sc.tts=ttsText(sc.text);
     if(sc.beat&&!sc.beat.cameraDisplay)sc.beat.cameraDisplay=sc.beat.camera;});
   const vr=state.voiceRec,sl=state.styleLock;
-  $('packageInfo').innerHTML='유형: <b>'+ti.code+' '+ti.label+'</b> — '+ti.reason
+  $('packageInfo').innerHTML='현재 주제: <b>'+escapeHtml(state.topic)+'</b>'
+    +'<br>유형: <b>'+ti.code+' '+ti.label+'</b> — '+ti.reason
     +'<br>추천 제목: <b>'+escapeHtml(recommendTitle(state.topic,state.category))+'</b>'
     +'<br>추천 BGM: '+escapeHtml(recommendBgm(state.category,ti.code))
     +'<br>추천 성우: <b>'+vr.gender+'</b> | '+vr.tone+' · 속도 '+vr.rate.toFixed(2)+'x | '+vr.reason
@@ -720,17 +729,52 @@ function showScript(){
     `<div class="clip" id="clip${i}" style="width:${Math.max(64,sc.dur*16)}px" onclick="previewScene(${i})"><b>장면 ${i+1}</b>${escapeHtml(sc.text.slice(0,14))}</div>`).join('');
 }
 function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-$('genBtn').onclick=()=>{
+function topicDirty(){
+  const t=$('topic').value.trim();
+  return !!t&&(t!==state.topic||+$('duration').value!==state.duration||$('style').value!==state.style);
+}
+function updateTopicUI(){
+  const t=$('topic').value.trim(),dirty=topicDirty();
+  $('genBtn').classList.toggle('dirty',dirty);
+  $('genBtn').textContent=dirty?'✍️ 새 주제로 대본 만들기':'✍️ 대본·스토리보드 자동 생성';
+  $('topicStatus').textContent=!t?'주제를 입력하면 자동으로 새 대본·미리보기가 만들어집니다.'
+    :dirty?'주제가 바뀌었어요 — 잠시 후 자동으로 새 대본으로 바뀝니다. 바로 만들려면 아래 버튼을 누르세요.'
+    :'현재 대본 주제: '+state.topic;
+}
+function generateForTopic(opts){
+  opts=opts||{};
   const topic=$('topic').value.trim();
-  if(!topic){alert('주제를 입력하세요');return;}
+  if(!topic){if(opts.alert)alert('주제를 입력하세요');updateTopicUI();return false;}
+  if(mode==='record'){updateTopicUI();return false;} // 렌더링 중에는 장면을 바꾸지 않음
+  if(mode==='preview')stopAll(true); // 옛 주제 미리보기/성우 정지
   state.topic=topic;state.duration=+$('duration').value;state.style=$('style').value;
   state.resolution=+$('resolution').value;
   state.category=state.style==='자동'?detectCategory(topic):state.style;
   state.scenes=buildScenes(generateScript(topic,state.duration,state.category));
   state.voiceManual=false;applyVoiceRecommendation();
-  setResolution();showScript();saveLocal();drawFrame(0,0);
-  $('scriptPanel').scrollIntoView({behavior:'smooth'});
-};
+  currentScene=-1;
+  setResolution();showScript();saveLocal();drawFrame(0,0);highlightClip(0);
+  $('previewBar').style.width='0%';
+  $('previewStatus').textContent='새 주제 "'+topic+'" 대본·미리보기로 바꿨습니다. 미리보기 재생을 누르면 이 주제로 재생됩니다.';
+  updateTopicUI();
+  if(opts.scroll)$('scriptPanel').scrollIntoView({behavior:'smooth'});
+  return true;
+}
+$('genBtn').onclick=()=>generateForTopic({alert:true,scroll:true});
+/* 주제를 바꾸면 자동으로 새 대본·장면·미리보기로 갱신 (입력 멈춤 900ms 뒤 / 포커스 아웃 / 엔터) */
+let topicTimer=null;
+function scheduleTopicRegen(){
+  updateTopicUI();
+  if(topicTimer)clearTimeout(topicTimer);
+  if(!topicDirty())return;
+  topicTimer=setTimeout(()=>{topicTimer=null;if(topicDirty())generateForTopic();},900);
+}
+$('topic').addEventListener('input',e=>{if(e.isComposing){updateTopicUI();return;}scheduleTopicRegen();});
+$('topic').addEventListener('compositionend',scheduleTopicRegen);
+$('topic').addEventListener('change',()=>{if(topicDirty())generateForTopic();});
+$('topic').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(topicTimer)clearTimeout(topicTimer);generateForTopic({alert:true});}});
+$('duration').addEventListener('change',scheduleTopicRegen);
+$('style').addEventListener('change',scheduleTopicRegen);
 $('applyScript').onclick=()=>{
   const sentences=$('scriptText').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!sentences.length){alert('대본이 비어 있습니다');return;}
@@ -2718,9 +2762,13 @@ $('saveKey').onclick=()=>{
 if(localStorage.getItem('aiShortsApiKey'))$('keyStatus').textContent='저장된 키 있음 (실사 영상 교체는 미연결)';
 setResolution();
 if(!loadLocal()){
-  state.topic='고속도로에서 운전자가 절대 하면 안 되는 행동 5가지';state.category='교통';
-  state.scenes=buildScenes(generateScript(state.topic,40,'교통'));
-  $('topic').value=state.topic;showScript();drawFrame(0,1.2);
+  const inputTopic=$('topic').value.trim();
+  if(inputTopic){generateForTopic();} // 새로고침 후 입력칸에 남은 새 주제로 바로 생성
+  else{
+    state.topic='고속도로에서 운전자가 절대 하면 안 되는 행동 5가지';state.category='교통';
+    state.scenes=buildScenes(generateScript(state.topic,40,'교통'));
+    $('topic').value=state.topic;showScript();drawFrame(0,1.2);updateTopicUI();
+  }
 }
 async function hardRefresh(){
   const btn=$('refreshBtn');btn.disabled=true;btn.textContent='🔄 새로고침 중…';
@@ -2751,7 +2799,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 /* 테스트 훅 (헤드리스 검증용) */
 window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,polishScript,hasForbidden,extractKeyword,scriptTableMarkdown,classifyType,recommendTitle,recommendBgm,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,ttsText,recommendVoice,VOICE_CHARACTERS,applyVoiceCharacter,buildVoiceCharButtons,styleLockFor,voiceGenderGuess,applyVoiceRecommendation,buildScenes,generateScript,
-  setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},
+  setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},generateForTopic,topicDirty,updateTopicUI,
   recordShort(seconds){state.scenes=state.scenes.slice(0,2);state.scenes.forEach(s=>s.dur=seconds/2);showScript();
     return new Promise(res=>runTimeline({record:true,onDone:(blob,mime)=>res({size:blob.size,mime})}));}};
 </script>
