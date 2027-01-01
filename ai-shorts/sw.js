@@ -1,4 +1,4 @@
-const CACHE='ai-shorts-v5';
+const CACHE='ai-shorts-v6';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const keys=await caches.keys();
