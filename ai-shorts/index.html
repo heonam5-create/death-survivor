@@ -1812,7 +1812,21 @@ if(!loadLocal()){
   $('topic').value=state.topic;showScript();drawFrame(0,1.2);
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(swReloaded||sessionStorage.getItem('aiShortsSwReloaded'))return;
+    swReloaded=true;sessionStorage.setItem('aiShortsSwReloaded','1');location.reload();
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    reg.update().catch(()=>{});
+    if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+    reg.addEventListener('updatefound',()=>{
+      const w=reg.installing;if(!w)return;
+      w.addEventListener('statechange',()=>{
+        if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage({type:'SKIP_WAITING'});
+      });
+    });
+  }).catch(()=>{});
 }
 /* 테스트 훅 (헤드리스 검증용) */
 window.__studio={get state(){return state;},generateScript,detectCategory,makeBeat,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,QUALITY,voiceScore,
