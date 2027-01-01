@@ -69,11 +69,17 @@ table.script td.kw{color:#ffd60a;font-weight:800;white-space:nowrap}
 .chargrid button.active{border-color:#ff5c7a;background:#3a2438;color:#fff;font-weight:800}
 .chargrid button small{display:block;font-size:10.5px;color:#8b96b0;font-weight:400}
 details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color:#c6cede}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stepitem{border:1px solid #2c3650;border-radius:10px;padding:9px 7px;font-size:12px;text-align:center;color:#8b96b0;background:#0e1422}
+.stepitem.done{color:#4ade80;border-color:#1f5c3a}.stepitem.active{color:#ffd60a;border-color:#8a6d1a}
+.qc li{margin:5px 0 5px 18px;font-size:13px;line-height:1.55}
+.pron{font-size:12.5px;line-height:1.6;border-top:1px solid #232b3d;padding:7px 0}
+.freeq{border:1px solid #1f5c3a;background:#0d1f16;border-radius:12px;padding:10px;margin-top:10px}
 </style>
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.8</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v3.0</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -88,13 +94,23 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
     <input type="text" id="topic" placeholder="예: 고속도로에서 운전자가 절대 하면 안 되는 행동 5가지">
     <p class="note" id="topicStatus"></p>
     <div class="row3">
-      <div><label>길이</label><select id="duration"><option>35</option><option selected>40</option><option>45</option><option>60</option><option>90</option></select></div>
+      <div><label>길이</label><select id="duration"><option>30</option><option selected>45</option><option>60</option><option>90</option></select></div>
       <div><label>스타일</label><select id="style"><option>자동</option><option>건설/공학</option><option>교통</option><option>역사</option><option>과학</option><option>동물</option><option>일반</option></select></div>
-      <div><label>화질 선택</label><select id="resolution"><option value="720">720×1280 (빠른 제작)</option><option value="1080" selected>1080×1920 (고화질 · 기본)</option><option value="1440">1440×2560 (QHD)</option></select></div>
+      <div><label>무료 화질 선택 (잠금 없음)</label><select id="resolution"><option value="720">720×1280 (빠른 제작)</option><option value="1080" selected>1080×1920 (고화질 · 기본)</option><option value="1440">1440×2560 (QHD)</option></select></div>
+    </div>
+    <p class="note" id="durationRec"></p>
+    <div class="freeq"><b class="ok">무료 버전 화질 선택 가능</b><span class="note"> — 720×1280 / 1080×1920 / 1440×2560(QHD) 모두 무료로 선택할 수 있습니다. 화질을 유료로 잠그지 않습니다.</span></div>
+    <div class="row3">
+      <div><label>BGM 스타일</label><select id="bgmStyle"><option value="자동" selected>자동 선정</option><option>공포</option><option>역사</option><option>미스터리</option><option>감동</option><option>과학</option><option>재미</option><option>액션</option><option>잔잔함</option></select></div>
+      <div><label>자막 프리셋</label><select id="subtitlePreset"><option value="쇼츠" selected>강렬한 쇼츠</option><option value="다큐">고급 다큐멘터리</option><option value="영화">영화 자막</option><option value="뉴스">뉴스</option><option value="미스터리">미스터리</option></select></div>
+      <div><label>프레임</label><select id="fps"><option value="30" selected>30fps</option><option value="60">60fps (기기 지원 시)</option></select></div>
     </div>
     <button class="primary" id="genBtn">✍️ 새 주제로 대본 만들기</button>
     <p class="note">주제 유형(건설/공학·교통·역사·과학·동물·일반)을 키워드 점수제로 자동 판별해 장면 애니메이션 스타일을 맞춥니다. 대본은 무료 내장 생성기로 만든 <b>초안</b>이니 사실 확인 후 수정해서 쓰세요.</p>
   </section>
+
+  <section class="panel"><h2>제작 과정</h2><div class="steps" id="prodSteps"></div>
+    <p class="note" id="prodNote">주제를 입력하면 기획부터 품질 검사까지 단계별로 진행됩니다. 실사 AI 영상·상용 TTS는 API 키 연결 전까지 미연결로 표시됩니다.</p></section>
 
   <section class="panel" id="scriptPanel" style="display:none">
     <h2><span class="step">2</span>대본 수정 <span id="catLabel" class="badge"></span></h2>
@@ -103,9 +119,14 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
     <button id="applyScript" style="margin-top:10px">대본 적용 (장면 다시 구성)</button>
     <p class="note" id="packageInfo"></p>
     <p class="note" id="scriptStats"></p>
-    <div class="tblwrap"><table class="script"><thead><tr><th>컷</th><th>시간</th><th>화면 자막</th><th>성우 낭독용 대사</th><th>카메라 모션 &amp; 효과음</th><th>영문 프롬프트 (9:16)</th></tr></thead><tbody id="scriptTableBody"></tbody></table></div>
+    <div class="tblwrap"><table class="script"><thead><tr><th>컷</th><th>시간</th><th>화면 자막</th><th>성우 낭독용 대사</th><th>감정·말투</th><th>장면 설명</th><th>BGM 분위기</th><th>카메라·효과음·전환</th><th>영문 프롬프트 (9:16)</th></tr></thead><tbody id="scriptTableBody"></tbody></table></div>
     <button id="copyTableBtn" type="button" style="margin-top:10px">📋 대본 표 복사 (마크다운)</button>
     <div id="scenes" style="margin-top:14px"></div>
+    <h2 style="margin-top:18px">발음 전처리 검수 (자막 → 성우 낭독)</h2>
+    <div id="pronCheck"></div>
+    <h2 style="margin-top:18px">품질 검사</h2>
+    <button id="qcBtn" type="button">🔍 품질 검사 실행</button>
+    <div id="qcResult" style="margin-top:10px"></div>
   </section>
 
   <section class="panel">
@@ -154,10 +175,18 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
     <details>
       <summary>실사 AI 영상 API 연결 (선택 · 유료)</summary>
       <p class="note">고품질 3D 실사 영상은 무료·핸드폰 실행만으로는 불가능합니다. 이 앱의 장면은 실제 움직임이 있는 <b>절차적 애니메이션</b>(자동차 주행·급정거, 동물 움직임, 패럴랙스 등)으로 무료 제작됩니다. Runway/Luma 같은 외부 AI 영상 API 키를 연결하면 장면을 실사 영상으로 교체할 수 있는 구조이지만, 현재 <b class="warn">미연결</b> 상태이며 키 입력만으로 자동 교체되지는 않습니다.</p>
-      <label>Runway / Luma API 키 (이 기기에만 저장)</label>
+      <p class="note">공급자 모듈 구조: 영상(I2V/T2V)·음성(상용 TTS)을 각각 교체할 수 있게 분리했습니다. 키는 이 기기 localStorage에만 저장되고 서버로 보내지 않습니다. 키가 없으면 <b class="warn">미연결</b>이며, 무료 내장 애니메이션·브라우저 음성으로 대체됩니다. 키 입력만으로 자동 교체되지는 않습니다.</p>
+      <div class="row">
+        <div><label>영상 공급자</label><select id="videoProvider"><option>미연결 (무료 내장 애니메이션)</option><option>Runway (I2V/T2V)</option><option>Luma (I2V/T2V)</option><option>Pika (I2V/T2V)</option></select></div>
+        <div><label>음성 공급자</label><select id="voiceProvider"><option>미연결 (무료 브라우저 음성)</option><option>ElevenLabs (상용 TTS)</option><option>Google Cloud TTS</option><option>Azure Speech</option><option>OpenAI TTS</option></select></div>
+      </div>
+      <label>영상 API 키 (이 기기에만 저장)</label>
       <input type="password" id="apiKey" placeholder="미연결">
-      <button class="small" id="saveKey" style="margin-top:10px">키 저장</button>
-      <span class="note" id="keyStatus"></span>
+      <label>음성 API 키 (이 기기에만 저장)</label>
+      <input type="password" id="voiceApiKey" placeholder="미연결">
+      <div class="row" style="margin-top:10px"><button id="saveKey">키 저장</button><button id="apiTestBtn" type="button">연결 테스트 모드</button></div>
+      <p class="note" id="keyStatus"></p>
+      <p class="note">비용 안내: 무료 내장 기능은 0원입니다. Runway/Luma 등 영상 API와 상용 TTS는 각 공급자 요금제에 따라 유료이며, 이 앱은 키 없이 과금하지 않습니다.</p>
     </details>
   </section>
 </main>
@@ -170,7 +199,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 'use strict';
 const $=id=>document.getElementById(id);
 const canvas=$('stage'), ctx=canvas.getContext('2d');
-let state={topic:'',duration:40,style:'자동',category:'일반',scenes:[],resolution:1080};
+let state={topic:'',duration:45,style:'자동',category:'일반',scenes:[],resolution:1080,fps:30,bgmStyle:'자동',subtitlePreset:'쇼츠'};
 let playing=false, playStart=0, rafId=null, audioCtx=null, currentScene=-1;
 let mode='idle', paused=false, pauseStarted=0, activeRecorder=null, recordCancelled=false;
 const studioStats={previewStarts:0,recordStarts:0,mediaRecorderStarts:0,captureStreamStarts:0};
@@ -194,7 +223,7 @@ function detectCategory(topic){
   }
   return best; // 점수 0이면 '일반' — 동물 등 특정 유형으로 떨어지지 않는다
 }
-function sentenceCount(d){return{35:12,40:12,45:12,60:19,90:28}[d]||Math.max(10,Math.min(14,Math.round(d/3.1)));}
+function sentenceCount(d){return{30:10,35:12,40:12,45:14,60:19,90:28}[d]||Math.max(10,Math.min(14,Math.round(d/3.1)));}
 /* ---------- 쇼츠 대본 규칙 엔진 (v2.3) ----------
    30~45초 180~270자, 한 문장 15~20자, 금지어 제거, 4단 구성
    [훅 0~3초][공감/위기 3~10초][본론 최대 3단계][CTA 마지막] */
@@ -313,12 +342,120 @@ function recommendBgm(category,typeCode){
   if(category==='역사')return'웅장한 오케스트라, 북소리로 장면 전환';
   return'밝은 팝 인스트루멘털, 훅에서 비트 드롭';
 }
+
+/* ---------- v3.0 콘텐츠 기획: 주제 테마 확장 ---------- */
+const THEME_POOLS=[
+ [/절대 가면 안 되는|가면 안 되는 장소|위험한 장소|위험한 곳/,{name:'위험 장소 TOP',dur:60,video:'미스터리 및 공포',bgm:'미스터리',lines:[
+  '여기 가면, 진짜 못 돌아와요.','지도에도 안 나오는 곳이 있어요.','경고문이 붙은 데는 이유가 있죠.',
+  '첫째, 가스가 새는 폐광이에요.','숨 한 번에 쓰러질 수 있어요.','둘째, 바닥 꺼지는 소금 평원이죠.',
+  '겉은 단단해도 속은 비었어요.','셋째, 파도가 삼키는 해안이에요.','조용한 바다가 제일 무섭거든요.',
+  '넷째, 방사능이 남은 폐허예요.','눈에 안 보여서 더 위험하죠.','다섯째, 출구가 없는 동굴이에요.',
+  '호기심이 목숨보다 비싸요.','어느 곳이 제일 소름 돋았어요?']}],
+ [/위험한 동물|맹수|독.*동물|동물.*위험/,{name:'위험한 동물',dur:45,video:'자연 및 야생동물 다큐멘터리',bgm:'액션',lines:[
+  '이 동물, 가까이 가면 끝이에요.','귀여워 보여도 방심하면 안 돼요.','공격 속도가 상상 이상이거든요.',
+  '첫째, 이빨보다 속도가 무서워요.','눈 깜빡이면 이미 코앞이죠.','둘째, 독이 조용히 퍼져요.',
+  '아프지 않아서 더 늦게 알아채요.','셋째, 무리로 몰아붙여요.','혼자선 도망칠 틈이 없어요.',
+  '새끼 근처는 절대 가지 마세요.','어미는 망설이지 않거든요.','거리 두는 게 유일한 답이에요.',
+  '야생은 구경이 아니라 생존이에요.','숨는 쪽일까요, 뛰는 쪽일까요?']}],
+ [/소름|역사적 사실|역사.*사실|몰랐던.*역사/,{name:'소름 돋는 역사',dur:60,video:'역사 재현 영상',bgm:'역사',lines:[
+  '이 역사, 알고 보면 소름이에요.','교과서에는 안 나오는 얘기죠.','기록 한 줄이 전부 뒤집어요.',
+  '첫째, 당시 사람들은 몰랐어요.','평범한 하루가 마지막이었죠.','둘째, 작은 선택이 운명을 갈랐죠.',
+  '그 결정 하나로 흐름이 바뀌었죠.','셋째, 증거가 뒤늦게 나왔어요.','남은 기록이 진실을 말해줘요.',
+  '평가도 시대마다 달라졌어요.','영웅이 악당이 되기도 하죠.','역사는 늘 두 얼굴을 가졌어요.',
+  '그래서 더 궁금해지는 거예요.','저장해두고 천천히 보세요.']}],
+ [/사라질 직업|미래.*직업|10년 뒤|대체될/,{name:'미래 직업',dur:45,video:'미래적 SF',bgm:'과학',lines:[
+  '이 직업, 곧 사라질 수 있어요.','기계가 이미 따라잡았거든요.','속도도 정확도도 앞섰어요.',
+  '첫째, 반복 업무부터 바뀌어요.','같은 일은 자동화가 강하죠.','둘째, 판단까지 넘보는 중이에요.',
+  '데이터가 쌓일수록 빨라져요.','셋째, 그래도 남는 일이 있어요.','사람 마음 읽는 일은 어렵죠.',
+  '바뀌는 쪽이 결국 살아남아요.','새 기술과 붙는 사람이 강해요.','준비한 사람에겐 기회가 돼요.',
+  '내 일은 어느 쪽에 있을까요?','댓글로 솔직히 골라보세요.']}],
+ [/부자|돈.*습관|성공한 사람들|부자가 되는/,{name:'부자 습관',dur:45,video:'뉴스 및 시사 스타일',bgm:'재미',lines:[
+  '부자는 돈부터 안 써요.','습관부터 완전히 다르거든요.','작은 차이가 크게 벌어져요.',
+  '첫째, 먼저 떼어두고 살아요.','먼저 떼어두고 나머지로 살아요.','둘째, 시간을 돈으로 바꿔요.',
+  '배우는 데 아끼지 않거든요.','셋째, 충동구매를 하루 미뤄요.','하루 지나면 대부분 식어요.',
+  '기록하는 사람이 결국 이겨요.','새는 돈을 눈으로 보거든요.','복리는 꾸준한 편에 서요.',
+  '오늘 하나만 따라 해보세요.','저장해두고 매일 보세요.']}],
+ [/실화|믿기 힘든|실제로 일어난|충격적인 사건/,{name:'믿기 힘든 실화',dur:60,video:'영화 예고편 스타일',bgm:'미스터리',lines:[
+  '이 일, 진짜로 일어났어요.','처음엔 아무도 안 믿었죠.','그런데 기록이 남아 있어요.',
+  '평범한 하루로 시작됐어요.','작은 이상함이 하나 보였죠.','그때 멈췄어야 했을까요?',
+  '상황은 빠르게 커졌어요.','주변 사람들도 얼어붙었죠.','결정적인 순간이 찾아왔어요.',
+  '한 사람의 선택이 갈랐죠.','결과는 예상과 정반대였어요.','지금도 설명이 안 되는 부분이죠.',
+  '여러분이라면 어땠을 것 같아요?','그날 일, 아직도 생생해요.']}],
+ [/우주|미스터리|블랙홀|외계|행성/,{name:'우주 미스터리',dur:60,video:'미래적 SF',bgm:'과학',lines:[
+  '우주엔 설명 안 되는 게 있어요.','빛조차 빠져나오지 못하죠.','상상보다 훨씬 거대해요.',
+  '첫째, 시간까지 휘어버려요.','가까이 갈수록 느려지거든요.','둘째, 신호가 계속 잡혀요.',
+  '누가 보내는지 아직 몰라요.','셋째, 빈 공간이 아니에요.','보이지 않는 물질이 가득하죠.',
+  '우리가 아는 건 일부뿐이에요.','망원경이 볼수록 질문이 늘어요.','답보다 궁금증이 커지는 곳이죠.',
+  '우주 끝에는 뭐가 있을까요?','저장해두고 밤에 보세요.']}],
+ [/잔혹|처형|고문|전쟁.*이야기|학살/,{name:'잔혹한 역사',dur:60,video:'역사 재현 영상',bgm:'공포',lines:[
+  '이 이야기, 듣기만 해도 아파요.','그 시대엔 일상이었거든요.','기록이 아직 남아 있어요.',
+  '첫째, 벌은 본보기였어요.','사람들 앞에서 치러졌죠.','둘째, 도망칠 곳이 없었어요.',
+  '규칙이 목숨보다 앞섰거든요.','셋째, 이름도 남지 않았어요.','숫자로만 기록된 사람들이죠.',
+  '시대가 바뀌어 다행이에요.','그래도 잊으면 반복돼요.','기록을 읽는 이유가 여기 있죠.',
+  '역사는 기억하라고 있는 거예요.','저장해두고 천천히 보세요.']}]
+];
+function themeFor(topic){
+  for(const[re,info]of THEME_POOLS)if(re.test(topic||''))return info;
+  return null;
+}
+function recommendDuration(topic,category){
+  const th=themeFor(topic);
+  if(th)return{dur:th.dur,reason:th.name+' 주제는 전개와 반전을 담기 좋아 '+th.dur+'초를 추천합니다'};
+  if(/TOP|가지|순위|랭킹/i.test(topic))return{dur:60,reason:'순위형 주제는 항목마다 장면이 필요해 60초를 추천합니다'};
+  if(/명언|동기부여|감성/.test(topic))return{dur:30,reason:'여운형 주제는 짧고 강하게 30초를 추천합니다'};
+  if(category==='건설/공학'||category==='역사')return{dur:60,reason:'원리·서사가 있는 주제라 60초를 추천합니다'};
+  return{dur:45,reason:'훅부터 마무리까지 균형 잡힌 45초를 추천합니다'};
+}
+function videoStyleFor(topic,category){
+  const th=themeFor(topic);if(th)return th.video;
+  const t=topic||'';
+  if(/공포|귀신|무서|미스터리|사건/.test(t))return'미스터리 및 공포';
+  if(category==='역사')return'역사 재현 영상';
+  if(category==='동물')return'자연 및 야생동물 다큐멘터리';
+  if(category==='과학')return'미래적 SF';
+  if(category==='교통')return'역동적인 액션 스타일';
+  if(/감성|연애|이별|추억/.test(t))return'감성적인 스토리텔링';
+  if(/경제|주식|뉴스|시사/.test(t))return'뉴스 및 시사 스타일';
+  if(/실화|충격|반전/.test(t))return'영화 예고편 스타일';
+  if(/리뷰|제품|가전/.test(t))return'극사실주의';
+  return'시네마틱 다큐멘터리';
+}
+function bgmStyleFor(topic,category){
+  if(state.bgmStyle&&state.bgmStyle!=='자동')return state.bgmStyle;
+  const th=themeFor(topic);if(th)return th.bgm;
+  const t=topic||'';
+  if(/공포|귀신|잔혹|무서/.test(t))return'공포';
+  if(category==='역사')return'역사';
+  if(/미스터리|사건|실화|소름/.test(t))return'미스터리';
+  if(/감성|감동|이별|추억|명언/.test(t))return'감동';
+  if(category==='과학'||/우주|기술|AI/.test(t))return'과학';
+  if(category==='교통'||/위험|액션|추격/.test(t))return'액션';
+  return'재미';
+}
+function emotionFor(i,total){
+  if(i===0)return{emotion:'충격·호기심',tone:'강하게 던지듯'};
+  if(i<=2)return{emotion:'공감·위기',tone:'속삭이듯 긴장감 있게'};
+  if(i>=total-3)return{emotion:'여운·행동 유도',tone:'차분하게 마무리'};
+  if(i>=Math.floor(total*0.65))return{emotion:'반전·클라이맥스',tone:'속도를 높여 몰아치듯'};
+  return{emotion:'집중·전개',tone:'리듬감 있게 또렷하게'};
+}
+function storyPhase(i,total,duration){
+  const r=total<=1?0:i/(total-1);
+  if(i===0)return'0~3초 훅';
+  if(r<0.22)return'3~10초 상황 설명';
+  if(r<0.68)return'10~35초 본격 전개';
+  if(r<0.88)return'35~50초 반전·클라이맥스';
+  return'50~60초 마무리';
+}
+
 function generateScript(topic,duration,category){
   const n=sentenceCount(duration), t=topic.trim();
   const isTunnel=category==='건설/공학'&&/침매|해저|터널/.test(t);
   const type=classifyType(t);
   let pool;
-  if(!isTunnel&&category==='일반'&&TYPE_POOLS[type.code])pool=TYPE_POOLS[type.code].slice();
+  const theme=themeFor(t);
+  if(theme)pool=theme.lines.slice();
+  else if(!isTunnel&&category==='일반'&&TYPE_POOLS[type.code])pool=TYPE_POOLS[type.code].slice();
   else pool=(SCRIPT_POOLS[category]||SCRIPT_POOLS['일반']).slice();
   if(category==='일반'&&type.code==='A'&&!isTunnel){
     const core=t.replace(/\([^)]*\)/g,'').trim();
@@ -329,11 +466,13 @@ function generateScript(topic,duration,category){
   else if(n===13)s=pool.filter((_,i)=>i!==5);
   else if(n<=14)s=pool.slice(0,14);
   else{
-    const extra=SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반'];
+    const extra=theme?['여기서 한 번 더 놀랍니다.','알수록 더 궁금해지죠.','숫자로 보면 더 커요.','전문가도 고개를 젓죠.','놓치면 아쉬운 대목이에요.','다음 장면이 진짜예요.','이유는 생각보다 단순해요.','반대로 보면 답이 보여요.','기억할 건 딱 하나예요.','여기서 분위기가 바뀌어요.','아는 사람만 아는 얘기죠.','끝까지 봐야 이해돼요.','한 번 더 짚고 갈게요.','그래서 더 조심해야 해요.','저장해두고 다시 보세요.']:(SCRIPT_EXTRA[category]||SCRIPT_EXTRA['일반']);
     s=pool.slice(0,13).concat(extra.slice(0,n-14),pool[13]);
     while(s.length<n)s.splice(s.length-1,0,extra[s.length%extra.length]);
   }
-  return polishScript(s).slice(0,n);
+  const polished=polishScript(s);
+  if(polished.length>n)return polished.slice(0,n-1).concat(pool[pool.length-1]); // 마무리(CTA/루프) 보존
+  return polished;
 }
 /* 강조 키워드: 컷마다 핵심 1~2단어 */
 const KEYWORD_MAP=[[/한 방울 안 새/,'물 한 방울 안 샌다'],[/안 샌|샌다고/,'물이 안 샌다'],[/무섭|바다니까|바닷물/,'머리 위 바다'],[/육지에서|먼저 만듭/,'육지 제작'],
@@ -658,9 +797,12 @@ function buildScenes(sentences){
   state.voiceRec=recommendVoice(state.topic,state.category,ti.code);
   const weights=sentences.map(s=>Math.max(10,s.length));
   const sum=weights.reduce((a,b)=>a+b,0);
+  const rawDurs=weights.map(w=>Math.min(3.5,Math.max(2.5,total*w/sum)));
+  const rawSum=rawDurs.reduce((a,b)=>a+b,0);
+  const durs=rawDurs.map(d=>d*total/rawSum); // 총 길이를 선택 길이와 정확히 맞춤
   let acc=0;
   return sentences.map((text,i)=>{const beat=makeBeat(text,i,sentences.length,state.category,state.topic);
-    const dur=Math.min(3.5,Math.max(2.5,total*weights[i]/sum));
+    const dur=durs[i];
     beat.keyword=extractKeyword(text);
     beat.phase=phaseLabel(i,sentences.length);
     const ang=ANGLE_CYCLE[i%ANGLE_CYCLE.length]; // 컷마다 앵글 변경 (클로즈업→풀샷→하이앵글…)
@@ -679,6 +821,14 @@ function buildScenes(sentences){
     beat.cameraDisplay=ang[0]+' · '+motion;
     beat.direction=(DIRECTION_MAP[beat.kind]||'피사체 클로즈업, 배경 패럴랙스, 천천히 줌인')+' · '+beat.camera+' · '+beat.transition;
     beat.sfx=SFX_MAP[beat.kind]||'전환 whoosh';
+    const emo=emotionFor(i,sentences.length);
+    beat.emotion=emo.emotion;beat.tone=emo.tone;
+    beat.storyPhase=storyPhase(i,sentences.length,total);
+    beat.bgmMood=bgmStyleFor(state.topic,state.category);
+    beat.videoStyle=videoStyleFor(state.topic,state.category);
+    beat.sfxType=i===0?'임팩트':/반전|클라이맥스/.test(emo.emotion)?'드라마틱'
+      :/공포|위기/.test(emo.emotion)?'저음 긴장':/\d/.test(text)?'강조':'스윕';
+    beat.start=acc;beat.end=acc+dur;
     beat.prompt=englishPrompt(beat,i);
     acc+=dur;
     return{text,tts:ttsText(text),dur,camera:beat.camera,beat};});
@@ -690,7 +840,11 @@ function loadLocal(){
       const inputTopic=$('topic').value.trim();
       // 입력칸에 이미 다른 주제가 있으면 옛 프로젝트를 복원하지 않는다 (새 주제로 생성)
       if(inputTopic&&inputTopic!==s.topic)return false;
-      state=s;$('topic').value=s.topic;$('duration').value=s.duration;$('style').value=s.style;$('resolution').value=s.resolution||1080;setResolution();showScript();drawFrame(0,0);updateTopicUI();return true;}
+      state=s;if(![30,45,60,90].includes(state.duration))state.duration=45;
+      state.fps=state.fps||30;state.bgmStyle=state.bgmStyle||'자동';state.subtitlePreset=state.subtitlePreset||'쇼츠';
+      $('topic').value=s.topic;$('duration').value=state.duration;$('style').value=s.style;$('resolution').value=s.resolution||1080;
+      $('fps').value=state.fps;$('bgmStyle').value=state.bgmStyle;$('subtitlePreset').value=state.subtitlePreset;
+      setResolution();showScript();drawFrame(0,0);updateTopicUI();return true;}
   }catch(e){}
   return false;
 }
@@ -699,9 +853,12 @@ function showScript(){
   $('catLabel').textContent=state.category+' 스타일 · '+state.scenes.length+'장면';
   $('scriptText').value=state.scenes.map(s=>s.text).join('\n');
   $('scenes').innerHTML=state.scenes.map((sc,i)=>
-    `<div class="scene"><span class="n">장면 ${i+1}</span> <span class="note">${sc.dur.toFixed(1)}초</span>
+    `<div class="scene"><span class="n">장면 ${i+1}</span> <span class="note">${sc.beat?sc.beat.start.toFixed(1)+'~'+sc.beat.end.toFixed(1)+'초 · '+sc.beat.storyPhase:sc.dur.toFixed(1)+'초'}</span>
      <div class="txt">${escapeHtml(sc.text)}</div>
-     <div class="meta">🎥 ${sc.camera} · 🎬 ${sc.beat?escapeHtml(sc.beat.label):state.category} · ${sc.beat?sc.beat.transition:''}</div></div>`).join('');
+     <div class="meta">🎭 ${sc.beat?escapeHtml(sc.beat.emotion)+' · '+escapeHtml(sc.beat.tone):''}<br>
+     🎬 ${sc.beat?escapeHtml(sc.beat.direction):''}<br>
+     🎥 ${sc.beat?escapeHtml(sc.beat.cameraDisplay||sc.camera):sc.camera} · 🔊 ${sc.beat?escapeHtml(sc.beat.sfx)+' ('+sc.beat.sfxType+')':''} · 🎵 BGM ${sc.beat?escapeHtml(sc.beat.bgmMood):''} · 전환 ${sc.beat?escapeHtml(sc.beat.transition):''}</div>
+     <button class="small" type="button" style="margin-top:8px" onclick="rereadScene(${i})">🔊 이 문장 다시 읽기</button></div>`).join('');
   const totalChars=state.scenes.reduce((a,sc)=>a+sc.text.length,0);
   const ti=classifyType(state.topic);
   if(!state.styleLock)state.styleLock=styleLockFor(state.topic,state.category,ti.code);
@@ -715,14 +872,21 @@ function showScript(){
     +'<br>추천 BGM: '+escapeHtml(recommendBgm(state.category,ti.code))
     +'<br>추천 성우: <b>'+vr.gender+'</b> | '+vr.tone+' · 속도 '+vr.rate.toFixed(2)+'x | '+vr.reason
     +'<br>고정 그림체(Style Anchor): '+escapeHtml(sl.name)+' — '+escapeHtml(sl.anchor)
-    +'<br>공통 네거티브 프롬프트: '+escapeHtml(sl.negative);
-  $('scriptStats').innerHTML='총 <b>'+totalChars+'자</b> · '+state.scenes.length+'컷 · 컷당 2.5~3.5초 전환 · 훅→문제 제기→핵심 전개→여운/루프 구성';
+    +'<br>공통 네거티브 프롬프트: '+escapeHtml(sl.negative)
+    +'<br>영상 스타일: <b>'+escapeHtml(videoStyleFor(state.topic,state.category))+'</b> (무료 내장 애니메이션으로 표현 · 실사 I2V/T2V는 API 미연결)'
+    +'<br>BGM 스타일: <b>'+escapeHtml(bgmStyleFor(state.topic,state.category))+'</b> · 자막 프리셋: <b>'+escapeHtml(state.subtitlePreset||'쇼츠')+'</b> · '+state.duration+'초 · '+(state.fps||30)+'fps'
+    +'<br>추천 길이: <b>'+recommendDuration(state.topic,state.category).dur+'초</b> — '+recommendDuration(state.topic,state.category).reason;
+  $('scriptStats').innerHTML='총 <b>'+totalChars+'자</b> · '+state.scenes.length+'컷 · 실제 길이 '+totalDuration().toFixed(1)+'초 · 훅→상황→전개→반전→마무리 구성';
+  renderPronCheck();runQualityCheck(false);setProdSteps(7);updateDurationRec();
   let tAcc=0;
   $('scriptTableBody').innerHTML=state.scenes.map((sc,i)=>{
     const row='<tr><td>'+(i+1)+'</td><td>'+tAcc.toFixed(0)+'~'+(tAcc+sc.dur).toFixed(0)+'초</td>'
       +'<td>'+escapeHtml(sc.text)+'<br><span class="kw">강조: '+escapeHtml(sc.beat?sc.beat.keyword:'')+'</span></td>'
       +'<td>'+escapeHtml(sc.tts||ttsText(sc.text))+'</td>'
-      +'<td>'+escapeHtml(sc.beat?(sc.beat.cameraDisplay||sc.beat.camera)+' · 🔊 '+sc.beat.sfx:'')+'</td>'
+      +'<td>'+escapeHtml(sc.beat?sc.beat.emotion+' · '+sc.beat.tone:'')+'</td>'
+      +'<td>'+escapeHtml(sc.beat?sc.beat.direction:'')+'</td>'
+      +'<td>'+escapeHtml(sc.beat?sc.beat.bgmMood:'')+'</td>'
+      +'<td>'+escapeHtml(sc.beat?(sc.beat.cameraDisplay||sc.beat.camera)+' · 🔊 '+sc.beat.sfx+' · 전환 '+sc.beat.transition:'')+'</td>'
       +'<td>'+escapeHtml(sc.beat?sc.beat.prompt:'')+'</td></tr>';
     tAcc+=sc.dur;return row;}).join('');
   $('clips').innerHTML=state.scenes.map((sc,i)=>
@@ -748,7 +912,9 @@ function generateForTopic(opts){
   if(mode==='record'){updateTopicUI();return false;} // 렌더링 중에는 장면을 바꾸지 않음
   if(mode==='preview')stopAll(true); // 옛 주제 미리보기/성우 정지
   state.topic=topic;state.duration=+$('duration').value;state.style=$('style').value;
-  state.resolution=+$('resolution').value;
+  state.resolution=+$('resolution').value;state.fps=+$('fps').value;
+  state.bgmStyle=$('bgmStyle').value;state.subtitlePreset=$('subtitlePreset').value;
+  setProdSteps(1);
   state.category=state.style==='자동'?detectCategory(topic):state.style;
   state.scenes=buildScenes(generateScript(topic,state.duration,state.category));
   state.voiceManual=false;applyVoiceRecommendation();
@@ -756,7 +922,7 @@ function generateForTopic(opts){
   setResolution();showScript();saveLocal();drawFrame(0,0);highlightClip(0);
   $('previewBar').style.width='0%';
   $('previewStatus').textContent='새 주제 "'+topic+'" 대본·미리보기로 바꿨습니다. 미리보기 재생을 누르면 이 주제로 재생됩니다.';
-  updateTopicUI();
+  updateTopicUI();setProdSteps(7);
   if(opts.scroll)$('scriptPanel').scrollIntoView({behavior:'smooth'});
   return true;
 }
@@ -790,8 +956,8 @@ function scriptTableMarkdown(){
     +'\n■ 추천 성우: '+vr.gender+' | '+vr.tone+' · 속도 '+vr.rate.toFixed(2)+'x | '+vr.reason
     +'\n■ 고정 그림체(Style Anchor): '+sl.name+' — '+sl.anchor
     +'\n■ 공통 네거티브 프롬프트: '+sl.negative+'\n\n';
-  const rows=state.scenes.map((sc,i)=>{const r='| '+(i+1)+' | '+acc.toFixed(0)+'~'+(acc+sc.dur).toFixed(0)+'초 | '+sc.text+' (강조: '+(sc.beat?sc.beat.keyword:'')+') | '+(sc.tts||ttsText(sc.text))+' | '+(sc.beat?(sc.beat.cameraDisplay||sc.beat.camera)+' · '+sc.beat.sfx:'')+' | '+(sc.beat?sc.beat.prompt:'')+' |';acc+=sc.dur;return r;});
-  return head+'| 컷 | 시간(초) | 화면 자막 | 성우 낭독용 대사 | 카메라 모션 & 효과음 | AI 생성용 영문 프롬프트 (9:16, 고정 그림체 포함) |\n|---|---|---|---|---|---|\n'+rows.join('\n');
+  const rows=state.scenes.map((sc,i)=>{const b=sc.beat||{};const r='| '+(i+1)+' | '+acc.toFixed(0)+'~'+(acc+sc.dur).toFixed(0)+'초 | '+sc.text+' (강조: '+(b.keyword||'')+') | '+(sc.tts||ttsText(sc.text))+' | '+(b.emotion||'')+' · '+(b.tone||'')+' | '+(b.direction||'')+' | '+(b.bgmMood||'')+' | '+(b.cameraDisplay||b.camera||'')+' · '+(b.sfx||'')+' · 전환 '+(b.transition||'')+' | '+(b.prompt||'')+' |';acc+=sc.dur;return r;});
+  return head+'■ 영상 스타일: '+videoStyleFor(state.topic,state.category)+' (실사 I2V/T2V API 미연결)\n■ BGM 스타일: '+bgmStyleFor(state.topic,state.category)+'\n\n| 컷 | 시간(초) | 화면 자막 | 성우 낭독용 대사 | 감정·말투 | 장면 설명 | BGM 분위기 | 카메라·효과음·전환 | AI 생성용 영문 프롬프트 (9:16) |\n|---|---|---|---|---|---|---|---|---|\n'+rows.join('\n');
 }
 $('copyTableBtn').onclick=async()=>{
   const md=scriptTableMarkdown();
@@ -810,7 +976,7 @@ function setResolution(){
   canvas.width=w;canvas.height=Math.round(w*16/9);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   const q=QUALITY[w];
-  $('qualityNote').innerHTML='선택 화질: <b>'+q.label+'</b> · 비트레이트 약 '+Math.round(q.bitrate/1000000)+'Mbps · 30fps'
+  $('qualityNote').innerHTML='선택 화질: <b>'+q.label+'</b> · 비트레이트 약 '+Math.round(q.bitrate/1000000)+'Mbps · '+(state.fps||30)+'fps · 무료 화질 선택'
     +(w===1440?' <span class="warn">⚠️ QHD는 폰 성능에 따라 렌더링이 느려지거나 끊길 수 있습니다. 끊기면 1080×1920을 쓰세요.</span>':'');
 }
 window.previewScene=i=>{if(mode!=='record')stopAll(true);drawFrame(i,state.scenes[i].dur*0.45);highlightClip(i);$('previewStatus').textContent='장면 '+(i+1)+' 미리보기 — 영상 파일은 만들지 않습니다.';};
@@ -2088,9 +2254,17 @@ function sceneGeneral(c,w,h,i,t,dur,text){
     c.fillStyle=`hsla(${330-k*36},85%,64%,.9)`;
     c.fillRect(w*(0.18+k*0.14),h*.72-bh,w*0.085,bh);}
 }
-function drawSubtitle(c,w,h,text,alpha){
+const SUBTITLE_PRESETS={
+ '쇼츠':{fill:'#fff',kw:'#ffd60a',word:'#ff5c7a',weight:900,scale:1,bg:null},
+ '다큐':{fill:'#f5efe0',kw:'#e8c87a',word:'#ffffff',weight:800,scale:0.92,bg:'rgba(0,0,0,.45)'},
+ '영화':{fill:'#ffffff',kw:'#ffffff',word:'#ffd60a',weight:600,scale:0.88,bg:'rgba(0,0,0,.55)'},
+ '뉴스':{fill:'#ffffff',kw:'#7dd3fc',word:'#ffd60a',weight:800,scale:0.95,bg:'rgba(10,30,70,.65)'},
+ '미스터리':{fill:'#e9d5ff',kw:'#c084fc',word:'#f0abfc',weight:900,scale:1,bg:'rgba(20,0,35,.55)'}};
+function drawSubtitle(c,w,h,text,alpha,progress){
   c.save();c.globalAlpha=alpha;
-  const size=w*(text.length>52?0.048:text.length>38?0.054:0.061);c.font=`900 ${size}px 'Noto Sans KR',sans-serif`;c.textAlign='center';
+  const preset=SUBTITLE_PRESETS[state.subtitlePreset]||SUBTITLE_PRESETS['쇼츠'];
+  const size=w*(text.length>52?0.048:text.length>38?0.054:0.061)*preset.scale;c.font=`${preset.weight} ${size}px 'Noto Sans KR',sans-serif`;c.textAlign='center';
+  const allWords=text.split(' ');const activeWord=(progress==null?-1:Math.min(allWords.length-1,Math.floor(progress*allWords.length)));
   const words=text.split(' '),lines=[];let cur='';
   for(const word of words){if(c.measureText(cur+' '+word).width>w*0.86&&cur){lines.push(cur);cur=word;}else cur=(cur+' '+word).trim();}
   if(cur)lines.push(cur);
@@ -2099,13 +2273,23 @@ function drawSubtitle(c,w,h,text,alpha){
     const y=startY+li*lh;
     c.lineWidth=size*0.20;c.strokeStyle='rgba(0,0,0,.94)';c.lineJoin='round';c.miterLimit=2;
     c.shadowColor='rgba(0,0,0,.75)';c.shadowBlur=size*0.16;c.shadowOffsetY=size*0.045;
+    if(preset.bg){const lw=c.measureText(line).width;c.fillStyle=preset.bg;c.beginPath();c.roundRect(w/2-lw/2-w*0.03,y-size*0.95,lw+w*0.06,size*1.35,w*0.02);c.fill();}
     c.strokeText(line,w/2,y);c.shadowBlur=0;c.shadowOffsetY=0;
-    // 숫자 강조: 전체 흰색 후 숫자만 노란색 덧그림
-    c.fillStyle='#fff';c.fillText(line,w/2,y);
+    c.fillStyle=preset.fill;c.fillText(line,w/2,y);
+    // 단어 단위 하이라이트: 재생 진행에 맞춰 현재 단어 강조
+    if(activeWord>=0){
+      const before=shown.slice(0,li).join(' ').split(' ').filter(Boolean).length;
+      const lineWords=line.split(' ');const localIdx=activeWord-before;
+      if(localIdx>=0&&localIdx<lineWords.length){
+        let wx=w/2-c.measureText(line).width/2;c.textAlign='left';
+        for(let k=0;k<localIdx;k++)wx+=c.measureText(lineWords[k]+' ').width;
+        c.fillStyle=preset.word;c.fillText(lineWords[localIdx],wx,y);c.textAlign='center';
+      }
+    }
     const totalW=c.measureText(line).width;let x=w/2-totalW/2;
     c.textAlign='left';
     for(const part of line.split(/(\d[\d,.]*\s*(?:초|분|%|가지|번째|배)?|침매공법|개스킷|함체|예인|침설|방수|수압|배수|반전|비밀|위험|안전거리|급정거|핵심)/g)){
-      if(/^\d/.test(part)){c.fillStyle='#ffd60a';c.fillText(part,x,y);}
+      if(/^\d/.test(part)){c.fillStyle=preset.kw;c.fillText(part,x,y);}
       else if(/침매공법|개스킷|함체|예인|침설|방수|수압|배수|반전|비밀|위험|안전거리|급정거|핵심/.test(part)){c.fillStyle='#ff8ab0';c.fillText(part,x,y);}
       x+=c.measureText(part).width;
     }
@@ -2168,6 +2352,9 @@ function drawSceneAt(c,w,h,idx,t){
     c.fillStyle=k%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.045)';
     c.fillRect(gx,gy,Math.max(1,w*0.0018),Math.max(1,w*0.0018));}
   c.restore();
+  // 장면 변주 색감: 같은 종류 장면도 컷마다 색온도를 바꿔 반복 느낌 방지
+  const grades=['rgba(255,150,80,.06)','rgba(80,160,255,.07)','rgba(160,80,255,.06)','rgba(80,255,190,.05)','rgba(255,80,120,.05)','rgba(255,220,120,.06)'];
+  c.fillStyle=grades[idx%grades.length];c.fillRect(0,0,w,h);
   // 비네트(가장자리 어둡게)로 영상 질감 강화
   const vg=c.createRadialGradient(w/2,h*0.46,Math.min(w,h)*0.42,w/2,h*0.5,Math.max(w,h)*0.78);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.30)');
@@ -2197,7 +2384,7 @@ function drawSceneAt(c,w,h,idx,t){
     c.strokeText(kw,0,w*0.026);c.fillStyle='#ffd60a';c.fillText(kw,0,w*0.026);
     c.restore();
   }
-  drawSubtitle(c,w,h,sc.text,Math.min(1,t*4));
+  drawSubtitle(c,w,h,sc.text,Math.min(1,t*4),p);
 }
 function totalDuration(){return state.scenes.reduce((a,s)=>a+s.dur,0);}
 function drawFrame(idx,t){drawSceneAt(ctx,canvas.width,canvas.height,idx,t);}
@@ -2226,26 +2413,59 @@ function ensureAudio(){
   if(audioCtx.state==='suspended')audioCtx.resume();
   return audioCtx;
 }
-function startBgm(dest,duration){
-  const ac=ensureAudio(),master=ac.createGain();master.gain.value=0.16;
+const BGM_STYLES={
+ '공포':{chords:[[110,130.81,164.81],[103.83,123.47,155.56],[98,116.54,146.83],[87.31,110,130.81]],wave:'sawtooth',filter:420,bar:5,vol:0.13},
+ '역사':{chords:[[130.81,196,261.63],[146.83,220,293.66],[174.61,261.63,349.23],[196,293.66,392]],wave:'triangle',filter:1100,bar:4,vol:0.17},
+ '미스터리':{chords:[[164.81,196,246.94],[155.56,185,233.08],[146.83,174.61,220],[130.81,164.81,196]],wave:'sine',filter:700,bar:4.5,vol:0.14},
+ '감동':{chords:[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],wave:'triangle',filter:1400,bar:4,vol:0.15},
+ '과학':{chords:[[220,277.18,329.63],[246.94,311.13,369.99],[261.63,329.63,415.3],[293.66,369.99,440]],wave:'square',filter:1600,bar:3.2,vol:0.10},
+ '재미':{chords:[[261.63,329.63,392],[293.66,369.99,440],[349.23,440,523.25],[392,493.88,587.33]],wave:'triangle',filter:1800,bar:3,vol:0.15},
+ '액션':{chords:[[146.83,220,293.66],[164.81,246.94,329.63],[130.81,196,261.63],[174.61,261.63,349.23]],wave:'sawtooth',filter:900,bar:2.6,vol:0.15},
+ '잔잔함':{chords:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],wave:'triangle',filter:900,bar:4,vol:0.16}};
+function startBgm(dest,duration,styleName){
+  const ac=ensureAudio(),master=ac.createGain();
+  const conf=BGM_STYLES[styleName]||BGM_STYLES['잔잔함'];
+  const baseVol=conf.vol;
+  master.gain.setValueAtTime(0,ac.currentTime);
+  master.gain.linearRampToValueAtTime(baseVol,ac.currentTime+1.2); // 페이드 인
+  const fadeOutAt=ac.currentTime+Math.max(1.5,duration-1.6);
+  master.gain.setValueAtTime(baseVol,fadeOutAt);
+  master.gain.linearRampToValueAtTime(0.0001,ac.currentTime+duration+0.2); // 페이드 아웃
   master.connect(dest);if(dest!==ac.destination)master.connect(ac.destination);
-  const chords=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
-  const nodes=[];
-  for(let bar=0;bar*4<duration+4;bar++){
-    const chord=chords[bar%4],start=ac.currentTime+bar*4;
+  const chords=conf.chords,barLen=conf.bar,nodes=[];
+  for(let bar=0;bar*barLen<duration+barLen;bar++){
+    const chord=chords[bar%chords.length],start=ac.currentTime+bar*barLen;
     for(const f of chord){
       const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();
-      o.type='triangle';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=900;
-      g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(0.33,start+0.9);
-      g.gain.setValueAtTime(0.33,start+3.1);g.gain.linearRampToValueAtTime(0,start+4.1);
-      o.connect(fl);fl.connect(g);g.connect(master);o.start(start);o.stop(start+4.2);nodes.push(o);
+      o.type=conf.wave;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=conf.filter;
+      g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(0.30,start+barLen*0.22);
+      g.gain.setValueAtTime(0.30,start+barLen*0.78);g.gain.linearRampToValueAtTime(0,start+barLen+0.1);
+      o.connect(fl);fl.connect(g);g.connect(master);o.start(start);o.stop(start+barLen+0.2);nodes.push(o);
     }
     const bass=ac.createOscillator(),bg=ac.createGain();
     bass.type='sine';bass.frequency.value=chord[0]/2;
-    bg.gain.setValueAtTime(0.5,start);bg.gain.exponentialRampToValueAtTime(0.01,start+3.8);
-    bass.connect(bg);bg.connect(master);bass.start(start);bass.stop(start+4);nodes.push(bass);
+    bg.gain.setValueAtTime(0.45,start);bg.gain.exponentialRampToValueAtTime(0.01,start+barLen*0.95);
+    bass.connect(bg);bg.connect(master);bass.start(start);bass.stop(start+barLen);nodes.push(bass);
   }
-  return{stop(){nodes.forEach(n=>{try{n.stop();}catch(e){}});try{master.disconnect();}catch(e){}}};
+  return{style:styleName||'잔잔함',
+    setDuck(on){try{const t=ac.currentTime;master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value,t);
+      master.gain.linearRampToValueAtTime(on?baseVol*0.35:baseVol,t+0.35);}catch(e){}},
+    stop(){nodes.forEach(n=>{try{n.stop();}catch(e){}});try{master.disconnect();}catch(e){}}};
+}
+function playSfx(type,dest){
+  const ac=ensureAudio();
+  const tone=(f0,f1,dur,vol,wave)=>{const o=ac.createOscillator(),g=ac.createGain();
+    o.type=wave||'sine';o.frequency.setValueAtTime(f0,ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),ac.currentTime+dur);
+    g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ac.currentTime+dur);
+    o.connect(g);g.connect(dest);if(dest!==ac.destination)g.connect(ac.destination);
+    o.start();o.stop(ac.currentTime+dur+0.05);};
+  if(type==='임팩트')tone(160,42,0.55,0.5,'sine');
+  else if(type==='저음 긴장')tone(72,54,1.1,0.42,'triangle');
+  else if(type==='드라마틱'){tone(220,440,0.5,0.28,'triangle');setTimeout(()=>tone(330,660,0.45,0.22,'triangle'),140);}
+  else if(type==='강조')tone(1320,1320,0.16,0.20,'sine');
+  else playWhoosh(dest); // 스윕
 }
 function playWhoosh(dest){
   const ac=ensureAudio(),dur=0.45,buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate);
@@ -2350,7 +2570,17 @@ const VOICE_CHARACTERS={
  '고등학생 여자':{pitch:1.28,rate:1.04,gender:'여성',desc:'밝은 텐션',sample:'밝은 텐션의 고등학생 여자 목소리로 읽고 있어요!'},
  '할아버지':{pitch:0.78,rate:0.86,gender:'남성',desc:'옛날이야기',sample:'옛날이야기처럼 차분한 할아버지 목소리로 읽고 있습니다.'},
  '할머니':{pitch:0.95,rate:0.86,gender:'여성',desc:'따뜻한 옛날이야기',sample:'따뜻한 옛날이야기처럼 할머니 목소리로 읽고 있습니다.'},
- '뉴스 아나운서':{pitch:1.00,rate:0.97,gender:'여성',desc:'또렷한 뉴스',sample:'또렷한 뉴스 아나운서 목소리로 읽고 있습니다.'}};
+ '뉴스 아나운서':{pitch:1.00,rate:0.97,gender:'여성',desc:'또렷한 뉴스',sample:'또렷한 뉴스 아나운서 목소리로 읽고 있습니다.'},
+ '전문 남성 뉴스 앵커':{pitch:0.92,rate:0.98,gender:'남성',desc:'신뢰·정확',sample:'전문 남성 뉴스 앵커 목소리로 정확하게 읽고 있습니다.'},
+ '신뢰 다큐 남성':{pitch:0.88,rate:0.92,gender:'남성',desc:'다큐멘터리',sample:'신뢰감 있는 다큐멘터리 남성 목소리로 읽고 있습니다.'},
+ '저음 중후 남성':{pitch:0.74,rate:0.90,gender:'남성',desc:'저음·중후',sample:'저음의 중후한 남성 목소리로 읽고 있습니다.'},
+ '젊고 활기찬 남성':{pitch:1.08,rate:1.05,gender:'남성',desc:'활기·에너지',sample:'젊고 활기찬 남성 목소리로 읽고 있습니다!'},
+ '여성 전문 아나운서':{pitch:1.02,rate:0.97,gender:'여성',desc:'전문·또렷',sample:'여성 전문 아나운서 목소리로 읽고 있습니다.'},
+ '차분 감성 여성':{pitch:1.00,rate:0.90,gender:'여성',desc:'차분·감성',sample:'차분하고 감성적인 여성 목소리로 읽고 있습니다.'},
+ '미스터리 전문':{pitch:0.82,rate:0.90,gender:'남성',desc:'긴장·미스터리',sample:'긴장감을 주는 미스터리 전문 목소리로 읽고 있습니다.'},
+ '공포 전문':{pitch:0.70,rate:0.86,gender:'남성',desc:'공포·저음',sample:'공포 콘텐츠 전문 목소리로 읽고 있습니다.'},
+ '밝은 예능형':{pitch:1.18,rate:1.06,gender:'여성',desc:'밝고 재미있게',sample:'밝고 재미있는 예능형 목소리로 읽고 있어요!'},
+ '쇼츠 전문':{pitch:1.10,rate:1.10,gender:'여성',desc:'빠른 에너지',sample:'빠르고 에너지 넘치는 쇼츠 전문 목소리로 읽고 있어요!'}};
 function markVoiceCharButtons(){
   document.querySelectorAll('#voiceCharGrid button').forEach(b=>
     b.classList.toggle('active',b.dataset.char===state.voiceChar));
@@ -2614,6 +2844,65 @@ function speakScene(i){
   speakNext();
 }
 
+
+/* ---------- v3.0 제작 과정 / 발음 검수 / 품질 검사 ---------- */
+const PROD_STEPS=['콘텐츠 기획','대본 작성','성우 음성','영상 장면','음악·효과음','자막 생성','자동 편집','품질 검사','최종 렌더링'];
+function setProdSteps(doneCount,activeIdx){
+  const el=$('prodSteps');if(!el)return;
+  el.innerHTML=PROD_STEPS.map((n,i)=>'<div class="stepitem'+(i<doneCount?' done':i===(activeIdx==null?doneCount:activeIdx)?' active':'')+'">'+(i+1)+'. '+n+'</div>').join('');
+}
+function updateDurationRec(){
+  const el=$('durationRec');if(!el)return;
+  const topic=$('topic').value.trim()||state.topic;
+  const rec=recommendDuration(topic,state.category);
+  el.innerHTML='추천 길이: <b>'+rec.dur+'초</b> — '+escapeHtml(rec.reason)+' (30/45/60/90초 중 직접 선택 가능)';
+}
+function renderPronCheck(){
+  const el=$('pronCheck');if(!el)return;
+  el.innerHTML=state.scenes.map((sc,i)=>{
+    const tts=sc.tts||ttsText(sc.text);
+    const remain=/[0-9A-Za-z%$+~]/.test(tts);
+    return '<div class="pron"><b>'+(i+1)+'.</b> 자막: '+escapeHtml(sc.text)+'<br>낭독: '+escapeHtml(tts)
+      +(remain?' <span class="warn">⚠️ 숫자·영문·기호가 남아 있어요</span>':' <span class="ok">✓ 한글 발음 변환 완료</span>')
+      +' <button class="small" type="button" onclick="rereadScene('+i+')">🔊 다시 읽기</button></div>';
+  }).join('');
+}
+window.rereadScene=function(i){
+  if(mode==='record')return;
+  if(mode==='preview')stopAll(true);
+  ensureAudio();
+  if(bgmHandle&&bgmHandle.setDuck)bgmHandle.setDuck(true);
+  speakToken++;if(speakTimer)clearTimeout(speakTimer);
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  drawFrame(i,state.scenes[i]?state.scenes[i].dur*0.3:0);highlightClip(i);
+  speakScene(i);
+};
+function runQualityCheck(manual){
+  const el=$('qcResult');const issues=[],checks=[];
+  const sc=state.scenes||[];
+  const add=(ok,label,fix)=>{checks.push({ok,label});if(!ok)issues.push(label+(fix?' — '+fix:''));};
+  add(sc.length>=8,'장면 수 '+sc.length+'컷 (8컷 이상)');
+  add(sc.every(x=>x.text&&x.text.trim()),'빈 대사 없음');
+  add(sc.every(x=>x.beat&&x.beat.keyword),'모든 컷 강조 자막 있음');
+  add(sc.every(x=>x.beat&&x.beat.prompt&&x.beat.direction),'대사-장면 연동 데이터(장면 설명·프롬프트) 있음');
+  let dup=0;for(let i=1;i<sc.length;i++)if(sc[i].beat&&sc[i-1].beat&&sc[i].beat.kind===sc[i-1].beat.kind&&sc[i].beat.label===sc[i-1].beat.label)dup++;
+  add(dup===0,'연속 동일 장면 반복 없음'+(dup?' ('+dup+'곳)':''),'대본 문장을 바꿔 장면을 나누세요');
+  add(sc.every(x=>x.text.length<=42),'자막 길이 화면 안에 들어감 (문장 42자 이하)','긴 문장을 두 줄로 나누세요');
+  add(sc.every(x=>!/[0-9A-Za-z%$+~]/.test(x.tts||ttsText(x.text))),'성우 낭독 텍스트 한글 발음 변환 완료');
+  add(!hasForbidden(sc.map(x=>x.text).join(' ')),'금지어(설명체) 없음');
+  const total=totalDuration();
+  add(Math.abs(total-state.duration)<=1.5,'영상 길이 '+total.toFixed(1)+'초 ≈ 선택 '+state.duration+'초');
+  add(sc.every(x=>x.beat&&x.beat.emotion&&x.beat.bgmMood&&x.beat.sfx),'감정·BGM·효과음 배치 완료');
+  add(!!state.voiceRec,'성우 자동 매칭 완료');
+  const passed=checks.filter(c=>c.ok).length;
+  const score=Math.round(passed/checks.length*100);
+  if(el)el.innerHTML='<p>품질 점수: <b style="font-size:20px;color:'+(score>=90?'#4ade80':score>=70?'#fbbf24':'#f87171')+'">'+score+'점</b> ('+passed+'/'+checks.length+' 통과)</p>'
+    +'<ul class="qc">'+checks.map(c=>'<li>'+(c.ok?'✅':'⚠️')+' '+escapeHtml(c.label)+'</li>').join('')+'</ul>'
+    +(issues.length?'<p class="note warn">수정 필요: '+issues.map(escapeHtml).join(' / ')+'</p>':'<p class="note ok">렌더링 준비 완료. 실사 AI 영상·상용 TTS는 API 미연결 상태로, 무료 내장 애니메이션·브라우저 음성 미리듣기로 제작됩니다.</p>');
+  if(manual)setProdSteps(8,7);
+  return{score,issues,checks};
+}
+
 /* ---------- 재생 / 녹화 ---------- */
 let bgmHandle=null,lastSceneSpoken=-1,transitionTimes=[];
 function sceneStarts(){const a=[];let acc=0;for(const s of state.scenes){a.push(acc);acc+=s.dur;}return a;}
@@ -2630,14 +2919,14 @@ function runTimeline({record=false,onDone=null}={}){
   if(mode==='record'&&!record)return;
   stopAll(true);ensureAudio();playing=true;paused=false;mode=record?'record':'preview';
   if(record)studioStats.recordStarts++;else studioStats.previewStarts++;
-  lastSceneSpoken=-1;currentScene=-1;setModeUI();
+  lastSceneSpoken=-1;currentScene=-1;setModeUI();setProdSteps(record?8:7,record?8:6);
   const total=totalDuration();
   let streamDest=null,recorder=null,chunks=[],mime='';
   if(record){
     $('result').style.display='none';$('download').style.display='none';
     streamDest=audioCtx.createMediaStreamDestination();
     studioStats.captureStreamStarts++;
-    const vs=canvas.captureStream(30);
+    const vs=canvas.captureStream(state.fps||30);
     const combined=new MediaStream([...vs.getVideoTracks(),...streamDest.stream.getAudioTracks()]);
     const candidates=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
     mime=candidates.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
@@ -2662,7 +2951,7 @@ function runTimeline({record=false,onDone=null}={}){
       const dl=$('download');dl.href=url;dl.download='ai-shorts.'+ext;dl.style.display='block';
       dl.textContent=`⬇ 영상 파일 다운로드 (${ext.toUpperCase()} · ${(blob.size/1048576).toFixed(1)}MB)`;
       $('recStatus').innerHTML=`<span class="ok">렌더 완료!</span> ${ext.toUpperCase()} 파일이 준비됐습니다. 애니메이션+자막+BGM/효과음 포함, 성우 음성은 포함되지 않았습니다.`;
-      $('recBar').style.width='100%';
+      $('recBar').style.width='100%';setProdSteps(9,-1);
       if(onDone)onDone(blob,mime);
     };
     studioStats.mediaRecorderStarts++;
@@ -2672,7 +2961,8 @@ function runTimeline({record=false,onDone=null}={}){
     $('previewStatus').textContent='미리보기 재생 중 — 영상 파일은 만들지 않습니다.';
   }
   const audioDest=streamDest||audioCtx.destination;
-  bgmHandle=startBgm(audioDest,total);
+  bgmHandle=startBgm(audioDest,total,bgmStyleFor(state.topic,state.category));
+  if(!record&&bgmHandle.setDuck)bgmHandle.setDuck(true); // 성우 미리보기 중 BGM 더킹
   playPop(audioDest);
   const firedTransitions=new Set();
   playStart=performance.now();
@@ -2698,7 +2988,7 @@ function runTimeline({record=false,onDone=null}={}){
       if(!record)speakScene(idx);
       if(idx>0&&!firedTransitions.has(idx)){firedTransitions.add(idx);playWhoosh(audioDest);
         const bt=state.scenes[idx].beat;
-        if(bt&&['gasket','pressure','pass','summary'].includes(bt.kind))setTimeout(()=>playPop(audioDest),180);}
+        if(bt)setTimeout(()=>playSfx(bt.sfxType||'스윕',audioDest),120);}
     }
     if(record){
       $('recBar').style.width=(t/total*100).toFixed(1)+'%';
@@ -2751,22 +3041,62 @@ $('playBtn').onclick=()=>{
 $('stopBtn').onclick=()=>{if(mode==='preview')stopAll();};
 $('recordBtn').onclick=()=>{
   if(!state.scenes.length){alert('먼저 대본을 생성하세요');return;}
+  const qc=runQualityCheck(true);
+  if(qc.score<60){alert('품질 검사 점수가 낮습니다 ('+qc.score+'점). 대본을 먼저 수정하세요.');return;}
   if(mode==='preview')stopAll(true);
+  setProdSteps(8,8);
   runTimeline({record:true});
 };
 $('cancelRecordBtn').onclick=()=>{if(mode==='record')stopAll();};
+function apiStatusText(){
+  const vk=localStorage.getItem('aiShortsApiKey'),ak=localStorage.getItem('aiShortsVoiceApiKey');
+  return '영상: '+$('videoProvider').value+(vk?' · 키 저장됨':' · 키 없음')+' / 음성: '+$('voiceProvider').value+(ak?' · 키 저장됨':' · 키 없음')
+    +' — 실제 API 호출은 미연결입니다. 키만으로 실사 영상·상용 음성으로 교체되지 않습니다.';
+}
 $('saveKey').onclick=()=>{
-  const v=$('apiKey').value.trim();
-  if(v){localStorage.setItem('aiShortsApiKey',v);$('keyStatus').textContent='키가 이 기기에 저장됐습니다. 단, 실사 영상 교체는 아직 미연결입니다.';}
+  const v=$('apiKey').value.trim(),a=$('voiceApiKey').value.trim();
+  try{
+    if(v)localStorage.setItem('aiShortsApiKey',v);
+    if(a)localStorage.setItem('aiShortsVoiceApiKey',a);
+    localStorage.setItem('aiShortsVideoProvider',$('videoProvider').value);
+    localStorage.setItem('aiShortsVoiceProvider',$('voiceProvider').value);
+  }catch(e){}
+  $('apiKey').value='';$('voiceApiKey').value='';
+  $('keyStatus').textContent='키가 이 기기 localStorage에만 저장됐습니다. '+apiStatusText();
 };
-if(localStorage.getItem('aiShortsApiKey'))$('keyStatus').textContent='저장된 키 있음 (실사 영상 교체는 미연결)';
+$('apiTestBtn').onclick=()=>{
+  // 테스트 모드: 실제 과금 호출 없이 연결 상태만 점검한다 (가짜 성공 표시 금지)
+  const vk=localStorage.getItem('aiShortsApiKey'),ak=localStorage.getItem('aiShortsVoiceApiKey');
+  $('keyStatus').textContent='테스트 모드 결과: 영상 '+(vk?'키 형식 저장됨, 실제 연결 미검증':'키 없음 → 무료 내장 애니메이션 사용')
+    +' / 음성 '+(ak?'키 형식 저장됨, 실제 연결 미검증':'키 없음 → 무료 브라우저 음성 미리듣기 사용')
+    +'. 실제 API 연결은 아직 구현되지 않았습니다(미연결).';
+};
+try{
+  const vp=localStorage.getItem('aiShortsVideoProvider'),ap=localStorage.getItem('aiShortsVoiceProvider');
+  if(vp)$('videoProvider').value=vp;if(ap)$('voiceProvider').value=ap;
+}catch(e){}
+$('keyStatus').textContent=apiStatusText();
+$('qcBtn').onclick=()=>runQualityCheck(true);
+for(const id of['bgmStyle','subtitlePreset','fps']){
+  try{const saved=localStorage.getItem('aiShorts_'+id);if(saved)$(id).value=saved;}catch(e){}
+  $(id).addEventListener('change',()=>{
+    state[id]=id==='fps'?+$(id).value:$(id).value;
+    try{localStorage.setItem('aiShorts_'+id,$(id).value);}catch(e){}
+    if(id==='fps')setResolution();
+    if(state.scenes.length){state.scenes=buildScenes(state.scenes.map(x=>x.text));showScript();drawFrame(0,0);}
+    saveLocal();
+  });
+}
+state.bgmStyle=$('bgmStyle').value;state.subtitlePreset=$('subtitlePreset').value;state.fps=+$('fps').value;
+setProdSteps(0,0);updateDurationRec();
+$('topic').addEventListener('input',updateDurationRec);
 setResolution();
 if(!loadLocal()){
   const inputTopic=$('topic').value.trim();
   if(inputTopic){generateForTopic();} // 새로고침 후 입력칸에 남은 새 주제로 바로 생성
   else{
     state.topic='고속도로에서 운전자가 절대 하면 안 되는 행동 5가지';state.category='교통';
-    state.scenes=buildScenes(generateScript(state.topic,40,'교통'));
+    state.scenes=buildScenes(generateScript(state.topic,45,'교통'));
     $('topic').value=state.topic;showScript();drawFrame(0,1.2);updateTopicUI();
   }
 }
@@ -2799,6 +3129,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 /* 테스트 훅 (헤드리스 검증용) */
 window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,polishScript,hasForbidden,extractKeyword,scriptTableMarkdown,classifyType,recommendTitle,recommendBgm,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,ttsText,recommendVoice,VOICE_CHARACTERS,applyVoiceCharacter,buildVoiceCharButtons,styleLockFor,voiceGenderGuess,applyVoiceRecommendation,buildScenes,generateScript,
+  themeFor,recommendDuration,videoStyleFor,bgmStyleFor,emotionFor,storyPhase,runQualityCheck,renderPronCheck,setProdSteps,BGM_STYLES,SUBTITLE_PRESETS,playSfx,startBgm,
   setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},generateForTopic,topicDirty,updateTopicUI,
   recordShort(seconds){state.scenes=state.scenes.slice(0,2);state.scenes.forEach(s=>s.dur=seconds/2);showScript();
     return new Promise(res=>runTimeline({record:true,onDone:(blob,mime)=>res({size:blob.size,mime})}));}};
