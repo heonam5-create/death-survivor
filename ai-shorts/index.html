@@ -59,7 +59,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 </head>
 <body>
 <header>
-  <h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v1.1</small></h1>
+  <h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v1.2</small></h1>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -75,7 +75,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
     <div class="row3">
       <div><label>길이</label><select id="duration"><option>30</option><option>45</option><option selected>60</option><option>90</option></select></div>
       <div><label>스타일</label><select id="style"><option>자동</option><option>건설/공학</option><option>교통</option><option>역사</option><option>과학</option><option>동물</option><option>일반</option></select></div>
-      <div><label>화질</label><select id="resolution"><option value="720">720×1280 (빠름)</option><option value="1080">1080×1920</option></select></div>
+      <div><label>화질 선택</label><select id="resolution"><option value="720">720×1280 (빠른 제작)</option><option value="1080" selected>1080×1920 (고화질 · 기본)</option><option value="1440">1440×2560 (QHD)</option></select></div>
     </div>
     <button class="primary" id="genBtn">✍️ 대본·스토리보드 자동 생성</button>
     <p class="note">주제 유형(건설/공학·교통·역사·과학·동물·일반)을 키워드 점수제로 자동 판별해 장면 애니메이션 스타일을 맞춥니다. 대본은 무료 내장 생성기로 만든 <b>초안</b>이니 사실 확인 후 수정해서 쓰세요.</p>
@@ -91,23 +91,33 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 
   <section class="panel">
     <h2><span class="step">3</span>미리보기 · 성우</h2>
-    <canvas id="stage" width="720" height="1280"></canvas>
+    <canvas id="stage" width="1080" height="1920"></canvas>
     <div class="row" style="margin-top:12px">
       <button id="playBtn">▶ 미리보기 재생</button>
       <button id="stopBtn">⏹ 정지</button>
     </div>
-    <div class="row3">
-      <div><label>성우 음성</label><select id="voiceSel"><option value="">자동 (한국어)</option></select></div>
-      <div><label>속도</label><input type="range" id="rate" min="0.7" max="1.4" step="0.05" value="1"></div>
-      <div><label>톤(피치)</label><input type="range" id="pitch" min="0.6" max="1.5" step="0.05" value="1"></div>
+    <div class="row">
+      <div><label>성우 음성 (품질순 자동 정렬)</label><select id="voiceSel"><option value="">자동 (최고 품질 한국어)</option></select></div>
+      <div><label>성우 스타일</label><select id="voiceStyle">
+        <option value="다큐" selected>다큐멘터리 (차분)</option>
+        <option value="뉴스">뉴스 진행자</option>
+        <option value="친근">친근한 유튜버</option>
+        <option value="긴장감">긴장감 스토리텔링</option>
+      </select></div>
     </div>
-    <p class="note warn">⚠️ 성우는 핸드폰 브라우저 음성으로 <b>미리듣기만</b> 됩니다. 브라우저 음성은 녹음 캡처가 불가능해서 최종 파일에는 들어가지 않습니다. 최종 파일에는 애니메이션 + 자막 + BGM/효과음이 들어갑니다.</p>
+    <div class="row">
+      <div><label>속도</label><input type="range" id="rate" min="0.7" max="1.4" step="0.01" value="0.94"></div>
+      <div><label>톤(피치)</label><input type="range" id="pitch" min="0.6" max="1.5" step="0.01" value="0.94"></div>
+    </div>
+    <p class="note" id="voiceNote">한국어 음성 중 Natural/Neural·Google 계열을 우선 선택합니다. 실제 음성 품질은 핸드폰 음성 엔진에 따라 다릅니다.</p>
+    <p class="note warn">⚠️ 성우는 핸드폰 브라우저 음성으로 <b>미리듣기만</b> 됩니다. 브라우저 음성은 녹음 캡처가 불가능해서 최종 파일에는 들어가지 않습니다. 최종 파일에는 애니메이션 + 자막 + BGM/효과음이 들어갑니다. 숫자·단위는 한국어 발음으로 바꿔 읽고, 문장 종류와 쉼표에 따라 억양과 쉼을 조절합니다.</p>
   </section>
 
   <section class="panel">
     <h2><span class="step">4</span>영상 파일 만들기</h2>
     <button class="green" id="recordBtn">🎥 영상 렌더링 시작</button>
     <div class="progress"><i id="recBar"></i></div>
+    <p class="note" id="qualityNote"></p>
     <p class="note" id="recStatus">렌더링은 영상 길이만큼 실시간으로 진행됩니다. 진행 중에는 화면을 끄거나 다른 앱으로 전환하지 마세요.</p>
     <video id="result" controls playsinline></video>
     <a class="dl" id="download" href="#">⬇ 영상 파일 다운로드</a>
@@ -134,7 +144,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
 'use strict';
 const $=id=>document.getElementById(id);
 const canvas=$('stage'), ctx=canvas.getContext('2d');
-let state={topic:'',duration:60,style:'자동',category:'일반',scenes:[],resolution:720};
+let state={topic:'',duration:60,style:'자동',category:'일반',scenes:[],resolution:1080};
 let playing=false, playStart=0, rafId=null, audioCtx=null, currentScene=-1;
 
 /* ---------- 대본 생성 ---------- */
@@ -209,7 +219,7 @@ function buildScenes(sentences){
 function saveLocal(){try{localStorage.setItem('aiShortsProject',JSON.stringify(state));}catch(e){}}
 function loadLocal(){
   try{const s=JSON.parse(localStorage.getItem('aiShortsProject')||'null');
-    if(s&&s.scenes&&s.scenes.length){state=s;$('topic').value=s.topic;$('duration').value=s.duration;$('style').value=s.style;$('resolution').value=s.resolution||720;showScript();drawFrame(0,0);return true;}
+    if(s&&s.scenes&&s.scenes.length){state=s;$('topic').value=s.topic;$('duration').value=s.duration;$('style').value=s.style;$('resolution').value=s.resolution||1080;setResolution();showScript();drawFrame(0,0);return true;}
   }catch(e){}
   return false;
 }
@@ -241,13 +251,23 @@ $('applyScript').onclick=()=>{
   state.scenes=buildScenes(sentences);showScript();saveLocal();drawFrame(0,0);
 };
 $('resolution').onchange=()=>{state.resolution=+$('resolution').value;setResolution();saveLocal();drawFrame(0,0);};
-function setResolution(){const w=state.resolution||720;canvas.width=w;canvas.height=Math.round(w*16/9);}
+const QUALITY={720:{label:'720×1280 빠른 제작',bitrate:6000000},
+  1080:{label:'1080×1920 고화질',bitrate:12000000},
+  1440:{label:'1440×2560 QHD',bitrate:20000000}};
+function setResolution(){
+  const w=QUALITY[state.resolution]?state.resolution:1080;state.resolution=w;
+  canvas.width=w;canvas.height=Math.round(w*16/9);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const q=QUALITY[w];
+  $('qualityNote').innerHTML='선택 화질: <b>'+q.label+'</b> · 비트레이트 약 '+Math.round(q.bitrate/1000000)+'Mbps · 30fps'
+    +(w===1440?' <span class="warn">⚠️ QHD는 폰 성능에 따라 렌더링이 느려지거나 끊길 수 있습니다. 끊기면 1080×1920을 쓰세요.</span>':'');
+}
 window.previewScene=i=>{stopAll();drawFrame(i,state.scenes[i].dur*0.45);highlightClip(i);};
 function highlightClip(i){document.querySelectorAll('.clip').forEach((c,j)=>c.classList.toggle('active',j===i));}
 
 /* ---------- 절차적 애니메이션 장면 ---------- */
 function lerp(a,b,t){return a+(b-a)*t;}
-function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function ease(t){t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10);} // smootherstep: 카메라·이동이 부드럽게
 function skyGrad(c,w,h,top,bottom){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(1,bottom);c.fillStyle=g;c.fillRect(0,0,w,h);}
 function drawCar(c,x,y,s,color,brake,wheelRot){
   c.save();c.translate(x,y);c.scale(s,s);
@@ -294,6 +314,16 @@ function sceneConstruction(c,w,h,i,t,dur,totalScenes){
   c.fillStyle='rgba(190,230,255,.10)';
   for(let k=0;k<3;k++){const lx=w*(0.18+k*0.3)+Math.sin(t*0.7+k)*w*0.02;
     c.beginPath();c.moveTo(lx,seaTop);c.lineTo(lx+w*0.10,seaTop);c.lineTo(lx+w*0.22,seabed);c.lineTo(lx+w*0.02,seabed);c.fill();}
+  // 수중 빛 무늬(코스틱스) + 떠다니는 입자
+  c.strokeStyle='rgba(200,240,255,.16)';c.lineWidth=Math.max(2,w*0.004);
+  for(let k=0;k<7;k++){c.beginPath();
+    for(let x=0;x<=w;x+=18){const y=seaTop+h*(0.05+k*0.062)+Math.sin(x*0.018+t*1.6+k*1.3)*h*0.010;
+      x===0?c.moveTo(x,y):c.lineTo(x,y);}
+    c.stroke();}
+  c.fillStyle='rgba(220,245,255,.5)';
+  for(let k=0;k<36;k++){const px=((k*97+t*12*(1+k%3))%(w+20))-10,
+      py=seaTop+((k*61+t*9)%Math.max(30,seabed-seaTop));
+    c.beginPath();c.arc(px,py,1.6+(k%3),0,7);c.fill();}
   // 물고기 (약간만, 배경)
   c.fillStyle='rgba(210,240,255,.75)';
   for(let k=0;k<5;k++){
@@ -322,6 +352,16 @@ function sceneConstruction(c,w,h,i,t,dur,totalScenes){
     c.fillStyle=g;
     c.beginPath();c.roundRect(x,y,segW,segH,segH*0.16);c.fill();
     c.strokeStyle='rgba(20,30,45,.55)';c.lineWidth=Math.max(2,w*0.004);c.stroke();
+    // 함체 질감: 상단 하이라이트, 패널 이음선, 볼트, 아래 그림자
+    c.fillStyle='rgba(255,255,255,.38)';c.fillRect(x+segW*0.03,y+segH*0.045,segW*0.94,segH*0.05);
+    c.strokeStyle='rgba(40,55,75,.35)';c.lineWidth=Math.max(1.5,w*0.0025);
+    for(let k=1;k<4;k++){c.beginPath();c.moveTo(x+segW*k/4,y+segH*0.06);c.lineTo(x+segW*k/4,y+segH*0.94);c.stroke();}
+    c.fillStyle='rgba(30,42,60,.65)';
+    for(let k=0;k<8;k++){c.beginPath();c.arc(x+segW*(0.06+k*0.125),y+segH*0.10,Math.max(2,w*0.0035),0,7);c.fill();
+      c.beginPath();c.arc(x+segW*(0.06+k*0.125),y+segH*0.90,Math.max(2,w*0.0035),0,7);c.fill();}
+    const sh=c.createLinearGradient(0,y+segH,0,y+segH+h*0.035);
+    sh.addColorStop(0,'rgba(0,0,0,.38)');sh.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=sh;c.beginPath();c.ellipse(x+segW/2,y+segH+h*0.012,segW*0.52,h*0.020,0,0,7);c.fill();
     // 내부 터널 공간
     const ix=x+segW*0.07,iy=y+segH*0.20,iw=segW*0.86,ih=segH*0.68;
     c.fillStyle='#10161f';c.beginPath();c.roundRect(ix,iy,iw,ih,ih*0.34);c.fill();
@@ -604,8 +644,9 @@ function drawSubtitle(c,w,h,text,alpha){
   const shown=lines.slice(0,3),lh=size*1.32,startY=h*0.865-(shown.length-1)*lh;
   shown.forEach((line,li)=>{
     const y=startY+li*lh;
-    c.lineWidth=size*0.20;c.strokeStyle='rgba(0,0,0,.92)';c.lineJoin='round';
-    c.strokeText(line,w/2,y);
+    c.lineWidth=size*0.20;c.strokeStyle='rgba(0,0,0,.94)';c.lineJoin='round';c.miterLimit=2;
+    c.shadowColor='rgba(0,0,0,.75)';c.shadowBlur=size*0.16;c.shadowOffsetY=size*0.045;
+    c.strokeText(line,w/2,y);c.shadowBlur=0;c.shadowOffsetY=0;
     // 숫자 강조: 전체 흰색 후 숫자만 노란색 덧그림
     c.fillStyle='#fff';c.fillText(line,w/2,y);
     const totalW=c.measureText(line).width;let x=w/2-totalW/2;
@@ -634,6 +675,10 @@ function drawSceneAt(c,w,h,idx,t){
   else if(state.category==='역사')sceneHistory(c,w,h,idx,at,sc.dur);
   else sceneGeneral(c,w,h,idx,at,sc.dur,sc.text);
   c.restore();
+  // 비네트(가장자리 어둡게)로 영상 질감 강화
+  const vg=c.createRadialGradient(w/2,h*0.46,Math.min(w,h)*0.42,w/2,h*0.5,Math.max(w,h)*0.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.30)');
+  c.fillStyle=vg;c.fillRect(0,0,w,h);
   // 상단 제목
   c.fillStyle='rgba(0,0,0,.42)';c.fillRect(0,0,w,h*0.085);
   c.fillStyle='#fff';c.font=`800 ${w*0.040}px sans-serif`;c.textAlign='center';
@@ -712,20 +757,136 @@ function playPop(dest){
 }
 
 /* ---------- 성우 미리듣기 (speechSynthesis, 파일 포함 불가) ---------- */
+/* 한국어 음성 품질 순위: Natural/Neural > Google > Microsoft > 기타, ko-KR 정확 일치 가점 */
+function voiceScore(v){
+  const n=(v.name||'').toLowerCase();let sc=0;
+  if(/natural|neural/.test(n))sc+=100;
+  if(n.includes('google'))sc+=80;
+  if(n.includes('microsoft'))sc+=45;
+  if(/premium|enhanced|wavenet|studio/.test(n))sc+=35;
+  if(v.lang==='ko-KR')sc+=20;else if((v.lang||'').startsWith('ko'))sc+=8;
+  if(v.localService===false)sc+=6; // 온라인 음성이 대체로 자연스러움
+  return sc;
+}
 function loadVoices(){
-  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('ko'));
-  const sel=$('voiceSel'),cur=sel.value;
-  sel.innerHTML='<option value="">자동 (한국어)</option>'+vs.map((v,i)=>`<option value="${i}">${escapeHtml(v.name)}</option>`).join('');
-  sel.value=cur;sel._voices=vs;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('ko'))
+    .sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const sel=$('voiceSel'),curName=sel._voices&&sel.value!==''?sel._voices[+sel.value].name:null;
+  sel.innerHTML='<option value="">자동 (최고 품질'+(vs.length?': '+escapeHtml(vs[0].name):' 한국어')+')</option>'
+    +vs.map((v,i)=>`<option value="${i}">${i===0?'★ ':''}${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
+  sel._voices=vs;
+  if(curName){const idx=vs.findIndex(v=>v.name===curName);sel.value=idx>=0?String(idx):'';}
+  if(vs.length)$('voiceNote').innerHTML='자동 선택 음성: <b>'+escapeHtml(vs[0].name)+'</b> — Natural/Neural·Google 계열을 우선합니다. 실제 음성 품질은 핸드폰 음성 엔진에 따라 다릅니다.';
 }
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+const VOICE_PRESETS={'다큐':{rate:0.94,pitch:0.94},'뉴스':{rate:1.02,pitch:0.98},
+  '친근':{rate:1.05,pitch:1.08},'긴장감':{rate:0.99,pitch:0.89}};
+$('voiceStyle').onchange=()=>{
+  const pr=VOICE_PRESETS[$('voiceStyle').value]||VOICE_PRESETS['다큐'];
+  $('rate').value=pr.rate;$('pitch').value=pr.pitch;
+  try{localStorage.setItem('aiShortsVoiceStyle',$('voiceStyle').value);}catch(e){}
+};
+try{const savedStyle=localStorage.getItem('aiShortsVoiceStyle');
+  if(savedStyle&&VOICE_PRESETS[savedStyle]){$('voiceStyle').value=savedStyle;$('voiceStyle').onchange();}}catch(e){}
+
+/* 숫자·단위·약어를 한국어 발음으로 변환 */
+const NATIVE_ONES=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'];
+const NATIVE_TENS=['','열','스무','서른','마흔','쉰','예순','일흔','여든','아흔'];
+function nativeNumber(n){ // 수량사 앞: 한/두/세/네/스무…
+  if(n===0)return'영';if(n>=100)return sinoNumber(n);
+  const t=Math.floor(n/10),o=n%10;
+  if(t===0)return NATIVE_ONES[o];
+  if(o===0)return t===2?'스무':NATIVE_TENS[t];
+  return (t===2?'스물':NATIVE_TENS[t])+NATIVE_ONES[o];
+}
+const SINO_DIGITS=['영','일','이','삼','사','오','육','칠','팔','구'];
+function sinoUnder10000(n){
+  const units=['','십','백','천'];let out='';
+  const str=String(n);
+  for(let i=0;i<str.length;i++){const d=+str[i],pos=str.length-1-i;
+    if(!d)continue;
+    out+=(d===1&&pos>0?'':SINO_DIGITS[d])+units[pos];}
+  return out||'영';
+}
+function sinoNumber(n){
+  if(n===0)return'영';
+  const groups=['','만','억','조'];let out='',gi=0;
+  while(n>0){const part=n%10000;
+    if(part)out=sinoUnder10000(part)+groups[gi]+out;
+    n=Math.floor(n/10000);gi++;}
+  return out;
+}
+function numberForCounter(n,counter){
+  if(['가지','개','명','번','마리','대','곳','살','시간','배'].includes(counter))return nativeNumber(n);
+  return sinoNumber(n); // 초·분·년·원·퍼센트 등 한자어 수사
+}
+function preprocessForSpeech(text){
+  let t=' '+text+' ';
+  const abbr=[[/\bAI\b/g,'에이아이'],[/\bAPI\b/g,'에이피아이'],[/\bGPS\b/g,'지피에스'],
+    [/\bUSB\b/g,'유에스비'],[/\bLED\b/g,'엘이디'],[/\bTV\b/g,'티비'],[/\bPC\b/g,'피시'],
+    [/km\/h/gi,'킬로미터'],[/km(?![a-zA-Z])/gi,'킬로미터'],[/cm(?![a-zA-Z])/gi,'센티미터'],
+    [/mm(?![a-zA-Z])/gi,'밀리미터'],[/kg(?![a-zA-Z])/gi,'킬로그램'],[/MB(?![a-zA-Z])/g,'메가바이트'],[/GB(?![a-zA-Z])/g,'기가바이트']];
+  for(const[re,to]of abbr)t=t.replace(re,to);
+  t=t.replace(/(\d[\d,]*)\s*%/g,(m,n)=>sinoNumber(+n.replace(/,/g,''))+' 퍼센트');
+  t=t.replace(/(\d[\d,]*)\s*m(?![a-zA-Z])/g,(m,n)=>sinoNumber(+n.replace(/,/g,''))+' 미터');
+  t=t.replace(/(\d+)\s*번째/g,(m,n)=>+n===1?'첫 번째':nativeNumber(+n)+' 번째');
+  t=t.replace(/(\d[\d,]*)\s*(가지|개|명|번|마리|대|곳|살|시간|배|초|분|년|원|톤|미터|킬로미터|센티미터|밀리미터|킬로그램)/g,
+    (m,n,c)=>numberForCounter(+n.replace(/,/g,''),c)+' '+c);
+  t=t.replace(/\d[\d,]*(?:\.\d+)?/g,m=>{
+    if(m.includes('.')){const[a,b]=m.split('.');
+      return sinoNumber(+a.replace(/,/g,''))+' 점 '+b.split('').map(d=>SINO_DIGITS[+d]).join(' ');}
+    return sinoNumber(+m.replace(/,/g,''));
+  });
+  return t.replace(/\s+/g,' ').trim();
+}
+/* 문장/쉼표 단위로 나눠 억양·쉼을 조절하며 순차 재생 */
+let speakToken=0,speakTimer=null;
+function splitForSpeech(text){
+  const parts=[];let buf='';
+  for(const ch of text){
+    buf+=ch;
+    if('?!。'.includes(ch)||ch==='.'&&buf.trim().length>1){parts.push(buf.trim());buf='';}
+    else if(',;:·'.includes(ch)&&buf.trim().length>=8){parts.push(buf.trim());buf='';}
+  }
+  if(buf.trim())parts.push(buf.trim());
+  return parts.filter(Boolean);
+}
+function pauseAfter(chunk){
+  if(chunk.endsWith('?'))return 380;
+  if(chunk.endsWith('!'))return 320;
+  if(chunk.endsWith('.')||chunk.endsWith('。'))return 340;
+  if(/[,;:·]$/.test(chunk))return 190;
+  return 120;
+}
 function speakScene(i){
   if(!('speechSynthesis' in window))return;
-  const u=new SpeechSynthesisUtterance(state.scenes[i].text);
-  u.lang='ko-KR';u.rate=+$('rate').value;u.pitch=+$('pitch').value;
+  const token=++speakToken;
+  const sc=state.scenes[i];if(!sc)return;
+  const isHook=i===0,isClosing=i===state.scenes.length-1;
+  const isCore=/반전|비결|핵심|진짜|놀랍게도/.test(sc.text)||isHook;
+  const baseRate=+$('rate').value,basePitch=+$('pitch').value;
+  const chunks=splitForSpeech(preprocessForSpeech(sc.text));
   const vs=$('voiceSel')._voices||[];
-  if($('voiceSel').value!==''&&vs[+$('voiceSel').value])u.voice=vs[+$('voiceSel').value];
-  speechSynthesis.speak(u);
+  const voice=($('voiceSel').value!==''&&vs[+$('voiceSel').value])||vs[0]||null;
+  let idx=0;
+  const speakNext=()=>{
+    if(token!==speakToken||idx>=chunks.length)return;
+    const chunk=chunks[idx++];
+    const u=new SpeechSynthesisUtterance(chunk);
+    u.lang='ko-KR';u.volume=1;
+    let rate=baseRate,pitch=basePitch;
+    if(chunk.endsWith('?')){pitch+=0.07;rate*=0.97;}        // 질문: 끝을 살짝 올림
+    else if(chunk.endsWith('!')){pitch+=0.09;rate*=1.03;}   // 감탄: 힘 있게
+    if(isCore){rate*=0.93;pitch+=0.03;}                      // 훅/핵심: 천천히, 강세
+    if(isClosing){rate*=0.95;pitch-=0.02;}                   // 마무리: 차분하게
+    u.rate=Math.max(0.5,Math.min(2,rate));
+    u.pitch=Math.max(0,Math.min(2,pitch));
+    if(voice)u.voice=voice;
+    u.onend=()=>{if(token===speakToken)speakTimer=setTimeout(speakNext,pauseAfter(chunk));};
+    u.onerror=()=>{if(token===speakToken)speakTimer=setTimeout(speakNext,80);};
+    speechSynthesis.speak(u);
+  };
+  speakNext();
 }
 
 /* ---------- 재생 / 녹화 ---------- */
@@ -743,7 +904,14 @@ function runTimeline({record=false,onDone=null}={}){
     const candidates=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
     mime=candidates.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
     if(!mime){alert('이 브라우저는 영상 녹화(MediaRecorder)를 지원하지 않습니다. 크롬/엣지 최신 버전을 사용하세요.');playing=false;return;}
-    recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:9000000,audioBitsPerSecond:160000});
+    const targetBitrate=(QUALITY[state.resolution]||QUALITY[1080]).bitrate;
+    recorder=null;
+    for(const br of[targetBitrate,Math.round(targetBitrate*0.75),6000000]){
+      try{recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:br,audioBitsPerSecond:192000});break;}
+      catch(e){recorder=null;}
+    }
+    if(!recorder){try{recorder=new MediaRecorder(combined,{mimeType:mime});}catch(e){}}
+    if(!recorder){alert('이 기기에서는 선택한 화질로 녹화를 시작할 수 없습니다. 화질을 낮춰 다시 시도하세요.');playing=false;return;}
     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
     recorder.onstop=()=>{
       const blob=new Blob(chunks,{type:mime.split(';')[0]});
@@ -787,6 +955,7 @@ function runTimeline({record=false,onDone=null}={}){
 }
 function stopAll(){
   playing=false;if(rafId)cancelAnimationFrame(rafId);
+  speakToken++;if(speakTimer)clearTimeout(speakTimer);
   if('speechSynthesis' in window)speechSynthesis.cancel();
   if(bgmHandle){bgmHandle.stop();bgmHandle=null;}
 }
@@ -802,6 +971,7 @@ $('saveKey').onclick=()=>{
   if(v){localStorage.setItem('aiShortsApiKey',v);$('keyStatus').textContent='키가 이 기기에 저장됐습니다. 단, 실사 영상 교체는 아직 미연결입니다.';}
 };
 if(localStorage.getItem('aiShortsApiKey'))$('keyStatus').textContent='저장된 키 있음 (실사 영상 교체는 미연결)';
+setResolution();
 if(!loadLocal()){
   state.topic='고속도로에서 운전자가 절대 하면 안 되는 행동 5가지';state.category='교통';
   state.scenes=buildScenes(generateScript(state.topic,60,'교통'));
@@ -811,7 +981,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 /* 테스트 훅 (헤드리스 검증용) */
-window.__studio={get state(){return state;},generateScript,detectCategory,drawAtTime,totalDuration,
+window.__studio={get state(){return state;},generateScript,detectCategory,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,QUALITY,voiceScore,
   setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},
   recordShort(seconds){state.scenes=state.scenes.slice(0,2);state.scenes.forEach(s=>s.dur=seconds/2);showScript();
     return new Promise(res=>runTimeline({record:true,onDone:(blob,mime)=>res({size:blob.size,mime})}));}};
