@@ -61,12 +61,16 @@ table.script{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5p
 table.script th{background:#1d2740;color:#ffb35c;padding:9px 8px;text-align:left;white-space:nowrap}
 table.script td{padding:8px;border-top:1px solid #232b3d;vertical-align:top}
 table.script td.kw{color:#ffd60a;font-weight:800;white-space:nowrap}
+.chargrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:6px}
+.chargrid button{padding:11px 4px;font-size:13px;line-height:1.35}
+.chargrid button.active{border-color:#ff5c7a;background:#3a2438;color:#fff;font-weight:800}
+.chargrid button small{display:block;font-size:10.5px;color:#8b96b0;font-weight:400}
 details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color:#c6cede}
 </style>
 </head>
 <body>
 <header>
-  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.6</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
+  <div class="hd"><h1>🎬 AI <span>쇼츠 스튜디오</span> <small style="font-size:11px;color:#8b96b0">v2.7</small></h1><button class="refresh" id="refreshBtn" type="button">🔄 새로고침</button></div>
   <div class="badges">
     <span class="badge">대본 <b class="on">무료 자동생성</b></span>
     <span class="badge">장면 애니메이션 <b class="on">무료 내장</b></span>
@@ -118,9 +122,12 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;color
         <option value="긴장감">긴장감 스토리텔링</option>
       </select></div>
     </div>
+    <label>성우 캐릭터 (누르면 샘플 재생)</label>
+    <div class="chargrid" id="voiceCharGrid"></div>
+    <p class="note">어린이·고등학생·할아버지·할머니는 폰 음성 엔진에 실제 그 나이 목소리가 없으면, 기본 음성의 피치·속도로 흉내 낸 것입니다.</p>
     <div class="row">
-      <div><label>속도</label><input type="range" id="rate" min="0.7" max="1.4" step="0.01" value="0.92"></div>
-      <div><label>톤(피치)</label><input type="range" id="pitch" min="0.6" max="1.5" step="0.01" value="0.95"></div>
+      <div><label>속도</label><input type="range" id="rate" min="0.7" max="1.4" step="0.01" value="0.90"></div>
+      <div><label>톤(피치)</label><input type="range" id="pitch" min="0.6" max="1.6" step="0.01" value="0.94"></div>
     </div>
     <button id="voiceTestBtn" type="button" style="margin-top:10px">🔊 선택한 성우 테스트</button>
     <p class="note" id="voiceNote">한국어 음성 중 Natural/Neural·Google 계열을 우선 선택합니다. 실제 음성 품질은 핸드폰 음성 엔진에 따라 다릅니다. 무료 브라우저 음성이라 실제 사람 성우 수준은 아니며, 기기마다 발음이 다를 수 있습니다.</p>
@@ -493,13 +500,13 @@ function recommendVoice(topic,category,typeCode){
   if(typeCode==='D')m+=2;
   const female=f>m;
   let tone,style,rate,pitch,reason;
-  if(typeCode==='B'){tone='속삭이는 썰 톤';style='긴장감';rate=1.05;pitch=female?1.02:0.90;
+  if(typeCode==='B'){tone='속삭이는 썰 톤';style='긴장감';rate=0.95;pitch=female?1.02:0.90;
     reason='이야기 전개라 몰입감 있는 썰 톤이 맞습니다';}
-  else if(female){tone='빠르고 텐션 높은 유튜버 톤';style='친근';rate=1.12;pitch=1.08;
+  else if(female){tone='빠르고 텐션 높은 유튜버 톤';style='친근';rate=1.00;pitch=1.08;
     reason='친근·공감·명쾌한 전달이 어울리는 주제입니다';}
-  else if(/경제|주식|IT|가전|비교/.test(t)||typeCode==='C'){tone='단호한 전문가 톤';style='뉴스';rate=1.10;pitch=0.96;
+  else if(/경제|주식|IT|가전|비교/.test(t)||typeCode==='C'){tone='단호한 전문가 톤';style='뉴스';rate=0.98;pitch=0.96;
     reason='신뢰감 있는 단정적 전달이 어울리는 주제입니다';}
-  else{tone='차분한 다큐 톤';style='다큐';rate=1.05;pitch=0.94;
+  else{tone='차분한 다큐 톤';style='다큐';rate=0.94;pitch=0.94;
     reason='묵직하고 신뢰감 있는 전달이 어울리는 주제입니다';}
   return{gender:female?'여성':'남성',tone,style,rate,pitch,reason};
 }
@@ -2252,11 +2259,15 @@ function updateVoiceNote(){
     const g=cur?voiceGenderGuess(cur):null;
     if(vs.length&&g!==vr.gender)html+='<br>이 폰 음성 이름으로는 '+vr.gender+' 음성을 특정할 수 없어, 톤·속도로만 구분했습니다.';
   }
+  if(state.voiceChar)html+='<br>성우 캐릭터: <b>'+escapeHtml(state.voiceChar)+'</b> (피치 '+ (+$('pitch').value).toFixed(2)+' · 속도 '+(+$('rate').value).toFixed(2)+'x)';
+  html+='<br>어린이·고등학생·할아버지·할머니는 폰에 실제 그 나이 목소리가 없으면 피치·속도로 흉내 낸 것입니다.';
   html+='<br>무료 브라우저 음성이라 실제 사람 성우 수준은 아니며, 기기마다 발음이 다를 수 있습니다.';
   $('voiceNote').innerHTML=html;
 }
 function applyVoiceRecommendation(){
   const vr=state.voiceRec;if(!vr)return;
+  state.voiceChar=vr.gender==='여성'?'성인 여자':'성인 남자';
+  markVoiceCharButtons();
   $('voiceStyle').value=vr.style;
   $('rate').value=vr.rate;$('pitch').value=vr.pitch;
   const vs=$('voiceSel')._voices||[];
@@ -2284,25 +2295,59 @@ function loadVoices(){
   if(state.voiceRec&&!state.voiceManual)applyVoiceRecommendation();else updateVoiceNote();
 }
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-const VOICE_PRESETS={'다큐':{rate:0.92,pitch:0.95},'뉴스':{rate:1.00,pitch:0.98},
-  '친근':{rate:1.03,pitch:1.08},'긴장감':{rate:0.95,pitch:0.88}};
+const VOICE_PRESETS={'다큐':{rate:0.90,pitch:0.94},'뉴스':{rate:0.97,pitch:0.98},
+  '친근':{rate:0.98,pitch:1.08},'긴장감':{rate:0.92,pitch:0.88}};
+/* 성우 캐릭터 8종: 폰에 실제 나이별 목소리가 없으면 피치·속도로 흉내 낸 프리셋 */
+const VOICE_CHARACTERS={
+ '성인 남자':{pitch:0.88,rate:0.94,gender:'남성',desc:'묵직·신뢰',sample:'차분하고 묵직한 성인 남자 목소리로 읽고 있습니다.'},
+ '성인 여자':{pitch:1.08,rate:0.98,gender:'여성',desc:'친근·명쾌',sample:'친근하고 명쾌한 성인 여자 목소리로 읽고 있습니다.'},
+ '어린이':{pitch:1.45,rate:0.92,gender:'여성',desc:'밝고 귀엽게',sample:'안녕! 밝고 귀여운 어린이 목소리로 읽고 있어요!'},
+ '고등학생 남자':{pitch:1.12,rate:1.04,gender:'남성',desc:'활기찬 유튜버',sample:'활기찬 고등학생 남자 목소리로 읽고 있습니다!'},
+ '고등학생 여자':{pitch:1.28,rate:1.04,gender:'여성',desc:'밝은 텐션',sample:'밝은 텐션의 고등학생 여자 목소리로 읽고 있어요!'},
+ '할아버지':{pitch:0.78,rate:0.86,gender:'남성',desc:'옛날이야기',sample:'옛날이야기처럼 차분한 할아버지 목소리로 읽고 있습니다.'},
+ '할머니':{pitch:0.95,rate:0.86,gender:'여성',desc:'따뜻한 옛날이야기',sample:'따뜻한 옛날이야기처럼 할머니 목소리로 읽고 있습니다.'},
+ '뉴스 아나운서':{pitch:1.00,rate:0.97,gender:'여성',desc:'또렷한 뉴스',sample:'또렷한 뉴스 아나운서 목소리로 읽고 있습니다.'}};
+function markVoiceCharButtons(){
+  document.querySelectorAll('#voiceCharGrid button').forEach(b=>
+    b.classList.toggle('active',b.dataset.char===state.voiceChar));
+}
+function applyVoiceCharacter(name,speak=true){
+  const c=VOICE_CHARACTERS[name];if(!c)return;
+  state.voiceChar=name;state.voiceManual=true;
+  $('pitch').value=c.pitch;$('rate').value=c.rate;
+  const vs=$('voiceSel')._voices||[];
+  const idx=vs.findIndex(v=>voiceGenderGuess(v)===c.gender);
+  if(idx>=0){$('voiceSel').value=String(idx);
+    try{localStorage.setItem('aiShortsVoiceName',vs[idx].name);}catch(e){}}
+  try{localStorage.setItem('aiShortsVoiceChar',name);}catch(e){}
+  markVoiceCharButtons();updateVoiceNote();
+  if(speak)onVoiceChanged(c.sample);
+}
+function buildVoiceCharButtons(){
+  const grid=$('voiceCharGrid');if(!grid)return;
+  grid.innerHTML=Object.keys(VOICE_CHARACTERS).map(n=>
+    '<button type="button" data-char="'+n+'">'+n+'<small>'+VOICE_CHARACTERS[n].desc+'</small></button>').join('');
+  grid.querySelectorAll('button').forEach(b=>b.onclick=()=>applyVoiceCharacter(b.dataset.char,true));
+  markVoiceCharButtons();
+}
 function applyVoiceStyle(save=true){
   const pr=VOICE_PRESETS[$('voiceStyle').value]||VOICE_PRESETS['다큐'];
   $('rate').value=pr.rate;$('pitch').value=pr.pitch;
   if(save)try{localStorage.setItem('aiShortsVoiceStyle',$('voiceStyle').value);}catch(e){}
   updateVoiceNote();
 }
-function speakSample(){
+function speakSample(text){
   if(!('speechSynthesis' in window))return;
   speakToken++;if(speakTimer)clearTimeout(speakTimer);
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance('안녕하세요. 지금 선택한 목소리와 스타일로 읽고 있습니다.');
+  const c=VOICE_CHARACTERS[state.voiceChar];
+  const u=new SpeechSynthesisUtterance(text||(c?c.sample:'지금 선택한 목소리와 스타일로 읽고 있습니다.'));
   u.lang='ko-KR';u.volume=1;u.rate=+$('rate').value;u.pitch=+$('pitch').value;
-  const v=selectedVoice();if(v)u.voice=v;
+  const v=selectedVoice();if(v)try{u.voice=v;}catch(e){}
   speechSynthesis.speak(u);
   updateVoiceNote();
 }
-function onVoiceChanged(){
+function onVoiceChanged(sampleText){
   updateVoiceNote();
   if(mode==='preview'&&playing&&!paused){
     // 재생 중이면 현재 장면을 새 목소리로 다시 읽는다
@@ -2310,7 +2355,7 @@ function onVoiceChanged(){
     if('speechSynthesis' in window)speechSynthesis.cancel();
     if(currentScene>=0)speakScene(currentScene);
   }else if(mode!=='record'){
-    speakSample();
+    speakSample(sampleText);
   }
 }
 $('voiceSel').onchange=()=>{
@@ -2325,9 +2370,14 @@ $('voiceSel').onchange=()=>{
 $('voiceStyle').onchange=()=>{state.voiceManual=true;applyVoiceStyle(true);onVoiceChanged();};
 $('voiceTestBtn').onclick=()=>speakSample();
 for(const id of['rate','pitch'])$(id).addEventListener('input',updateVoiceNote);
+buildVoiceCharButtons();
+try{const savedChar=localStorage.getItem('aiShortsVoiceChar');
+  if(savedChar&&VOICE_CHARACTERS[savedChar]){state.voiceChar=savedChar;
+    $('pitch').value=VOICE_CHARACTERS[savedChar].pitch;$('rate').value=VOICE_CHARACTERS[savedChar].rate;
+    markVoiceCharButtons();}}catch(e){}
 try{const savedStyle=localStorage.getItem('aiShortsVoiceStyle');
   if(savedStyle&&VOICE_PRESETS[savedStyle])$('voiceStyle').value=savedStyle;
-  applyVoiceStyle(false);}catch(e){}
+  if(!state.voiceChar)applyVoiceStyle(false);else updateVoiceNote();}catch(e){}
 
 /* 숫자·단위·약어를 한국어 발음으로 변환 */
 const NATIVE_ONES=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'];
@@ -2361,6 +2411,32 @@ function numberForCounter(n,counter){
   return sinoNumber(n); // 초·분·년·원·퍼센트 등 한자어 수사
 }
 const PRON_DICT=[
+ [/맛있는/g,'마신는'],[/멋있는/g,'머신는'],[/맛있어/g,'마시써'],[/멋있어/g,'머시써'],
+ [/읽어 ?주세요/g,'일거 주세요'],[/읽어서/g,'일거서'],[/읽으면/g,'일그면'],[/읽어요/g,'일거요'],
+ [/앉아서/g,'안자서'],[/앉으면/g,'안즈면'],[/앉다/g,'안따'],[/앉는/g,'안는'],
+ [/없어서/g,'업써서'],[/없으면/g,'업쓰면'],[/없다/g,'업따'],[/없는/g,'엄는'],
+ [/있어서/g,'이써서'],[/있으면/g,'이쓰면'],[/있는/g,'인는'],
+ [/먹어서/g,'머거서'],[/먹으면/g,'머그면'],[/먹어요/g,'머거요'],[/먹는/g,'멍는'],
+ [/입어서/g,'이버서'],[/입으면/g,'이브면'],[/입어요/g,'이버요'],
+ [/웃어서/g,'우서서'],[/웃으면/g,'우스면'],[/웃는/g,'운는'],
+ [/찾아서/g,'차자서'],[/찾아요/g,'차자요'],[/찾는/g,'찬는'],
+ [/값어치/g,'가버치'],[/맛있어/g,'마시써'],[/맛있는/g,'마신는'],[/멋있어/g,'머시써'],[/멋있는/g,'머신는'],
+ [/한국어/g,'한구거'],[/한옥/g,'하녹'],[/음악/g,'으막'],[/학년/g,'항년'],[/십년/g,'심년'],
+ [/작년/g,'장년'],[/국내/g,'궁내'],[/국민/g,'궁민'],[/놓고/g,'노코'],[/놓으면/g,'노으면'],
+ [/흙을/g,'흘글'],[/흙에/g,'흘게'],[/밟고/g,'밥꼬'],[/밟으면/g,'밥쁘면'],
+ [/젊다/g,'절따'],[/젊은/g,'절믄'],[/맑다/g,'막따'],[/밝다/g,'박따'],[/짧다/g,'짤따'],[/넓다/g,'널따'],
+ [/닭을/g,'달글'],[/삶을/g,'살믈'],[/읽기/g,'일끼'],[/앉기/g,'안끼'],[/없기/g,'업끼'],
+ [/6월/g,'유월'],[/10월/g,'시월'],[/16일/g,'십유길'],
+ [/안되요/g,'안 돼요'],[/되요/g,'돼요'],[/됬/g,'됐'],[/몇일/g,'며칠'],[/금새/g,'금세'],
+ [/어의없/g,'어이없'],[/왠만하면/g,'웬만하면'],[/일일히/g,'일일이'],[/깨끗히/g,'깨끗이'],
+ [/할수/g,'할 수'],[/할 수 있어요/g,'할 수 있어요'],[/될거예요/g,'될 거예요'],[/거예요/g,'거예요'],
+ [/구독자/g,'구독자'],[/알고리즘/g,'알고리즘'],[/콘텐츠/g,'콘텐츠'],[/스케줄/g,'스케줄'],
+ [/뷔페/g,'뷔페'],[/레스토랑/g,'레스토랑'],[/샌드위치/g,'샌드위치'],[/아이스크림/g,'아이스크림'],
+ [/초콜릿/g,'초콜릿'],[/햄버거/g,'햄버거'],[/컴퓨터/g,'컴퓨터'],[/인터넷/g,'인터넷'],
+ [/카메라/g,'카메라'],[/스마트폰/g,'스마트 폰'],[/이어폰/g,'이어폰'],[/노트북/g,'노트북'],
+ [/갑자기/g,'갑짜기'],[/학기/g,'학끼'],[/학교/g,'학꾜'],[/먹기/g,'먹끼'],[/읽기/g,'일끼'],
+ [/부엌에서/g,'부어케서'],[/해돋이/g,'해도지'],[/같이/g,'가치'],[/붙여/g,'부처'],[/붙이다/g,'부치다'],
+ [/해요/g,'해요'],[/돼요/g,'돼요'],[/뭐예요/g,'뭐예요'],[/예요/g,'예요'],
  [/침매공법/g,'침매 공법'],[/해저터널/g,'해저 터널'],[/개스킷/g,'개스킷'],
  [/함체/g,'함체'],[/예인선/g,'예인선'],[/침설/g,'침설'],[/준설/g,'준설'],
  [/바지선/g,'바지선'],[/윈치/g,'윈치'],[/콘크리트/g,'콘크리트'],[/자갈층/g,'자갈 층'],
@@ -2439,11 +2515,11 @@ function splitForSpeech(text){
       // 접속어 앞에서 의미 단위 분리
       part=part.replace(/\s+(하지만|그런데|그리고|그래서|즉|특히|먼저|반대로|예를 들어|마지막으로|결국|대신|한편)\s+/g,'\u0001$1 ');
       for(const seg of part.split('\u0001').map(x=>x.trim()).filter(Boolean)){
-        if(seg.length<=26){chunks.push(seg);continue;}
+        if(seg.length<=20){chunks.push(seg);continue;}
         // 긴 구: 어절을 24자 안팎으로 묶되 조사/어미에서 끊지 않음
         const words=seg.split(/\s+/);let cur='';
         for(const w of words){
-          if(cur&&(cur+' '+w).length>22){chunks.push(cur);cur=w;}
+          if(cur&&(cur+' '+w).length>18){chunks.push(cur);cur=w;}
           else cur=cur?cur+' '+w:w;
         }
         if(cur)chunks.push(cur);
@@ -2454,10 +2530,10 @@ function splitForSpeech(text){
 }
 function pauseAfter(chunk,next){
   let p=150;
-  if(chunk.endsWith('?'))p=430;
-  else if(chunk.endsWith('!'))p=370;
-  else if(chunk.endsWith('.')||chunk.endsWith('。'))p=390;
-  else if(/[,;:]$/.test(chunk))p=230;
+  if(chunk.endsWith('?'))p=470;
+  else if(chunk.endsWith('!'))p=400;
+  else if(chunk.endsWith('.')||chunk.endsWith('。'))p=430;
+  else if(/[,;:]$/.test(chunk))p=270;
   if(next&&/^(하지만|그런데|그래서|결국|특히|반대로)/.test(next))p+=140; // 전환 앞 호흡
   if(next&&/(핵심|반전|비밀|진짜|절대|반드시)/.test(next))p+=160;        // 강조 앞 살짝 쉼
   return p;
@@ -2480,13 +2556,13 @@ function speakScene(i){
     else if(chunk.endsWith('!')){pitch+=0.08;rate*=1.02;}   // 감탄: 힘 있게
     else if(last&&!isHook){pitch-=0.035;rate*=0.97;}         // 설명 문장 끝은 내려 안정감
     if(pos===0)rate*=0.97;                                   // 첫 구는 또렷하게 시작
-    if(chunk.length>26)rate*=0.97;                           // 긴 구는 천천히
+    if(chunk.length>20)rate*=0.95;                           // 긴 구는 천천히
     if(/(핵심|반전|비밀|진짜|절대|반드시|놀랍게도)/.test(chunk)){rate*=0.92;pitch+=0.04;} // 강조어 강세
     if(isCore){rate*=0.94;pitch+=0.02;}                      // 훅/핵심: 천천히
     if(isClosing){rate*=0.95;pitch-=0.02;}                   // 마무리: 차분하게
     u.rate=Math.max(0.5,Math.min(2,rate));
     u.pitch=Math.max(0,Math.min(2,pitch));
-    const voice=selectedVoice();if(voice)u.voice=voice; // 매 구마다 현재 선택 음성 사용
+    const voice=selectedVoice();if(voice)try{u.voice=voice;}catch(e){} // 매 구마다 현재 선택 음성 사용
     u.onend=()=>{if(token===speakToken)speakTimer=setTimeout(speakNext,pauseAfter(chunk,chunks[idx]));};
     u.onerror=()=>{if(token===speakToken)speakTimer=setTimeout(speakNext,80);};
     speechSynthesis.speak(u);
@@ -2674,7 +2750,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   }).catch(()=>{});
 }
 /* 테스트 훅 (헤드리스 검증용) */
-window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,polishScript,hasForbidden,extractKeyword,scriptTableMarkdown,classifyType,recommendTitle,recommendBgm,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,ttsText,recommendVoice,styleLockFor,voiceGenderGuess,applyVoiceRecommendation,buildScenes,generateScript,
+window.__studio={get state(){return state;},get mode(){return mode;},get paused(){return paused;},stats:studioStats,generateScript,detectCategory,makeBeat,polishScript,hasForbidden,extractKeyword,scriptTableMarkdown,classifyType,recommendTitle,recommendBgm,drawFrame,drawAtTime,totalDuration,preprocessForSpeech,splitForSpeech,pauseAfter,hardRefresh,QUALITY,voiceScore,selectedVoice,loadVoices,updateVoiceNote,speakSample,stopAll,ttsText,recommendVoice,VOICE_CHARACTERS,applyVoiceCharacter,buildVoiceCharButtons,styleLockFor,voiceGenderGuess,applyVoiceRecommendation,buildScenes,generateScript,
   setTopic(topic,duration){$('topic').value=topic;$('duration').value=duration;$('genBtn').click();},
   recordShort(seconds){state.scenes=state.scenes.slice(0,2);state.scenes.forEach(s=>s.dur=seconds/2);showScript();
     return new Promise(res=>runTimeline({record:true,onDone:(blob,mime)=>res({size:blob.size,mime})}));}};
